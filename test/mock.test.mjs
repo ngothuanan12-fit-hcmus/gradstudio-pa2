@@ -1006,3 +1006,59 @@ test('reminders: pending updates in place keeping hoursBefore; sent stays in his
     await mock.stop();
   }
 });
+
+test('deposit checkout and completion check people and rooms only (checkHours: false)', async () => {
+  const mock = await startMock('normal', 3214);
+  try {
+    const admin = { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' };
+    const linh = { Authorization: 'Bearer token-u-linh', 'Content-Type': 'application/json' };
+    const superadmin = { Authorization: 'Bearer token-u-superadmin', 'Content-Type': 'application/json' };
+
+    // Create GS-1024 on Saturday 2026-10-24 (13:00–16:00) while weekend hours are 08:00–18:00.
+    const created = await (
+      await fetch(`${mock.base}/api/bookings`, {
+        method: 'POST',
+        headers: admin,
+        body: JSON.stringify({
+          conversationId: 'c-linh',
+          serviceId: 'tot-nghiep',
+          packageId: 'tot-nghiep-premium',
+          people: 1,
+        }),
+      })
+    ).json();
+    assert.equal(created.status, 'Chờ cọc 30%');
+
+    // Narrow weekend opening hours so 13:00–16:00 falls outside; existing booking deposit must still succeed.
+    const setRes = await fetch(`${mock.base}/api/settings`, {
+      method: 'PUT',
+      headers: superadmin,
+      body: JSON.stringify({
+        openingHours: {
+          weekday: { open: '08:00', close: '18:00' },
+          weekend: { open: '09:00', close: '12:00' },
+        },
+        reminderHoursBefore: 24,
+      }),
+    });
+    assert.equal(setRes.status, 200);
+
+    const startPay = await fetch(`${mock.base}/api/payments`, {
+      method: 'POST',
+      headers: linh,
+      body: JSON.stringify({ bookingId: created.id, kind: 'deposit' }),
+    });
+    assert.equal(startPay.status, 201);
+    const pay = await startPay.json();
+
+    const finishPay = await fetch(`${mock.base}/api/payments/${pay.id}/result`, {
+      method: 'POST',
+      headers: linh,
+      body: JSON.stringify({ result: 'success' }),
+    });
+    assert.equal(finishPay.status, 200);
+    assert.equal((await finishPay.json()).booking.status, 'Đã đặt lịch');
+  } finally {
+    await mock.stop();
+  }
+});

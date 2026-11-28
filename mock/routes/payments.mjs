@@ -28,6 +28,8 @@ function checkBookingResources(db, booking) {
     makeup: booking.makeup,
     shoot: booking.shoot,
     excludeBookingId: booking.id,
+    // Product owners (2026-11-28 part II, answer 4): deposit resource checks look at people and rooms only.
+    checkHours: false,
   });
 }
 

@@ -2745,3 +2745,13 @@ Kept: awaiting An's review. Cited the 2026-11-27 post (`reply_comment_id=2885282
 Changed: nothing.
 Rejected: bundling the `mock/routes/payments.mjs` `checkHours: false` edit into this commit, to keep the `contract → mock` commit order strict.
 By hand: none.
+
+
+### 2026-11-28 — mock 06: pass checkHours: false on deposit resource checks; no client commit needed (PR #10 review)
+Commit: the commit that adds this entry with `mock/routes/payments.mjs` and `test/mock.test.mjs`, after `5382cc9`, on `feature/pa3-business-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (High)); `git archive` isolated verification (`npm ci`, `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `node tools/contract-check.mjs --repo . --base http://localhost:3112 --strict-values`).
+Asked for: address point 2 of An's PR #10 review (`checkHours: false` in `mock/routes/payments.mjs` so deposit re-checks look at people and rooms only), verify `09-gallery.md` `pay-3` still passes, and keep `contract → mock → client` commit order (skipping client commit when no UI change is needed).
+Kept: awaiting An's review. Updated `checkBookingResources` in `mock/routes/payments.mjs` to pass `checkHours: false` to `checkSchedule`; added a test in `test/mock.test.mjs` confirming an existing `Chờ cọc 30%` booking still opens checkout and completes its deposit (`Đã đặt lịch`) after `PUT /api/settings` narrows weekend hours past its slot. No client commit is needed because the UI already relies on the server responses and passed An's review checks.
+Changed: nothing.
+Rejected: passing `checkHours: false` only in `applyResult` and not in `start`, because tightening `openingHours` must leave existing bookings able to open deposit checkout too (`FRONTEND.md` section 5).
+By hand: none.
