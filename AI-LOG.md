@@ -2755,3 +2755,13 @@ Kept: awaiting An's review. Updated `checkBookingResources` in `mock/routes/paym
 Changed: nothing.
 Rejected: passing `checkHours: false` only in `applyResult` and not in `start`, because tightening `openingHours` must leave existing bookings able to open deposit checkout too (`FRONTEND.md` section 5).
 By hand: none.
+
+
+### 2026-11-28 — test: fix conversation setup in checkHours deposit test
+Commit: the commit that adds this entry with `test/mock.test.mjs`, after `b666d00`, on `feature/pa3-business-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (High)); `git archive` isolated verification (`npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `contract-check --strict-values`).
+Asked for: fix the new `checkHours: false` test in `test/mock.test.mjs` caught by `npm test` on the isolated `git archive` copy of `b666d00`.
+Kept: awaiting An's review. Updated the test in `test/mock.test.mjs` to create and agree on a conversation on Saturday `2026-10-31` (`13:00–16:00`) before creating the booking and narrowing weekend opening hours.
+Changed: `npm test` on the isolated copy of `b666d00` failed (`actual: undefined` vs `'Chờ cọc 30%'` at `test/mock.test.mjs:1030`) because `c-linh` does not exist in fresh seed data; fixed the test to create and agree on the conversation first instead of referencing `c-linh`.
+Rejected: amending `b666d00`, keeping the append-only commit history rule.
+By hand: none.

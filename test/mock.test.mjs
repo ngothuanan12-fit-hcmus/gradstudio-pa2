@@ -1014,13 +1014,46 @@ test('deposit checkout and completion check people and rooms only (checkHours: f
     const linh = { Authorization: 'Bearer token-u-linh', 'Content-Type': 'application/json' };
     const superadmin = { Authorization: 'Bearer token-u-superadmin', 'Content-Type': 'application/json' };
 
-    // Create GS-1024 on Saturday 2026-10-24 (13:00–16:00) while weekend hours are 08:00–18:00.
+    // Create a booking on Saturday 2026-10-31 (13:00–16:00) while weekend hours are 08:00–18:00.
+    const conv = await (
+      await fetch(`${mock.base}/api/conversations`, {
+        method: 'POST',
+        headers: linh,
+        body: JSON.stringify({
+          text: 'Em muốn đặt lịch 31/10',
+          request: {
+            serviceId: 'tot-nghiep',
+            packageId: 'tot-nghiep-premium',
+            date: '2026-10-31',
+            time: '14:00',
+            people: 1,
+          },
+        }),
+      })
+    ).json();
+    const proposed = await (
+      await fetch(`${mock.base}/api/conversations/${conv.id}/proposals`, {
+        method: 'POST',
+        headers: admin,
+        body: JSON.stringify({
+          date: '2026-10-31',
+          makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
+          shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+        }),
+      })
+    ).json();
+    const proposalId = proposed.messages[proposed.messages.length - 1].proposal.id;
+    await fetch(`${mock.base}/api/conversations/${conv.id}/proposals/${proposalId}/answer`, {
+      method: 'POST',
+      headers: linh,
+      body: JSON.stringify({ answer: 'agree' }),
+    });
     const created = await (
       await fetch(`${mock.base}/api/bookings`, {
         method: 'POST',
         headers: admin,
         body: JSON.stringify({
-          conversationId: 'c-linh',
+          conversationId: conv.id,
           serviceId: 'tot-nghiep',
           packageId: 'tot-nghiep-premium',
           people: 1,
