@@ -1008,3 +1008,10 @@ Tool: Antigravity (Gemini 4 Hydrogen (High)).
 Tool: Antigravity (Gemini 4 Hydrogen (High)).
 
 > pr #9 đã được merge vào main nên hiện tại nhánh này đang bị conflict fix lại và push lên phiên bản đã resolve
+
+
+### 2.35 PR #10 review fixes (2026-11-28)
+
+Tool: Antigravity (Gemini 4 Hydrogen (High)).
+
+> Đã có review comment từ lead hãy pull về và fix theo chỉ dẫn đã chỉ trong comment. Thêm 1 lứu ý về thứ tự commit là: Vẫn theo thứ tự contract → mock → màn hình, có ## Changes, AI-LOG và prompt vào brief.md. Nhớ kiểm tra ví dụ pay-3 của 09 vẫn chạy đúng.

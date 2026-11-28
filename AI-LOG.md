@@ -2735,3 +2735,13 @@ Kept: merged `origin/main` (`b52bc4e`) preserving PR #9's `AI-LOG.md` entries an
 Changed: `test/mock.test.mjs` reminder test used the pre-PR-#9 `{ open, close }` `openingHours` shape in `PUT /api/settings`; updated it to `{ weekday: { open: '08:00', close: '18:00' }, weekend: { open: '08:00', close: '18:00' } }`.
 Rejected: force-rebasing an already-open PR branch, so merged `origin/main` cleanly without rewriting pushed commits.
 By hand: none.
+
+
+### 2026-11-28 — contract 05–08 & FRONTEND.md: cite product owners' posts and clarify team reading (PR #10 review)
+Commit: the commit that adds this entry with `docs/api/05-bookings.md`, `docs/api/06-payments.md`, `docs/api/07-reminders.md`, `docs/api/08-jobs.md`, `FRONTEND.md`, and `brief.md`, on `feature/pa3-business-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (High)); `npm run format:check`.
+Asked for: address point 1 and the non-blocking doc notes of An's PR #10 review before updating the mock (`contract → mock → client` order), with dated `## Changes` lines and `brief.md` section 2.35.
+Kept: awaiting An's review. Cited the 2026-11-27 post (`reply_comment_id=28852825087749622`) on cancelled-booking conversations in `05-bookings.md`; cited 2026-11-28 part I (`reply_comment_id=28858446627187468`) on concurrent deposit rescheduling (`05`, `06`) and part II (`reply_comment_id=28858450227187108`) on package/price lock, shoot-started reschedule lock (`05`), and deposit checks ignoring opening hours (`06`); cited 2026-11-28 parts III–IV (`reply_comment_id=28858454523853345`) in `07-reminders.md` (removing the outdated assumption on `failed`, marking `hoursBefore` retention as the team's reading) and `08-jobs.md` (free transitions with 3 locks and retaining cancelled jobs); added corresponding rows to `FRONTEND.md` section 5 and dated `## Changes` lines in `05`–`08`.
+Changed: nothing.
+Rejected: bundling the `mock/routes/payments.mjs` `checkHours: false` edit into this commit, to keep the `contract → mock` commit order strict.
+By hand: none.

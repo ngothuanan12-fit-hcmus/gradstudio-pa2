@@ -5,12 +5,12 @@ What a customer sees in their account (`Lịch chụp của tôi`, step G7): rem
 **Rules (R4 and `10-admin.md`):**
 1. When a booking moves to *Đã đặt lịch*, one reminder is created with `dueAt` set `settings.reminderHoursBefore` hours (`24` at start) before the booking's earliest milestone (`makeup.from` if present, otherwise `shoot.from`). For `GS-1024` (`24/10/2026`, make-up starting at `13:00`), `dueAt` is `2026-10-23T13:00:00+07:00`.
 2. Changing `reminderHoursBefore` in `10-admin.md` applies only to reminders created after the change (R4).
-3. Non-schedule booking edits (`people`, `sessionType`, `extras`) leave reminders unchanged. When rescheduling (`date`, `makeup`, `shoot`) a booking in *Đã đặt lịch*:
-   - If an unsent reminder (`emailStatus === "pending"`) exists, its `dueAt` and `message` update in place using that pending reminder's `hoursBefore`.
+3. Per the product owners ([2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345)), non-schedule booking edits (`people`, `sessionType`, `extras`) leave reminders unchanged. When rescheduling (`date`, `makeup`, `shoot`) a booking in *Đã đặt lịch*:
+   - If an unsent reminder (`emailStatus === "pending"`) exists, it is replaced/updated (`dueAt` and `message` updated in place; team reading: keeping that pending reminder's original `hoursBefore`).
    - If its previous reminder(s) already have `emailStatus === "sent"` or `"failed"`, those historical records stay untouched and a new `"pending"` reminder (`emailSentAt: null`, `hoursBefore` taken from the current `settings.reminderHoursBefore`) is created for the new slot.
 4. Cancelling a booking removes its reminders.
 
-**Team assumption.** Until the product owners answer (`FRONTEND.md`, section 5), reminders appear on `/lich-chup` with their due time, delivery channels (`inApp`, `email`), e-mail status (`pending`, `sent`, or `failed`), and a Vietnamese summary naming the booking code, milestone times, assigned staff, and room.
+**Product owner decisions and team assumption.** Per the product owners' 2026-11-28 answers ([parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345)), reminders carry delivery channels (`inApp`, `email`) and e-mail status `pending` (*Chờ gửi*), `sent` (*Đã gửi*), or `failed` (*Gửi lỗi*). **Still open:** the exact reminder message text (team assumption: booking code, date, make-up and shoot times, assigned staff, and room).
 
 ## Objects
 
@@ -129,3 +129,4 @@ Content-Type: application/json
 
 - 2026-11-21 — First version. No client code calls this endpoint yet.
 - 2026-11-28 — Add `emailStatus: "failed"` (*Gửi lỗi*) alongside `pending` and `sent`, clarify that non-schedule `PATCH` edits leave reminders untouched, and specify reschedule history rules: `pending` reminders update in place keeping their `hoursBefore`, while `sent` or `failed` reminders stay in history and a new `pending` reminder is created using the current `reminderHoursBefore`.
+- 2026-11-28 — Cite product owners' [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345) for `emailStatus: "failed"` and reschedule reminder behavior, drop the outdated assumption note on failed status, and note as the team's reading that updating a `pending` reminder in place keeps its original `hoursBefore` (PR #10 review).
