@@ -856,6 +856,8 @@ Sent to Antigravity (Gemini 4 Neon (High)).
 
 > đồng ý, lần này bạn sẽ thực hiện lần lượt các việc và soạn tin nhắn cho Khánh
 
+> Đồng ý
+
 ### 2.32 Nâng cấp luồng nghiệp vụ và UI (2026-11-28)
 
 Tool: Antigravity (Gemini 4 Hydrogen (High) / Gemini 4 Neon (Medium)).
@@ -1015,3 +1017,13 @@ Tool: Antigravity (Gemini 4 Hydrogen (High)).
 Tool: Antigravity (Gemini 4 Hydrogen (High)).
 
 > Đã có review comment từ lead hãy pull về và fix theo chỉ dẫn đã chỉ trong comment. Thêm 1 lứu ý về thứ tự commit là: Vẫn theo thứ tự contract → mock → màn hình, có ## Changes, AI-LOG và prompt vào brief.md. Nhớ kiểm tra ví dụ pay-3 của 09 vẫn chạy đúng.
+
+### 2.36 Review of PR #10 and the message to Khánh (2026-11-28)
+
+Numbered 2.36 because PR #10 uses 2.32–2.35.
+
+> đã merge PR #9, pull về rồi push
+
+> check pr #10 cho mình
+
+> đăng review lên PR #10 và soạn tin nhắn cho Khánh
