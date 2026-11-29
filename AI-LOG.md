@@ -2783,3 +2783,12 @@ Kept: `5382cc9` cites the product owners' posts in `05`–`08` and adds five row
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-29 — PR #10 merged: `main` pulled, the log branch rebased and pushed
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `git pull --ff-only`, `git rebase main`, `prettier --check`, `git push`.
+Asked for: after An merged PR #10 (`0caebc5`, a merge commit, so the hashes cited in this log stay valid), pull `main`, push, and keep `AI-LOG.md` and `brief.md` complete.
+Kept: `main` fast-forwarded from `b52bc4e` to `0caebc5`. The two unpushed log commits of 2026-11-28 and 2026-11-29 (review of PR #10, its re-check) were rebased onto it; both conflicted in `AI-LOG.md` and `brief.md` only because both sides added at the end, and were resolved by keeping both sides, `main`'s first. Nothing on `main` itself was pushed (no local commit there); the branch `feature/an-2811-b` was pushed and will carry task 6.
+Changed: PR #10 also used `brief.md` 2.35 (Khánh's "PR #10 review fixes"), so this branch's section, first written as 2.35, is now 2.36, and its note on the numbering says so; the "Đồng ý" that pushed PR #9 was moved back to the end of 2.31, where it belongs, instead of following Khánh's sections. Both edits were made while rebasing the unpushed commit, before anyone else saw it.
+Rejected: pushing straight to `main` (team rule: a branch and a pull request).
+By hand: none.
