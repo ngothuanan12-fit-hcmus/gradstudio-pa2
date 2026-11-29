@@ -1,4 +1,4 @@
-/* Landing page. Mobile first; breakpoints 768 px and 1280 px. */
+/* Landing page. Mobile first; breakpoints 768 px and 1280 px (and 640 px / 1024 px for the extras and the steps). */
 .home-section {
   display: grid;
   gap: var(--space-16);
@@ -172,32 +172,127 @@
   gap: var(--space-12);
 }
 
-/* Process */
+/* Process: an accordion below 768 px, rows 768–1023 px, five columns from 1024 px (ProcessSteps.jsx). */
 .process {
   display: grid;
-  gap: var(--space-24);
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: step;
 }
-.process li {
-  display: grid;
-  align-content: start;
-  gap: var(--space-4);
-  padding-top: var(--space-12);
+.process-step {
   border-top: 1px solid var(--line-strong);
-  counter-increment: step;
 }
-.process li::before {
-  content: '0' counter(step);
-  color: var(--accent);
-  font-weight: 600;
+.process-step:last-child {
+  border-bottom: 1px solid var(--line-strong);
 }
 .process-title {
   font-size: 18px;
   line-height: 28px;
   font-weight: 600;
+}
+.process-num {
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.process-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-12) 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.process-toggle::after {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  margin-right: var(--space-4);
+  border-right: 2px solid var(--ink-muted);
+  border-bottom: 2px solid var(--ink-muted);
+  transform: rotate(45deg) translateY(-3px);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.process-toggle[aria-expanded='true']::after {
+  transform: rotate(-135deg) translateY(-3px);
+}
+.process-toggle:focus-visible {
+  outline-offset: 4px;
+}
+/* The text folds by its row height (0fr closed, 1fr open); a closed step's text is hidden from the tab order and
+   from screen readers once folded. */
+.process-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 280ms var(--ease-out),
+    visibility 0s;
+}
+.process-body[data-open='false'] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 280ms var(--ease-out),
+    visibility 0s 280ms;
+}
+.process-body-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.process-body-inner p {
+  padding-bottom: var(--space-16);
+  color: var(--ink-muted);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .process-step {
+    display: grid;
+    grid-template-columns: 35% 65%;
+    align-items: baseline;
+    padding-block: var(--space-16);
+  }
+  .process-title {
+    display: flex;
+    gap: var(--space-12);
+    padding-right: var(--space-16);
+  }
+  .process-body-inner p {
+    padding-bottom: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .process {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+  .process-step,
+  .process-step:last-child {
+    padding-top: var(--space-12);
+    border-bottom: 0;
+  }
+  .process-title {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .process-body-inner p {
+    padding-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .process-body,
+  .process-body[data-open='false'],
+  .process-toggle::after {
+    transition: none;
+  }
 }
 
 /* Chat */
@@ -319,9 +414,6 @@
   .story-title {
     font-size: 64px;
     line-height: 72px;
-  }
-  .process {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* The same size as the 3D stage, so nothing jumps when the scene takes over. */
@@ -672,9 +764,6 @@
 @media (min-width: 1280px) {
   .home-section {
     padding-inline: var(--space-48);
-  }
-  .process {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .pkg-show {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

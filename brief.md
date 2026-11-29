@@ -1250,3 +1250,7 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > đã merge PR #11, pull về rồi push
 
 > pull rồi push
+
+> các việc trên nhắc mình làm sau, giờ cần phải sửa vài lỗi còn trên giao diện đã (a pasted request: responsive and motion for the home page's process steps, extras and packages sections, in the current design, W3C HTML5, semantic DOM and WCAG AA; full text kept by An)
+
+> (answers in the question dialog) Extras backdrop: "Không ảnh, nền vẽ bằng CSS". Packages: "1 lớp nền mờ dùng chung (position: absolute; inset: 0; filter: blur(48px) brightness(0.45);) lấy từ chính ảnh đang active (khi bạn bấm đổi sang 1/3, 2/3, 3/3, toàn bộ ánh sáng nền phía sau cả ảnh và chữ sẽ chuyển màu mượt theo bức ảnh đó). Carousel 3D giữ nguyên ở mọi breakpoint (375px, 768px, 1280px), thẻ ảnh dùng object-fit: contain nên ảnh dọc hay ngang đều hiện đủ 100% và phần nền kính mờ phía sau tự hòa vào khung chung. Khối mô tả nằm trong một tấm kính mờ nhẹ (backdrop-filter: blur(24px), background: rgba(12, 13, 16, 0.52)) nổi trên cùng lớp nền đó — vừa giữ trọn thông tin và độ tương phản chữ, vừa gắn kết với Carousel thành 1 khối thống nhất."

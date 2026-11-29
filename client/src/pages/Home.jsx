@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx';
 import DataState from '../components/DataState.jsx';
 import PackageCarousel from '../components/PackageCarousel.jsx';
 import PackageList from '../components/PackageList.jsx';
+import ProcessSteps from '../components/ProcessSteps.jsx';
 import Story from '../components/Story.jsx';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
@@ -130,14 +131,7 @@ export default function Home() {
         <h2 className="section-heading" id="quy-trinh-title">
           Từ một tin nhắn đến bộ ảnh hoàn chỉnh
         </h2>
-        <ol className="process">
-          {PROCESS.map((step) => (
-            <li key={step.id}>
-              <h3 className="process-title">{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <ProcessSteps steps={PROCESS} />
       </section>
 
       <section className="home-section" id="danh-gia" aria-labelledby="danh-gia-title">

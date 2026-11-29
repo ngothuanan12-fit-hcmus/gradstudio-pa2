@@ -2981,3 +2981,12 @@ Kept: `main` fast-forwarded from `d152ddd` to `bf748eb`; nothing of An's was lef
 Changed: nothing.
 Rejected: pushing to `main` directly (team rule: a branch and a pull request).
 By hand: none.
+
+### 2026-11-29 — home page, part 1 of 3: the five steps as rows, columns or an accordion
+Commit: the commit that adds this entry with `client/src/components/ProcessSteps.jsx`, `client/src/pages/Home.jsx` and `client/src/styles/home.css`, on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5); `quan-ly-rieng/checks/check_home_ui.py` (preview 4192, mock 3108) at 375, 768, 1024 and 1280 px on a `git archive` copy of `3db61b6` with all three parts; W3C offline (`vnu.jar`, `--errors-only`) on the rendered home page at 1280 px; `format:check`, lint (root and client), build on a `git archive` copy of this commit's tree; `npm test` 18/18 on the copy with all three parts.
+Asked for: An's request for the home page (asked first in the question dialog where it touched a rule or the work just done; answers in `brief.md` 2.40). This part: "Từ một tin nhắn đến bộ ảnh hoàn chỉnh" as `<ol>`/`<li>`; five columns from 1024 px with a thin line above each step; rows from 768 to 1023 px (number and title 35%, text 65%); below 768 px an accordion with `<button type="button" aria-expanded aria-controls>` as each step's title, step 01 open, opening by `grid-template-rows` 0fr → 1fr.
+Kept: a new `ProcessSteps` component; below 768 px (`useMediaQuery`) each title is a button inside its `h3`, one step open at a time; from 768 px the titles are plain headings and every text shows. A folded step's text gets `visibility: hidden` once folded, so it leaves the tab order and the accessibility tree; the step numbers are `aria-hidden` (the list already numbers them). Motion is turned off under `prefers-reduced-motion: reduce`; focus uses the site's `:focus-visible` ring. Checked: 1 column with 5 buttons at 375 px (step 01 open; a click on 02 opens it and closes 01; Enter opens 04, Space closes it; Tab moves to 05), rows of 252 px and 468 px at 768 px, 5 columns at 1024 and 1280 px; no nested interactive elements, no page scroll, no console error; W3C 0 errors.
+Changed: nothing in this part.
+Rejected: clicks on `<li>` or `<div>`; 2 columns at tablet width (step 05 would sit alone).
+By hand: none.
