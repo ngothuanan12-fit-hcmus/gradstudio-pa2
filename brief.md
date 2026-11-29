@@ -1050,3 +1050,6 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > (An switched the session's model to Claude Sonnet 5.5 with `/model sonnet`) đồng ý, sửa thẻ theo tỉ lệ ảnh, giữ độ nghiêng
 
 > ghi AI LOG dùng đúng model ở phiên này
+
+> mình nghĩ nên bỏ bỏ đoạn hiển thị photo-credit trong Home.jsx
+> có thể chuyển các thông tin từ thẻ dưới sang mô tả cho Carousel hiển thị đầy đủ thông tin được không

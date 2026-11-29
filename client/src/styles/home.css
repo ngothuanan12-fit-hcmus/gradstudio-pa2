@@ -109,6 +109,21 @@
   align-content: start;
   justify-items: start;
 }
+.pkg-packages-title {
+  margin: var(--space-8) 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.pkg-detail .price-packages {
+  width: 100%;
+  margin-bottom: var(--space-8);
+}
+.pkg-detail .price-packages > li {
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
 .pkg-count {
   min-width: var(--space-48);
   color: var(--ink-muted);
@@ -719,7 +734,6 @@
   font-weight: 600;
 }
 .price-detail,
-.photo-credit,
 .review-who {
   margin: var(--space-4) 0 0;
   color: var(--ink-muted);

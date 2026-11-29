@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
+import PackageList from './PackageList.jsx';
 import { formatVND } from '../utils/money.js';
 
 // The three packages on a turntable: the front photo is the package being shown, the other two wait behind it.
 // Drag or swipe sideways, use the arrow keys on the turntable, the "Gói trước" / "Gói sau" buttons, or click a
-// photo behind to bring it forward. The front package's words, price and "Tư vấn gói này" sit beside or below.
+// photo behind to bring it forward. The front service's words, its packages with their prices and details, and
+// "Hỏi studio về gói này" sit beside or below.
 // Sizes come from the turntable's own width, so every card stays inside it at any screen width; each card has its
 // photo's own proportions.
 // Idea from a card-turntable study; the layout, sizes and motion are our own.
@@ -13,7 +15,7 @@ const TILT = [-2.4, 1.8, -1.4]; // each photo lies a little askew, like the phot
 const REAR = 0.72; // size of a photo behind, against the front one
 const norm = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
-export default function PackageCarousel({ items }) {
+export default function PackageCarousel({ items, extras }) {
   const [front, setFront] = useState(0);
   const stageRef = useRef(null);
   const slotRefs = useRef([]);
@@ -280,6 +282,8 @@ export default function PackageCarousel({ items }) {
           <wbr />
           {item.unit}
         </p>
+        <h4 className="pkg-packages-title">Các gói của {item.name}</h4>
+        <PackageList packages={item.packages} extras={extras} />
         {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
         <Button variant="secondary" to="/tu-van" state={{ serviceId: item.id }}>
           Hỏi studio về gói này

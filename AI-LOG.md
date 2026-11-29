@@ -2837,3 +2837,12 @@ Kept: the cause dates from `5befd89` (2026-11-11), when three side-by-side cards
 Changed: nothing.
 Rejected: going back to three side-by-side cards (An's choice); dropping the tilt.
 By hand: none.
+
+### 2026-11-29 — G1: package details beside the turntable's front photo; the photo-credit line removed from the page
+Commit: the commit that adds this entry with `client/src/components/PackageList.jsx`, `PackageCarousel.jsx`, `client/src/pages/Home.jsx` and `client/src/styles/home.css`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of `c845a74` with these files (NEVER 15): `format:check`, lint (root and client), build, `npm test` 14/14; `check_carousel.py` (preview 4195, mock 3108) at 360, 768 and 1280 px for each package in front, with screenshots.
+Asked for: remove the photo-credit line from the home page, and move the details of the three cards under the turntable into the turntable's description.
+Kept: checked first that removing the line breaks no rule: the brief (*Fix these*) asks for licensed photos with their source named, and the sources stay named in `PROTOTYPE.md` (photo, author, source page, licence) and `docs/IMAGE_SOURCES.md`, the place the team settled on 2026-11-08; `GET /api/photos` still returns `credit` as `02-catalogue.md` says, the page just does not print it. The package list moved into a new `PackageList` component, shown under the front service's "Từ …" price as "Các gói của <service>" (package name and price, duration, edited photos, "Đã gồm"), so G1 still shows services, packages and prices, now one service at a time with *Gói trước* / *Gói sau*. If a service has no photo the turntable is not drawn and the same `PackageList` appears in the plain list, so no package is ever hidden. Measured: every card inside the turntable, no page scroll, no page error at the three widths; the screenshots show the details beside the photo at 1280 px and below it at 360 px.
+Changed: nothing.
+Rejected: keeping the credit in small print under the turntable (An's choice to remove it); a new heading level that skips one (the list title is an `h4` under the service's `h3`).
+By hand: none.
