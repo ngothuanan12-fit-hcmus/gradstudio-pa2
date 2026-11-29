@@ -3098,3 +3098,12 @@ Kept: GitHub shows PR #13 still open, so nothing was pulled (`main` unchanged at
 Changed: nothing.
 Rejected: merging `main` into the branch (nothing new on `main`).
 By hand: none.
+
+### 2026-11-30 — second review of PR #13 posted (*Changes requested*); message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-handin`, pushed with `ee3cac0`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 13 --request-changes` (English, no pronouns), `git push`.
+Asked for: post the review on PR #13 and draft the message to Khánh.
+Kept: the review gives the contrast table of the entry before (three badges under 4.5:1 on G10, G4 and G8 after `a8baa48`), the green-to-amber change of the shared "confirmed" tone, and the hand-edited generated `tokens.css`; it suggests keeping the new colours to the G4 list's dots, or AA colours added through `tokens.json`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
