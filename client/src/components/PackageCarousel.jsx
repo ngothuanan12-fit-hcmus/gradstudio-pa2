@@ -205,6 +205,20 @@ export default function PackageCarousel({ items, extras }) {
   const item = items[front];
   return (
     <div className="pkg-show">
+      {/* One soft light behind the turntable and the words, taken from the photo in front: each photo lies here
+          blurred and dimmed, and only the front one shows, fading in when the turntable turns. Decoration only. */}
+      <div className="pkg-ambient" aria-hidden="true">
+        {items.map((pkg, i) => (
+          <img
+            key={pkg.id}
+            src={pkg.photo.srcSmall}
+            alt=""
+            width={pkg.photo.width}
+            height={pkg.photo.height}
+            data-on={i === front ? 'true' : 'false'}
+          />
+        ))}
+      </div>
       <div className="pkg-visual">
         <div
           className="pkg-stage"
@@ -230,6 +244,7 @@ export default function PackageCarousel({ items, extras }) {
               <div
                 className="pkg-slot"
                 key={pkg.id}
+                aria-current={i === front ? 'true' : undefined}
                 ref={(el) => {
                   slotRefs.current[i] = el;
                 }}
@@ -272,6 +287,10 @@ export default function PackageCarousel({ items, extras }) {
           <Button variant="secondary" onClick={() => turn(1)}>
             Gói sau ›
           </Button>
+        </div>
+        {/* How far through the packages the front one is: a thin line, decoration beside the "2/3" above. */}
+        <div className="pkg-progress" aria-hidden="true">
+          <span data-step={front + 1} data-total={items.length} />
         </div>
       </div>
       {/* Every service's details are in the page from the start; only the front one is shown, the others are
