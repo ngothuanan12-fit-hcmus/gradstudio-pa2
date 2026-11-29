@@ -2972,3 +2972,12 @@ Kept: `main` fast-forwarded. The PR #12 branch is already pushed and under revie
 Changed: Git's own conflict hunks cut entries in the middle (several end with the same "Changed / Rejected / By hand" lines), so they were not resolved hunk by hunk. PR #11 also used `brief.md` 2.36–2.39, so this branch's section, 2.36 since the rebase after PR #10, is now 2.40, and its numbering note says so. The "Đồng ý" moved to the end of 2.31 in that rebase was kept there.
 Rejected: rebasing the pushed PR #12 branch.
 By hand: none.
+
+### 2026-11-29 — PR #12 merged: `main` pulled; a branch for the hand-in checks
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5); `git fetch`, `git pull --ff-only`, `git push`.
+Asked for: after PR #12 was approved by Khánh and merged by An (`bf748eb`, a merge commit, so the hashes in this log stay valid), pull and push.
+Kept: `main` fast-forwarded from `d152ddd` to `bf748eb`; nothing of An's was left unpushed, so nothing went to `main` itself. This entry and the prompt (`brief.md` 2.40) start `feature/an-handin`, the branch for the checks before the hand-in.
+Changed: nothing.
+Rejected: pushing to `main` directly (team rule: a branch and a pull request).
+By hand: none.

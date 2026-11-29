@@ -1248,3 +1248,5 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > check pr#11
 
 > đã merge PR #11, pull về rồi push
+
+> pull rồi push
