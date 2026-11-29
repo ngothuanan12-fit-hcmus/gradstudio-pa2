@@ -3026,3 +3026,165 @@ Kept: restored `client/src/styles/tokens.css` and `client/src/styles/ui.css` to 
 Changed: nothing in `docs/api/` or `mock/`.
 Rejected: modifying generated `tokens.css` or shared `StatusBadge` tones in `ui.css` without `tokens.json` regeneration and >= 4.5:1 contrast across both themes.
 By hand: none.
+
+### 2026-11-29 — PR #12 merged: `main` pulled; a branch for the hand-in checks
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5); `git fetch`, `git pull --ff-only`, `git push`.
+Asked for: after PR #12 was approved by Khánh and merged by An (`bf748eb`, a merge commit, so the hashes in this log stay valid), pull and push.
+Kept: `main` fast-forwarded from `d152ddd` to `bf748eb`; nothing of An's was left unpushed, so nothing went to `main` itself. This entry and the prompt (`brief.md` 2.40) start `feature/an-handin`, the branch for the checks before the hand-in.
+Changed: nothing.
+Rejected: pushing to `main` directly (team rule: a branch and a pull request).
+By hand: none.
+
+### 2026-11-29 — home page, part 1 of 3: the five steps as rows, columns or an accordion
+Commit: the commit that adds this entry with `client/src/components/ProcessSteps.jsx`, `client/src/pages/Home.jsx` and `client/src/styles/home.css`, on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5); `quan-ly-rieng/checks/check_home_ui.py` (preview 4192, mock 3108) at 375, 768, 1024 and 1280 px on a `git archive` copy of `3db61b6` with all three parts; W3C offline (`vnu.jar`, `--errors-only`) on the rendered home page at 1280 px; `format:check`, lint (root and client), build on a `git archive` copy of this commit's tree; `npm test` 18/18 on the copy with all three parts.
+Asked for: An's request for the home page (asked first in the question dialog where it touched a rule or the work just done; answers in `brief.md` 2.40). This part: "Từ một tin nhắn đến bộ ảnh hoàn chỉnh" as `<ol>`/`<li>`; five columns from 1024 px with a thin line above each step; rows from 768 to 1023 px (number and title 35%, text 65%); below 768 px an accordion with `<button type="button" aria-expanded aria-controls>` as each step's title, step 01 open, opening by `grid-template-rows` 0fr → 1fr.
+Kept: a new `ProcessSteps` component; below 768 px (`useMediaQuery`) each title is a button inside its `h3`, one step open at a time; from 768 px the titles are plain headings and every text shows. A folded step's text gets `visibility: hidden` once folded, so it leaves the tab order and the accessibility tree; the step numbers are `aria-hidden` (the list already numbers them). Motion is turned off under `prefers-reduced-motion: reduce`; focus uses the site's `:focus-visible` ring. Checked: 1 column with 5 buttons at 375 px (step 01 open; a click on 02 opens it and closes 01; Enter opens 04, Space closes it; Tab moves to 05), rows of 252 px and 468 px at 768 px, 5 columns at 1024 and 1280 px; no nested interactive elements, no page scroll, no console error; W3C 0 errors.
+Changed: nothing in this part.
+Rejected: clicks on `<li>` or `<div>`; 2 columns at tablet width (step 05 would sit alone).
+By hand: none.
+
+### 2026-11-29 — home page, part 2 of 3: the extras as cards with frosted glass
+Commit: the commit that adds this entry with `client/src/pages/Home.jsx` and `client/src/styles/home.css`, on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5); the same `check_home_ui.py` run and W3C check as part 1; `format:check`, lint (root and client), build on a `git archive` copy of this commit's tree.
+Asked for: "Dịch vụ thêm" (Makeup, Thuê trang phục): one column below 640 px, two equal columns from 640 px with the cards stretched to one height; each card `position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end`, frosted glass over its lower part (`backdrop-filter: blur(28px)` with the `-webkit-` prefix, `rgba(15, 15, 15, 0.65)`, a light top border), a small orange dot in a faint circle above the title, `aria-hidden`.
+Kept: the request also named a background photo (`alt="" aria-hidden="true"`, `object-cover`); no photo is licensed for these two extras and `GET /api/extras` has none, so An chose a backdrop drawn in CSS (warm light spots for Makeup, a woven pattern for Thuê trang phục) in an `aria-hidden` span: no new image, no contract change, nothing to credit. The words stay white on the glass in both themes (contrast 4.5:1 or more against the dark glass); the backdrop eases larger on hover only where hover exists and motion is allowed. Checked: 1 column at 375 px, 2 columns at 768, 1024 and 1280 px, both cards 320 px high, `backdrop-filter: blur(28px)` applied; W3C 0 errors.
+Changed: nothing in this part.
+Rejected: reusing the service photos (they would show a graduate under "Thuê trang phục"); adding photos (no licensed source chosen).
+By hand: none.
+
+### 2026-11-29 — home page, part 3 of 3: the package turntable on a light from the front photo, its words on frosted glass
+Commit: the commit that adds this entry with `client/src/components/PackageCarousel.jsx` and `client/src/styles/home.css`, on `feature/an-handin`; this tree is the one `check_home_ui.py` and the gates ran on.
+Tool: Claude Code (Claude Sonnet 5.5); `check_home_ui.py` at 375, 768, 1024 and 1280 px with screenshots of each section before and after "Gói sau"; W3C offline on the rendered page; `format:check`, lint (root and client), build, `npm test` 18/18 on the copy.
+Asked for: the request asked for 1 card below 768 px, 2 at 768–1023 px and 2–3 columns from 1024 px, with the active card highlighted (`aria-current="true"`) and a thin orange progress line (`aria-hidden`). Asked in the question dialog because columns would retire the turntable just fixed, An chose instead: the 3D turntable at every width; one shared light behind it and the words (`position: absolute; inset: 0; filter: blur(48px) brightness(0.45)`) taken from the photo in front and changing smoothly when the package changes; cards with `object-fit: contain`; the words in frosted glass (`backdrop-filter: blur(24px)`, `rgba(12, 13, 16, 0.52)`).
+Kept: `.pkg-ambient` holds each photo blurred and dimmed (`alt=""`, the layer `aria-hidden`), only the front one at full opacity, fading over 700 ms; the front card has `aria-current="true"`, an orange edge and a deeper shadow; the progress line is a `span` scaled by `data-step` / `data-total` in CSS (no inline style, NEVER 7); the words in `.pkg-detail` sit on the glass; "Gói trước" / "Gói sau" stay `<button type="button">`; transitions off under reduced motion. Checked at every width: one card `aria-current`, progress 1/3 → 2/3 and the light moving to the second photo after "Gói sau", the detail glass applied, no nested interactive elements, no page scroll, no console error; W3C 0 errors.
+Changed: the first screenshots at 375 px showed "Gói sau" on a second line: the new padding around the turntable left too little room for the two buttons and the count. The padding below 768 px is now 8 px and the gap 8 px; the rerun shows one row.
+Rejected: 2–3 columns from 768 px (An's choice to keep the turntable); a `style` attribute for the progress width.
+By hand: none.
+
+### 2026-11-29 — home page fixes: package words no longer move, arrow buttons on phones, steps open by themselves
+Commit: the commit that adds this entry with `client/src/components/PackageCarousel.jsx`, `client/src/components/ProcessSteps.jsx` and `client/src/styles/home.css`, on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5; An switched from Claude Sonnet 5.5 with `/model opus` before this step, so the three entries before name Sonnet 5.5); on a `git archive` copy of `42ac26d` with these files (NEVER 15): `quan-ly-rieng/checks/measure_nav.py` (preview 4191) at 300, 375, 768 and 1280 px, a new `check_steps_auto.py` (preview 4190, touch emulation) at 375 and 300 px, `check_home_ui.py` at 375–1280 px, W3C offline on the rendered page (0 errors), `format:check`, lint (root and client), build, `npm test` 18/18.
+Asked for: (1) the buttons move up and down when the package changes; (2) on phones the steps should open by themselves, as with hover, not by tapping; (3) on phones the buttons are uneven: use "›" instead of words.
+Kept: (1) measured first: the button row did not move (the 1 px on "Gói sau" is its hover lift); what moved was the words' box below or beside it, 448/500/422 px tall by package, and at 1280 px centred on the turntable, so its top also jumped 13 px. The three boxes now share one grid cell, the hidden ones keeping the `hidden` attribute but only `visibility: hidden` (out of the tab order and the accessibility tree as before), so the box is as tall as the tallest; and at 1280 px the two columns align to the top. Measured after: stage, buttons and box at the same place and size for all three packages at every width. (2) Phones have no hover, so below 768 px a step opens when its title scrolls into the upper two thirds of the screen (`IntersectionObserver`, cleaned up on unmount), or when a pointer rests on it where there is one, and stays open; each title is still a `<button aria-expanded aria-controls>` that folds or opens it by tap, Enter or Space. Measured at 375 and 300 px: 10000 on load, 11100 then 11111 while scrolling, a tap folds step 3 (11011), Enter opens it (11111). (3) Below 768 px the buttons show only "‹" / "›" (48 px high, 60 px wide); the words stay in the button, visually hidden, so each keeps its name "Gói trước" / "Gói sau"; from 768 px the words show. One row at 300 and 375 px (the middles of both buttons and the count on one line).
+Changed: the hover-and-scroll opening replaces "one step open at a time" of the request before (An's new request); the pointer handler sits on the `<li>` only to open on hover, never as its only control, since the button inside does everything by keyboard.
+Rejected: opening and closing steps as they pass the middle of the screen (the page would jump while reading as heights change).
+By hand: none.
+
+### 2026-11-29 — extras cards: glass edge, dot and title on one line from 640 px (subgrid)
+Commit: the commit that adds this entry with `client/src/pages/Home.jsx` and `client/src/styles/home.css`, on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `6727096` with these files (NEVER 15): a new `quan-ly-rieng/checks/check_extras_align.py` (preview 4189, mock 3108) at 375, 639, 640, 768 and 1280 px measuring each card's glass, dot, title, lower part and price line, and the glass's left and right edges; `check_home_ui.py` at 375–1280 px; W3C offline on the rendered page (0 errors); `format:check`, lint (root and client), build, `npm test` 18/18.
+Asked for: the two cards' frosted glass started at different heights because the right card's text is longer; line up the glass's top edge, the dots and the titles from 640 px with `grid-template-rows: 160px auto` on the list and `subgrid` on each card; main text at the top of the glass, the size list and a secondary line below; one column and natural heights below 640 px.
+Kept: only the generic CSS technique was used; nothing was taken from the site the request names (NEVER 12). From 640 px the list has three rows, `160px auto auto`; each card (`grid-template-rows: subgrid; grid-row: span 3`) and its glass (`subgrid`, rows 2–3) take those rows, inside `@supports (grid-template-rows: subgrid)` so an older browser keeps the plain cards. The glass holds `.extra-main` (dot, title, the note's first sentence) and `.extra-more` (the sizes, then the price line at its foot). `GET /api/extras` gives one `note`; the card splits it at its first sentence ("Ghi vào yêu cầu để studio xếp thợ makeup." / "Không tính thêm tiền: giá booking là giá gói."), the words unchanged, no contract change. Measured from 640 px on both cards: glass 160, dot 185, title 221, price line 393 (367 at 1280 px), equal card heights, the glass flush with the card's sides; below 640 px one column, 320 px cards, natural spacing.
+Changed: the first run's screenshot at 1280 px showed the glass starting about 180 px in from the card's left edge: the card defined rows but no column, so the browser made its own; the card now has `grid-template-columns: minmax(0, 1fr)` and the glass `grid-column: 1`, and the rerun measures the glass 1 px (the border) from each side at every width. The price line was first left right after the main text on the Makeup card (which has no sizes), so it sat higher than on the other card; it now sits at the foot of both.
+Rejected: a fixed `min-height` on the glass (the request's alternative; it would cut or leave gaps as the text changes).
+By hand: none.
+
+### 2026-11-29 — home page: the reviews as a card slider over the dimmed classroom photo
+Commit: the commit that adds this entry with `client/src/components/ReviewSlider.jsx`, `client/src/pages/Home.jsx`, `client/src/styles/home.css`, `docs/IMAGE_SOURCES.md` and `PROTOTYPE.md`, on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5; An switched back from Claude Opus 5.5 with `/model sonnet` before this step); on a `git archive` copy of `0b9f99f` with these files (NEVER 15): a new `quan-ly-rieng/checks/check_reviews.py` (preview 4188, mock 3108) at 375, 768, 1024 and 1280 px (cards in view, heights, the active card, the buttons' state, the progress, by keyboard), `check_home_ui.py` at the same widths, W3C offline on the rendered page (0 errors), `format:check`, lint (root and client), build, `npm test` 18/18.
+Asked for: the reviews as a horizontal slider: a photo over the whole section (`alt=""`, `aria-hidden`) with `rgba(10, 10, 12, 0.45)` over it; a region `aria-roledescription="carousel"`; a flex track sliding by `transform` over 350 ms; cards 33.33% from 1024 px, 50% from 768 px (no 2-column grid, so no lone third card), 100% below; equal-height cards, quote at the top, name · package · date at the foot; the first card in view solid `#ede9e3` with dark text and `aria-current`, the others frosted glass with white text; a progress line and square "Đánh giá trước" / "Đánh giá tiếp theo" buttons, off at either end; stars labelled "N trên 5 sao"; reduced motion.
+Kept: a new `ReviewSlider` component; cards per view from `useMediaQuery`; the slide and the progress are two custom properties set through refs (as the turntable sets its transforms), read by the stylesheet, so there is no `style` attribute in the markup (NEVER 7). Three points differ from the request, told to An before: (1) no studio photo exists with a licence, so the backdrop is the empty classroom of the first screen (Unsplash, Phú Lucas), already named; `IMAGE_SOURCES.md` and `PROTOTYPE.md` now say it is also used here; (2) the stars are `role="img"` with the label, since `aria-label` on a plain element without a role is not announced reliably and is flagged by the validator; (3) the buttons use `aria-disabled` at the ends, as every button on the site does, so the focus stays on them; and the active card's stars are `#b45309`, not `#d97706`, which gives 2.5:1 on `#ede9e3`, below the 3:1 WCAG asks for graphics (3.9:1 now). The API has three reviews, so from 1024 px all three show and both buttons are off. Measured: 1 / 2 / 3 cards in view at 375 / 768 / 1024–1280 px, equal heights and the names at one height in every card, `aria-current` on the first in view, progress 1/3 → 2/3 → 1 at 375 px and 2/3 → 1 at 768 px, the button that ends a run turning off with the focus kept; no page scroll, no console error.
+Changed: the first run measured the cards 440 px wide at 375 px: the section is a grid whose column grew to the sliding row's width (the section's `overflow: hidden` hid the page scroll but cut the cards). The section now has one `minmax(0, 1fr)` column and the slider `min-width: 0`; the rerun measures 343 px.
+Rejected: a 2-column grid at 768 px (the request's own point: the third card alone).
+By hand: none.
+
+### 2026-11-30 — extras cards aligned on phones; a quotation mark and swiping on the review cards; the two Pexels photos held back
+Commit: the commit that adds this entry with `client/src/components/ReviewSlider.jsx` and `client/src/styles/home.css`, on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of `e8dfdb7` with these files (NEVER 15): a new `quan-ly-rieng/checks/check_swipe.py` (preview 4187, mock 3108; mouse drags and real touch events through the DevTools protocol) at 375, 768 and 1280 px, `check_home_ui.py`, `check_reviews.py`, W3C offline (0 errors), `format:check`, lint (root and client), build, `npm test` 18/18.
+Asked for: (1) the two extras cards misaligned on phones; (2) An's green opening-quote icon at the top left of each review; (3) the reviews cannot be swiped; (4) two Pexels photos, one for the first screen without 3D, one behind the reviews.
+Kept: (1) below 640 px the card is a grid too, `160px auto`, so the glass, the dot and the title start at 161 / 186 / 222 px on both cards (the heights still follow the text). (2) The icon was not copied: each card draws an opening quotation mark "“" in the display face, orange on the glass cards and the darker amber on the light active card, `aria-hidden`, with the stars on the same row at the right. (3) A sideways swipe or drag of 40 px or more on the cards moves one card (pointer events on the window of the row; `touch-action: pan-y` keeps vertical scrolling); a short or mostly vertical one does nothing; the buttons still work. Measured: mouse drags left, left, right move 0 → 1 → 2 → 1 at 375 px and 0 → 1 → 1 → 0 at 768 px (1 is the last start there), a 30 px drag and a mostly vertical one change nothing, touch swipes move the same way, nothing moves at 1280 px where all three show. (4) Not used yet, told to An: see Rejected.
+Changed: the first run found the third mouse drag at 768 px ignored: the drag before had selected the review's words, so the next drag started the browser's drag-and-drop of the selection, which ends in `pointercancel`, not `pointerup`. A mouse `pointerdown` on the row now prevents the selection; the rerun moves on every drag. The run's own "short" drag was 40 px, exactly the threshold, so it moved; the script now uses 30 px.
+Rejected: for now, the two photos. The university photo shows the school's name on the building and is covered in national flags; the team's own rule (`CLAUDE.md` of the course folder, PA#1 feedback) is to avoid looking like an official or state site, and `docs/IMAGE_SOURCES.md` says the pages must not name a real school or imply a link with it. The school-gate photo shows a real high school's name, address and phone number and about fifty identifiable students, most likely under 18; behind "Khách đã chụp nói gì" it would present them as GradStudio's customers, which `IMAGE_SOURCES.md` rules out (the licence covers the photograph, not the people's consent to every use). An to decide.
+By hand: none.
+
+### 2026-11-30 — reviews: the bar and `aria-current` only when cards are out of view; the third photo discussed
+Commit: the commit that adds this entry with `client/src/components/ReviewSlider.jsx`, on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5; An switched from Claude Sonnet 5.5 with `/model opus` before this step); on a `git archive` copy of `13c472f` with this file (NEVER 15): a new `quan-ly-rieng/checks/check_rv_controls.py` (preview 4186, mock 3108; one page resized 360 → 768 → 1024 → 1280 → 768 → 360 px), `check_swipe.py`, W3C offline (0 errors), `format:check`, lint (root and client), build, `npm test` 18/18.
+Asked for: hide the progress and the two buttons when all reviews are in view; `aria-current` only then too; optionally move 1024 px to 1280 px. And whether the classroom photo with students making hearts may be used, since faces were the issue.
+Kept: `.review-controls` renders only when `last > 0`, and neither `aria-current` nor the light "active" style is given when nothing slides (all three cards in the same frosted style at 1024 px and above). Measured on one resized page: 360 and 768 px show the bar with progress 1/3 and 2/3 and the first card current; 1024 and 1280 px no bar, no current card; back at 768 and 360 px the bar returns with its progress set. Swipes unchanged at 375 and 768 px; at 1280 px no card is current, as intended. `check_reviews.py` stops at 1024 px now, since it presses a button that is no longer there; not a fault. The 1024 px break was kept: An's earlier requests for the steps, the packages and the reviews each asked for 1024 px; `CLAUDE.md`'s two breakpoints are the main ones, and checks at 360/768/1280 px are unaffected.
+Changed: nothing.
+Rejected: nothing yet on the photo, An to choose. Answer given: faces are not the rule; how a photo is used is (`docs/IMAGE_SOURCES.md`: stock photos only illustrate a service, never as GradStudio's customers or reviews). This photo has no school name or flags, so it is fine to illustrate a service, but behind "Khách đã chụp nói gì" it would make identifiable, probably under-18 students look like the reviewers. Offered: heavily blurred behind the reviews so no one can be recognised, or sharp where it illustrates a service (the first screen without 3D) with the empty classroom kept behind the reviews.
+By hand: none.
+
+### 2026-11-30 — reviews: the students photo behind them, blurred in the file
+Commit: the commit that adds this entry with `client/public/photos/hoc-sinh-mo-800.webp`, `hoc-sinh-mo-1600.webp`, `client/src/pages/Home.jsx`, `docs/IMAGE_SOURCES.md` and `PROTOTYPE.md`, on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); `curl` (generic user agent) for the 1600 px file from `images.pexels.com` into its own scratch folder; the photo page refused `curl` (403), so a web-fetch subagent read it and the licence page; a scratch Python script (Pillow, run with `-I` from another folder) for the WebP copies; on a `git archive` copy of `d2ff2cc` with these files (NEVER 15): `check_rv_controls.py`, `check_swipe.py`, `check_home_ui.py`, W3C offline (0 errors), `format:check`, lint (root and client), build, `npm test` 18/18.
+Asked for: option 1 of the entry before: An's Pexels photo of students in a classroom behind the reviews, blurred.
+Kept: the page read on 2026-11-30: "Group of Students in Classroom Making Heart Shapes", Green odette, licence "Free" (Pexels License), uploaded 2025-05-13; the licence allows use on a website without credit, but identifiable people must not be shown in a bad light or as endorsing a product. So the blur is baked into the file (Gaussian, radius width/80) at 800 and 1600 px, not only applied by CSS: no face can be recognised even if the stylesheet fails, and the files are 9 and 20 kB. The page's dark layer stays over it. `IMAGE_SOURCES.md` has a row for it (and says why it is blurred); `PROTOTYPE.md` names it; the empty classroom is back to the first screen only in both. Checked: the reviews over the new photo at 375, 768 and 1280 px (screenshots: no recognisable person, text readable on both card styles), controls and swipes as before.
+Changed: nothing.
+Rejected: blurring only in CSS (a broken stylesheet or a saved image would show the faces); the two earlier photos (entry of 2026-11-30 on the extras and reviews).
+By hand: none.
+
+### 2026-11-30 — pull request for the home page work on `feature/an-handin`; message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-handin`, pushed before the pull request is opened.
+Tool: Claude Code (Claude Opus 5.5); `git push`, `gh pr create` (English body, no attribution line).
+Asked for: push the branch, open the pull request and draft the message asking Khánh to review it.
+Kept: the pull request lists the ten home-page commits with what each changes and how it was checked, the image decisions (the drawn extras backdrop, the blurred Pexels photo, the two photos not used and why), and what to look at; no file in `docs/api/` or `mock/` changes.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — review of PR #13 (Khánh: G4 Admin conversations audit fixes)
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `origin/main` merged with `f77ec1b` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL; a new `quan-ly-rieng/checks/check_pr13.py` (preview 4185, mock 3108 in normal then error mode) at 360, 768 and 1280 px; W3C offline on the rendered `/quan-ly/hoi-thoai/c-anh` (0 errors); `git merge-tree` against PR #14.
+Asked for: check PR #13.
+Kept: client-only, no `docs/api/` or `mock/` change. Checked in the app: visible labels "Tìm hội thoại" and "Tin nhắn cho khách"; an empty send shows "Nhập tin nhắn." (the contract's text for `POST /api/conversations/:id/messages`) under the box, linked by `aria-describedby`, and the input carries no invalid `error` attribute; each list dot has the status as `sr-only` text and a `title`; the footer landmark at every width; no page scroll, no target under 24 px, no console error. In error mode one "Thử lại" is shown, and with the mock back in normal one press reloads conversations, services, extras, staff, rooms and the open conversation, leaving no "Thử lại". Notes for the review: the PR description's item 4 (a `StatusBadge` in each row) no longer matches the code after `579390f` restored the icon dots; the four dot colours are hex values in `admin.css` rather than tokens, and "Chưa trả lời" is amber in the list but red in the panel's badge; the AI-LOG entries name "Antigravity (Gemini)" without the model, where earlier entries named it; the status filter row is cut at "Đ…" at 1280 px (not changed by this PR). Conflicts with PR #14 only in `AI-LOG.md` and `brief.md`.
+Changed: the first run used `/quan-ly/hoi-thoai/c-linh`, which does not exist on a fresh mock (404): the script's mistake; rerun with `c-anh`.
+Rejected: posting the review before An reads it.
+By hand: none.
+
+### 2026-11-30 — review of PR #13 posted as a comment; branch pushed; message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-handin` (PR #14), pushed with `36f9ff3`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 13 --comment` (English, no pronouns), `git push`.
+Asked for: post the review on PR #13, push, and draft the message to Khánh.
+Kept: posted as a comment, not an approval (approving and merging are An's on GitHub), with the checks that passed and the four notes of the entry before.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — PR #13 not merged yet; Khánh's new commit `a8baa48` lowers badge contrast
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr view`; a new `quan-ly-rieng/checks/check_badges.py` (preview 4184, mock 3108) measuring the text contrast of every `StatusBadge` on five screens at 1280 px, on `git archive` copies of `origin/main` (`bf748eb`) and of the PR head `a8baa48` (NEVER 15).
+Asked for: pull and push after the merge of PR #13.
+Kept: GitHub shows PR #13 still open, so nothing was pulled (`main` unchanged at `bf748eb`) and nothing pushed. Khánh had pushed `a8baa48` for the review's notes: the status colours as tokens, the panel badge in the same colours, the filter row wrapping. It edits `ui.css`, the `StatusBadge` shared by every screen, and adds four colours by hand to `tokens.css`, which says it is generated from `tokens.json`. Measured text contrast, main → PR head: "Đã đặt lịch" on G10 5.57 → 4.16, "Chưa trả lời" on G4 5.40 → 4.45, job "Hoàn thành" on G8 5.57 → 4.16 (all under the 4.5:1 WCAG AA asks for text); on the customer's dark G7 7.71 → 11.43. The "confirmed" tone (bookings held, jobs done, reminders sent) also turns from green to amber on every light screen.
+Changed: nothing.
+Rejected: merging `main` into the branch (nothing new on `main`).
+By hand: none.
+
+### 2026-11-30 — second review of PR #13 posted (*Changes requested*); message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-handin`, pushed with `ee3cac0`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 13 --request-changes` (English, no pronouns), `git push`.
+Asked for: post the review on PR #13 and draft the message to Khánh.
+Kept: the review gives the contrast table of the entry before (three badges under 4.5:1 on G10, G4 and G8 after `a8baa48`), the green-to-amber change of the shared "confirmed" tone, and the hand-edited generated `tokens.css`; it suggests keeping the new colours to the G4 list's dots, or AA colours added through `tokens.json`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — review of PR #15 (Khánh: G5 proposal form and resource schedule audit fixes)
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `origin/main` merged with `9e27d42` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL; the copy's own mock on 3109 for two proposals and `GET /api/schedule`, then stopped by its PID after checking that its parent was this step's own shell (NEVER 14).
+Asked for: review PR #15.
+Kept: the G5 commit (`29d17b8`) is client only: an empty state when there are no photographers or rooms, one retry for staff and rooms, a "Thử lại" on a failed live clash check, field errors cleared on change and the focus sent to the first invalid field, `aria-controls` only while its popup is in the page. Two points to raise: (1) the PR is stacked on PR #13 and carries `a8baa48`, so it inherits the badge contrast fault and must wait for PR #13; (2) the time lists now run 06:00–20:00 (start) and up to 22:00 (end), and make-up may start at 06:00, while the studio's hours are 08:00–18:00 on both weekdays and weekends (`10-admin.md`, the product owners' part II answer 4): proposals at 06:00–09:00 and 18:00–20:00 on Tuesday 27/10 both answer `409` "Thứ Ba studio mở 08:00–18:00.", so the form offers times that can only be refused. `GET /api/schedule?date=` already returns that date's `openingHours` (`08:00`/`18:00` here), from which the lists can be built.
+Changed: nothing.
+Rejected: posting before An reads it.
+By hand: none.
+
+### 2026-11-30 — review of PR #15 posted (*Changes requested*); PR #13 re-checked at `97cc8cd`
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 15 --request-changes` (English, no pronouns); on a `git archive` copy of `origin/main` merged with `97cc8cd` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL, `check_badges.py` (preview 4184, mock 3108).
+Asked for: post the review on PR #15 and check PR #13 again.
+Kept: PR #15's review gives the two points of the entry before (stacked on PR #13's `a8baa48`; time lists outside 08:00–18:00, both proposals refused with "Thứ Ba studio mở 08:00–18:00.", `openingHours` from `GET /api/schedule`). PR #13: Khánh's `97cc8cd` puts `tokens.css` and `ui.css` back exactly as on `main` (no diff) and keeps the four status colours in `admin.css` for the G4 list's dots only. Badge text contrast is back to `main`'s on every screen measured: G10 "Đã đặt lịch" 5.57, G4 "Chưa trả lời" 5.40, G8 "Hoàn thành" 5.57, G7 7.71. Gates and examples pass. One small point left: the green dot for *Hoàn thành* (`#22c55e`) on the light list is about 2.3:1, under the 3:1 WCAG asks for graphics, though the status is also given as screen-reader text, as `title`, and as the panel's badge.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — PR #13 merged: `main` pulled and merged into `feature/an-handin` (PR #14)
+Commit: the merge commit before this entry, and the commit that adds this entry, on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); `git pull --ff-only` (`main` `bf748eb` → `3e87ad9`), `git merge origin/main`, a short script rebuilding the two append-only logs; on a `git archive` copy of the result (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs`; `git push`.
+Asked for: after An merged PR #13 (`3e87ad9`, a merge commit), pull and push.
+Kept: `main` fast-forwarded; merged into the pushed PR #14 branch (no rebase, no force-push). `AI-LOG.md` and `brief.md` conflicted only because both sides appended; each was rebuilt as the common base, then `main`'s additions, then this branch's. The branch's prompts had been added at the end of `brief.md` 2.40; after PR #13's 2.41–2.46 they would have read as part of 2.46, so they now sit under a new heading, 2.47, with a note saying why. No code conflicted.
+Changed: nothing.
+Rejected: rebasing the pushed PR #14 branch.
+By hand: none.
