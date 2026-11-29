@@ -1040,3 +1040,9 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > việc của Khánh còn lại là gì, soạn tin nhắn
 
 > đồng ý, ghi câu trả lời vào FRONTEND.md rồi push
+
+> (three screenshots of the home page: the front photo of the package turntable, the price list under it) Hiện chỉ còn BookingForm.jsx (file cũ chưa dùng ở G1) còn import data.js — nên xóa bỏ
+> chọn buổi chụp ảnh bị lệch, hiển thị bị cắt so với ảnh gốc, mình nhớ bản ban đầu ở dạng khác mà
+> có cần thêm 3 thẻ ở dưới như vậy để hiển thị đúng gồm đủ dịch vụ và gói chụp theo yêu cầu của G1 không
+
+> nhớ ghi lại AI LOG và BRIEF cho lỗi xóa xót

@@ -2819,3 +2819,12 @@ Kept: two rows in section 5 with the [reply](https://www.facebook.com/groups/wad
 Changed: the first edit's row pointed to *Not done*, which said "none"; the section 7 line was added in the same step.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-29 — remove the PA#2 leftovers `client/src/data.js` and `BookingForm.jsx`; correct the self-assessment
+Commit: the commit that adds this entry with the two deletions and `SELF_ASSESSMENT_REPORT.md`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `git grep` for every import of `data.js` and `BookingForm`; on a `git archive` copy of the staged tree (NEVER 15): `format:check`, lint (root and client), build, `npm test` 14/14.
+Asked for: An found that `BookingForm.jsx`, a PA#2 file no screen uses, still imported `data.js`, and asked for it to be removed.
+Kept: `git grep` showed `BookingForm.jsx` imported by nothing and `data.js` imported only by `BookingForm.jsx` (`AdminBookingForm.jsx` is another component). Both deleted; the gates pass without them, so no screen depended on them.
+Changed: the leftover was a miss of the PA#2 → PA#3 move: when G1–G11 were moved onto the API, the prototype data file and the one old form still pointing at it were not deleted, and no check looks for files nothing imports. Worse, the draft `SELF_ASSESSMENT_REPORT.md` (criterion 3) said "the PA#2 `data.js` is removed by PR #7", written without checking the tree; nothing on a main-flow screen read it, so the criterion's substance held, but the sentence was false. Caught by An reading the imports, not by any gate or script. The sentence now says when the files were really removed.
+Rejected: keeping `data.js` for its `formatVND` (`client/src/utils/money.js` is the one the screens use). A `git stash` / `stash apply` used while staging left a stash entry, dropped at once; no file changed by it.
+By hand: none.
