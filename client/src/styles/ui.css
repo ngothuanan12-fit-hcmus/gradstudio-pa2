@@ -152,24 +152,24 @@
   border: 1px solid var(--line-strong);
 }
 .status-badge-pending {
-  color: var(--status-advising, var(--accent));
-  background: color-mix(in srgb, var(--status-advising, var(--accent)) 10%, var(--surface));
-  border: 1px dashed var(--status-advising, var(--accent));
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px dashed var(--accent);
 }
 .status-badge-confirmed {
-  color: var(--status-agreed, var(--free));
-  background: color-mix(in srgb, var(--status-agreed, var(--free)) 10%, var(--surface));
-  border: 2px solid var(--status-agreed, var(--free));
+  color: var(--free);
+  background: var(--free-soft);
+  border: 2px solid var(--free);
 }
 .status-badge-new {
-  color: var(--status-new, var(--danger));
-  background: color-mix(in srgb, var(--status-new, var(--danger)) 10%, var(--surface));
-  border: 1px solid var(--status-new, var(--danger));
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
 }
 .status-badge-done {
-  color: var(--free);
-  background: color-mix(in srgb, var(--status-done, var(--busy)) 14%, var(--surface));
-  border: 1px solid var(--status-done, var(--line-strong));
+  color: var(--ink-muted);
+  background: var(--busy);
+  border: 1px solid var(--line-strong);
 }
 .status-badge-conflict {
   color: var(--danger);

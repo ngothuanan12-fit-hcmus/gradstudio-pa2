@@ -1299,7 +1299,13 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 > Hoàn thành: Xanh lá #22C55E
 > Đã chốt lịch: Hổ phách #B45309
 
-### 2.46 G5 Admin clash check and proposal form audit and fixes (2026-11-30)
+### 2.46 Address PR #13 follow-up review: restore tokens.css and ui.css to main (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Đã có feedback mới từ pr #13 fix đúng theo chỉ dẫn của lead
+
+### 2.47 G5 Admin clash check and proposal form audit and fixes (2026-11-30)
 
 Tool: Antigravity (Gemini).
 

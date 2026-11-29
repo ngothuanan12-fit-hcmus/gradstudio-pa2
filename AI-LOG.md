@@ -3018,8 +3018,17 @@ Changed: nothing in `docs/api/` or `mock/`.
 Rejected: keeping raw hex literals in `admin.css`; rewriting older `AI-LOG.md` entries (`CLAUDE.md` keeps old entries untouched).
 By hand: none.
 
+### 2026-11-30 — PR #13 follow-up review: restore `tokens.css` & `ui.css` to `main`, keep status dot colors in `admin.css`
+Commit: the commit on `fix/g4-audit` with `client/src/styles/tokens.css`, `client/src/styles/ui.css`, `client/src/styles/admin.css`, `brief.md` (2.46), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: follow `ngothuanan12-fit-hcmus`'s `CHANGES_REQUESTED` review on PR #13 (`6104223648`): keep the new colors scoped to G4's `.conv-status-dot` in `admin.css` only, and restore `tokens.css` (generated from `tokens.json`) and shared `ui.css` (`StatusBadge` contrast >= 4.5:1 across all screens) to `main`.
+Kept: restored `client/src/styles/tokens.css` and `client/src/styles/ui.css` to `main`, and scoped `#e11d48`, `#1d4ed8`, `#b45309`, `#22c55e` to `.conv-status-dot.*` in `admin.css` while keeping `.conv-filters { flex-wrap: wrap; }`.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: modifying generated `tokens.css` or shared `StatusBadge` tones in `ui.css` without `tokens.json` regeneration and >= 4.5:1 contrast across both themes.
+By hand: none.
+
 ### 2026-11-30 — G5 clash check & proposal form fixes on `fix/g5-audit`
-Commit: the commit on `fix/g5-audit` with the G5 fixes (`ProposalForm.jsx`, `AdminResourceSchedule.jsx`, `AdminLayout.jsx`, `Select.jsx`, `DatePicker.jsx`), `brief.md` (2.46), and this entry.
+Commit: the commit on `fix/g5-audit` with the G5 fixes (`ProposalForm.jsx`, `AdminResourceSchedule.jsx`, `AdminLayout.jsx`, `Select.jsx`, `DatePicker.jsx`), `brief.md` (2.47), and this entry.
 Tool: Antigravity (Gemini); code audit against `PA3-rubric-react-front-end.md`, `FRONTEND.md`, `CLAUDE.md`, and `docs/api/04-schedule.md`; `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
 Asked for: create a new branch (`fix/g5-audit`) and fix the 5 G5 findings while updating `brief.md` and `AI-LOG.md`.
 Kept: (1) `ProposalForm.jsx` renders `EmptyState` with back navigation when `photographers` or `rooms` is empty (`MOCK_MODE=empty`), and `AdminResourceSchedule.jsx` Month tab checks `!list || list.length === 0` so `emptyText` renders in empty mode; (2) `ProposalForm.jsx` retries `staffQuery` and `roomsQuery` together when either fails, and both `ProposalForm.jsx` and `AdminResourceSchedule.jsx` include a **Thử lại** button on live `/schedule/check` errors (`checkAttempt`); (3) `ProposalForm.jsx` clears `fieldErrors` on `Select` changes and focuses the first invalid field (`FIELD_ID`) on local or `400` API errors; (4) `TIME_START_OPTIONS` covers `06:00–20:00` and `buildEndTimeOptions` covers up to `22:00`, preventing `07:00` make-up shifts (`06:00`) or `18:00` 120-minute shoots (`20:00`) from falling out of option bounds, plus a short hint noting free slot selection; (5) `AdminLayout.jsx`, `Select.jsx`, and `DatePicker.jsx` only set `aria-controls` when their dialog/listbox/popover is open in the DOM.
