@@ -1277,3 +1277,5 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > sửa thêm (a pasted request: hide `.review-controls` when nothing slides; optionally move 1024 px to 1280 px as in `CLAUDE.md`; `aria-current` only when something slides)
 
 > chọn cách 1, làm mờ ảnh nền phần đánh giá
+
+> đồng ý, push và mở PR, soạn tin nhắn cho Khánh

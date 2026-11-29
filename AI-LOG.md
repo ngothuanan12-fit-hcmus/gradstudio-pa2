@@ -3062,3 +3062,12 @@ Kept: the page read on 2026-11-30: "Group of Students in Classroom Making Heart 
 Changed: nothing.
 Rejected: blurring only in CSS (a broken stylesheet or a saved image would show the faces); the two earlier photos (entry of 2026-11-30 on the extras and reviews).
 By hand: none.
+
+### 2026-11-30 — pull request for the home page work on `feature/an-handin`; message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-handin`, pushed before the pull request is opened.
+Tool: Claude Code (Claude Opus 5.5); `git push`, `gh pr create` (English body, no attribution line).
+Asked for: push the branch, open the pull request and draft the message asking Khánh to review it.
+Kept: the pull request lists the ten home-page commits with what each changes and how it was checked, the image decisions (the drawn extras backdrop, the blurred Pexels photo, the two photos not used and why), and what to look at; no file in `docs/api/` or `mock/` changes.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
