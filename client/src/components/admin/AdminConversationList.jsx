@@ -2,10 +2,9 @@ import { Link } from 'react-router';
 import DataState from '../DataState.jsx';
 import EmptyState from '../EmptyState.jsx';
 import Icon from '../Icon.jsx';
-import StatusBadge from '../StatusBadge.jsx';
 import { formatConvListTime } from '../../utils/date.js';
 import { formatMoment } from '../../utils/moment.js';
-import { CONVERSATION_TONE, CONV_DOT_META } from '../../utils/status.js';
+import { CONV_DOT_META } from '../../utils/status.js';
 
 const FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -99,8 +98,9 @@ export default function AdminConversationList({
                       >
                         <span className="conv-avatar">
                           <span aria-hidden="true">{c.customer.name.charAt(0)}</span>
-                          <span className={`conv-status-dot ${dot.cls}`} aria-hidden="true">
+                          <span className={`conv-status-dot ${dot.cls}`} title={c.status}>
                             <Icon name={dot.icon} />
+                            <span className="sr-only">{c.status}</span>
                           </span>
                         </span>
                         <span className="conv-body">
@@ -118,9 +118,6 @@ export default function AdminConversationList({
                                 <span className="sr-only"> chưa trả lời</span>
                               </span>
                             ) : null}
-                          </span>
-                          <span className="conv-line conv-status-row">
-                            <StatusBadge tone={CONVERSATION_TONE[c.status] || 'new'}>{c.status}</StatusBadge>
                           </span>
                         </span>
                       </Link>

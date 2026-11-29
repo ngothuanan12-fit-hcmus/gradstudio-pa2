@@ -407,10 +407,6 @@ body.modal-open {
   font-variant-numeric: tabular-nums;
 }
 
-.conv-status-row {
-  margin-top: var(--space-4);
-}
-
 /* Center Column: Chat Window */
 .chat-empty-center {
   display: grid;

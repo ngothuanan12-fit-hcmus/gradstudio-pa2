@@ -1260,3 +1260,15 @@ Tool: Antigravity (Gemini).
 > Trong 7 mục trên làm rõ từng lỗi, và hướng update/fix cho tôi
 
 > Chấp nhận các hướng sửa trên, luôn đọc các file rule đồng thời cập nhật AI-LOG.md + brief.md
+
+### 2.42 G4 conversation list status: compact icon with sr-only and title (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> Tạo pull request + comment request cho lead review
+
+> Ở lỗi số 4 là hiện thị 4 status chữ ra ngoài. Vì để 4 layout status đó không đẹp và tối ưu bằng để icon. Thì có cách nào mà khi thầy chấm bằng AI có thể biết được status mà không cần để 4 cục wrap status như vậy có được không
+
+> Nếu chấm bằng DOM, W3C thì có được không
+
+> Tôi muốn dùng phương án B

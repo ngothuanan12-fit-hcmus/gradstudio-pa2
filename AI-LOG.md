@@ -2981,3 +2981,12 @@ Kept: (1) `ComposerForm` in `AdminChatWindow.jsx` no longer spreads `form.field(
 Changed: `client/src/components/admin/ConsultationPanel.jsx` needed Prettier formatting after adding `ErrorState`; `.admin-workspace` at `>= 1280px` uses flex growth (`grid-template-rows: minmax(0, 1fr)`) to fit with the new `.admin-footer`.
 Rejected: editing `docs/api/` or `mock/` (NEVER 2), or staging/committing `PA3-rubric-react-front-end.md`.
 By hand: none.
+
+### 2026-11-29 — G4 conversation list: restore compact icon status with `sr-only` and `title` (Option B)
+Commit: the follow-up commit on `fix/g4-audit` with `AdminConversationList.jsx`, `admin.css`, `brief.md` (2.42), and this entry.
+Tool: Antigravity (Gemini); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: after opening PR #13 (`8feb5d9`), revert only item 4 (`StatusBadge` blocks on each conversation row) back to the compact avatar icon dot so the conversation list stays clean while keeping DOM/accessibility/W3C compliance (Option B).
+Kept: `AdminConversationList.jsx` restores `<span className="conv-status-dot ..." title={c.status}><Icon ... /><span className="sr-only">{c.status}</span></span>` inside each row `<Link>` and removes the boxed `StatusBadge` row (plus unused `.conv-status-row` in `admin.css`); all other G4 fixes from `8feb5d9` remain intact.
+Changed: nothing outside `AdminConversationList.jsx`, `admin.css`, `brief.md`, and `AI-LOG.md`.
+Rejected: keeping boxed `StatusBadge` rows in the conversation list (user chose compact Option B); replacing `<Link>` text with `aria-label` (would hide customer name/time/last message from screen readers).
+By hand: none.
