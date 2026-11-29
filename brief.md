@@ -1027,3 +1027,5 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > check pr #10 cho mình
 
 > đăng review lên PR #10 và soạn tin nhắn cho Khánh
+
+> kiểm tra pr có merge được chưa

@@ -2774,3 +2774,12 @@ Kept: 13/13 tests, 166/166 examples, 38/38 endpoints, 0 FAIL; in the app, the G8
 Changed: `check_pr7.py` stopped twice for reasons of its own, not of the PR: the console's cp1252 encoding (rerun with `PYTHONIOENCODING=utf-8`), then *Số người* disabled on GS-1023, which is the new rule. Its "G8-2 status unchanged" was a 600 ms wait while about 40 preview files were still loading; `check_pr10.py` waited 2 s and saw `PATCH /api/jobs/job-gs-1023-makeup 200` and the new status after a reload. `check_pr10.py` itself needed four fixes: `force` to press an `aria-disabled` pill, closing earlier pages (their preview downloads kept `networkidle` from coming), `domcontentloaded` waits, and the proposal id taken from the conversation's messages (GS-1024 does not exist on a fresh mock and was created through Linh's flow).
 Rejected: counting the old script's failures as faults of the PR; asking for the six commits to be rewritten (pushed history; the request is to split the three remaining items).
 By hand: none.
+
+### 2026-11-29 — re-check of PR #10 after the review fixes
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `bef09ff` (NEVER 15): the gates, `npm test`, `quan-ly-rieng/checks/strict-check.mjs` (mock 3106); `gh pr view`, `gh pr checks`.
+Asked for: whether PR #10 can be merged.
+Kept: `5382cc9` cites the product owners' posts in `05`–`08` and adds five rows to `FRONTEND.md` section 5; `b666d00` passes `checkHours: false` in `payments.mjs`; `bef09ff` adds a test for it. `format:check`, lint, build, 14/14 tests, 166/166 examples with 0 FAIL; `main` is an ancestor of the head, GitHub reports `CLEAN` and CI green. The client is unchanged since the review, so `check_pr10.py` was not rerun. The review stays *Changes requested* until An approves on GitHub.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
