@@ -3008,3 +3008,12 @@ Kept: `status.js` restores `alert-bubble`, `chat-bubble`, `calendar-check`, `dou
 Changed: nothing outside `status.js`, `admin.css`, `brief.md`, and `AI-LOG.md`.
 Rejected: enlarging the dot to `22×22 px` or swapping the original icons.
 By hand: none.
+
+### 2026-11-30 — G5 clash check & proposal form fixes on `fix/g5-audit`
+Commit: the commit on `fix/g5-audit` with the G5 fixes (`ProposalForm.jsx`, `AdminResourceSchedule.jsx`, `AdminLayout.jsx`, `Select.jsx`, `DatePicker.jsx`), `brief.md` (2.45), and this entry.
+Tool: Antigravity (Gemini); code audit against `PA3-rubric-react-front-end.md`, `FRONTEND.md`, `CLAUDE.md`, and `docs/api/04-schedule.md`; `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: create a new branch (`fix/g5-audit`) and fix the 5 G5 findings while updating `brief.md` and `AI-LOG.md`.
+Kept: (1) `ProposalForm.jsx` renders `EmptyState` with back navigation when `photographers` or `rooms` is empty (`MOCK_MODE=empty`), and `AdminResourceSchedule.jsx` Month tab checks `!list || list.length === 0` so `emptyText` renders in empty mode; (2) `ProposalForm.jsx` retries `staffQuery` and `roomsQuery` together when either fails, and both `ProposalForm.jsx` and `AdminResourceSchedule.jsx` include a **Thử lại** button on live `/schedule/check` errors (`checkAttempt`); (3) `ProposalForm.jsx` clears `fieldErrors` on `Select` changes and focuses the first invalid field (`FIELD_ID`) on local or `400` API errors; (4) `TIME_START_OPTIONS` covers `06:00–20:00` and `buildEndTimeOptions` covers up to `22:00`, preventing `07:00` make-up shifts (`06:00`) or `18:00` 120-minute shoots (`20:00`) from falling out of option bounds, plus a short hint noting free slot selection; (5) `AdminLayout.jsx`, `Select.jsx`, and `DatePicker.jsx` only set `aria-controls` when their dialog/listbox/popover is open in the DOM.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: replacing the summary conflict banner with per-field-only errors (kept the `aria-live` summary banner + free-time button so automated checks and screen readers always see the full clash reason); staging `PA3-rubric-react-front-end.md`.
+By hand: none.

@@ -13,6 +13,7 @@ import {
 } from '../../utils/date.js';
 import { SCHEDULE_KINDS, addMinutesToTime, assignLanes } from '../../utils/schedule.js';
 import { fmtTime, overlap, toMinutes, toPct } from '../../utils/time.js';
+import Button from '../Button.jsx';
 import DataState from '../DataState.jsx';
 import Icon from '../Icon.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
@@ -33,6 +34,7 @@ export default function AdminResourceSchedule({
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [activeCandidate, setActiveCandidate] = useState(() => draftSlot || null);
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
+  const [checkAttempt, setCheckAttempt] = useState(0);
 
   const popoverRef = useRef(null);
   const lastEventTriggerRef = useRef(null);
@@ -99,7 +101,7 @@ export default function AdminResourceSchedule({
       },
     );
     return () => controller.abort();
-  }, [candidatePayload]);
+  }, [candidatePayload, checkAttempt]);
 
   function stepPeriod(delta) {
     setSelectedEvent(null);
@@ -505,9 +507,16 @@ export default function AdminResourceSchedule({
         {checkState.status === 'loading' ? (
           <p className="avail-banner is-checking">Đang kiểm tra lịch trống…</p>
         ) : checkState.status === 'error' ? (
-          <p className="avail-banner is-conflict" role="alert">
-            <Icon name="alert" /> {checkState.error}
-          </p>
+          <div className="avail-banner is-conflict" role="alert">
+            <p>
+              <Icon name="alert" /> {checkState.error}
+            </p>
+            <div className="avail-actions">
+              <Button variant="secondary" className="btn-compact" onClick={() => setCheckAttempt((n) => n + 1)}>
+                Thử lại
+              </Button>
+            </div>
+          </div>
         ) : checkState.data ? (
           <p className={`avail-banner ${checkState.data.available ? 'is-free' : 'is-conflict'}`}>
             <Icon name={checkState.data.available ? 'check' : 'alert'} /> {checkState.data.message}
@@ -807,7 +816,7 @@ export default function AdminResourceSchedule({
         ) : (
           <DataState
             query={bookingsQuery}
-            isEmpty={() => false}
+            isEmpty={(list) => !list || list.length === 0}
             emptyText="Chưa có dữ liệu lịch tháng."
             loadingLabel="Đang tải lịch tháng…"
           >

@@ -151,7 +151,7 @@ export default function Select({
           role="combobox"
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-controls={listboxId}
+          aria-controls={open ? listboxId : undefined}
           aria-labelledby={`${labelId} ${fieldId}-value`}
           aria-activedescendant={open && activeIndex >= 0 ? `${fieldId}-opt-${activeIndex}` : undefined}
           aria-invalid={error ? 'true' : undefined}

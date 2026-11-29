@@ -5,6 +5,7 @@ import { isValidIsoDate } from '../../utils/date.js';
 import { addMinutesToTime, buildEndTimeOptions, buildTimeOptions } from '../../utils/schedule.js';
 import { toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
+import EmptyState from '../EmptyState.jsx';
 import ErrorState from '../ErrorState.jsx';
 import Icon from '../Icon.jsx';
 import LoadingState from '../LoadingState.jsx';
@@ -12,7 +13,18 @@ import StatusBadge from '../StatusBadge.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
 import Select from '../ui/Select.jsx';
 
-const TIME_START_OPTIONS = buildTimeOptions(7, 18, 60);
+const TIME_START_OPTIONS = buildTimeOptions(6, 20, 60);
+
+const FIELD_ID = {
+  date: 'prop-date',
+  'shoot.from': 'prop-shoot-from',
+  'shoot.to': 'prop-shoot-to',
+  'makeup.staffId': 'prop-makeup-staff',
+  'makeup.from': 'prop-makeup-from',
+  'makeup.to': 'prop-makeup-to',
+  'shoot.staffId': 'prop-photographer',
+  'shoot.roomId': 'prop-room',
+};
 
 // Màn 2 of "Đang tư vấn" (G5/G6): clash check (staff, room, opening hours), slot selection, and sending proposal.
 export default function ProposalForm({
@@ -69,6 +81,7 @@ export default function ProposalForm({
   const schedLinkRef = useRef(null);
 
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
+  const [checkAttempt, setCheckAttempt] = useState(0);
 
   const resolvedMakeupId = makeupStaffId === 'AUTO' ? makeupArtists[0]?.id || '' : makeupStaffId;
   const resolvedShootStaffId = shootStaffId === 'AUTO' ? photographers[0]?.id || '' : shootStaffId;
@@ -125,7 +138,7 @@ export default function ProposalForm({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [checkBody]);
+  }, [checkBody, checkAttempt]);
 
   function handleShootFromChange(nextFrom) {
     const duration =
@@ -136,9 +149,10 @@ export default function ProposalForm({
     setShootTo(addMinutesToTime(nextFrom, duration));
     if (resolvedMakeupId && makeupTo === shootFrom) {
       const mDuration = Math.max(60, toMinutes(makeupTo) - toMinutes(makeupFrom));
-      const candidateFrom = addMinutesToTime(nextFrom, -mDuration);
-      setMakeupFrom(candidateFrom);
-      setMakeupTo(nextFrom);
+      if (toMinutes(nextFrom) - mDuration >= 6 * 60) {
+        setMakeupFrom(addMinutesToTime(nextFrom, -mDuration));
+        setMakeupTo(nextFrom);
+      }
     }
     setFieldErrors((prev) => ({ ...prev, 'shoot.from': undefined, 'shoot.to': undefined }));
   }
@@ -175,14 +189,17 @@ export default function ProposalForm({
   async function handleSubmit(event) {
     event.preventDefault();
     if (sendingRef.current) return;
+    const formEl = event.currentTarget;
     setSubmitError(null);
     setSubmitFreeTime(null);
     setSubmitBookingId(null);
     setSubmitSuccess('');
 
     const errs = validateLocal();
-    if (Object.keys(errs).length) {
+    const firstLocal = Object.keys(errs)[0];
+    if (firstLocal) {
       setFieldErrors(errs);
+      if (FIELD_ID[firstLocal]) formEl.querySelector(`#${FIELD_ID[firstLocal]}`)?.focus();
       return;
     }
 
@@ -198,8 +215,10 @@ export default function ProposalForm({
       onConversationUpdated(updated);
       setSubmitSuccess('Đã gửi đề xuất giờ vào hội thoại cho khách.');
     } catch (err) {
-      if (Object.keys(err.fields || {}).length) {
+      const firstApi = Object.keys(err.fields || {})[0];
+      if (firstApi) {
         setFieldErrors(err.fields);
+        if (FIELD_ID[firstApi]) formEl.querySelector(`#${FIELD_ID[firstApi]}`)?.focus();
       } else {
         setSubmitError(err.message);
         if (err.details?.freeTime) setSubmitFreeTime(err.details.freeTime);
@@ -211,14 +230,46 @@ export default function ProposalForm({
     }
   }
 
-  if (staffQuery.status === 'error') {
-    return <ErrorState error={staffQuery.error} onRetry={staffQuery.retry} />;
+  function retryResources() {
+    if (staffQuery.status === 'error') staffQuery.retry();
+    if (roomsQuery.status === 'error') roomsQuery.retry();
   }
-  if (roomsQuery.status === 'error') {
-    return <ErrorState error={roomsQuery.error} onRetry={roomsQuery.retry} />;
+
+  if (staffQuery.status === 'error' || roomsQuery.status === 'error') {
+    const firstError = staffQuery.status === 'error' ? staffQuery.error : roomsQuery.error;
+    return (
+      <div className="inspector-body">
+        <div className="inspector-head-with-back">
+          <button type="button" className="panel-back-btn" aria-label="Quay lại Tư vấn & Báo giá" onClick={onBack}>
+            <Icon name="arrow-left" />
+          </button>
+          <div className="inspector-head-text">
+            <h2>Đề xuất lịch / Chốt lịch</h2>
+            <p className="inspector-sub">{conv.customer.name}</p>
+          </div>
+        </div>
+        <ErrorState error={firstError} onRetry={retryResources} />
+      </div>
+    );
   }
   if (!staffQuery.data || !roomsQuery.data) {
     return <LoadingState label="Đang tải danh sách nhân sự và phòng…" />;
+  }
+  if (!photographers.length || !rooms.length) {
+    return (
+      <div className="inspector-body">
+        <div className="inspector-head-with-back">
+          <button type="button" className="panel-back-btn" aria-label="Quay lại Tư vấn & Báo giá" onClick={onBack}>
+            <Icon name="arrow-left" />
+          </button>
+          <div className="inspector-head-text">
+            <h2>Đề xuất lịch / Chốt lịch</h2>
+            <p className="inspector-sub">{conv.customer.name}</p>
+          </div>
+        </div>
+        <EmptyState>Chưa có dữ liệu nhân sự hoặc phòng chụp để đề xuất lịch.</EmptyState>
+      </div>
+    );
   }
 
   const makeupOptions = [
@@ -321,7 +372,7 @@ export default function ProposalForm({
             id="prop-shoot-to"
             label="Đến giờ"
             value={shootTo}
-            options={buildEndTimeOptions(shootFrom, 19, 30)}
+            options={buildEndTimeOptions(shootFrom, 22, 30)}
             error={fieldErrors['shoot.to']}
             onChange={(val) => {
               setShootTo(val);
@@ -344,6 +395,12 @@ export default function ProposalForm({
               setMakeupFrom(mFrom);
               setMakeupTo(mTo);
             }
+            setFieldErrors((p) => ({
+              ...p,
+              'makeup.staffId': undefined,
+              'makeup.from': undefined,
+              'makeup.to': undefined,
+            }));
           }}
         />
 
@@ -365,7 +422,7 @@ export default function ProposalForm({
               id="prop-makeup-to"
               label="Makeup đến"
               value={makeupTo}
-              options={buildEndTimeOptions(makeupFrom, 19, 30)}
+              options={buildEndTimeOptions(makeupFrom, 22, 30)}
               error={fieldErrors['makeup.to']}
               onChange={(val) => {
                 setMakeupTo(val);
@@ -382,7 +439,10 @@ export default function ProposalForm({
             value={resolvedShootStaffId}
             options={photographerOptions}
             error={fieldErrors['shoot.staffId']}
-            onChange={(val) => setShootStaffId(val)}
+            onChange={(val) => {
+              setShootStaffId(val);
+              setFieldErrors((p) => ({ ...p, 'shoot.staffId': undefined }));
+            }}
           />
           <Select
             id="prop-room"
@@ -390,7 +450,10 @@ export default function ProposalForm({
             value={resolvedRoomId}
             options={roomOptions}
             error={fieldErrors['shoot.roomId']}
-            onChange={(val) => setRoomId(val)}
+            onChange={(val) => {
+              setRoomId(val);
+              setFieldErrors((p) => ({ ...p, 'shoot.roomId': undefined }));
+            }}
           />
         </div>
 
@@ -399,9 +462,16 @@ export default function ProposalForm({
           {checkState.status === 'loading' ? (
             <p className="avail-banner is-checking">Đang kiểm tra lịch trống…</p>
           ) : checkState.status === 'error' ? (
-            <p className="avail-banner is-conflict" role="alert">
-              <Icon name="alert" /> {checkState.error}
-            </p>
+            <div className="avail-banner is-conflict" role="alert">
+              <p>
+                <Icon name="alert" /> {checkState.error}
+              </p>
+              <div className="avail-actions">
+                <Button variant="secondary" className="btn-compact" onClick={() => setCheckAttempt((n) => n + 1)}>
+                  Thử lại
+                </Button>
+              </div>
+            </div>
           ) : checkState.data ? (
             <div className={`avail-banner ${checkState.data.available ? 'is-free' : 'is-conflict'}`}>
               <p>
@@ -415,6 +485,9 @@ export default function ProposalForm({
                 >
                   Chọn giờ trống ({checkState.data.freeTime.shoot.from}–{checkState.data.freeTime.shoot.to})
                 </Button>
+              ) : null}
+              {!checkState.data.available ? (
+                <p className="field-hint">Có thể bấm giờ gợi ý hoặc tự chọn ngày, giờ, thợ và phòng bất kỳ ở trên.</p>
               ) : null}
             </div>
           ) : null}

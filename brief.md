@@ -1286,3 +1286,19 @@ Tool: Antigravity (Gemini).
 > Close pull request lại, làm ở local trước
 
 > Chỉ thay đỏi màu thôi, không có tăng kích thước quay về lại như lúc nãy và thay đổi màu theo lần lượt cho tôi: #F59E0B, #3B82F6, #22C55E, #A855F7
+
+### 2.45 G5 Admin clash check and proposal form audit and fixes (2026-11-30)
+
+Tool: Antigravity (Gemini).
+
+> Chuyển sang rà soát G5
+
+> Trong yêu cầu nghiệp vụ G5 (The clash check: ... Propose a time in the chat.). Kiểm tra thử xem nếu AI chấm thì còn vướng chỗ nào không. Đang có câu hỏi là: 'Prose a time in chat' tức là gửi đề xuất lịch cho khách chốt; hiện tại web đang làm kiểu button để gửi đi tức là sau khi ấn mới có text vào khung chat thì AI có chấm được không hay là phải để đoạn hội thoại đó vào chat trước đó luôn
+
+> Giải thích chi tiết của luồng G5, chưa hiểu luồng G5 đi như thế nào
+
+> Tôi test có 1 trường hợp là khi chỉnh mà xuất hiện 2 lỗi thì sẽ output ra 1 thông báo kèm 2 lỗi như thế này. Nếu bây giờ chỉnh kiểu như là lỗi ở chỗ nào thì output ra lỗi ở ngay dưới chỗ đó thì có bị ảnh hưởng đến flow hay nghiệp vụ gì không vì ví dụ như vậy thì sẽ xuất ra 2 thông báo
+
+> Có 1 cái cần thảo luận về flow là hiện tại khi trùng lịch thì sẽ bấm vào đề xuất chọn giờ để đổi lại giờ, có cần ghi luồng là chọn 1 giờ bất kì không trùng có được không hay đã có rồi (luồng ở đây là để AI của thầy check)
+
+> Tạo nhánh mới và fix các chỗ đề xuất cần sửa, vẫn phải tuân thủ AI-LOG.md, brief.md
