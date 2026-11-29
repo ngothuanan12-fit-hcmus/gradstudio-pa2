@@ -3179,3 +3179,12 @@ Kept: PR #15's review gives the two points of the entry before (stacked on PR #1
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — PR #13 merged: `main` pulled and merged into `feature/an-handin` (PR #14)
+Commit: the merge commit before this entry, and the commit that adds this entry, on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); `git pull --ff-only` (`main` `bf748eb` → `3e87ad9`), `git merge origin/main`, a short script rebuilding the two append-only logs; on a `git archive` copy of the result (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs`; `git push`.
+Asked for: after An merged PR #13 (`3e87ad9`, a merge commit), pull and push.
+Kept: `main` fast-forwarded; merged into the pushed PR #14 branch (no rebase, no force-push). `AI-LOG.md` and `brief.md` conflicted only because both sides appended; each was rebuilt as the common base, then `main`'s additions, then this branch's. The branch's prompts had been added at the end of `brief.md` 2.40; after PR #13's 2.41–2.46 they would have read as part of 2.46, so they now sit under a new heading, 2.47, with a note saying why. No code conflicted.
+Changed: nothing.
+Rejected: rebasing the pushed PR #14 branch.
+By hand: none.
