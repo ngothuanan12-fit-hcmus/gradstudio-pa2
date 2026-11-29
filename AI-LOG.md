@@ -3080,3 +3080,12 @@ Kept: client-only, no `docs/api/` or `mock/` change. Checked in the app: visible
 Changed: the first run used `/quan-ly/hoi-thoai/c-linh`, which does not exist on a fresh mock (404): the script's mistake; rerun with `c-anh`.
 Rejected: posting the review before An reads it.
 By hand: none.
+
+### 2026-11-30 — review of PR #13 posted as a comment; branch pushed; message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-handin` (PR #14), pushed with `36f9ff3`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 13 --comment` (English, no pronouns), `git push`.
+Asked for: post the review on PR #13, push, and draft the message to Khánh.
+Kept: posted as a comment, not an approval (approving and merging are An's on GitHub), with the checks that passed and the four notes of the entry before.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

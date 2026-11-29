@@ -1281,3 +1281,5 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > đồng ý, push và mở PR, soạn tin nhắn cho Khánh
 
 > check pr #13 cho mình
+
+> đăng review lên PR #13, push và soạn tin nhắn cho Khánh
