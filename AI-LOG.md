@@ -2990,3 +2990,12 @@ Kept: a new `ProcessSteps` component; below 768 px (`useMediaQuery`) each title 
 Changed: nothing in this part.
 Rejected: clicks on `<li>` or `<div>`; 2 columns at tablet width (step 05 would sit alone).
 By hand: none.
+
+### 2026-11-29 — home page, part 2 of 3: the extras as cards with frosted glass
+Commit: the commit that adds this entry with `client/src/pages/Home.jsx` and `client/src/styles/home.css`, on `feature/an-handin`.
+Tool: Claude Code (Claude Sonnet 5.5); the same `check_home_ui.py` run and W3C check as part 1; `format:check`, lint (root and client), build on a `git archive` copy of this commit's tree.
+Asked for: "Dịch vụ thêm" (Makeup, Thuê trang phục): one column below 640 px, two equal columns from 640 px with the cards stretched to one height; each card `position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end`, frosted glass over its lower part (`backdrop-filter: blur(28px)` with the `-webkit-` prefix, `rgba(15, 15, 15, 0.65)`, a light top border), a small orange dot in a faint circle above the title, `aria-hidden`.
+Kept: the request also named a background photo (`alt="" aria-hidden="true"`, `object-cover`); no photo is licensed for these two extras and `GET /api/extras` has none, so An chose a backdrop drawn in CSS (warm light spots for Makeup, a woven pattern for Thuê trang phục) in an `aria-hidden` span: no new image, no contract change, nothing to credit. The words stay white on the glass in both themes (contrast 4.5:1 or more against the dark glass); the backdrop eases larger on hover only where hover exists and motion is allowed. Checked: 1 column at 375 px, 2 columns at 768, 1024 and 1280 px, both cards 320 px high, `backdrop-filter: blur(28px)` applied; W3C 0 errors.
+Changed: nothing in this part.
+Rejected: reusing the service photos (they would show a graduate under "Thuê trang phục"); adding photos (no licensed source chosen).
+By hand: none.

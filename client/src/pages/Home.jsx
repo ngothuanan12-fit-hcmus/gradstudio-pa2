@@ -107,19 +107,25 @@ export default function Home() {
         <DataState query={extras} emptyText="Hiện chưa có dịch vụ thêm." loadingLabel="Đang tải dịch vụ thêm…">
           {(list) => (
             <ul className="extra-list">
+              {/* Each card: a backdrop drawn in CSS (no photo: none is licensed for these), the words on frosted
+                  glass over its lower part. */}
               {list.map((extra) => (
-                <li key={extra.id}>
-                  <h3 className="price-service">{extra.name}</h3>
-                  <p>{extra.note}</p>
-                  {extra.models.length ? (
-                    <ul className="model-list">
-                      {extra.models.map((model) => (
-                        <li key={model.id}>
-                          {model.name}: size {model.sizes.join(', ')}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                <li key={extra.id} className="extra-card" data-kind={extra.kind}>
+                  <span className="extra-art" aria-hidden="true" />
+                  <div className="extra-glass">
+                    <span className="extra-dot" aria-hidden="true" />
+                    <h3 className="extra-name">{extra.name}</h3>
+                    <p>{extra.note}</p>
+                    {extra.models.length ? (
+                      <ul className="model-list">
+                        {extra.models.map((model) => (
+                          <li key={model.id}>
+                            {model.name}: size {model.sizes.join(', ')}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
                 </li>
               ))}
             </ul>

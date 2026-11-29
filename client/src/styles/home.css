@@ -803,7 +803,6 @@
   list-style: none;
 }
 .price-list > li,
-.extra-list > li,
 .review-list > li {
   padding: var(--space-16);
   border: 1px solid var(--line);
@@ -838,7 +837,6 @@
 }
 @media (min-width: 768px) {
   .price-list,
-  .extra-list,
   .review-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -847,5 +845,95 @@
   .price-list,
   .review-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Extras: one column, two equal columns from 640 px. Each card is a backdrop drawn in CSS with the words on
+   frosted glass over its lower part; the glass is dark enough (with the backdrop behind it) for white text at
+   4.5:1 or more in either theme. */
+.extra-list {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+.extra-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 320px;
+  overflow: hidden;
+  color: #ffffff;
+  background: #141816;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.extra-art {
+  position: absolute;
+  inset: 0;
+  transition: transform 600ms var(--ease-out);
+}
+.extra-card[data-kind='makeup'] .extra-art {
+  background:
+    radial-gradient(38% 46% at 26% 30%, rgba(232, 165, 92, 0.75), transparent 70%),
+    radial-gradient(30% 36% at 72% 22%, rgba(214, 120, 120, 0.55), transparent 70%),
+    radial-gradient(44% 40% at 60% 68%, rgba(120, 70, 40, 0.6), transparent 72%),
+    linear-gradient(160deg, #2a1d16, #121414);
+}
+.extra-card[data-kind='costume'] .extra-art {
+  background:
+    radial-gradient(50% 50% at 70% 30%, rgba(232, 165, 92, 0.35), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(243, 238, 228, 0.1) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(25deg, rgba(232, 165, 92, 0.14) 0 1px, transparent 1px 16px),
+    linear-gradient(200deg, #1d2a33, #111414);
+}
+.extra-glass {
+  position: relative;
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-16) var(--space-16);
+  background: rgba(15, 15, 15, 0.65);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
+}
+.extra-glass p,
+.extra-glass .model-list {
+  color: rgba(255, 255, 255, 0.86);
+}
+.extra-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(232, 165, 92, 0.18);
+  border: 1px solid rgba(232, 165, 92, 0.35);
+  border-radius: var(--radius-pill);
+}
+.extra-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #e8a55c;
+  border-radius: var(--radius-pill);
+}
+.extra-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+}
+@media (min-width: 640px) {
+  .extra-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .extra-card:hover .extra-art {
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .extra-art {
+    transition: none;
   }
 }
