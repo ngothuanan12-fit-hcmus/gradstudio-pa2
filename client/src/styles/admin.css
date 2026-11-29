@@ -322,32 +322,40 @@ body.modal-open {
 
 .conv-status-dot {
   position: absolute;
-  right: -3px;
-  bottom: -3px;
+  right: -4px;
+  bottom: -4px;
   display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  color: var(--on-accent);
-  border: 2px solid var(--surface);
-  font-size: 11px;
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 2px var(--surface);
+  font-size: 12px;
 }
 
 .conv-status-dot.is-new {
   background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-accent);
 }
 
 .conv-status-dot.is-advising {
-  background: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .conv-status-dot.is-agreed {
-  background: var(--free);
+  background: var(--free-soft);
+  border-color: var(--free);
+  color: var(--free);
 }
 
 .conv-status-dot.is-done {
-  background: var(--ink-muted);
+  background: var(--busy);
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .conv-body {

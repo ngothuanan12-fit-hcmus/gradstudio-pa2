@@ -2990,3 +2990,12 @@ Kept: `AdminConversationList.jsx` restores `<span className="conv-status-dot ...
 Changed: nothing outside `AdminConversationList.jsx`, `admin.css`, `brief.md`, and `AI-LOG.md`.
 Rejected: keeping boxed `StatusBadge` rows in the conversation list (user chose compact Option B); replacing `<Link>` text with `aria-label` (would hide customer name/time/last message from screen readers).
 By hand: none.
+
+### 2026-11-29 — G4 status dot: refine icon shapes and studio-token palette for the 4 conversation statuses
+Commit: the follow-up commit on `fix/g4-audit` with `client/src/utils/status.js`, `client/src/styles/admin.css`, `client/src/components/admin/AdminChatWindow.jsx`, `brief.md` (2.43), and this entry.
+Tool: Antigravity (Gemini); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: choose a clearer, better-differentiated color and icon set for the 4 conversation statuses on the avatar dot.
+Kept: `CONV_DOT_META` in `status.js` maps `Chưa trả lời` → `alert`, `Đang tư vấn` → `chat-bubble`, `Đã chốt lịch` → `calendar-check`, `Hoàn thành` → `check`; `.conv-status-dot` in `admin.css` increases to `22×22 px` (`12 px` icon) with `box-shadow: 0 0 0 2px var(--surface)` halo and studio-token contrast/fill hierarchy matching `StatusBadge` (`--danger`/`--on-accent` solid for urgent unanswered; `--accent-soft`/`--accent` for advising; `--free-soft`/`--free` for scheduled; `--busy`/`--ink`/`--line-strong` for completed). Also added `title={conv.status}` on the chat header avatar dot in `AdminChatWindow.jsx`.
+Changed: nothing outside `status.js`, `admin.css`, `AdminChatWindow.jsx`, `brief.md`, and `AI-LOG.md`.
+Rejected: custom hex colors outside `tokens.css`; keeping nested circle icons (`alert-bubble`, `double-check`) at `11 px`.
+By hand: none.

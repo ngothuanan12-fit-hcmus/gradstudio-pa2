@@ -1272,3 +1272,9 @@ Tool: Antigravity (Gemini).
 > Nếu chấm bằng DOM, W3C thì có được không
 
 > Tôi muốn dùng phương án B
+
+### 2.43 G4 status dot color and icon refinement (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> Lựa lại bộ màu icon phù hợp cho 4 status hơn

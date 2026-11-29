@@ -327,7 +327,7 @@ export default function AdminChatWindow({
           </Link>
           <span className="conv-avatar">
             <span aria-hidden="true">{conv.customer.name.charAt(0)}</span>
-            <span className={`conv-status-dot ${dot.cls}`}>
+            <span className={`conv-status-dot ${dot.cls}`} title={conv.status}>
               <Icon name={dot.icon} />
               <span className="sr-only">{conv.status}</span>
             </span>
