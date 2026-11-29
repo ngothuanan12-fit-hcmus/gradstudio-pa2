@@ -327,23 +327,24 @@ body.modal-open {
   font-size: 11px;
 }
 
+/* Scoped to G4 conversation status dots (kept out of the generated tokens.css and shared StatusBadge). */
 .conv-status-dot.is-new {
-  background: var(--status-new);
+  background: #e11d48;
   color: var(--on-accent);
 }
 
 .conv-status-dot.is-advising {
-  background: var(--status-advising);
+  background: #1d4ed8;
   color: var(--on-accent);
 }
 
 .conv-status-dot.is-agreed {
-  background: var(--status-agreed);
+  background: #b45309;
   color: var(--on-accent);
 }
 
 .conv-status-dot.is-done {
-  background: var(--status-done);
+  background: #22c55e;
   color: var(--ink);
 }
 
