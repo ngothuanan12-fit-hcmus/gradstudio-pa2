@@ -2810,3 +2810,12 @@ Kept: no change needed for what is merged. Without make-up the mock creates no m
 Changed: the first draft of the extras question assumed make-up is only ever an added extra; this answer's wording ("gói không bao gồm makeup") showed a package may include it.
 Rejected: changing `08-jobs.md` or `jobs.mjs` here (Khánh's files; item 3).
 By hand: none.
+
+### 2026-11-29 — `FRONTEND.md` section 5: the product owners' answer on bookings without make-up and the clash reason
+Commit: the commit that adds this entry with `FRONTEND.md`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `prettier --check`, `npm test` on a `git archive` copy of this commit (mock ports of the test file; NEVER 15), `git push`.
+Asked for: record the answer in `FRONTEND.md`, then push the branch.
+Kept: two rows in section 5 with the [reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28887378394294291&reply_comment_id=28887730134259117): a booking without make-up gets only shoot and edit jobs and its reminder counts from the shoot; the clash reason is given in words at the check and consultation step, not repeated on the appointment, and G7 shows what the answer lists. Section 7 *Not done* now names the three items waiting for the contract (people per job and the edit job, the final-link rule, the 15-minute payment limit), so the first row's "see *Not done*" points somewhere.
+Changed: the first edit's row pointed to *Not done*, which said "none"; the section 7 line was added in the same step.
+Rejected: nothing.
+By hand: none.

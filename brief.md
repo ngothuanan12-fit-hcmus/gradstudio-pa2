@@ -1038,3 +1038,5 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > (another team's two questions to the product owners and the answer, pasted, with the links: comment 28887378394294291, reply 28887730134259117) xem các câu hỏi và câu trả lời này trước đã, có thể sẽ phải sửa lại nôi dung câu hỏi và cách viết câu hỏi và có thể thay đổi bài làm
 
 > việc của Khánh còn lại là gì, soạn tin nhắn
+
+> đồng ý, ghi câu trả lời vào FRONTEND.md rồi push
