@@ -3107,3 +3107,12 @@ Kept: the review gives the contrast table of the entry before (three badges unde
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — review of PR #15 (Khánh: G5 proposal form and resource schedule audit fixes)
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `origin/main` merged with `9e27d42` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL; the copy's own mock on 3109 for two proposals and `GET /api/schedule`, then stopped by its PID after checking that its parent was this step's own shell (NEVER 14).
+Asked for: review PR #15.
+Kept: the G5 commit (`29d17b8`) is client only: an empty state when there are no photographers or rooms, one retry for staff and rooms, a "Thử lại" on a failed live clash check, field errors cleared on change and the focus sent to the first invalid field, `aria-controls` only while its popup is in the page. Two points to raise: (1) the PR is stacked on PR #13 and carries `a8baa48`, so it inherits the badge contrast fault and must wait for PR #13; (2) the time lists now run 06:00–20:00 (start) and up to 22:00 (end), and make-up may start at 06:00, while the studio's hours are 08:00–18:00 on both weekdays and weekends (`10-admin.md`, the product owners' part II answer 4): proposals at 06:00–09:00 and 18:00–20:00 on Tuesday 27/10 both answer `409` "Thứ Ba studio mở 08:00–18:00.", so the form offers times that can only be refused. `GET /api/schedule?date=` already returns that date's `openingHours` (`08:00`/`18:00` here), from which the lists can be built.
+Changed: nothing.
+Rejected: posting before An reads it.
+By hand: none.
