@@ -1286,3 +1286,15 @@ Tool: Antigravity (Gemini).
 > Close pull request lại, làm ở local trước
 
 > Chỉ thay đỏi màu thôi, không có tăng kích thước quay về lại như lúc nãy và thay đổi màu theo lần lượt cho tôi: #F59E0B, #3B82F6, #22C55E, #A855F7
+
+### 2.45 Address PR #13 review notes: status tokens, filter wrap, and PR description (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Quay lại pull hết comment feedback từ pr #13
+
+> Sửa hết theo các feedback trên đồng thời lead chốt bộ màu sau:
+> Chưa trả lời: Đỏ hồng #E11D48
+> Đang tư vấn: Blue #1D4ED8
+> Hoàn thành: Xanh lá #22C55E
+> Đã chốt lịch: Hổ phách #B45309

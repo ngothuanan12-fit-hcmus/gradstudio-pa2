@@ -3008,3 +3008,12 @@ Kept: `status.js` restores `alert-bubble`, `chat-bubble`, `calendar-check`, `dou
 Changed: nothing outside `status.js`, `admin.css`, `brief.md`, and `AI-LOG.md`.
 Rejected: enlarging the dot to `22×22 px` or swapping the original icons.
 By hand: none.
+
+### 2026-11-30 — PR #13 review notes: status tokens (`tokens.css`), `StatusBadge` sync, and `.conv-filters` wrap
+Commit: the commit on `fix/g4-audit` with `client/src/styles/tokens.css`, `client/src/styles/ui.css`, `client/src/styles/admin.css`, `brief.md` (2.45), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: address the 4 non-blocking review notes from `ngothuanan12-fit-hcmus` on PR #13 using the lead's finalized status palette (`Chưa trả lời` `#E11D48`, `Đang tư vấn` `#1D4ED8`, `Đã chốt lịch` `#B45309`, `Hoàn thành` `#22C55E`).
+Kept: moved the 4 status hex values into `[data-theme='studio']` tokens in `tokens.css` (`--status-new`, `--status-advising`, `--status-agreed`, `--status-done`), updated `.conv-status-dot.*` in `admin.css` and `.status-badge-*` in `ui.css` to read those tokens so list dots and panel badges share one color per status (with `--free` dark-green text on `--status-done` badge for >= 4.5:1 contrast), changed `.conv-filters` in `admin.css` from `flex-wrap: nowrap; overflow-x: auto` to `flex-wrap: wrap` so filter pills no longer clip at `1280 px`, named the model in new log entries, and updated PR #13's description item 4.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: keeping raw hex literals in `admin.css`; rewriting older `AI-LOG.md` entries (`CLAUDE.md` keeps old entries untouched).
+By hand: none.

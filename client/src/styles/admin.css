@@ -231,17 +231,10 @@ body.modal-open {
 
 .conv-filters {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: var(--space-8);
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-}
-
-.conv-filters::-webkit-scrollbar {
-  display: none;
 }
 
 .conv-filter {
@@ -335,21 +328,23 @@ body.modal-open {
 }
 
 .conv-status-dot.is-new {
-  background: #f59e0b;
-  color: var(--ink);
+  background: var(--status-new);
+  color: var(--on-accent);
 }
 
 .conv-status-dot.is-advising {
-  background: #3b82f6;
+  background: var(--status-advising);
+  color: var(--on-accent);
 }
 
 .conv-status-dot.is-agreed {
-  background: #22c55e;
-  color: var(--ink);
+  background: var(--status-agreed);
+  color: var(--on-accent);
 }
 
 .conv-status-dot.is-done {
-  background: #a855f7;
+  background: var(--status-done);
+  color: var(--ink);
 }
 
 .conv-body {
