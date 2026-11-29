@@ -2999,3 +2999,12 @@ Kept: `CONV_DOT_META` in `status.js` maps `Chưa trả lời` → `alert`, `Đan
 Changed: nothing outside `status.js`, `admin.css`, `AdminChatWindow.jsx`, `brief.md`, and `AI-LOG.md`.
 Rejected: custom hex colors outside `tokens.css`; keeping nested circle icons (`alert-bubble`, `double-check`) at `11 px`.
 By hand: none.
+
+### 2026-11-29 — G4 status dot: restore `20×20` size/icons and apply `#F59E0B`, `#3B82F6`, `#22C55E`, `#A855F7`
+Commit: the local commit on `fix/g4-audit` with `client/src/utils/status.js`, `client/src/styles/admin.css`, `brief.md` (2.44), and this entry.
+Tool: Antigravity (Gemini); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: after closing PR #13 to work locally first, keep the original `20×20 px` dot size (`11 px` icon) and icons, and update only the 4 status dot colors in order to `#F59E0B`, `#3B82F6`, `#22C55E`, `#A855F7`.
+Kept: `status.js` restores `alert-bubble`, `chat-bubble`, `calendar-check`, `double-check` at `20×20 px` (`right: -3px; bottom: -3px; border: 2px solid var(--surface); font-size: 11px`); `admin.css` applies `#f59e0b` (with `var(--ink)` foreground for contrast), `#3b82f6` (`var(--on-accent)`), `#22c55e` (with `var(--ink)` foreground), and `#a855f7` (`var(--on-accent)`).
+Changed: nothing outside `status.js`, `admin.css`, `brief.md`, and `AI-LOG.md`.
+Rejected: enlarging the dot to `22×22 px` or swapping the original icons.
+By hand: none.

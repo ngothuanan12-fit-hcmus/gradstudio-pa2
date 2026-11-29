@@ -1278,3 +1278,11 @@ Tool: Antigravity (Gemini).
 Tool: Antigravity (Gemini).
 
 > Lựa lại bộ màu icon phù hợp cho 4 status hơn
+
+### 2.44 G4 status dot: keep 20x20 size and apply custom status colors (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> Close pull request lại, làm ở local trước
+
+> Chỉ thay đỏi màu thôi, không có tăng kích thước quay về lại như lúc nãy và thay đổi màu theo lần lượt cho tôi: #F59E0B, #3B82F6, #22C55E, #A855F7
