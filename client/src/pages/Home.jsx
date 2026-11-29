@@ -49,6 +49,13 @@ function both(a, b) {
 
 const vnDate = (iso) => iso.split('-').reverse().join('/');
 
+// An extra's note from the API, split at its first sentence for the card: what it is for above, the rest (the price
+// line) below, so the two cards line up. The words are the API's, unchanged.
+function splitNote(note) {
+  const end = note.indexOf('. ');
+  return end < 0 ? [note, ''] : [note.slice(0, end + 1), note.slice(end + 2)];
+}
+
 // Step G1: the studio's home and catalogue, for visitors. Every package, price, extra, photo and review comes from
 // the API (docs/api/02-catalogue.md): one request each, each part with its loading, error and empty states.
 export default function Home() {
@@ -113,18 +120,23 @@ export default function Home() {
                 <li key={extra.id} className="extra-card" data-kind={extra.kind}>
                   <span className="extra-art" aria-hidden="true" />
                   <div className="extra-glass">
-                    <span className="extra-dot" aria-hidden="true" />
-                    <h3 className="extra-name">{extra.name}</h3>
-                    <p>{extra.note}</p>
-                    {extra.models.length ? (
-                      <ul className="model-list">
-                        {extra.models.map((model) => (
-                          <li key={model.id}>
-                            {model.name}: size {model.sizes.join(', ')}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
+                    <div className="extra-main">
+                      <span className="extra-dot" aria-hidden="true" />
+                      <h3 className="extra-name">{extra.name}</h3>
+                      <p>{splitNote(extra.note)[0]}</p>
+                    </div>
+                    <div className="extra-more">
+                      {extra.models.length ? (
+                        <ul className="model-list">
+                          {extra.models.map((model) => (
+                            <li key={model.id}>
+                              {model.name}: size {model.sizes.join(', ')}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {splitNote(extra.note)[1] ? <p className="extra-aside">{splitNote(extra.note)[1]}</p> : null}
+                    </div>
                   </div>
                 </li>
               ))}

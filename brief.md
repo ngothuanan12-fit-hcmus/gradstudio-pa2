@@ -1258,3 +1258,5 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > (An switched the session's model to Claude Opus 5.5 with `/model opus`; two screenshots at phone width: the steps, and the package turntable with "Gói sau" on a second line) khi bấm gói trước gói sau do kích thước ảnh khác nhau nên nút bị dịch chuyển lên dịch chuyển xuống chứ không cố định
 > các bước trên điện thoại làm dạng hover tự mở luôn chứ bấm sẽ hơi bất tiện
 > giao diện điện thoại nút bấm bị lệch, giao diện điện thoại có thể sửa thành > chứ không cần chữ chắc sẽ gọn hơn
+
+> (a pasted request: align the frosted glass, the orange dot and the title of the two "Dịch vụ thêm" cards from 640 px with `grid-template-rows: 160px auto` and `subgrid` "theo cách của Maven Clinic", the main text at the top of the glass, the size list and the secondary line below, one column without subgrid below 640 px)

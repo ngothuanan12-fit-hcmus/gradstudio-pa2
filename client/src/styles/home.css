@@ -900,6 +900,16 @@
 .extra-glass .model-list {
   color: rgba(255, 255, 255, 0.86);
 }
+.extra-main,
+.extra-more {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+}
+.extra-aside {
+  font-size: 14px;
+  line-height: 20px;
+}
 .extra-dot {
   display: grid;
   place-items: center;
@@ -922,9 +932,40 @@
   line-height: 32px;
   font-weight: 500;
 }
+/* From 640 px: two columns on three shared rows (the backdrop's 160 px, the dot with the title and the main text,
+   then the sizes and the price line). Each card and its glass take the rows from the list (subgrid), so the glass's
+   top edge, the dots and the titles line up across both cards whatever the length of the text. */
 @media (min-width: 640px) {
   .extra-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 160px auto auto;
+    row-gap: 0;
+  }
+  @supports (grid-template-rows: subgrid) {
+    .extra-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+      min-height: 0;
+    }
+    .extra-glass {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      grid-template-rows: subgrid;
+      gap: 0;
+    }
+    .extra-main {
+      padding-bottom: var(--space-12);
+    }
+    /* The sizes right under the main text; the price line at the foot of both cards, on one line. */
+    .extra-more {
+      grid-template-rows: auto 1fr;
+    }
+    .extra-aside {
+      grid-row: 2;
+      align-self: end;
+    }
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
