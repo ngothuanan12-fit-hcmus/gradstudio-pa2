@@ -3188,3 +3188,12 @@ Kept: `main` fast-forwarded; merged into the pushed PR #14 branch (no rebase, no
 Changed: nothing.
 Rejected: rebasing the pushed PR #14 branch.
 By hand: none.
+
+### 2026-11-30 — PR #14 merged: `main` pulled; a new branch for the hand-in checks
+Commit: the commit that adds this entry (log only), on `feature/an-handin-2`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `git pull --ff-only`, `git push`.
+Asked for: after An merged PR #14 (`65392cc`, a merge commit, so the hashes in this log stay valid), pull and push.
+Kept: `main` fast-forwarded from `3e87ad9` to `65392cc`; nothing of An's was left unpushed, so nothing went to `main` itself. `feature/an-handin` is merged, so this entry starts `feature/an-handin-2` for the checks before the hand-in. Open: PR #15 (Khánh, G5), changes requested.
+Changed: nothing.
+Rejected: pushing to `main` directly.
+By hand: none.

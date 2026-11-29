@@ -1353,3 +1353,5 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > đăng review lên PR #15 và check PR #13
 
 > đã merge PR #13, pull về rồi push
+
+> đã merge PR #14, pull về rồi push
