@@ -1018,9 +1018,182 @@ Tool: Antigravity (Gemini 4 Hydrogen (High)).
 
 > Đã có review comment từ lead hãy pull về và fix theo chỉ dẫn đã chỉ trong comment. Thêm 1 lứu ý về thứ tự commit là: Vẫn theo thứ tự contract → mock → màn hình, có ## Changes, AI-LOG và prompt vào brief.md. Nhớ kiểm tra ví dụ pay-3 của 09 vẫn chạy đúng.
 
-### 2.36 Review of PR #10 and the message to Khánh (2026-11-28)
+### 2.36 Remaining PO rules, staff selection per job, file-link gating, and 15-minute payment expiry (2026-11-29)
 
-Numbered 2.36 because PR #10 uses 2.32–2.35.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+
+>     Trước khi sửa bất kỳ file nào, bắt buộc đọc kỹ:
+>     - `CLAUDE.md`, `AGENTS.md`, `FRONTEND.md`, `brief.md`, `AI-LOG.md` (đặc biệt các entry gần nhất và quy tắc ghi log/prompt).
+>     - Các contract và code liên quan: `docs/api/{03-conversations,04-schedule,05-bookings,06-payments,08-jobs,09-gallery}.md`, `mock/routes/{bookings,payments,jobs,schedule}.mjs`,
+>     `mock/data/{bookings,jobs,payments}.json`, `test/mock.test.mjs`, `client/src/components/admin/AdminBookingForm.jsx`, `client/src/pages/QuanLyBookingDetail.jsx`,
+>     `client/src/components/DepositCard.jsx`, `client/src/pages/PaymentGateway.jsx`, `client/src/pages/PaymentResult.jsx`.
+>
+>     ## Quy trình & nguyên tắc bắt buộc
+>     1. **Tuân thủ tuyệt đối `AI-LOG.md` + `brief.md` + `CLAUDE.md`**:
+>        - Làm đúng thứ tự **Contract first**: sửa `docs/api/*.md` (kèm dòng ghi ngày và lý do trong `## Changes`) -> sửa `mock/` + `test/mock.test.mjs` -> sửa `client/` + `FRONTEND.md`.
+>        - Tách commit rõ ràng theo từng phần (`contract` -> `mock` -> `client`), message tiếng Anh, **không** có dòng `Co-Authored-By` hay `Generated with` (`NEVER 13`), giữ nguyên `git config
+>        user.name`.
+>        - **Bắt buộc ghi `brief.md` và `AI-LOG.md`**:
+>          - Thêm toàn bộ câu prompt này nguyên văn vào cuối `brief.md` (mục `### 2.<số kế tiếp>` kèm ngày và tên tool/model).
+>          - Sau mỗi commit/bước, thêm entry mới vào cuối `AI-LOG.md` đúng mẫu (`Commit`, `Tool`, `Asked for`, `Kept`, `Changed`, `Rejected`, `By hand`), tuyệt đối không sửa entry cũ.
+>     2. **Giữ vững các ràng buộc UI/Code (`CLAUDE.md` NEVER & `brief.md`)**:
+>        - Không hardcode dữ liệu vào component, chỉ gọi `/api/...` qua `client/src/api/client.js`, không lưu ID vào query/`localStorage`, không `eslint-disable`, không thêm thư viện, giữ
+>        `aria-disabled="true"` + `aria-describedby` nêu rõ lý do khi khóa nút theo luồng.
+>
+>     ---
+>
+>     ## Chi tiết 4 phần việc cần thực hiện
+>
+>     ### 1. Cập nhật Quy tắc 3 trong `docs/api/05-bookings.md`
+>     - Quy tắc 3 ở đầu `docs/api/05-bookings.md` hiện vẫn ghi `*Still open:*` về số người gói `Kỷ yếu lớp` (`350.000đ/người`), dù product owners đã trả lời ngày `2026-11-27` (cũng đã ghi trong
+>     `FRONTEND.md` mục 5).
+>     - Bỏ `*Still open:*`, cập nhật đúng quyết định: khách/đại diện lớp nhập số người ước lượng ở yêu cầu đặt lịch, Admin xác nhận `people` (nguyên từ `1` đến `200`) khi tạo booking, server tự tính giá &
+>     cọc theo `people` (không nhập tay), và `people` bị khóa sau khi đã cọc 30% (`Chờ cọc 30%` + `depositStatus === "unpaid"`).
+>     - Gắn đúng link bài trả lời ngày 27/11 (`https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28854602184238579`) và thêm dòng vào `##
+>     Changes`.
+>
+>     ### 2. Mục 3 — Chọn người cho từng việc (`makeup`, `chụp`, `chỉnh ảnh`) khi tạo booking & tự tạo đủ việc khi sang `Đã đặt lịch`
+>     - **Contract (`05-bookings.md`, `08-jobs.md` & đồng bộ ví dụ `Booking`)**:
+>       - Mở rộng object `Booking` thêm trường `edit: { "staffId", "staffName" }`. Cập nhật `mock/data/bookings.json`, `bookingOut()` và toàn bộ các ví dụ trả về đầy đủ `Booking` trong
+>       `docs/api/05-bookings.md`, `06-payments.md`, `09-gallery.md` để `contract-check --strict-values` khớp 100% trường.
+>       - Trên `POST /api/bookings`: cho phép Admin chọn người phụ trách từng việc ngay khi tạo booking:
+>         - `editStaffId` (bắt buộc, phải là nhân viên hợp lệ trong `staff`/`users` role `staff`; không hợp lệ trả `400 VALIDATION_ERROR`).
+>         - `shootStaffId` (nhân viên chụp, hợp lệ trong `users` role `staff`; nếu gửi thì dùng người Admin chọn để chạy `checkSchedule` và lưu vào `booking.shoot`, còn giữ ngày/giờ/phòng theo đề xuất đã
+>         chốt; nếu không gửi có thể fallback về `proposal.shoot.staffId` để giữ tương thích test nếu cần, nhưng UI G6 phải luôn gửi rõ).
+>         - `makeupStaffId` (khi đề xuất đã chốt có `makeup !== null`, dùng `makeupStaffId` Admin chọn để chạy `checkSchedule` và lưu vào `booking.makeup`, validate `400` nếu không phải staff; khi không
+>         có makeup thì `booking.makeup = null`).
+>       - Lưu ý `08-jobs.md`: khi booking chuyển sang `Đã đặt lịch` (cọc 30% thành công trên khung giờ trống, hoặc booking `depositStatus: "paid"` đổi sang giờ trống qua `PATCH`), hệ thống tự động tạo các
+>       việc: `makeup` (nếu có `booking.makeup`), `shoot`, và `edit` (cho `booking.edit.staffId`, `roomName: null`, trạng thái ban đầu `Chưa bắt đầu`). Nếu không có `makeup` thì chỉ tạo `shoot` và `edit`.
+>       - **Cảnh báo `contract-check`**: kiểm tra kỹ `editStaffId` trong ví dụ `GS-1024` ở `05-bookings.md` so với ví dụ `GET /api/jobs` của `staff3` (`u-staff3`) trong `08-jobs.md` và seed
+>       `mock/data/jobs.json` (`GS-1020`, `GS-1021`, `GS-1023`), tránh làm lệch output của `08-jobs.md`.
+>     - **Mock (`mock/data/bookings.json`, `mock/data/jobs.json`, `mock/routes/bookings.mjs`, `mock/routes/jobs.mjs`, `test/mock.test.mjs`)**:
+>       - Cập nhật `create` trong `bookings.mjs` và `syncJobsForBooking` trong `jobs.mjs` để luôn tạo/cập nhật đủ `shoot` + `edit` (và `makeup` chỉ khi `booking.makeup !== null`; xóa job `makeup` nếu bỏ
+>       makeup khi đổi lịch).
+>       - Thêm test trong `test/mock.test.mjs`: tạo booking có chọn người makeup/chụp/chỉnh ảnh (cả trường hợp đổi thợ chụp/makeup so với proposal và kiểm tra clash check theo người mới chọn), và kiểm tra
+>       khi sang `Đã đặt lịch` tự tạo đủ `[makeup, shoot, edit]` (khi có makeup) hoặc chỉ `[shoot, edit]` (khi `makeup: null`).
+>     - **Client G6 & G10 (`AdminBookingForm.jsx`, `QuanLyBookingDetail.jsx`)**:
+>       - Trong `AdminBookingForm.jsx`: thêm `<Select>` chọn **Thợ chỉnh ảnh** (`editStaffId`) trong nhóm *Nhân sự và phòng*; gửi `makeupStaffId` (khi có makeup), `shootStaffId`, `editStaffId` lên `POST
+>       /api/bookings`.
+>       - Cho phép Admin đổi **Thợ makeup / Thợ chụp / Thợ chỉnh ảnh** ngay lúc tạo booking mà không bị điều kiện `slotMatchesAgreed` khóa nhầm nút `Tạo booking` (chỉ yêu cầu ngày, khung giờ, phòng và
+>       có/không makeup khớp đề xuất đã chốt, đồng thời vẫn chạy live `POST /api/schedule/check` với đúng thợ đang chọn).
+>       - Hiển thị thêm *Thợ chỉnh ảnh* ở phần xem thông tin booking đã tạo (`BookedSummaryView` trong `AdminBookingForm.jsx` và `QuanLyBookingDetail.jsx`).
+>
+>     ### 3. Mục 5 — Chỉ được đặt link ảnh cuối khi khách đã trả đủ 70% và việc chỉnh ảnh đã `Hoàn thành`
+>     - **Contract (`05-bookings.md` & `09-gallery.md`)**:
+>       - Trên `PUT /api/bookings/:id/file-link`: chỉ cho phép khi đủ cả 3 điều kiện:
+>         1) `booking.status === "Đã đặt lịch"`
+>         2) Khách đã trả đủ 70% còn lại (`booking.payment.depositStatus === "paid" && booking.payment.remainderStatus === "paid"`)
+>         3) Việc chỉnh ảnh (`role === "edit"`) của booking có `status === "Hoàn thành"`.
+>       - Nếu thiếu điều kiện nào, trả `409 CONFLICT` với thông báo tiếng Việt cụ thể (chưa đặt lịch / chưa thanh toán 70% còn lại / việc chỉnh ảnh chưa hoàn thành).
+>       - **Đồng bộ thứ tự ví dụ `GS-1022` cho `contract-check`**: vì `contract-check` chạy `05-bookings.md` trước `09-gallery.md` (nơi `GS-1022` mới trả 70% qua `pay-3`), hãy đổi ví dụ `PUT
+>       /api/bookings/GS-1022/file-link` trong `05-bookings.md` thành ví dụ `409` (khi chưa trả 70%), đồng thời đưa bước `staff3` cập nhật `job-gs-1022-edit` sang `Hoàn thành` (`PATCH
+>       /api/jobs/job-gs-1022-edit`) và `PUT /api/bookings/GS-1022/file-link` (`200 OK`) sang `09-gallery.md` **ngay sau** khi `pay-3` thanh toán 70% thành công và **ngay trước** `POST
+>       /api/bookings/GS-1022/receive` (*Nhận ảnh*). Giữ nguyên thứ tự `pay-1`, `pay-2`, `pay-3` và ghi rõ `## Changes` ở cả `05-bookings.md` và `09-gallery.md`.
+>     - **Mock (`mock/routes/bookings.mjs`, `test/mock.test.mjs`)**:
+>       - Bổ sung kiểm tra `remainderStatus === 'paid'` và `edit` job `=== 'Hoàn thành'` trong `setFileLink`.
+>       - Cập nhật `test/mock.test.mjs` (đảm bảo test cả 2 trường hợp bị `409`: chưa trả 70%, và đã trả 70% nhưng việc `edit` chưa `Hoàn thành`; sau khi `edit` thành `Hoàn thành` mới cho `PUT
+>       /api/bookings/:id/file-link` trả `200`).
+>     - **Client G10 (`QuanLyBookingDetail.jsx`)**:
+>       - Dùng `booking.payment` và `editJob` từ `jobsQuery.data` (`role === 'edit'`): chỉ mở ô nhập và nút `Lưu link file ảnh` khi `booking.status === 'Đã đặt lịch' && booking.payment?.remainderStatus
+>       === 'paid' && editJob?.status === 'Hoàn thành'`.
+>       - Khi chưa đủ điều kiện, khóa input + nút (`aria-disabled="true"` + `aria-describedby="bd-file-why"`) và hiện chính xác lý do còn thiếu.
+>
+>     ### 4. Mục 8 — Thời hạn thanh toán 15 phút, khóa hủy/đổi giờ khi còn khoản chờ, quá hạn tính thất bại, và thanh toán thành công sau khi booking đã hủy
+>     - **Contract (`06-payments.md`, `05-bookings.md`, `09-gallery.md` nếu cần trường `expiresAt`)**:
+>       - Thêm `expiresAt` (`string`, ISO 8601 `+07:00`, bằng `createdAt + 15 phút`) vào object `Payment` (cập nhật `mock/data/payments.json` và các ví dụ `Payment` trong `06-payments.md`,
+>       `09-gallery.md`).
+>       - **Hạn 15 phút & quá hạn**:
+>         - Nếu booking đang có khoản `pending` chưa quá hạn (`now < expiresAt`), không tạo thêm khoản trùng trên `POST /api/payments` (`409 CONFLICT` báo rõ đang có giao dịch chờ thanh toán đến `HH:MM`).
+>         - Khoản `pending` quá hạn (`now >= expiresAt`) tự động tính là `failed` (kèm message hết hạn 15 phút và `completedAt`).
+>         - `POST /api/payments/:id/result` nếu nhận kết quả sau khi đã quá hạn (`now >= expiresAt`): chuyển payment đó thành `failed` (nếu còn `pending`) và **từ chối** bằng `409 CONFLICT` (dù gửi
+>         `success` hay `fail`).
+>       - **Khóa hủy & đổi giờ khi còn khoản thanh toán chưa xong (`05-bookings.md`)**:
+>         - Trước khi xử lý `POST /api/bookings/:id/cancel` và `PATCH /api/bookings/:id` (khi đổi lịch `date`/`makeup`/`shoot`), kiểm tra (sau khi đã quét các khoản quá hạn) xem booking có khoản `pending`
+>         còn hạn hay không. Nếu có, trả `409 CONFLICT` với `message` **nêu rõ đang chờ thanh toán đến mấy giờ (`HH:MM`)**.
+>       - **Thanh toán thành công đến sau khi booking đã hủy (`06-payments.md`)**:
+>         - Trên `POST /api/payments/:id/result`: nếu nhận `result: "success"` cho một khoản còn hợp lệ (`pending`, chưa quá hạn) mà `booking.status === "Đã hủy"`, **không** trả `409` bỏ qua; vẫn ghi
+>         `payment.status = "succeeded"`, cập nhật `depositStatus`/`remainderStatus` thành `"paid"` (kèm `depositPaidAt`/`remainderPaidAt` và `paidDeposit` nếu là cọc), **giữ nguyên `booking.status = "Đã
+>         hủy"`** (không giữ lịch `busy`, không tạo job/reminder), và ghi rõ trong `payment.message` để studio xử lý hoàn tiền ngoài hệ thống. (`booking.status === "Hoàn thành"` vẫn trả `409`).
+>     - **Mock (`mock/routes/payments.mjs`, `mock/routes/bookings.mjs`, `mock/data/payments.json`, `test/mock.test.mjs`)**:
+>       - Dùng cơ chế thời gian nhất quán cho cả `contract-check`, trình duyệt và test (ví dụ lấy thời gian thực `+07:00` khi tạo payment mới và hỗ trợ biến môi trường tùy chọn `MOCK_PAYMENT_TTL_MS` mặc
+>       định `15 * 60 * 1000` ms trong `payments.mjs`, tuyệt đối không thêm endpoint ẩn trái `docs/api/`).
+>       - Trong `test/mock.test.mjs`, test đầy đủ:
+>         1) Tạo payment có `expiresAt = createdAt + 15 phút`; khi còn hạn thì `cancel` và `PATCH` đổi giờ trả `409` kèm `HH:MM`; tạo payment trùng trả `409`.
+>         2) Với mock dùng `MOCK_PAYMENT_TTL_MS` ngắn, sau khi quá hạn: `POST /api/payments/:id/result` (`success` và `fail`) bị từ chối `409`, `GET /api/payments/:id` chuyển sang `failed`, và lúc này
+>         `cancel`/`PATCH` đổi giờ thực hiện lại được (`200`).
+>         3) Kiểm thử nhánh thanh toán thành công tới khi booking đã `Đã hủy` (unit test trực tiếp handler với `db` mẫu hoặc ngữ cảnh tương đương vì luồng tuần tự chặn hủy khi còn `pending`): xác nhận
+>         `payment.status === 'succeeded'`, `depositStatus`/`remainderStatus === 'paid'`, `booking.status === 'Đã hủy'`, không thêm `busy`/jobs/reminders.
+>     - **Client (`DepositCard.jsx`, `PaymentGateway.jsx`, `PaymentResult.jsx`, `QuanLyBookingDetail.jsx`)**:
+>       - Phía khách (`DepositCard`, `PaymentGateway`, `PaymentResult`):
+>         - Hiển thị rõ hạn thanh toán đến mấy giờ (`HH:MM`, từ `expiresAt`) cho giao dịch `pending` và trên cổng thanh toán.
+>         - Xử lý mượt khi quá hạn (`failed` hoặc `409` lúc bấm xác nhận): hiển thị lý do hết hạn và nút tạo giao dịch mới.
+>         - Trong `PaymentResult.jsx`: khi `payment.status === 'succeeded' && booking.status === 'Đã hủy'`, **không** hiện hộp thành công màu xanh giữ lịch; hiển thị cảnh báo rõ rằng tiền đã được ghi nhận
+>         nhưng booking vẫn ở trạng thái `Đã hủy` (studio xử lý ngoài hệ thống), kèm link về `/lich-chup` và `/tu-van`.
+>       - Phía Admin (`QuanLyBookingDetail.jsx`):
+>         - Kiểm tra trong `paymentsQuery.data` nếu có giao dịch `pending` còn hạn (`p.status === 'pending'`): khóa đổi ngày/giờ + `Kiểm tra lịch trống` và khóa nút `Hủy booking` (`aria-disabled="true"` +
+>         `aria-describedby`), hiển thị rõ thông báo đang có thanh toán chờ đến `HH:MM`.
+>         - Hiển thị `expiresAt` trong lịch sử giao dịch và thông báo rõ nếu booking `Đã hủy` nhưng có khoản đã thu (`depositStatus === 'paid'` hoặc `remainderStatus === 'paid'`).
+>
+>     ---
+>
+>     ## Kiểm tra trước khi báo hoàn thành (`NEVER 14 & 15`)
+>     - Kiểm tra trên bản sao `git archive` ở thư mục tạm và port riêng (tuyệt đối không dùng `pkill` theo tên tiến trình):
+>       1. `npm run format:check`
+>       2. `npm run lint`
+>       3. `npm test` (tất cả test cũ + mới đều pass)
+>       4. `npm run build`
+>       5. `node tools/contract-check.mjs --repo . --base http://localhost:<port> --strict-values` (**0 FAIL**)
+>       6. Kiểm tra giao diện bằng Playwright trên `vite preview` (màn G6, G7, G8, G10; kiểm tra responsive `360`/`768`/`1280` px và các chế độ `MOCK_MODE`, không lỗi console, không vỡ layout).
+>     - Báo cáo rõ danh sách commit (hash, message), file đã đổi, kết quả từng lệnh kiểm tra kèm số liệu, và các điểm lưu ý/lỗi đã tự phát hiện và sửa.
+
+### 2.37 Push and open PR for remaining rules (2026-11-29)
+
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+
+> Push lên với comment những gì đã làm và request review tới An
+
+### 2.38 Address PR #11 review comments (2026-11-29)
+
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+
+>   Dưới đây là bản prompt đã bổ sung yêu cầu không commit file PA3-rubric-react-front-end.md:
+>
+>     Đã có review comment mới trong pull request #11 của tôi. Hãy pull nhánh mới nhất về, đọc kỹ toàn bộ review comment trên PR #11 (bao gồm các link bài trả lời của product owners và nội dung đính
+>     kèm) rồi sửa triệt để theo các yêu cầu sau:
+>
+>     1. Tuân thủ quy tắc dự án trước khi làm:
+>     - Đọc và tuân thủ tuyệt đối `CLAUDE.md`, `AGENTS.md`, `FRONTEND.md`, `AI-LOG.md` và `brief.md`.
+>     - Giữ đúng thứ tự commit: **contract/docs (`docs/api/` + `FRONTEND.md`) → client (`PaymentGateway.jsx`)**. Không gộp chung contract và code UI vào cùng một commit; không sửa `mock/` hay các file
+>     ngoài phạm vi yêu cầu.
+>     - Tuyệt đối không chỉnh sửa hay commit file `PA3-rubric-react-front-end.md` (nếu đang có thay đổi hoặc untracked trong working tree thì bỏ qua, không stage/commit).
+>     - Commit message tuyệt đối không có dòng `Co-Auth-By` hay `Generated with`.
+>
+>     2. Cập nhật tài liệu contract & `FRONTEND.md` (commit phần docs/contract trước):
+>     - Trong `docs/api/05-bookings.md`, `docs/api/06-payments.md` (quy tắc 6) và `docs/api/08-jobs.md`: thêm link bài trả lời của product owners (lấy chính xác từ review PR #11) cho các quy tắc mới,
+>     đồng thời bổ sung link và nội dung vào các dòng `## Changes` có ghi ngày tương ứng.
+>     - Trong `docs/api/05-bookings.md` (quy tắc 2) và `docs/api/07-reminders.md`: cập nhật các dòng `Still open` theo câu trả lời hôm nay của product owners (gói nào cũng được ghi Makeup và Thuê trang
+>     phục; nội dung nhắc lịch hiện tại là đủ), kèm link và nội dung chính xác từ review PR #11 và dòng `## Changes`.
+>     - Trong `FRONTEND.md` mục 5 (`## 5. Product owner decisions`): thêm các dòng tương ứng cho các quy tắc mới ở trên và cập nhật các dòng `Still open` tương ứng với `05` và `07` cho đồng bộ.
+>
+>     3. Sửa lỗi điều hướng ở client (commit phần client sau):
+>     - Trong `PaymentGateway.jsx`, nút "Tạo giao dịch mới" đang chuyển trang bằng `onClick` + `navigate` (vi phạm quy tắc NEVER #5 trong `CLAUDE.md`, lỗi giống PR #7).
+>     - Hãy xem cách triển khai của `PaymentResult.jsx` (và tham khảo thêm PR #7 nếu cần) để sửa lại đúng chuẩn: dùng `<form>` với `onSubmit`.
+>
+>     4. Cập nhật `brief.md`, `AI-LOG.md` và kiểm tra trước khi hoàn tất:
+>     - Ghi nhận prompt vào `brief.md` đúng nguyên văn theo format hiện có (chỉ nối thêm ở cuối, không sửa các mục cũ).
+>     - Thêm entry mới vào `AI-LOG.md` (chỉ nối thêm ở cuối, không sửa các mục cũ) ghi rõ commit, những gì đã sửa/giữ/từ chối và các lệnh kiểm tra đã chạy.
+>     - Sau lần chỉnh sửa cuối cùng, chạy đầy đủ các check (`npm run format:check`, `npm run lint`, `npm test`, `npm run build` — và test trên bản `git archive` riêng biệt nếu cần chạy server/preview
+>     theo `CLAUDE.md`). Chỉ báo hoàn tất khi mọi check đều pass sạch sẽ.
+
+### 2.39 Push PR #11 fixes and comment (2026-11-29)
+
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+
+> Push lên và comment những thay đổi
+
+### 2.40 Review of PR #10 and the message to Khánh (2026-11-28)
+
+Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 
 > đã merge PR #9, pull về rồi push
 

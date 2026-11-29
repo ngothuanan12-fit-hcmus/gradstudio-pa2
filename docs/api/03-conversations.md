@@ -650,7 +650,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-anh", "serviceId": "chan-dung", "packageId": "chan-dung-cv", "people": 1}
+{"conversationId": "c-anh", "serviceId": "chan-dung", "packageId": "chan-dung-cv", "people": 1, "editStaffId": "u-tuan"}
 ```
 
 ```http

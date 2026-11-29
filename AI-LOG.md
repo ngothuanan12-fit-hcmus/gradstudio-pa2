@@ -2766,6 +2766,60 @@ Changed: `npm test` on the isolated copy of `b666d00` failed (`actual: undefined
 Rejected: amending `b666d00`, keeping the append-only commit history rule.
 By hand: none.
 
+### 2026-11-29 — contract 05, 06, 08, 09: rule 3, staff per job, file-link gating, and 15-minute payment expiry
+Commit: the commit that adds this entry with `docs/api/05-bookings.md`, `docs/api/06-payments.md`, `docs/api/08-jobs.md`, `docs/api/09-gallery.md`, and `brief.md`, on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+Asked for: contract-first updates for rule 3 in `05-bookings.md` (2026-11-27 PO decision), `Booking.edit` + `makeupStaffId`/`shootStaffId`/`editStaffId` on `POST /api/bookings` + auto-creating `makeup`/`shoot`/`edit` jobs in `08-jobs.md`, `PUT /api/bookings/:id/file-link` requiring 70% paid + `edit` job *Hoàn thành* (moving `GS-1022` completion to `09-gallery.md` after `pay-3`), and 15-minute payment `expiresAt` + active-pending locks + late success on cancelled bookings (`05`, `06`, `09`), plus verbatim prompt in `brief.md` section `2.36`.
+Kept: awaiting review. Updated `docs/api/05-bookings.md`, `06-payments.md`, `08-jobs.md`, `09-gallery.md` with dated `## Changes` lines, and appended `brief.md` section `2.36`.
+Changed: nothing.
+Rejected: assigning `u-staff3` as `editStaffId` for `GS-1024` in `05-bookings.md` examples, because `08-jobs.md` `GET /api/jobs` for `staff3` expects only `job-gs-1022-edit`; used `u-tuan` for `GS-1024` instead.
+By hand: none.
+
+### 2026-11-29 — mock & tests: per-job staff, edit job sync, file-link gating, and 15-minute payment expiry
+Commit: the commit that adds this entry with `mock/data/bookings.json`, `mock/data/payments.json`, `mock/routes/bookings.mjs`, `mock/routes/jobs.mjs`, `mock/routes/payments.mjs`, and `test/mock.test.mjs`, after `a1fe373`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npx prettier --write`, `npm test` (`18/18` pass, including `contract-check` `169/169`).
+Asked for: implement the mock data, route handlers, and `test/mock.test.mjs` tests for Mục 3 (`Booking.edit`, `makeupStaffId`/`shootStaffId`/`editStaffId`, `syncJobsForBooking` creating `[makeup, shoot, edit]` or `[shoot, edit]`), Mục 5 (`PUT /api/bookings/:id/file-link` requiring 70% paid + `edit` job *Hoàn thành*), and Mục 8 (15-minute `expiresAt` with `MOCK_PAYMENT_TTL_MS`, auto-expiry, active-pending locks on `POST /api/payments`, `PATCH /api/bookings/:id`, `POST /api/bookings/:id/cancel`, and late `success` on `Đã hủy` bookings).
+Kept: awaiting review. Updated `mock/data/bookings.json`, `mock/data/payments.json`, `mock/routes/bookings.mjs`, `mock/routes/jobs.mjs`, `mock/routes/payments.mjs`, and `test/mock.test.mjs` (`18/18` pass).
+Changed: the first `npm test` run caught four issues: `03-conversations.md:653` was missing required `editStaffId` (fixed in `a1fe373`), an existing reschedule test expected `1` job instead of `2` (`shoot` + `edit`), the new `makeAgreedConv` helper used plain `{ text }` which routed into the already-booked conversation instead of opening a new one, and the `applyResult` unit-test mock user lacked `password` required by `currentUser`. Fixed all four and re-ran `npm test` (`18/18` pass).
+Rejected: adding a hidden clock-advance endpoint for expiry testing, using `MOCK_PAYMENT_TTL_MS` in `mock/routes/payments.mjs` instead so the mock exposes only documented `docs/api/` endpoints.
+By hand: none.
+
+### 2026-11-29 — client G6, G7, G10: per-job staff selection, file-link gating, and 15-minute payment expiry UI
+Commit: the commit that adds this entry with `client/src/utils/moment.js`, `client/src/components/admin/AdminBookingForm.jsx`, `client/src/components/DepositCard.jsx`, `client/src/pages/PaymentGateway.jsx`, `client/src/pages/PaymentResult.jsx`, and `client/src/pages/QuanLyBookingDetail.jsx`, after `5ea7ff5`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npx prettier --write`, `npm run format:check`, `npm run lint`, `npm run build` (`189` modules).
+Asked for: update G6 (`AdminBookingForm.jsx`), G7 (`DepositCard.jsx`, `PaymentGateway.jsx`, `PaymentResult.jsx`), and G10 (`QuanLyBookingDetail.jsx`) for per-job staff selection (without locking `Tạo booking` on staff overrides), `edit` staff display, `PUT /api/bookings/:id/file-link` gating (70% paid + `edit` job *Hoàn thành*), and 15-minute payment expiry + active-pending locks + late `success` on `Đã hủy` bookings.
+Kept: awaiting review. Added `formatTime` to `client/src/utils/moment.js`; added `Thợ chỉnh ảnh` (`editStaffId`) + `makeupStaffId`/`shootStaffId` submission and `edit.staffName` summary in `AdminBookingForm.jsx`; added `expiresAt` (`HH:MM`) display, expiry 409 handling + retry button, and `Đã hủy · Đã thu tiền` warning in `DepositCard.jsx`, `PaymentGateway.jsx`, `PaymentResult.jsx`; added `edit.staffName`, active-pending reschedule/cancel locks (`aria-disabled` + `aria-describedby`), and 70% + `edit` job file-link gating in `QuanLyBookingDetail.jsx`.
+Changed: nothing (`format:check`, `lint`, and `build` all passed on the first run).
+Rejected: disabling `Tạo booking` when Admin overrides `makeupStaffId` or `shootStaffId` from the proposal, keeping `slotMatchesAgreed` focused on date, time windows, room, and makeup presence while live `POST /api/schedule/check` guards against staff clashes.
+By hand: none.
+
+### 2026-11-29 — push branch and open PR for remaining rules
+Commit: the commit that adds this entry with `brief.md`, after `fa054f0`, on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npm run format:check`, `git push`, `gh pr create --reviewer ngothuanan12-fit-hcmus`.
+Asked for: push `feature/pa3-remaining-rules`, open a pull request summarizing what was done, and request review from An (`ngothuanan12-fit-hcmus`).
+Kept: awaiting An's review. Appended `brief.md` section `2.37`, pushed `feature/pa3-remaining-rules`, and opened the PR to `main` with summary and test results (no `Co-Authored-By` or `Generated with` lines).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-29 — PR #11 review fixes: cite PO decisions in contract/FRONTEND.md and submit PaymentGateway retry via form
+Commit: `a326516` (`docs/api/05-bookings.md`, `06-payments.md`, `07-reminders.md`, `08-jobs.md`, `FRONTEND.md`), `d287ca8` (`client/src/pages/PaymentGateway.jsx`), and the commit that adds this entry with `brief.md` on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npm run format:check`, `npm run lint`, `npm test` (`18/18`), `npm run build` (`189` modules), and isolated `git archive` verification.
+Asked for: address An's PR #11 review comments in strict `contract/docs → client` commit order without touching `mock/` or committing `PA3-rubric-react-front-end.md`: cite PO posts in `05`–`08` + `## Changes`, resolve `Still open` items in `05` rule 2 and `07` using the 2026-11-29 PO answer, sync `FRONTEND.md` section 5, fix NEVER 5 in `PaymentGateway.jsx` (`<form>` with `onSubmit` instead of `onClick` + `navigate`), and append `brief.md` section `2.38` + this entry.
+Kept: awaiting An's re-review. Cited `2026-11-28` PO replies (`28858446627187468`, `28858454523853345`, `28865342853164512`) across `05-bookings.md`, `06-payments.md`, `08-jobs.md`, and their `## Changes` lines (also noting `test/mock.test.mjs` hand-built DB for `06` rule 6 and team's `shoot.to + 2h` edit-slot choice in `08`); closed `Still open` in `05` rule 2 and `07-reminders.md` with the `2026-11-29` PO answer (`28891001313931999`); synced `FRONTEND.md` section 5; updated `PaymentGateway.jsx` "Tạo giao dịch mới" to submit via `<form noValidate onSubmit={...}>` matching `PaymentResult.jsx`.
+Changed: nothing.
+Rejected: bundling `PaymentGateway.jsx` with docs/contract or touching `mock/` / `PA3-rubric-react-front-end.md`.
+By hand: none.
+
+### 2026-11-29 — push PR #11 fixes and comment summary
+Commit: the commit that adds this entry with `brief.md`, after `8672c43`, on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npm run format:check`, `git push`, `gh pr comment 11`.
+Asked for: push `feature/pa3-remaining-rules` and comment on PR #11 summarizing the review fixes.
+Kept: awaiting An's re-review. Appended `brief.md` section `2.39`, pushed `feature/pa3-remaining-rules`, and posted a summary comment on PR #11 (no `Co-Authored-By` or `Generated with` lines).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
 ### 2026-11-28 — review of PR #10 (Khánh: 05–08, G7, G8, G10), Request changes
 Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
 Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `baff6f0` (NEVER 15): the gates, `npm test`, `quan-ly-rieng/checks/strict-check.mjs` (mock 3106), `check_pr7.py` (preview 4197, mock 3108) and a new `check_pr10.py` (preview 4196, mock 3108, plus a mock on 3109 for an API probe); `gh pr review 10 --request-changes`.

@@ -14,7 +14,7 @@ import useAction from '../forms/useAction.js';
 import useApi from '../hooks/useApi.js';
 import AdminLayout from '../layouts/AdminLayout.jsx';
 import { isValidIsoDate, vnWeekdayAndDate } from '../utils/date.js';
-import { formatMoment } from '../utils/moment.js';
+import { formatMoment, formatTime } from '../utils/moment.js';
 import { formatVND } from '../utils/money.js';
 import { BOOKING_TONE } from '../utils/status.js';
 import '../styles/admin.css';
@@ -194,12 +194,36 @@ function BookingDetailBody({
 
   const isClosed = booking.status === 'Hoàn thành' || booking.status === 'Đã hủy';
   const shootJob = (jobsQuery.data || []).find((j) => j.role === 'shoot') || null;
+  const editJob = (jobsQuery.data || []).find((j) => j.role === 'edit') || null;
+  const pendingPayment = (paymentsQuery.data || []).find((p) => p.status === 'pending') || null;
+  const hasPendingPayment = Boolean(pendingPayment);
+  const pendingUntil = pendingPayment?.expiresAt ? formatTime(pendingPayment.expiresAt) : '';
   const shootStartedOrDone = Boolean(shootJob && (shootJob.status === 'Đang làm' || shootJob.status === 'Hoàn thành'));
-  const slotLocked = isClosed || shootStartedOrDone;
+  const slotLocked = isClosed || shootStartedOrDone || hasPendingPayment;
+  const slotLockReason = shootStartedOrDone
+    ? 'Buổi chụp đã bắt đầu hoặc hoàn thành, không thể đổi giờ.'
+    : hasPendingPayment
+      ? `Đang có giao dịch chờ thanh toán đến ${pendingUntil}, chưa thể đổi giờ.`
+      : null;
   const peopleLocked = isClosed || booking.status !== 'Chờ cọc 30%' || booking.payment?.depositStatus === 'paid';
   const isRaceClash = booking.status === 'Chờ cọc 30%' && booking.payment?.depositStatus === 'paid';
-  const canSetFileLink = booking.status === 'Đã đặt lịch';
-  const canCancel = booking.status === 'Chờ cọc 30%' || booking.status === 'Đã đặt lịch';
+  const isCancelledWithPaid =
+    booking.status === 'Đã hủy' &&
+    (booking.payment?.depositStatus === 'paid' || booking.payment?.remainderStatus === 'paid');
+  const canSetFileLink =
+    booking.status === 'Đã đặt lịch' &&
+    booking.payment?.depositStatus === 'paid' &&
+    booking.payment?.remainderStatus === 'paid' &&
+    editJob?.status === 'Hoàn thành';
+  const fileLinkLockReason =
+    booking.status !== 'Đã đặt lịch'
+      ? 'Chỉ gắn link file ảnh cho booking đã đặt lịch.'
+      : booking.payment?.remainderStatus !== 'paid'
+        ? 'Chỉ gắn link file ảnh sau khi khách đã thanh toán 70% còn lại.'
+        : editJob?.status !== 'Hoàn thành'
+          ? 'Chỉ gắn link file ảnh sau khi việc chỉnh ảnh đã hoàn thành.'
+          : null;
+  const canCancel = (booking.status === 'Chờ cọc 30%' || booking.status === 'Đã đặt lịch') && !hasPendingPayment;
 
   useEffect(() => {
     const target = cancelFocusTargetRef.current;
@@ -531,6 +555,23 @@ function BookingDetailBody({
             </p>
           </div>
         ) : null}
+
+        {isCancelledWithPaid ? (
+          <div className="avail-banner is-conflict" role="status">
+            <p>
+              <Icon name="alert" /> <strong>Booking đã hủy nhưng có khoản đã thu</strong>
+            </p>
+            <p>
+              Đã ghi nhận{' '}
+              {booking.payment?.depositStatus === 'paid' ? `cọc 30% (${formatVND(booking.pricing.deposit)})` : ''}
+              {booking.payment?.depositStatus === 'paid' && booking.payment?.remainderStatus === 'paid' ? ' và ' : ''}
+              {booking.payment?.remainderStatus === 'paid'
+                ? `phần còn lại 70% (${formatVND(booking.pricing.remainder)})`
+                : ''}
+              . Studio xử lý hoàn tiền ngoài hệ thống.
+            </p>
+          </div>
+        ) : null}
       </div>
 
       <div className="booking-detail-columns">
@@ -572,6 +613,10 @@ function BookingDetailBody({
               <dd>
                 {booking.shoot.from}–{booking.shoot.to} · {booking.shoot.staffName} · {booking.shoot.roomName}
               </dd>
+            </div>
+            <div>
+              <dt>Thợ chỉnh ảnh</dt>
+              <dd>{booking.edit?.staffName || 'Chưa phân công'}</dd>
             </div>
             <div>
               <dt>Dịch vụ thêm</dt>
@@ -627,7 +672,10 @@ function BookingDetailBody({
                       <span className="payment-amount">{formatVND(p.amount)}</span>
                     </div>
                     <div className="payment-row-meta">
-                      <span>{PAY_STATUS_VI[p.status] || p.status}</span>
+                      <span>
+                        {PAY_STATUS_VI[p.status] || p.status}
+                        {p.status === 'pending' && p.expiresAt ? ` · Hạn đến ${formatTime(p.expiresAt)}` : ''}
+                      </span>
                       <time dateTime={p.completedAt || p.createdAt}>{formatMoment(p.completedAt || p.createdAt)}</time>
                     </div>
                     {p.message ? <p className="payment-row-note">{p.message}</p> : null}
@@ -817,9 +865,9 @@ function BookingDetailBody({
               />
             </div>
           </fieldset>
-          {shootStartedOrDone && !isClosed ? (
+          {slotLockReason && !isClosed ? (
             <p id="bd-slot-locked-why" className="field-hint">
-              Buổi chụp đã bắt đầu hoặc hoàn thành, không thể đổi giờ.
+              {slotLockReason}
             </p>
           ) : null}
 
@@ -937,7 +985,7 @@ function BookingDetailBody({
               variant="secondary"
               type="button"
               aria-disabled={slotLocked || checkAction.busy ? 'true' : undefined}
-              aria-describedby={shootStartedOrDone && !isClosed ? 'bd-slot-locked-why' : undefined}
+              aria-describedby={slotLockReason && !isClosed ? 'bd-slot-locked-why' : undefined}
               onClick={handleCheckSchedule}
             >
               {checkAction.busy ? 'Đang kiểm tra…' : 'Kiểm tra lịch trống'}
@@ -999,7 +1047,7 @@ function BookingDetailBody({
             </div>
             {!canSetFileLink ? (
               <p id="bd-file-why" className="field-hint">
-                Chỉ gắn link file ảnh cho booking đã đặt lịch.
+                {fileLinkLockReason}
               </p>
             ) : null}
           </form>
@@ -1018,7 +1066,9 @@ function BookingDetailBody({
                 </Button>
               </div>
               <p id="bd-cancel-why" className="field-hint">
-                Booking đang ở trạng thái {booking.status}, không thể hủy nữa.
+                {hasPendingPayment
+                  ? `Đang có giao dịch chờ thanh toán đến ${pendingUntil}, chưa thể hủy booking.`
+                  : `Booking đang ở trạng thái ${booking.status}, không thể hủy nữa.`}
               </p>
             </>
           ) : !confirmCancel ? (
