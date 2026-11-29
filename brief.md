@@ -1248,3 +1248,15 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > check pr#11
 
 > đã merge PR #11, pull về rồi push
+
+### 2.41 G4 Admin conversations audit and fixes (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> (G4 audit prompt following PA3-rubric-react-front-end.md and FRONTEND.md) Hãy rà soát lần lượt các bước G4, G5, G6 (phía Admin), G7, G8, G10 trong PA2 theo rubric PA#3 và FRONTEND.md. Bắt đầu từ G4 trước: tóm tắt yêu cầu PA#3 & Product Owners với code hiện tại; kiểm tra theo 6 ràng buộc; chỉ rõ chỗ chưa ổn kèm file và dòng code, chưa tự ý sửa cho đến khi xác nhận.
+
+> Tạo 1 nhánh mới để chuẩn bị sửa các lỗi trong G4
+
+> Trong 7 mục trên làm rõ từng lỗi, và hướng update/fix cho tôi
+
+> Chấp nhận các hướng sửa trên, luôn đọc các file rule đồng thời cập nhật AI-LOG.md + brief.md

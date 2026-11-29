@@ -2,9 +2,10 @@ import { Link } from 'react-router';
 import DataState from '../DataState.jsx';
 import EmptyState from '../EmptyState.jsx';
 import Icon from '../Icon.jsx';
+import StatusBadge from '../StatusBadge.jsx';
 import { formatConvListTime } from '../../utils/date.js';
 import { formatMoment } from '../../utils/moment.js';
-import { CONV_DOT_META } from '../../utils/status.js';
+import { CONVERSATION_TONE, CONV_DOT_META } from '../../utils/status.js';
 
 const FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -31,22 +32,24 @@ export default function AdminConversationList({
         <HeadingTag id="admin-convs-title" className="heading">
           Hội thoại
         </HeadingTag>
-        <div className="conv-search-wrap">
-          <label className="sr-only" htmlFor="conv-search">
+        <div className="conv-search-group">
+          <label className="field-label" htmlFor="conv-search">
             Tìm hội thoại
           </label>
-          <span className="conv-search-icon" aria-hidden="true">
-            <Icon name="search" />
-          </span>
-          <input
-            id="conv-search"
-            className="conv-search-input"
-            type="search"
-            value={search}
-            placeholder="Tìm hội thoại"
-            autoComplete="off"
-            onChange={(event) => onSearchChange(event.target.value)}
-          />
+          <div className="conv-search-wrap">
+            <span className="conv-search-icon" aria-hidden="true">
+              <Icon name="search" />
+            </span>
+            <input
+              id="conv-search"
+              className="conv-search-input"
+              type="search"
+              value={search}
+              placeholder="Tên khách hoặc nội dung tin nhắn"
+              autoComplete="off"
+              onChange={(event) => onSearchChange(event.target.value)}
+            />
+          </div>
         </div>
         <div className="conv-filters" role="group" aria-label="Lọc theo trạng thái">
           {FILTERS.map((item) => (
@@ -96,9 +99,8 @@ export default function AdminConversationList({
                       >
                         <span className="conv-avatar">
                           <span aria-hidden="true">{c.customer.name.charAt(0)}</span>
-                          <span className={`conv-status-dot ${dot.cls}`}>
+                          <span className={`conv-status-dot ${dot.cls}`} aria-hidden="true">
                             <Icon name={dot.icon} />
-                            <span className="sr-only">{c.status}</span>
                           </span>
                         </span>
                         <span className="conv-body">
@@ -116,6 +118,9 @@ export default function AdminConversationList({
                                 <span className="sr-only"> chưa trả lời</span>
                               </span>
                             ) : null}
+                          </span>
+                          <span className="conv-line conv-status-row">
+                            <StatusBadge tone={CONVERSATION_TONE[c.status] || 'new'}>{c.status}</StatusBadge>
                           </span>
                         </span>
                       </Link>
