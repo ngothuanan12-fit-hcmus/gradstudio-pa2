@@ -1031,3 +1031,6 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > kiểm tra pr có merge được chưa
 
 > đã merge PR #10, pull về rồi push, nhớ ghi AI LOG và các file song song đầy đủ
+
+> đồng ý, sửa câu giờ mở cửa trong FRONTEND.md
+> soạn comment để gửi product owner

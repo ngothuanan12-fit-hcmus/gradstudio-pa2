@@ -2792,3 +2792,12 @@ Kept: `main` fast-forwarded from `b52bc4e` to `0caebc5`. The two unpushed log co
 Changed: PR #10 also used `brief.md` 2.35 (Khánh's "PR #10 review fixes"), so this branch's section, first written as 2.35, is now 2.36, and its note on the numbering says so; the "Đồng ý" that pushed PR #9 was moved back to the end of 2.31, where it belongs, instead of following Khánh's sections. Both edits were made while rebasing the unpushed commit, before anyone else saw it.
 Rejected: pushing straight to `main` (team rule: a branch and a pull request).
 By hand: none.
+
+### 2026-11-29 — `FRONTEND.md` section 5: the stale opening-hours sentence; draft of the two open questions for the product owners
+Commit: the commit that adds this entry with `FRONTEND.md`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `prettier --check`.
+Asked for: replace the sentence under the 2026-11-22 answer that said opening hours were not decided, and draft the comment asking the product owners the two questions still open.
+Kept: the sentence now says that post was silent and points to the 2026-11-28 row (part II, answer 4), where the decision is. The draft (in Vietnamese, for An to post in the product owners' thread) asks (1) what a reminder must say, quoting the current GS-1024 text and the e-mail beside the in-app one, and (2) whether every package may record *Makeup* and *Thuê trang phục*, with the class yearbook's per-person case; each question gives the team's current assumption so a short answer settles it. No address, phone number or other fact was added to the draft (NEVER 11).
+Changed: nothing.
+Rejected: editing `05-bookings.md` rule 3 ("Still open" on the class yearbook head count, answered on 2026-11-27): Khánh's file; to tell Khánh.
+By hand: none.
