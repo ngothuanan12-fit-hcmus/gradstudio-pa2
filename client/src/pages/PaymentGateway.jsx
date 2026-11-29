@@ -47,7 +47,8 @@ export default function PaymentGateway() {
     });
   }
 
-  function createReplacementPayment(payment) {
+  function createReplacementPayment(event, payment) {
+    event.preventDefault();
     if (retryAction.busy) return;
     retryAction.run(async () => {
       const nextPay = await api('/payments', {
@@ -177,27 +178,32 @@ export default function PaymentGateway() {
                         {retryAction.error}
                       </p>
                     ) : null}
-                    <div className="payment-actions">
-                      {payment.status === 'failed' ? (
-                        <Button
-                          variant="primary"
-                          type="button"
-                          aria-disabled={retryAction.busy ? 'true' : undefined}
-                          onClick={() => createReplacementPayment(payment)}
-                        >
+                    {payment.status === 'failed' ? (
+                      <form
+                        className="payment-actions"
+                        noValidate
+                        onSubmit={(event) => createReplacementPayment(event, payment)}
+                      >
+                        <Button variant="primary" type="submit" aria-disabled={retryAction.busy ? 'true' : undefined}>
                           {retryAction.busy ? 'Đang tạo giao dịch mới…' : 'Tạo giao dịch mới'}
                         </Button>
-                      ) : null}
-                      <Button
-                        variant={payment.status === 'failed' ? 'secondary' : 'primary'}
-                        to={`/thanh-toan/${payment.id}/ket-qua`}
-                      >
-                        Xem kết quả thanh toán
-                      </Button>
-                      <Button variant="secondary" to="/lich-chup">
-                        Về lịch chụp của tôi
-                      </Button>
-                    </div>
+                        <Button variant="secondary" to={`/thanh-toan/${payment.id}/ket-qua`}>
+                          Xem kết quả thanh toán
+                        </Button>
+                        <Button variant="secondary" to="/lich-chup">
+                          Về lịch chụp của tôi
+                        </Button>
+                      </form>
+                    ) : (
+                      <div className="payment-actions">
+                        <Button variant="primary" to={`/thanh-toan/${payment.id}/ket-qua`}>
+                          Xem kết quả thanh toán
+                        </Button>
+                        <Button variant="secondary" to="/lich-chup">
+                          Về lịch chụp của tôi
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 )}
               </section>
