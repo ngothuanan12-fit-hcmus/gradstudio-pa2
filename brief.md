@@ -1262,3 +1262,12 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > (a pasted request: align the frosted glass, the orange dot and the title of the two "Dịch vụ thêm" cards from 640 px with `grid-template-rows: 160px auto` and `subgrid` "theo cách của Maven Clinic", the main text at the top of the glass, the size list and the secondary line below, one column without subgrid below 640 px)
 
 > (An switched the session's model to Claude Sonnet 5.5 with `/model sonnet`; a pasted request: redesign "Khách đã chụp nói gì" as a horizontal card slider over a section-wide photo, 3/2/1 cards per view at 1024/768/below, the first card in view solid and light with `aria-current`, the others frosted glass, a progress line and square previous/next buttons, stars as "5 trên 5 sao", `<figure>`/`<blockquote>`/`<figcaption>`, reduced motion, checked at 1280, 768 and 375 px)
+
+> (screenshots: the two extras cards at phone width, a green opening-quote icon, and two Pexels photos) thẻ trên điện bị lệch
+> có thể thêm icon này ở góc trên bên trái của đánh giá
+> các đánh giá chưa thể lướt ngang được
+> mình muốn lấy thêm vài ảnh trong trường khác để làm các hình nền
+> đổi nền 3D tĩnh thành ảnh dưới đây
+> Photo by 🇻🇳🇻🇳Nguyễn Tiến Thịnh 🇻🇳🇻🇳 from Pexels: https://www.pexels.com/photo/university-building-with-vietnamese-flags-displayed-31958052/
+> feedback dùng ảnh dưới đây
+> Photo by Green odette from Pexels: https://www.pexels.com/photo/group-of-students-in-graduation-robes-at-school-gate-32001519/

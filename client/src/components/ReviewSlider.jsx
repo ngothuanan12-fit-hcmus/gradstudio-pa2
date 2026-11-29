@@ -27,10 +27,36 @@ export default function ReviewSlider({ reviews, serviceName }) {
 
   const atStart = index === 0;
   const atEnd = index >= last;
+  const go = (to) => setStart(Math.max(0, Math.min(last, to)));
+
+  // A sideways swipe or drag of 40 px or more moves one card; a shorter or mostly vertical one does nothing.
+  const swipe = useRef(null);
+  function onPointerDown(event) {
+    // With a mouse, a drag would otherwise select the words, and the next drag would start the browser's own
+    // drag-and-drop of that selection (a pointercancel, no pointerup), so the swipe would be lost.
+    if (event.pointerType === 'mouse') event.preventDefault();
+    swipe.current = { x: event.clientX, y: event.clientY };
+  }
+  function onPointerUp(event) {
+    const from = swipe.current;
+    swipe.current = null;
+    if (!from) return;
+    const dx = event.clientX - from.x;
+    const dy = event.clientY - from.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    go(dx < 0 ? index + 1 : index - 1);
+  }
 
   return (
     <div className="review-slider" role="region" aria-roledescription="carousel" aria-label="Đánh giá của khách hàng">
-      <div className="review-viewport">
+      <div
+        className="review-viewport"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          swipe.current = null;
+        }}
+      >
         <ul className="review-track" ref={trackRef}>
           {reviews.map((review, i) => {
             const active = i === index;
@@ -41,13 +67,18 @@ export default function ReviewSlider({ reviews, serviceName }) {
                   aria-current={active ? 'true' : undefined}
                 >
                   <div className="review-top">
-                    <p className="review-rating" role="img" aria-label={`${review.rating} trên 5 sao`}>
-                      {Array.from({ length: 5 }, (_, s) => (
-                        <span key={`star-${s + 1}`} aria-hidden="true" className={s < review.rating ? 'is-on' : ''}>
-                          ★
-                        </span>
-                      ))}
-                    </p>
+                    <div className="review-head">
+                      <span className="review-mark" aria-hidden="true">
+                        “
+                      </span>
+                      <p className="review-rating" role="img" aria-label={`${review.rating} trên 5 sao`}>
+                        {Array.from({ length: 5 }, (_, s) => (
+                          <span key={`star-${s + 1}`} aria-hidden="true" className={s < review.rating ? 'is-on' : ''}>
+                            ★
+                          </span>
+                        ))}
+                      </p>
+                    </div>
                     <blockquote className="review-quote">
                       <p>{review.text}</p>
                     </blockquote>
@@ -71,7 +102,7 @@ export default function ReviewSlider({ reviews, serviceName }) {
             className="review-btn"
             aria-label="Đánh giá trước"
             aria-disabled={atStart ? 'true' : undefined}
-            onClick={() => !atStart && setStart(index - 1)}
+            onClick={() => !atStart && go(index - 1)}
           >
             <span aria-hidden="true">←</span>
           </button>
@@ -80,7 +111,7 @@ export default function ReviewSlider({ reviews, serviceName }) {
             className="review-btn"
             aria-label="Đánh giá tiếp theo"
             aria-disabled={atEnd ? 'true' : undefined}
-            onClick={() => !atEnd && setStart(index + 1)}
+            onClick={() => !atEnd && go(index + 1)}
           >
             <span aria-hidden="true">→</span>
           </button>
