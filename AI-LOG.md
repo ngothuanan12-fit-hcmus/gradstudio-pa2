@@ -2891,3 +2891,12 @@ Kept: PR #11 commits contract, then mock, then client, each with an AI-LOG entry
 Changed: nothing.
 Rejected: posting the review before An reads it.
 By hand: none.
+
+### 2026-11-29 — review of PR #11 posted (*Changes requested*); branch pushed; message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b` (PR #12), pushed with `6dd301b`.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 11 --request-changes` (English, no pronouns), `git push`.
+Asked for: post the review on PR #11, push the branch, and draft the message to Khánh.
+Kept: the review lists the two points of the entry before (NEVER 5 in `PaymentGateway.jsx`; product-owner posts not cited for the new rules in `05`, `06`, `08` and `FRONTEND.md` section 5) and a third added when writing it: the "Still open" lines in `05` rule 2 and `07`, answered by the product owners on 2026-11-29, can now cite that answer. Notes as in the entry before.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
