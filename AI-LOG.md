@@ -2810,3 +2810,12 @@ Kept: awaiting An's re-review. Cited `2026-11-28` PO replies (`28858446627187468
 Changed: nothing.
 Rejected: bundling `PaymentGateway.jsx` with docs/contract or touching `mock/` / `PA3-rubric-react-front-end.md`.
 By hand: none.
+
+### 2026-11-29 — push PR #11 fixes and comment summary
+Commit: the commit that adds this entry with `brief.md`, after `8672c43`, on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npm run format:check`, `git push`, `gh pr comment 11`.
+Asked for: push `feature/pa3-remaining-rules` and comment on PR #11 summarizing the review fixes.
+Kept: awaiting An's re-review. Appended `brief.md` section `2.39`, pushed `feature/pa3-remaining-rules`, and posted a summary comment on PR #11 (no `Co-Authored-By` or `Generated with` lines).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
