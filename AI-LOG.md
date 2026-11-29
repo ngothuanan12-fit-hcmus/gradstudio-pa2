@@ -2801,3 +2801,12 @@ Kept: the sentence now says that post was silent and points to the 2026-11-28 ro
 Changed: nothing.
 Rejected: editing `05-bookings.md` rule 3 ("Still open" on the class yearbook head count, answered on 2026-11-27): Khánh's file; to tell Khánh.
 By hand: none.
+
+### 2026-11-29 — the product owners' answer on bookings without make-up and the clash reason; the draft questions rewritten; Khánh's remaining items
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); reading `mock/routes/jobs.mjs`, `reminders.mjs`, `schedule.mjs`, `docs/api/08-jobs.md` and `client/src/pages/LichChup.jsx` with `BookingSummary.jsx` and `DepositCard.jsx` on `main` (`0caebc5`).
+Asked for: compare the answer ([reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28887378394294291&reply_comment_id=28887730134259117)) with the app and with the questions drafted earlier today, then list what is left for Khánh and draft the message.
+Kept: no change needed for what is merged. Without make-up the mock creates no make-up job, checks no make-up staff, and counts the reminder from the shoot; the clash check gives the reason in words with free times; G7 shows the agreed times, status, package, total, 30% deposit and remainder. One gap, already Khánh's item 3: the edit job is not created when a booking becomes *Đã đặt lịch*, which this answer and part III–IV of 2026-11-28 both require. The two draft questions were rewritten in the other team's form (a step tag, one concrete case from Linh's example, a yes/no confirmation), and the extras question now asks which packages include make-up, since this answer speaks of packages that do or do not include it. The decision is not yet in `FRONTEND.md` section 5: waiting for An.
+Changed: the first draft of the extras question assumed make-up is only ever an added extra; this answer's wording ("gói không bao gồm makeup") showed a package may include it.
+Rejected: changing `08-jobs.md` or `jobs.mjs` here (Khánh's files; item 3).
+By hand: none.
