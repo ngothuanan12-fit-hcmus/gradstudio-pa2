@@ -71,6 +71,7 @@ export default function AdminLayout({
           </nav>
         </header>
         <main className="admin-workspace-main">{children}</main>
+        <footer className="admin-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>
       </div>
     );
   }

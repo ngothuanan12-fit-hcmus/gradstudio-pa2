@@ -47,6 +47,14 @@ export default function QuanLy() {
     : matchedFetchedBooking;
   const activeBooking = bookingId && bookingQuery.data?.id === bookingId ? bookingQuery.data : null;
 
+  function retryWorkspace() {
+    [conversationsQuery, servicesQuery, extrasQuery, staffQuery, roomsQuery].forEach((q) => {
+      if (q.status === 'error') q.retry();
+    });
+    if (convQuery.status === 'error') convQuery.retry();
+    if (bookingQuery.status === 'error') bookingQuery.retry();
+  }
+
   const hasConversations = Boolean(conversationsQuery.data && conversationsQuery.data.length > 0);
 
   function handleConversationUpdated(updatedConv) {
@@ -118,7 +126,7 @@ export default function QuanLy() {
   const convList = (
     <AdminConversationList
       key="convs"
-      conversationsQuery={conversationsQuery}
+      conversationsQuery={{ ...conversationsQuery, retry: retryWorkspace }}
       activeId={activeId}
       search={search}
       onSearchChange={setSearch}
@@ -132,7 +140,7 @@ export default function QuanLy() {
     <AdminChatWindow
       key="chat"
       activeId={activeId}
-      convQuery={convQuery}
+      convQuery={{ ...convQuery, retry: retryWorkspace }}
       conversationsStatus={conversationsQuery.status}
       hasConversations={hasConversations}
       bookingDate={activeBooking?.date || null}

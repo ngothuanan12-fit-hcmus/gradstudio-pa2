@@ -15,7 +15,7 @@ import Icon from '../Icon.jsx';
 import LoadingState from '../LoadingState.jsx';
 
 function validateMessage({ text }) {
-  if (!text.trim()) return { text: 'Vui lòng nhập nội dung tin nhắn trước khi gửi.' };
+  if (!text.trim()) return { text: 'Nhập tin nhắn.' };
   if (text.length > 1000) return { text: 'Tin nhắn tối đa 1000 ký tự.' };
   return {};
 }
@@ -34,19 +34,15 @@ function ComposerForm({ convId, onConversationUpdated }) {
     },
   });
 
+  const { error: _fieldError, ...textInputProps } = form.field('text');
   const errorText = form.errors.text || form.formError || null;
 
   return (
     <form className="chat-composer" noValidate onSubmit={form.handleSubmit}>
-      {errorText ? (
-        <p id="admin-chat-error" className="chat-composer-error" role="alert">
-          {errorText}
-        </p>
-      ) : null}
+      <label className="field-label chat-composer-label" htmlFor="admin-chat-input">
+        Tin nhắn cho khách
+      </label>
       <div className="chat-composer-row">
-        <label className="sr-only" htmlFor="admin-chat-input">
-          Tin nhắn cho khách
-        </label>
         <input
           id="admin-chat-input"
           className="chat-composer-input"
@@ -55,13 +51,127 @@ function ComposerForm({ convId, onConversationUpdated }) {
           autoComplete="off"
           aria-invalid={errorText ? 'true' : undefined}
           aria-describedby={errorText ? 'admin-chat-error' : undefined}
-          {...form.field('text')}
+          {...textInputProps}
         />
         <Button variant="secondary" className="chat-send-btn" {...form.submitProps}>
           {form.busy ? 'Đang gửi…' : 'Gửi'}
         </Button>
       </div>
+      {errorText ? (
+        <p id="admin-chat-error" className="chat-composer-error" role="alert">
+          {errorText}
+        </p>
+      ) : null}
     </form>
+  );
+}
+
+function QuickReplyBar({
+  conv,
+  services,
+  latestRequest,
+  activeProposal,
+  usedSet,
+  onMarkUsed,
+  onConversationUpdated,
+  onOpenSchedule,
+}) {
+  const schedChipRef = useRef(null);
+  const quickAction = useAction();
+
+  const firstName = conv.customer.name.trim().split(/\s+/).slice(-1)[0] || conv.customer.name;
+
+  function sendQuickText(chipId, text) {
+    quickAction.run(async () => {
+      const updated = await api(`/conversations/${conv.id}/messages`, {
+        method: 'POST',
+        body: { text },
+      });
+      onMarkUsed(chipId);
+      onConversationUpdated(updated);
+    });
+  }
+
+  const newChips = [
+    {
+      id: 'greet',
+      label: 'Chào khách',
+      onClick: () =>
+        sendQuickText(
+          'greet',
+          `Chào ${firstName}, cảm ơn bạn đã nhắn GradStudio. Studio có thể hỗ trợ lịch chụp và tư vấn gói cho bạn nhé.`,
+        ),
+    },
+    {
+      id: 'ask-need',
+      label: 'Hỏi nhu cầu',
+      onClick: () =>
+        sendQuickText('ask-need', 'Bạn cho studio biết thêm bạn muốn chụp gói nào, ngày dự kiến và đi mấy người nhé?'),
+    },
+    {
+      id: 'check-avail-note',
+      label: 'Tư vấn lịch trống',
+      onClick: () =>
+        sendQuickText(
+          'check-avail-note',
+          'Để studio kiểm tra lịch thợ makeup, thợ chụp và phòng trống rồi báo lại bạn ngay ạ.',
+        ),
+    },
+  ];
+
+  const advisingChips = [
+    {
+      id: 'price-list',
+      label: 'Gửi bảng giá',
+      disabled: !services?.length,
+      onClick: () => {
+        if (!services?.length) return;
+        sendQuickText('price-list', formatPriceListMessage(services));
+      },
+    },
+    {
+      id: 'open-schedule',
+      label: 'Kiểm tra lịch trống',
+      ref: schedChipRef,
+      onClick: () => {
+        onOpenSchedule(latestRequest?.date || activeProposal?.date || '2026-10-24', null, schedChipRef);
+      },
+    },
+    {
+      id: 'deposit-policy',
+      label: 'Gửi chính sách đặt cọc',
+      onClick: () => sendQuickText('deposit-policy', formatDepositPolicyMessage()),
+    },
+  ];
+
+  const chips = conv.status === 'Chưa trả lời' ? newChips : conv.status === 'Đang tư vấn' ? advisingChips : [];
+  if (!chips.length) return null;
+
+  return (
+    <div className="chat-quick-wrap">
+      {quickAction.error ? (
+        <p className="form-error" role="alert">
+          {quickAction.error}
+        </p>
+      ) : null}
+      <div className="chat-quick-actions" role="group" aria-label="Phản hồi nhanh">
+        {chips.map((chip) => {
+          const used = usedSet.includes(chip.id);
+          return (
+            <button
+              key={chip.id}
+              ref={chip.ref}
+              type="button"
+              className={`quick-chip${used ? ' is-used' : ''}`}
+              aria-disabled={quickAction.busy || chip.disabled ? 'true' : undefined}
+              onClick={chip.onClick}
+            >
+              {used ? `✓ ${chip.label}` : chip.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -81,8 +191,6 @@ export default function AdminChatWindow({
   isPrimaryHeading = false,
 }) {
   const scrollRef = useRef(null);
-  const schedChipRef = useRef(null);
-  const quickAction = useAction();
   const [usedChipsByConv, setUsedChipsByConv] = useState({});
 
   const HeadingTag = isPrimaryHeading ? 'h1' : 'h2';
@@ -201,7 +309,6 @@ export default function AdminChatWindow({
       : null;
 
   const usedSet = usedChipsByConv[conv.id] || [];
-  const firstName = conv.customer.name.trim().split(/\s+/).slice(-1)[0] || conv.customer.name;
 
   function markUsed(chipId) {
     setUsedChipsByConv((prev) => {
@@ -210,71 +317,6 @@ export default function AdminChatWindow({
       return { ...prev, [conv.id]: [...current, chipId] };
     });
   }
-
-  function sendQuickText(chipId, text) {
-    quickAction.run(async () => {
-      const updated = await api(`/conversations/${conv.id}/messages`, {
-        method: 'POST',
-        body: { text },
-      });
-      markUsed(chipId);
-      onConversationUpdated(updated);
-    });
-  }
-
-  const newChips = [
-    {
-      id: 'greet',
-      label: 'Chào khách',
-      onClick: () =>
-        sendQuickText(
-          'greet',
-          `Chào ${firstName}, cảm ơn bạn đã nhắn GradStudio. Studio có thể hỗ trợ lịch chụp và tư vấn gói cho bạn nhé.`,
-        ),
-    },
-    {
-      id: 'ask-need',
-      label: 'Hỏi nhu cầu',
-      onClick: () =>
-        sendQuickText('ask-need', 'Bạn cho studio biết thêm bạn muốn chụp gói nào, ngày dự kiến và đi mấy người nhé?'),
-    },
-    {
-      id: 'check-avail-note',
-      label: 'Tư vấn lịch trống',
-      onClick: () =>
-        sendQuickText(
-          'check-avail-note',
-          'Để studio kiểm tra lịch thợ makeup, thợ chụp và phòng trống rồi báo lại bạn ngay ạ.',
-        ),
-    },
-  ];
-
-  const advisingChips = [
-    {
-      id: 'price-list',
-      label: 'Gửi bảng giá',
-      disabled: !services?.length,
-      onClick: () => {
-        if (!services?.length) return;
-        sendQuickText('price-list', formatPriceListMessage(services));
-      },
-    },
-    {
-      id: 'open-schedule',
-      label: 'Kiểm tra lịch trống',
-      ref: schedChipRef,
-      onClick: () => {
-        onOpenSchedule(latestRequest?.date || activeProposal?.date || '2026-10-24', null, schedChipRef);
-      },
-    },
-    {
-      id: 'deposit-policy',
-      label: 'Gửi chính sách đặt cọc',
-      onClick: () => sendQuickText('deposit-policy', formatDepositPolicyMessage()),
-    },
-  ];
-
-  const chips = conv.status === 'Chưa trả lời' ? newChips : conv.status === 'Đang tư vấn' ? advisingChips : [];
 
   return (
     <section className="admin-card admin-chat" aria-labelledby="chat-customer-heading">
@@ -285,7 +327,7 @@ export default function AdminChatWindow({
           </Link>
           <span className="conv-avatar">
             <span aria-hidden="true">{conv.customer.name.charAt(0)}</span>
-            <span className={`conv-status-dot ${dot.cls}`}>
+            <span className={`conv-status-dot ${dot.cls}`} title={conv.status}>
               <Icon name={dot.icon} />
               <span className="sr-only">{conv.status}</span>
             </span>
@@ -377,34 +419,19 @@ export default function AdminChatWindow({
       </div>
 
       <div className="chat-bottom">
-        {chips.length ? (
-          <div className="chat-quick-wrap">
-            {quickAction.error ? (
-              <p className="form-error" role="alert">
-                {quickAction.error}
-              </p>
-            ) : null}
-            <div className="chat-quick-actions" role="group" aria-label="Phản hồi nhanh">
-              {chips.map((chip) => {
-                const used = usedSet.includes(chip.id);
-                return (
-                  <button
-                    key={chip.id}
-                    ref={chip.ref}
-                    type="button"
-                    className={`quick-chip${used ? ' is-used' : ''}`}
-                    aria-disabled={quickAction.busy || chip.disabled ? 'true' : undefined}
-                    onClick={chip.onClick}
-                  >
-                    {used ? `✓ ${chip.label}` : chip.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
+        <QuickReplyBar
+          key={conv.id}
+          conv={conv}
+          services={services}
+          latestRequest={latestRequest}
+          activeProposal={activeProposal}
+          usedSet={usedSet}
+          onMarkUsed={markUsed}
+          onConversationUpdated={onConversationUpdated}
+          onOpenSchedule={onOpenSchedule}
+        />
 
-        <ComposerForm key={conv.id} convId={conv.id} onConversationUpdated={onConversationUpdated} />
+        <ComposerForm key={`composer:${conv.id}`} convId={conv.id} onConversationUpdated={onConversationUpdated} />
       </div>
     </section>
   );
