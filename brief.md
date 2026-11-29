@@ -1260,3 +1260,5 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > giao diện điện thoại nút bấm bị lệch, giao diện điện thoại có thể sửa thành > chứ không cần chữ chắc sẽ gọn hơn
 
 > (a pasted request: align the frosted glass, the orange dot and the title of the two "Dịch vụ thêm" cards from 640 px with `grid-template-rows: 160px auto` and `subgrid` "theo cách của Maven Clinic", the main text at the top of the glass, the size list and the secondary line below, one column without subgrid below 640 px)
+
+> (An switched the session's model to Claude Sonnet 5.5 with `/model sonnet`; a pasted request: redesign "Khách đã chụp nói gì" as a horizontal card slider over a section-wide photo, 3/2/1 cards per view at 1024/768/below, the first card in view solid and light with `aria-current`, the others frosted glass, a progress line and square previous/next buttons, stars as "5 trên 5 sao", `<figure>`/`<blockquote>`/`<figcaption>`, reduced motion, checked at 1280, 768 and 375 px)

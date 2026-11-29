@@ -792,18 +792,16 @@
   }
 }
 
-/* Step G1: the price list under the carousel, the extras, photo credits and reviews. Plain lists, read in order. */
+/* Step G1: the plain price list (when a photo is missing) and the extras. */
 .price-list,
-.extra-list,
-.review-list {
+.extra-list {
   display: grid;
   gap: var(--space-16);
   margin: var(--space-24) 0 0;
   padding: 0;
   list-style: none;
 }
-.price-list > li,
-.review-list > li {
+.price-list > li {
   padding: var(--space-16);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -825,25 +823,17 @@
   margin: 0;
   font-weight: 600;
 }
-.price-detail,
-.review-who {
+.price-detail {
   margin: var(--space-4) 0 0;
   color: var(--ink-muted);
 }
-.review-rating {
-  margin: 0 0 var(--space-8);
-  color: var(--accent);
-  letter-spacing: 2px;
-}
 @media (min-width: 768px) {
-  .price-list,
-  .review-list {
+  .price-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1280px) {
-  .price-list,
-  .review-list {
+  .price-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -1138,6 +1128,187 @@
 @media (prefers-reduced-motion: reduce) {
   .pkg-ambient img,
   .pkg-progress span {
+    transition: none;
+  }
+}
+
+/* Reviews: a row of cards over the dimmed classroom photo. One card in view below 768 px, two up to 1023 px,
+   three from 1024 px; the row slides by one card (ReviewSlider.jsx sets --slide and --per-view). The first card
+   in view is solid and light; the others are frosted glass with white text. */
+.review-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: none;
+  /* One column that never grows past the screen: the sliding row is wider than its window on purpose. */
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: max(var(--space-16), calc((100% - var(--content-max)) / 2 + var(--space-16)));
+}
+.review-slider {
+  min-width: 0;
+}
+.review-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.review-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(10, 10, 12, 0.45);
+}
+.review-section .section-heading {
+  color: #f3eee4;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.review-viewport {
+  overflow: hidden;
+}
+.review-track {
+  --slide: 0;
+  --per-view: 1;
+  display: flex;
+  align-items: stretch;
+  margin: 0 calc(var(--space-8) * -1);
+  padding: 0;
+  list-style: none;
+  transform: translateX(calc(var(--slide) * -100% / var(--per-view)));
+  transition: transform 350ms ease;
+}
+.review-slide {
+  flex: 0 0 100%;
+  padding-inline: var(--space-8);
+}
+.review-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+  height: 100%;
+  margin: 0;
+  padding: 24px;
+  color: #ffffff;
+  background: rgba(20, 20, 22, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  transition:
+    background-color 350ms ease,
+    color 350ms ease;
+}
+.review-card.is-active {
+  color: #18181b;
+  background: #ede9e3;
+  border-color: #ede9e3;
+}
+.review-rating {
+  margin: 0 0 var(--space-12);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+.review-rating .is-on {
+  color: #e8a55c;
+}
+.review-card.is-active .review-rating {
+  color: #c9c3b8;
+}
+.review-card.is-active .review-rating .is-on {
+  color: #b45309;
+}
+.review-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 30px;
+}
+.review-who {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  line-height: 20px;
+}
+.review-card.is-active .review-who {
+  color: #3f3f46;
+}
+.review-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+.review-progress {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+}
+.review-progress span {
+  --progress: 0;
+  display: block;
+  height: 100%;
+  background: #e8a55c;
+  transform-origin: left center;
+  transform: scaleX(var(--progress));
+  transition: transform 350ms ease;
+}
+.review-buttons {
+  display: flex;
+  gap: var(--space-8);
+}
+.review-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+  font-size: 20px;
+  background: rgba(20, 20, 22, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.review-btn:not([aria-disabled='true']):hover {
+  background: rgba(232, 165, 92, 0.25);
+  border-color: #e8a55c;
+}
+.review-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.review-btn:focus-visible {
+  outline: 2px solid #e8a55c;
+  outline-offset: 2px;
+}
+@media (min-width: 768px) {
+  .review-section {
+    padding-inline: max(var(--space-24), calc((100% - var(--content-max)) / 2 + var(--space-24)));
+  }
+  .review-slide {
+    flex-basis: 50%;
+  }
+}
+@media (min-width: 1024px) {
+  .review-slide {
+    flex-basis: 33.3333%;
+  }
+}
+@media (min-width: 1280px) {
+  .review-section {
+    padding-inline: max(var(--space-48), calc((100% - var(--content-max)) / 2 + var(--space-48)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-track,
+  .review-card,
+  .review-progress span {
     transition: none;
   }
 }

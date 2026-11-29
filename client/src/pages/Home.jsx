@@ -5,6 +5,7 @@ import DataState from '../components/DataState.jsx';
 import PackageCarousel from '../components/PackageCarousel.jsx';
 import PackageList from '../components/PackageList.jsx';
 import ProcessSteps from '../components/ProcessSteps.jsx';
+import ReviewSlider from '../components/ReviewSlider.jsx';
 import Story from '../components/Story.jsx';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
@@ -46,8 +47,6 @@ function both(a, b) {
   }
   return { status: 'ready', data: a.data && b.data ? [a.data, b.data] : null };
 }
-
-const vnDate = (iso) => iso.split('-').reverse().join('/');
 
 // An extra's note from the API, split at its first sentence for the card: what it is for above, the rest (the price
 // line) below, so the two cards line up. The words are the API's, unchanged.
@@ -152,27 +151,23 @@ export default function Home() {
         <ProcessSteps steps={PROCESS} />
       </section>
 
-      <section className="home-section" id="danh-gia" aria-labelledby="danh-gia-title">
+      <section className="home-section review-section" id="danh-gia" aria-labelledby="danh-gia-title">
+        {/* Decoration only: the empty classroom of the first screen (Unsplash, named in PROTOTYPE.md), dimmed. */}
+        <img
+          className="review-bg"
+          src="/photos/lop-hoc-800.webp"
+          srcSet="/photos/lop-hoc-800.webp 800w, /photos/lop-hoc-1600.webp 1600w"
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+        />
         <h2 className="section-heading" id="danh-gia-title">
           Khách đã chụp nói gì
         </h2>
         <DataState query={reviews} emptyText="Chưa có đánh giá nào." loadingLabel="Đang tải đánh giá…">
           {(list) => (
-            <ul className="review-list">
-              {list.map((review) => (
-                <li key={review.id}>
-                  <p className="review-rating">
-                    <span aria-hidden="true">{'★'.repeat(review.rating)}</span>
-                    <span className="sr-only">{review.rating} trên 5 sao</span>
-                  </p>
-                  <p>{review.text}</p>
-                  <p className="review-who">
-                    {review.customerName} · {services.data?.find((s) => s.id === review.serviceId)?.name || ''} ·{' '}
-                    {vnDate(review.date)}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <ReviewSlider reviews={list} serviceName={(id) => services.data?.find((s) => s.id === id)?.name || ''} />
           )}
         </DataState>
       </section>
