@@ -1046,3 +1046,7 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > có cần thêm 3 thẻ ở dưới như vậy để hiển thị đúng gồm đủ dịch vụ và gói chụp theo yêu cầu của G1 không
 
 > nhớ ghi lại AI LOG và BRIEF cho lỗi xóa xót
+
+> (An switched the session's model to Claude Sonnet 5.5 with `/model sonnet`) đồng ý, sửa thẻ theo tỉ lệ ảnh, giữ độ nghiêng
+
+> ghi AI LOG dùng đúng model ở phiên này
