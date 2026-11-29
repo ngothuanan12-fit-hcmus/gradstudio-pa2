@@ -2873,3 +2873,12 @@ Kept: the wide Kỷ yếu photo is fitted to 54% of the width, which on screens 
 Changed: the first try let the photo grow to 63% of the width; its screenshots showed the photo touching the "Kỷ yếu lớp" title and the left edge at 1060×720 and 1024×768, with the frame still visible at 1024×768. 58% keeps clear of the words, and the top-first alignment moves what cannot be avoided to the bottom. The first runs also caught the first close-up after loading while the camera still moved (1920×1080 showed the overview); the script now waits at the middle of the story first.
 Rejected: moving or narrowing the captions (`home.css`) to make room (a larger change than the fault); hiding the ledge by changing the room's model.
 By hand: none.
+
+### 2026-11-29 — pull request for `feature/an-2811-b` and the message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`, pushed before the pull request is opened.
+Tool: Claude Code (Claude Sonnet 5.5); `git push`, `gh pr create` (English body, no attribution line).
+Asked for: open the pull request for the branch and draft the message asking Khánh to review it.
+Kept: the pull request lists the branch's parts with their commits: the logs of PR #10's review and re-check; `FRONTEND.md` section 5 (the opening-hours sentence; the product owners' 2026-11-29 answer) and section 7; the PA#2 leftovers removed with the self-assessment sentence corrected; G1 (photo proportions, package details beside the photo and all in the DOM on load, photo credits named in `PROTOTYPE.md`); the 3D story's close-ups (clear of the buttons; Kỷ yếu kept on the board). It names what Khánh should look at and that no contract or mock file changes. Khánh had already opened PR #11 (`feature/pa3-remaining-rules`); both touch `AI-LOG.md` and `brief.md`, so whichever merges second resolves those by keeping both sides.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

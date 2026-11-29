@@ -1063,3 +1063,5 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > (screenshot of the 3D story's Chân dung/CV close-up) hiệu ứng 3D bị lỗi ở chân dung ở responsive 1280
 
 > sửa luôn viền bảng ở Kỷ yếu rồi push
+
+> đồng ý, mở PR và soạn tin nhắn cho Khánh
