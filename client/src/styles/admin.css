@@ -136,14 +136,27 @@ body.modal-open {
 
 /* Desktop >= 1280px: full-viewport 3 columns with animated right-panel collapse */
 @media (min-width: 1280px) {
-  .admin-header {
+  .admin-shell {
+    height: 100dvh;
+  }
+  .admin-header,
+  .admin-footer {
     padding-inline: var(--space-24);
+  }
+  .admin-header {
     flex-wrap: nowrap;
   }
+  .admin-workspace-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
   .admin-workspace {
+    flex: 1 1 auto;
+    min-height: 0;
     grid-template-columns: 404px minmax(0, 1fr) 416px;
+    grid-template-rows: minmax(0, 1fr);
     gap: 0;
-    height: calc(100dvh - 57px - var(--space-16));
     transition: grid-template-columns 260ms var(--ease-out);
   }
   .admin-convs {
@@ -180,6 +193,11 @@ body.modal-open {
   border-bottom: 1px solid var(--line);
 }
 
+.conv-search-group {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .conv-search-wrap {
   position: relative;
   display: flex;
@@ -213,17 +231,10 @@ body.modal-open {
 
 .conv-filters {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: var(--space-8);
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-}
-
-.conv-filters::-webkit-scrollbar {
-  display: none;
 }
 
 .conv-filter {
@@ -316,20 +327,25 @@ body.modal-open {
   font-size: 11px;
 }
 
+/* Scoped to G4 conversation status dots (kept out of the generated tokens.css and shared StatusBadge). */
 .conv-status-dot.is-new {
-  background: var(--danger);
+  background: #e11d48;
+  color: var(--on-accent);
 }
 
 .conv-status-dot.is-advising {
-  background: var(--accent);
+  background: #1d4ed8;
+  color: var(--on-accent);
 }
 
 .conv-status-dot.is-agreed {
-  background: var(--free);
+  background: #b45309;
+  color: var(--on-accent);
 }
 
 .conv-status-dot.is-done {
-  background: var(--ink-muted);
+  background: #22c55e;
+  color: var(--ink);
 }
 
 .conv-body {
@@ -582,7 +598,8 @@ body.modal-open {
 .chat-quote-card {
   display: grid;
   gap: var(--space-4);
-  min-width: 220px;
+  width: 100%;
+  min-width: min(220px, 100%);
 }
 
 .chat-quote-title {
@@ -690,7 +707,7 @@ body.modal-open {
 
 .chat-composer {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-4);
 }
 
 .chat-composer-error {
@@ -802,6 +819,26 @@ body.modal-open {
 .inspector-section {
   display: grid;
   gap: var(--space-8);
+}
+
+.admin-inspector .inspector-section + .inspector-section {
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.admin-inspector .pkg-preview,
+.admin-inspector .price-summary-box,
+.admin-inspector .detail-kv,
+.admin-inspector .payment-row,
+.admin-inspector .empty-dashed-box {
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.admin-inspector .invoice-preview {
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
 }
 
 .inspector-subhead {
@@ -2176,9 +2213,18 @@ body.modal-open {
 
 .payment-row-note {
   margin: var(--space-4) 0 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--ink-muted);
+}
+
+.admin-footer {
+  padding: var(--space-8) var(--space-16);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1248,3 +1248,59 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > check pr#11
 
 > đã merge PR #11, pull về rồi push
+
+### 2.41 G4 Admin conversations audit and fixes (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> (G4 audit prompt following PA3-rubric-react-front-end.md and FRONTEND.md) Hãy rà soát lần lượt các bước G4, G5, G6 (phía Admin), G7, G8, G10 trong PA2 theo rubric PA#3 và FRONTEND.md. Bắt đầu từ G4 trước: tóm tắt yêu cầu PA#3 & Product Owners với code hiện tại; kiểm tra theo 6 ràng buộc; chỉ rõ chỗ chưa ổn kèm file và dòng code, chưa tự ý sửa cho đến khi xác nhận.
+
+> Tạo 1 nhánh mới để chuẩn bị sửa các lỗi trong G4
+
+> Trong 7 mục trên làm rõ từng lỗi, và hướng update/fix cho tôi
+
+> Chấp nhận các hướng sửa trên, luôn đọc các file rule đồng thời cập nhật AI-LOG.md + brief.md
+
+### 2.42 G4 conversation list status: compact icon with sr-only and title (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> Tạo pull request + comment request cho lead review
+
+> Ở lỗi số 4 là hiện thị 4 status chữ ra ngoài. Vì để 4 layout status đó không đẹp và tối ưu bằng để icon. Thì có cách nào mà khi thầy chấm bằng AI có thể biết được status mà không cần để 4 cục wrap status như vậy có được không
+
+> Nếu chấm bằng DOM, W3C thì có được không
+
+> Tôi muốn dùng phương án B
+
+### 2.43 G4 status dot color and icon refinement (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> Lựa lại bộ màu icon phù hợp cho 4 status hơn
+
+### 2.44 G4 status dot: keep 20x20 size and apply custom status colors (2026-11-29)
+
+Tool: Antigravity (Gemini).
+
+> Close pull request lại, làm ở local trước
+
+> Chỉ thay đỏi màu thôi, không có tăng kích thước quay về lại như lúc nãy và thay đổi màu theo lần lượt cho tôi: #F59E0B, #3B82F6, #22C55E, #A855F7
+
+### 2.45 Address PR #13 review notes: status tokens, filter wrap, and PR description (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Quay lại pull hết comment feedback từ pr #13
+
+> Sửa hết theo các feedback trên đồng thời lead chốt bộ màu sau:
+> Chưa trả lời: Đỏ hồng #E11D48
+> Đang tư vấn: Blue #1D4ED8
+> Hoàn thành: Xanh lá #22C55E
+> Đã chốt lịch: Hổ phách #B45309
+
+### 2.46 Address PR #13 follow-up review: restore tokens.css and ui.css to main (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Đã có feedback mới từ pr #13 fix đúng theo chỉ dẫn của lead

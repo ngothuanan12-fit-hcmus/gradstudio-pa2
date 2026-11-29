@@ -6,6 +6,7 @@ import { vnDate } from '../../utils/moment.js';
 import { formatVND } from '../../utils/money.js';
 import { detectIntentFromConversation, formatPackageInfoMessage, formatQuoteMessage } from '../../utils/pricing.js';
 import Button from '../Button.jsx';
+import ErrorState from '../ErrorState.jsx';
 import Icon from '../Icon.jsx';
 import StatusBadge from '../StatusBadge.jsx';
 import PriceSummary from '../ui/PriceSummary.jsx';
@@ -134,6 +135,7 @@ export default function ConsultationPanel({
           </div>
         ) : null}
 
+        {extrasQuery.status === 'error' ? <ErrorState error={extrasQuery.error} onRetry={extrasQuery.retry} /> : null}
         {sendAction.error ? (
           <p className="form-error" role="alert">
             {sendAction.error}

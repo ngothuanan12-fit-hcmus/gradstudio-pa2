@@ -2972,3 +2972,57 @@ Kept: `main` fast-forwarded. The PR #12 branch is already pushed and under revie
 Changed: Git's own conflict hunks cut entries in the middle (several end with the same "Changed / Rejected / By hand" lines), so they were not resolved hunk by hunk. PR #11 also used `brief.md` 2.36–2.39, so this branch's section, 2.36 since the rebase after PR #10, is now 2.40, and its numbering note says so. The "Đồng ý" moved to the end of 2.31 in that rebase was kept there.
 Rejected: rebasing the pushed PR #12 branch.
 By hand: none.
+
+### 2026-11-29 — G4 Admin conversations audit and fixes on `fix/g4-audit`
+Commit: the commit on `fix/g4-audit` with the G4 client fixes, `brief.md` (2.41), and this entry.
+Tool: Antigravity (Gemini); code audit against `PA3-rubric-react-front-end.md`, `FRONTEND.md`, `CLAUDE.md`, `design-system/README.md`, and `docs/api/03-conversations.md`; `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: audit step G4 (`/quan-ly` and `/quan-ly/hoi-thoai/:id`), create a new branch (`fix/g4-audit`), and fix all 7 findings while logging in `AI-LOG.md` and `brief.md`.
+Kept: (1) `ComposerForm` in `AdminChatWindow.jsx` no longer spreads `form.field('text').error` onto `<input>`, preventing an invalid `error` HTML attribute when validation or `400` errors render; (2) visible `<label>` elements added for `#conv-search` (`AdminConversationList.jsx`) and `#admin-chat-input` (`AdminChatWindow.jsx`) instead of `.sr-only`; (3) `QuanLy.jsx` adds `retryWorkspace()` so one click on *Thử lại* retries every failed workspace query (`conversations`, `services`, `extras`, `staff`, `rooms`, active conversation/booking), and `ConsultationPanel.jsx` renders `ErrorState` if `extrasQuery` fails; (4) `AdminConversationList.jsx` displays visible `StatusBadge` labels per row (`Chưa trả lời`, `Đang tư vấn`, `Đã chốt lịch`, `Hoàn thành`) and marks the avatar dot `aria-hidden="true"`; (5) `validateMessage` uses `"Nhập tin nhắn."` matching `03-conversations.md`, and `#admin-chat-error` renders right after `.chat-composer-row`; (6) `QuickReplyBar` is extracted with `key={conv.id}` in `AdminChatWindow.jsx` so `quickAction.error` resets when switching conversations; (7) `AdminLayout.jsx` (`variant="workspace"`) adds `<footer className="admin-footer">`, `admin.css` adjusts `.chat-quote-card` `min-width: min(220px, 100%)` for 360 px viewports, raises `.payment-row-note` to `14px`, and flattens nested card borders inside `.admin-inspector`.
+Changed: `client/src/components/admin/ConsultationPanel.jsx` needed Prettier formatting after adding `ErrorState`; `.admin-workspace` at `>= 1280px` uses flex growth (`grid-template-rows: minmax(0, 1fr)`) to fit with the new `.admin-footer`.
+Rejected: editing `docs/api/` or `mock/` (NEVER 2), or staging/committing `PA3-rubric-react-front-end.md`.
+By hand: none.
+
+### 2026-11-29 — G4 conversation list: restore compact icon status with `sr-only` and `title` (Option B)
+Commit: the follow-up commit on `fix/g4-audit` with `AdminConversationList.jsx`, `admin.css`, `brief.md` (2.42), and this entry.
+Tool: Antigravity (Gemini); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: after opening PR #13 (`8feb5d9`), revert only item 4 (`StatusBadge` blocks on each conversation row) back to the compact avatar icon dot so the conversation list stays clean while keeping DOM/accessibility/W3C compliance (Option B).
+Kept: `AdminConversationList.jsx` restores `<span className="conv-status-dot ..." title={c.status}><Icon ... /><span className="sr-only">{c.status}</span></span>` inside each row `<Link>` and removes the boxed `StatusBadge` row (plus unused `.conv-status-row` in `admin.css`); all other G4 fixes from `8feb5d9` remain intact.
+Changed: nothing outside `AdminConversationList.jsx`, `admin.css`, `brief.md`, and `AI-LOG.md`.
+Rejected: keeping boxed `StatusBadge` rows in the conversation list (user chose compact Option B); replacing `<Link>` text with `aria-label` (would hide customer name/time/last message from screen readers).
+By hand: none.
+
+### 2026-11-29 — G4 status dot: refine icon shapes and studio-token palette for the 4 conversation statuses
+Commit: the follow-up commit on `fix/g4-audit` with `client/src/utils/status.js`, `client/src/styles/admin.css`, `client/src/components/admin/AdminChatWindow.jsx`, `brief.md` (2.43), and this entry.
+Tool: Antigravity (Gemini); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: choose a clearer, better-differentiated color and icon set for the 4 conversation statuses on the avatar dot.
+Kept: `CONV_DOT_META` in `status.js` maps `Chưa trả lời` → `alert`, `Đang tư vấn` → `chat-bubble`, `Đã chốt lịch` → `calendar-check`, `Hoàn thành` → `check`; `.conv-status-dot` in `admin.css` increases to `22×22 px` (`12 px` icon) with `box-shadow: 0 0 0 2px var(--surface)` halo and studio-token contrast/fill hierarchy matching `StatusBadge` (`--danger`/`--on-accent` solid for urgent unanswered; `--accent-soft`/`--accent` for advising; `--free-soft`/`--free` for scheduled; `--busy`/`--ink`/`--line-strong` for completed). Also added `title={conv.status}` on the chat header avatar dot in `AdminChatWindow.jsx`.
+Changed: nothing outside `status.js`, `admin.css`, `AdminChatWindow.jsx`, `brief.md`, and `AI-LOG.md`.
+Rejected: custom hex colors outside `tokens.css`; keeping nested circle icons (`alert-bubble`, `double-check`) at `11 px`.
+By hand: none.
+
+### 2026-11-29 — G4 status dot: restore `20×20` size/icons and apply `#F59E0B`, `#3B82F6`, `#22C55E`, `#A855F7`
+Commit: the local commit on `fix/g4-audit` with `client/src/utils/status.js`, `client/src/styles/admin.css`, `brief.md` (2.44), and this entry.
+Tool: Antigravity (Gemini); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: after closing PR #13 to work locally first, keep the original `20×20 px` dot size (`11 px` icon) and icons, and update only the 4 status dot colors in order to `#F59E0B`, `#3B82F6`, `#22C55E`, `#A855F7`.
+Kept: `status.js` restores `alert-bubble`, `chat-bubble`, `calendar-check`, `double-check` at `20×20 px` (`right: -3px; bottom: -3px; border: 2px solid var(--surface); font-size: 11px`); `admin.css` applies `#f59e0b` (with `var(--ink)` foreground for contrast), `#3b82f6` (`var(--on-accent)`), `#22c55e` (with `var(--ink)` foreground), and `#a855f7` (`var(--on-accent)`).
+Changed: nothing outside `status.js`, `admin.css`, `brief.md`, and `AI-LOG.md`.
+Rejected: enlarging the dot to `22×22 px` or swapping the original icons.
+By hand: none.
+
+### 2026-11-30 — PR #13 review notes: status tokens (`tokens.css`), `StatusBadge` sync, and `.conv-filters` wrap
+Commit: the commit on `fix/g4-audit` with `client/src/styles/tokens.css`, `client/src/styles/ui.css`, `client/src/styles/admin.css`, `brief.md` (2.45), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: address the 4 non-blocking review notes from `ngothuanan12-fit-hcmus` on PR #13 using the lead's finalized status palette (`Chưa trả lời` `#E11D48`, `Đang tư vấn` `#1D4ED8`, `Đã chốt lịch` `#B45309`, `Hoàn thành` `#22C55E`).
+Kept: moved the 4 status hex values into `[data-theme='studio']` tokens in `tokens.css` (`--status-new`, `--status-advising`, `--status-agreed`, `--status-done`), updated `.conv-status-dot.*` in `admin.css` and `.status-badge-*` in `ui.css` to read those tokens so list dots and panel badges share one color per status (with `--free` dark-green text on `--status-done` badge for >= 4.5:1 contrast), changed `.conv-filters` in `admin.css` from `flex-wrap: nowrap; overflow-x: auto` to `flex-wrap: wrap` so filter pills no longer clip at `1280 px`, named the model in new log entries, and updated PR #13's description item 4.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: keeping raw hex literals in `admin.css`; rewriting older `AI-LOG.md` entries (`CLAUDE.md` keeps old entries untouched).
+By hand: none.
+
+### 2026-11-30 — PR #13 follow-up review: restore `tokens.css` & `ui.css` to `main`, keep status dot colors in `admin.css`
+Commit: the commit on `fix/g4-audit` with `client/src/styles/tokens.css`, `client/src/styles/ui.css`, `client/src/styles/admin.css`, `brief.md` (2.46), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: follow `ngothuanan12-fit-hcmus`'s `CHANGES_REQUESTED` review on PR #13 (`6104223648`): keep the new colors scoped to G4's `.conv-status-dot` in `admin.css` only, and restore `tokens.css` (generated from `tokens.json`) and shared `ui.css` (`StatusBadge` contrast >= 4.5:1 across all screens) to `main`.
+Kept: restored `client/src/styles/tokens.css` and `client/src/styles/ui.css` to `main`, and scoped `#e11d48`, `#1d4ed8`, `#b45309`, `#22c55e` to `.conv-status-dot.*` in `admin.css` while keeping `.conv-filters { flex-wrap: wrap; }`.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: modifying generated `tokens.css` or shared `StatusBadge` tones in `ui.css` without `tokens.json` regeneration and >= 4.5:1 contrast across both themes.
+By hand: none.

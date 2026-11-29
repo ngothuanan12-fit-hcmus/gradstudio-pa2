@@ -31,22 +31,24 @@ export default function AdminConversationList({
         <HeadingTag id="admin-convs-title" className="heading">
           Hội thoại
         </HeadingTag>
-        <div className="conv-search-wrap">
-          <label className="sr-only" htmlFor="conv-search">
+        <div className="conv-search-group">
+          <label className="field-label" htmlFor="conv-search">
             Tìm hội thoại
           </label>
-          <span className="conv-search-icon" aria-hidden="true">
-            <Icon name="search" />
-          </span>
-          <input
-            id="conv-search"
-            className="conv-search-input"
-            type="search"
-            value={search}
-            placeholder="Tìm hội thoại"
-            autoComplete="off"
-            onChange={(event) => onSearchChange(event.target.value)}
-          />
+          <div className="conv-search-wrap">
+            <span className="conv-search-icon" aria-hidden="true">
+              <Icon name="search" />
+            </span>
+            <input
+              id="conv-search"
+              className="conv-search-input"
+              type="search"
+              value={search}
+              placeholder="Tên khách hoặc nội dung tin nhắn"
+              autoComplete="off"
+              onChange={(event) => onSearchChange(event.target.value)}
+            />
+          </div>
         </div>
         <div className="conv-filters" role="group" aria-label="Lọc theo trạng thái">
           {FILTERS.map((item) => (
@@ -96,7 +98,7 @@ export default function AdminConversationList({
                       >
                         <span className="conv-avatar">
                           <span aria-hidden="true">{c.customer.name.charAt(0)}</span>
-                          <span className={`conv-status-dot ${dot.cls}`}>
+                          <span className={`conv-status-dot ${dot.cls}`} title={c.status}>
                             <Icon name={dot.icon} />
                             <span className="sr-only">{c.status}</span>
                           </span>
