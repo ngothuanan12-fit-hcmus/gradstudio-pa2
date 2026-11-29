@@ -1,12 +1,12 @@
 import useAuth from '../auth/useAuth.js';
-import { includedNames, showcase } from '../catalogue/showcase.js';
+import { showcase } from '../catalogue/showcase.js';
 import Button from '../components/Button.jsx';
 import DataState from '../components/DataState.jsx';
 import PackageCarousel from '../components/PackageCarousel.jsx';
+import PackageList from '../components/PackageList.jsx';
 import Story from '../components/Story.jsx';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
-import { formatVND } from '../utils/money.js';
 import '../styles/home.css';
 
 // How a booking goes, in the brief's order (section 3). Page copy, not data: the slot is held only after the deposit.
@@ -76,41 +76,20 @@ export default function Home() {
         >
           {() => (
             <>
-              {cards.every((c) => c.photo) ? <PackageCarousel items={cards} /> : null}
-              <ul className="price-list">
-                {cards.map((card) => (
-                  <li key={card.id}>
-                    <h3 className="price-service">{card.name}</h3>
-                    <ul className="price-packages">
-                      {card.packages.map((pack) => (
-                        <li key={pack.id}>
-                          <p className="price-name">
-                            {pack.name}: {formatVND(pack.price)}
-                            {pack.priceUnit ? `/${pack.priceUnit}` : ''}
-                          </p>
-                          <p className="price-detail">
-                            {[
-                              pack.durationMinutes ? `${pack.durationMinutes} phút` : null,
-                              pack.editedPhotos ? `${pack.editedPhotos} ảnh chỉnh` : null,
-                              pack.includes.length ? `Đã gồm: ${includedNames(pack, extras.data).join(', ')}` : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' · ') || 'Chi tiết gói báo khi tư vấn.'}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                    {card.photo ? (
-                      <p className="photo-credit">
-                        Ảnh: {card.photo.credit.author},{' '}
-                        <a href={card.photo.credit.url}>
-                          {card.photo.credit.source} ({card.photo.credit.licence})
-                        </a>
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
+              {/* Each package's details sit beside its photo on the turntable. Without a photo for every service,
+                  a plain list shows the same details. The photos' sources are named in PROTOTYPE.md. */}
+              {cards.every((c) => c.photo) ? (
+                <PackageCarousel items={cards} extras={extras.data} />
+              ) : (
+                <ul className="price-list">
+                  {cards.map((card) => (
+                    <li key={card.id}>
+                      <h3 className="price-service">{card.name}</h3>
+                      <PackageList packages={card.packages} extras={extras.data} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </>
           )}
         </DataState>

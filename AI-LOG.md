@@ -2819,3 +2819,156 @@ Kept: awaiting An's re-review. Appended `brief.md` section `2.39`, pushed `featu
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-28 — review of PR #10 (Khánh: 05–08, G7, G8, G10), Request changes
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `baff6f0` (NEVER 15): the gates, `npm test`, `quan-ly-rieng/checks/strict-check.mjs` (mock 3106), `check_pr7.py` (preview 4197, mock 3108) and a new `check_pr10.py` (preview 4196, mock 3108, plus a mock on 3109 for an API probe); `gh pr review 10 --request-changes`.
+Asked for: check PR #10, then post the review and draft the message to Khánh.
+Kept: 13/13 tests, 166/166 examples, 38/38 endpoints, 0 FAIL; in the app, the G8 job locks and the cancelled-booking badge and upload lock, and the G10 schedule and head-count locks on GS-1022, GS-1023 and GS-1024, behave as the product owners decided. Review posted as *Changes requested* for two points: rules from the 2026-11-27 and 2026-11-28 rounds in `05`, `07`, `08` and `FRONTEND.md` section 5 without the post's link, and `checkHours: false` not passed in `payments.mjs`. Notes: contract, mock and client in one commit each, six commits in twelve minutes; the race-case assumption now confirmed; the in-place pending reminder.
+Changed: `check_pr7.py` stopped twice for reasons of its own, not of the PR: the console's cp1252 encoding (rerun with `PYTHONIOENCODING=utf-8`), then *Số người* disabled on GS-1023, which is the new rule. Its "G8-2 status unchanged" was a 600 ms wait while about 40 preview files were still loading; `check_pr10.py` waited 2 s and saw `PATCH /api/jobs/job-gs-1023-makeup 200` and the new status after a reload. `check_pr10.py` itself needed four fixes: `force` to press an `aria-disabled` pill, closing earlier pages (their preview downloads kept `networkidle` from coming), `domcontentloaded` waits, and the proposal id taken from the conversation's messages (GS-1024 does not exist on a fresh mock and was created through Linh's flow).
+Rejected: counting the old script's failures as faults of the PR; asking for the six commits to be rewritten (pushed history; the request is to split the three remaining items).
+By hand: none.
+
+### 2026-11-29 — re-check of PR #10 after the review fixes
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `bef09ff` (NEVER 15): the gates, `npm test`, `quan-ly-rieng/checks/strict-check.mjs` (mock 3106); `gh pr view`, `gh pr checks`.
+Asked for: whether PR #10 can be merged.
+Kept: `5382cc9` cites the product owners' posts in `05`–`08` and adds five rows to `FRONTEND.md` section 5; `b666d00` passes `checkHours: false` in `payments.mjs`; `bef09ff` adds a test for it. `format:check`, lint, build, 14/14 tests, 166/166 examples with 0 FAIL; `main` is an ancestor of the head, GitHub reports `CLEAN` and CI green. The client is unchanged since the review, so `check_pr10.py` was not rerun. The review stays *Changes requested* until An approves on GitHub.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-29 — PR #10 merged: `main` pulled, the log branch rebased and pushed
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `git pull --ff-only`, `git rebase main`, `prettier --check`, `git push`.
+Asked for: after An merged PR #10 (`0caebc5`, a merge commit, so the hashes cited in this log stay valid), pull `main`, push, and keep `AI-LOG.md` and `brief.md` complete.
+Kept: `main` fast-forwarded from `b52bc4e` to `0caebc5`. The two unpushed log commits of 2026-11-28 and 2026-11-29 (review of PR #10, its re-check) were rebased onto it; both conflicted in `AI-LOG.md` and `brief.md` only because both sides added at the end, and were resolved by keeping both sides, `main`'s first. Nothing on `main` itself was pushed (no local commit there); the branch `feature/an-2811-b` was pushed and will carry task 6.
+Changed: PR #10 also used `brief.md` 2.35 (Khánh's "PR #10 review fixes"), so this branch's section, first written as 2.35, is now 2.36, and its note on the numbering says so; the "Đồng ý" that pushed PR #9 was moved back to the end of 2.31, where it belongs, instead of following Khánh's sections. Both edits were made while rebasing the unpushed commit, before anyone else saw it.
+Rejected: pushing straight to `main` (team rule: a branch and a pull request).
+By hand: none.
+
+### 2026-11-29 — `FRONTEND.md` section 5: the stale opening-hours sentence; draft of the two open questions for the product owners
+Commit: the commit that adds this entry with `FRONTEND.md`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `prettier --check`.
+Asked for: replace the sentence under the 2026-11-22 answer that said opening hours were not decided, and draft the comment asking the product owners the two questions still open.
+Kept: the sentence now says that post was silent and points to the 2026-11-28 row (part II, answer 4), where the decision is. The draft (in Vietnamese, for An to post in the product owners' thread) asks (1) what a reminder must say, quoting the current GS-1024 text and the e-mail beside the in-app one, and (2) whether every package may record *Makeup* and *Thuê trang phục*, with the class yearbook's per-person case; each question gives the team's current assumption so a short answer settles it. No address, phone number or other fact was added to the draft (NEVER 11).
+Changed: nothing.
+Rejected: editing `05-bookings.md` rule 3 ("Still open" on the class yearbook head count, answered on 2026-11-27): Khánh's file; to tell Khánh.
+By hand: none.
+
+### 2026-11-29 — the product owners' answer on bookings without make-up and the clash reason; the draft questions rewritten; Khánh's remaining items
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); reading `mock/routes/jobs.mjs`, `reminders.mjs`, `schedule.mjs`, `docs/api/08-jobs.md` and `client/src/pages/LichChup.jsx` with `BookingSummary.jsx` and `DepositCard.jsx` on `main` (`0caebc5`).
+Asked for: compare the answer ([reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28887378394294291&reply_comment_id=28887730134259117)) with the app and with the questions drafted earlier today, then list what is left for Khánh and draft the message.
+Kept: no change needed for what is merged. Without make-up the mock creates no make-up job, checks no make-up staff, and counts the reminder from the shoot; the clash check gives the reason in words with free times; G7 shows the agreed times, status, package, total, 30% deposit and remainder. One gap, already Khánh's item 3: the edit job is not created when a booking becomes *Đã đặt lịch*, which this answer and part III–IV of 2026-11-28 both require. The two draft questions were rewritten in the other team's form (a step tag, one concrete case from Linh's example, a yes/no confirmation), and the extras question now asks which packages include make-up, since this answer speaks of packages that do or do not include it. The decision is not yet in `FRONTEND.md` section 5: waiting for An.
+Changed: the first draft of the extras question assumed make-up is only ever an added extra; this answer's wording ("gói không bao gồm makeup") showed a package may include it.
+Rejected: changing `08-jobs.md` or `jobs.mjs` here (Khánh's files; item 3).
+By hand: none.
+
+### 2026-11-29 — `FRONTEND.md` section 5: the product owners' answer on bookings without make-up and the clash reason
+Commit: the commit that adds this entry with `FRONTEND.md`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `prettier --check`, `npm test` on a `git archive` copy of this commit (mock ports of the test file; NEVER 15), `git push`.
+Asked for: record the answer in `FRONTEND.md`, then push the branch.
+Kept: two rows in section 5 with the [reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28887378394294291&reply_comment_id=28887730134259117): a booking without make-up gets only shoot and edit jobs and its reminder counts from the shoot; the clash reason is given in words at the check and consultation step, not repeated on the appointment, and G7 shows what the answer lists. Section 7 *Not done* now names the three items waiting for the contract (people per job and the edit job, the final-link rule, the 15-minute payment limit), so the first row's "see *Not done*" points somewhere.
+Changed: the first edit's row pointed to *Not done*, which said "none"; the section 7 line was added in the same step.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-29 — remove the PA#2 leftovers `client/src/data.js` and `BookingForm.jsx`; correct the self-assessment
+Commit: the commit that adds this entry with the two deletions and `SELF_ASSESSMENT_REPORT.md`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Opus 5.5); `git grep` for every import of `data.js` and `BookingForm`; on a `git archive` copy of the staged tree (NEVER 15): `format:check`, lint (root and client), build, `npm test` 14/14.
+Asked for: An found that `BookingForm.jsx`, a PA#2 file no screen uses, still imported `data.js`, and asked for it to be removed.
+Kept: `git grep` showed `BookingForm.jsx` imported by nothing and `data.js` imported only by `BookingForm.jsx` (`AdminBookingForm.jsx` is another component). Both deleted; the gates pass without them, so no screen depended on them.
+Changed: the leftover was a miss of the PA#2 → PA#3 move: when G1–G11 were moved onto the API, the prototype data file and the one old form still pointing at it were not deleted, and no check looks for files nothing imports. Worse, the draft `SELF_ASSESSMENT_REPORT.md` (criterion 3) said "the PA#2 `data.js` is removed by PR #7", written without checking the tree; nothing on a main-flow screen read it, so the criterion's substance held, but the sentence was false. Caught by An reading the imports, not by any gate or script. The sentence now says when the files were really removed.
+Rejected: keeping `data.js` for its `formatVND` (`client/src/utils/money.js` is the one the screens use). A `git stash` / `stash apply` used while staging left a stash entry, dropped at once; no file changed by it.
+By hand: none.
+
+### 2026-11-29 — G1 package turntable: each card keeps its photo's proportions, no cropping
+Commit: the commit that adds this entry with `client/src/components/PackageCarousel.jsx`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5; An switched the session from Claude Opus 5.5 with `/model sonnet` before this step, so the entries up to `fb8a7c8` name Opus 5.5 and this one Sonnet 5.5); on a `git archive` copy of `fb8a7c8` with this file (NEVER 15): `format:check`, lint (root and client), build, `npm test` 14/14; `quan-ly-rieng/checks/check_carousel.py` (preview 4195, mock 3108) at 360, 768 and 1280 px for each of the three packages in front, with screenshots.
+Asked for: An saw the front photo on the home page cut off and askew compared with the original, and chose cards in each photo's own proportions, keeping the tilt.
+Kept: the cause dates from `5befd89` (2026-11-11), when three side-by-side cards became the turntable: every card was a fixed 4:3 landscape box with `object-fit: cover`, so the portrait *Tốt nghiệp* photo (2:3) showed about 44% of its height and *Chân dung/CV* (4:5) was cut too. Now each card is sized from the photo's `width` and `height` (from `GET /api/photos`) inside a box of `cw` by `0.85 cw`, cards share one middle line, and the spread still uses `cw`, the widest a card can be. Measured: each card's ratio equals its photo's (1.50, 0.67, 0.80) at all three widths, every card inside the turntable, no page scroll, no page error. The tilt (−2.4°, 1.8°, −1.4°) is kept; the orange frame in An's screenshot is the turntable's keyboard focus ring, not a layout fault. The three price cards below stay: they are the only place G1 shows packages, per-package prices, duration, edited photos, what is included, and the photo credits.
+Changed: nothing.
+Rejected: going back to three side-by-side cards (An's choice); dropping the tilt.
+By hand: none.
+
+### 2026-11-29 — G1: package details beside the turntable's front photo; the photo-credit line removed from the page
+Commit: the commit that adds this entry with `client/src/components/PackageList.jsx`, `PackageCarousel.jsx`, `client/src/pages/Home.jsx` and `client/src/styles/home.css`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of `c845a74` with these files (NEVER 15): `format:check`, lint (root and client), build, `npm test` 14/14; `check_carousel.py` (preview 4195, mock 3108) at 360, 768 and 1280 px for each package in front, with screenshots.
+Asked for: remove the photo-credit line from the home page, and move the details of the three cards under the turntable into the turntable's description.
+Kept: checked first that removing the line breaks no rule: the brief (*Fix these*) asks for licensed photos with their source named, and the sources stay named in `PROTOTYPE.md` (photo, author, source page, licence) and `docs/IMAGE_SOURCES.md`, the place the team settled on 2026-11-08; `GET /api/photos` still returns `credit` as `02-catalogue.md` says, the page just does not print it. The package list moved into a new `PackageList` component, shown under the front service's "Từ …" price as "Các gói của <service>" (package name and price, duration, edited photos, "Đã gồm"), so G1 still shows services, packages and prices, now one service at a time with *Gói trước* / *Gói sau*. If a service has no photo the turntable is not drawn and the same `PackageList` appears in the plain list, so no package is ever hidden. Measured: every card inside the turntable, no page scroll, no page error at the three widths; the screenshots show the details beside the photo at 1280 px and below it at 360 px.
+Changed: nothing.
+Rejected: keeping the credit in small print under the turntable (An's choice to remove it); a new heading level that skips one (the list title is an `h4` under the service's `h3`).
+By hand: none.
+
+### 2026-11-29 — G1: every service's details in the page from the first load, the ones not in front `hidden`
+Commit: the commit that adds this entry with `client/src/components/PackageCarousel.jsx` and `client/src/styles/home.css`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of `798e847` with these files (NEVER 15): `format:check`, lint (root and client), build, `npm test` 14/14; `check_carousel.py` with a new check of the DOM right after loading, before any turn, at 360, 768 and 1280 px.
+Asked for: all three services' data (package name, price, duration, edited photos, "Đã gồm") present in the DOM as soon as the page loads, by rendering the three `.pkg-detail` blocks and hiding the ones not chosen with `hidden`.
+Kept: `PackageCarousel` renders one `.pkg-detail` per service, `hidden` on every one but the front; turning only moves `hidden`. On load at each width the DOM holds all three blocks with their packages (Kỷ yếu lớp 350.000đ/người, 240 phút, 60 ảnh chỉnh; Tốt nghiệp Premium 1.800.000đ, 120 phút, 30 ảnh chỉnh, Đã gồm: Makeup; Chân dung/CV 690.000đ, 60 phút, 10 ảnh chỉnh), and exactly one is shown at each of the three turns; cards inside the turntable, no page scroll, no page error.
+Changed: `.pkg-detail` has `display: grid`, which beats the browser's own `[hidden] { display: none }`, so all three blocks would have shown at once; `.pkg-detail[hidden] { display: none; }` was added with the change, before any test, and the check confirms one block shown. The check script's new JavaScript first had a `\s` in a plain Python string (a `SyntaxWarning` in the first run, the regex still worked); made a raw string.
+Rejected: keeping the details out of the DOM until a turn (An's requirement).
+By hand: none.
+
+### 2026-11-29 — 3D story: close-ups on wide screens keep clear of the top buttons
+Commit: the commit that adds this entry with `client/src/story/scene.js`, on `feature/an-2811-b` (after `bd92c2c` was pushed at An's request).
+Tool: Claude Code (Claude Sonnet 5.5); a new `quan-ly-rieng/checks/check_story.py` (preview 4194, mock 3108, Chrome with SwiftShader WebGL) that scrolls to each package's close-up and saves a screenshot, on a `git archive` copy of `bd92c2c` with this file (NEVER 15), at 1280×560, 1280×600, 1280×720, 1280×800, 1280×900, 1280×1024, 1060×720 and 1440×900; then `format:check`, lint (root and client), build, `npm test` 14/14 on the same copy.
+Asked for: An saw the Chân dung/CV close-up broken at 1280 px.
+Kept: reproduced on `bd92c2c`: at 1280×560–600 and 1060×720 the close-up of a photo on the right (Chân dung/CV, also Tốt nghiệp) rose to about 48 px from the top, under "Xem gói chụp" / "Chat với studio". `framing()` fitted the photo to the full height. A close-up on a wide screen now fits the photo to 84% of the height, with the camera level with the photo, so the frame starts below the button row and the board's top edge stays out of view at every size tried. Narrow screens (taller than wide) take the other branch and are unchanged.
+Changed: two tries before the kept one, each caught by its screenshots: (1) 80% of the height with the camera raised by a tenth of it moved the photos down, but showed the wooden frame and the banner above the board at every size; (2) 80% with the camera level still showed a thin strip of the wooden frame behind the buttons at 1280×560. 84% shows neither. The board edge seen in the Kỷ yếu close-up at 1060×720 and 1440×900 is older than this change (the same in the `bd92c2c` screenshots; that framing is set by the width) and is not touched here. Two screenshots in the first runs caught a caption still fading in (the first stop after loading); the 1280×720 run of the same stop shows it settled.
+Rejected: changing the photo positions on the board or the caption places (only the camera's framing was at fault).
+By hand: none.
+
+### 2026-11-29 — 3D story: the Kỷ yếu close-up no longer shows the board's frame and banner
+Commit: the commit that adds this entry with `client/src/story/scene.js`, on `feature/an-2811-b`, then pushed with `834343d`.
+Tool: Claude Code (Claude Sonnet 5.5); `check_story.py` (preview 4194, mock 3108; now scrolls once to the middle of the story and waits before the close-ups) on a `git archive` copy of `834343d` with this file (NEVER 15), at 1280×560, 1280×720, 1060×720, 1440×900, 1024×768 and 1920×1080; then `format:check`, lint (root and client), build, `npm test` 14/14 on the same copy.
+Asked for: fix the board edge in the Kỷ yếu close-up (found while fixing `834343d`), then push.
+Kept: the wide Kỷ yếu photo is fitted to 54% of the width, which on screens up to about 16:10 put the camera so far back that the view was taller than the green board (y 1.075–2.625): the wooden frame and the banner above, the ledge below. `framing()` now lets a wide-screen close-up's photo grow to 58% of the width when that keeps the view no taller than the board (`BOARD_Y`, `BOARD_H` from the board box), and keeps the view inside the board, top edge first. Result: no frame or banner at any of the six sizes; at 1280×560, 1280×720, 1440×900 and 1920×1080 the view is all board; at 1060×720 and 1024×768 (near 4:3), where the photo and the words cannot both fit beside each other on the board, only the chalk ledge shows at the bottom. Tốt nghiệp and Chân dung/CV are as in `834343d`.
+Changed: the first try let the photo grow to 63% of the width; its screenshots showed the photo touching the "Kỷ yếu lớp" title and the left edge at 1060×720 and 1024×768, with the frame still visible at 1024×768. 58% keeps clear of the words, and the top-first alignment moves what cannot be avoided to the bottom. The first runs also caught the first close-up after loading while the camera still moved (1920×1080 showed the overview); the script now waits at the middle of the story first.
+Rejected: moving or narrowing the captions (`home.css`) to make room (a larger change than the fault); hiding the ledge by changing the room's model.
+By hand: none.
+
+### 2026-11-29 — pull request for `feature/an-2811-b` and the message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`, pushed before the pull request is opened.
+Tool: Claude Code (Claude Sonnet 5.5); `git push`, `gh pr create` (English body, no attribution line).
+Asked for: open the pull request for the branch and draft the message asking Khánh to review it.
+Kept: the pull request lists the branch's parts with their commits: the logs of PR #10's review and re-check; `FRONTEND.md` section 5 (the opening-hours sentence; the product owners' 2026-11-29 answer) and section 7; the PA#2 leftovers removed with the self-assessment sentence corrected; G1 (photo proportions, package details beside the photo and all in the DOM on load, photo credits named in `PROTOTYPE.md`); the 3D story's close-ups (clear of the buttons; Kỷ yếu kept on the board). It names what Khánh should look at and that no contract or mock file changes. Khánh had already opened PR #11 (`feature/pa3-remaining-rules`); both touch `AI-LOG.md` and `brief.md`, so whichever merges second resolves those by keeping both sides.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-29 — review of PR #11 (Khánh: rule 3, staff per job, final-link rule, 15-minute payments); the product owners' answer to the team's last two questions
+Commit: the commit that adds this entry with `FRONTEND.md`, on `feature/an-2811-b` (PR #12).
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of the merge of `origin/main` and `0e9a939` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 examples with 0 FAIL; reading the contract, mock and client diffs and the new tests.
+Asked for: check PR #11; then record the product owners' [answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28889064580792339&reply_comment_id=28891001313931999).
+Kept: PR #11 commits contract, then mock, then client, each with an AI-LOG entry; the rules match the product owners (edit job created with the others, none for make-up when there is none; final link only after the 70% and a finished edit job; 15-minute payments that block cancel and reschedule and fail when late; `09-gallery.md` now walks pay-3 → edit job *Hoàn thành* → final link → *Nhận ảnh*, which was task 6). Two points to fix before merging: (1) `PaymentGateway.jsx`'s new "Tạo giao dịch mới" moves to another screen from `onClick` with `navigate` (NEVER 5, the fault fixed in PR #7; `PaymentResult.jsx` already uses a form); (2) the new rules in `05`, `06` (rule 6) and `08` and their `## Changes` lines cite no product-owner post, and `FRONTEND.md` section 5 has no rows for them. Notes: `09-gallery.md` and `03-conversations.md` (An's files) were edited in the PR rather than by An as planned, and the edits are what task 6 needed; the late-success-after-cancel branch can only be reached by a hand-built database in the test, since cancel is refused while a payment is pending; the edit job's time (shoot end + 2 hours) is the mock's own choice and should say so in `08`. The answer to the team's questions: the reminder text is enough (the earliest milestone and its time are required, staff and room optional; the e-mail may use the same text), and every package may record Makeup and Thuê trang phục at no price, costumes recorded only, make-up with an assigned, clash-checked artist. Two rows added to `FRONTEND.md` section 5. `05` rule 2 and `07` still say "Still open" about these: Khánh's files.
+Changed: nothing.
+Rejected: posting the review before An reads it.
+By hand: none.
+
+### 2026-11-29 — review of PR #11 posted (*Changes requested*); branch pushed; message to Khánh
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b` (PR #12), pushed with `6dd301b`.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 11 --request-changes` (English, no pronouns), `git push`.
+Asked for: post the review on PR #11, push the branch, and draft the message to Khánh.
+Kept: the review lists the two points of the entry before (NEVER 5 in `PaymentGateway.jsx`; product-owner posts not cited for the new rules in `05`, `06`, `08` and `FRONTEND.md` section 5) and a third added when writing it: the "Still open" lines in `05` rule 2 and `07`, answered by the product owners on 2026-11-29, can now cite that answer. Notes as in the entry before.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-29 — re-check of PR #11 after the review fixes
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of `origin/main` merged with `8224ce0` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL; a new `quan-ly-rieng/checks/check_pr11.py` (preview 4193, mock 3108).
+Asked for: check PR #11 again.
+Kept: `a326516` cites the product owners in `05`–`08` (parts I and III–IV, the time-limit reply, the 2026-11-29 answer), drops the "Still open" lines of `05` rule 2 and `07`, states the edit job's slot as the team's choice, and updates `FRONTEND.md` section 5; `d287ca8` makes "Tạo giao dịch mới" a form. In the app: a failed deposit's gateway page shows the button inside a form (`type=submit`); a click at 1280 px opens `/thanh-toan/pay-2` and Enter at 360 px opens `/thanh-toan/pay-3`, no page error. API: a second payment and a cancel while one is pending answer `409` with the time; G10 shows "Chỉ gắn link file ảnh sau khi khách đã thanh toán 70% còn lại." for GS-1022 and the API refuses the same. GitHub: `MERGEABLE`, `CLEAN`, CI green; the review stays *Changes requested* until An approves.
+Changed: nothing.
+Rejected: nothing. To do after both PR #11 and PR #12 are merged: `FRONTEND.md` section 5 will hold the 2026-11-29 answer twice (PR #11 updated the reminder and extras rows; PR #12 added two rows), so the two PR #12 rows are to be removed then.
+By hand: none.
+
+### 2026-11-29 — PR #11 merged: `main` pulled and merged into `feature/an-2811-b` (PR #12)
+Commit: the merge commit before this entry, and the commit that adds this entry, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); `git pull --ff-only` (`main` `0caebc5` → `d152ddd`), `git merge origin/main`, a short script rebuilding the two append-only logs; on a `git archive` copy of the result (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106); `git push`.
+Asked for: after An merged PR #11 (`d152ddd`, a merge commit), pull and push.
+Kept: `main` fast-forwarded. The PR #12 branch is already pushed and under review, so `main` was merged into it rather than the branch rebased (no force-push). `AI-LOG.md` and `brief.md` conflicted only because both sides appended: each was rebuilt as the common base, then `main`'s additions, then this branch's, with every entry whole. `FRONTEND.md` section 5: PR #11's two new rows (staff per job and the final link; the 15-minute limit) kept with this branch's two rows for the bookings-without-make-up answer; this branch's rows for the reminder text and extras on every package were dropped, since PR #11 had already put the same 2026-11-29 answer into the existing reminder and extras rows (the to-do in the entry of the PR #11 re-check).
+Changed: Git's own conflict hunks cut entries in the middle (several end with the same "Changed / Rejected / By hand" lines), so they were not resolved hunk by hunk. PR #11 also used `brief.md` 2.36–2.39, so this branch's section, 2.36 since the rebase after PR #10, is now 2.40, and its numbering note says so. The "Đồng ý" moved to the end of 2.31 in that rebase was kept there.
+Rejected: rebasing the pushed PR #12 branch.
+By hand: none.

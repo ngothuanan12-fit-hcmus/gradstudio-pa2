@@ -856,6 +856,8 @@ Sent to Antigravity (Gemini 4 Neon (High)).
 
 > đồng ý, lần này bạn sẽ thực hiện lần lượt các việc và soạn tin nhắn cho Khánh
 
+> Đồng ý
+
 ### 2.32 Nâng cấp luồng nghiệp vụ và UI (2026-11-28)
 
 Tool: Antigravity (Gemini 4 Hydrogen (High) / Gemini 4 Neon (Medium)).
@@ -1188,3 +1190,61 @@ Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
 Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
 
 > Push lên và comment những thay đổi
+
+### 2.40 Review of PR #10 and the message to Khánh (2026-11-28)
+
+Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
+
+> đã merge PR #9, pull về rồi push
+
+> check pr #10 cho mình
+
+> đăng review lên PR #10 và soạn tin nhắn cho Khánh
+
+> kiểm tra pr có merge được chưa
+
+> đã merge PR #10, pull về rồi push, nhớ ghi AI LOG và các file song song đầy đủ
+
+> đồng ý, sửa câu giờ mở cửa trong FRONTEND.md
+> soạn comment để gửi product owner
+
+> (another team's two questions to the product owners and the answer, pasted, with the links: comment 28887378394294291, reply 28887730134259117) xem các câu hỏi và câu trả lời này trước đã, có thể sẽ phải sửa lại nôi dung câu hỏi và cách viết câu hỏi và có thể thay đổi bài làm
+
+> việc của Khánh còn lại là gì, soạn tin nhắn
+
+> đồng ý, ghi câu trả lời vào FRONTEND.md rồi push
+
+> (three screenshots of the home page: the front photo of the package turntable, the price list under it) Hiện chỉ còn BookingForm.jsx (file cũ chưa dùng ở G1) còn import data.js — nên xóa bỏ
+> chọn buổi chụp ảnh bị lệch, hiển thị bị cắt so với ảnh gốc, mình nhớ bản ban đầu ở dạng khác mà
+> có cần thêm 3 thẻ ở dưới như vậy để hiển thị đúng gồm đủ dịch vụ và gói chụp theo yêu cầu của G1 không
+
+> nhớ ghi lại AI LOG và BRIEF cho lỗi xóa xót
+
+> (An switched the session's model to Claude Sonnet 5.5 with `/model sonnet`) đồng ý, sửa thẻ theo tỉ lệ ảnh, giữ độ nghiêng
+
+> ghi AI LOG dùng đúng model ở phiên này
+
+> mình nghĩ nên bỏ bỏ đoạn hiển thị photo-credit trong Home.jsx
+> có thể chuyển các thông tin từ thẻ dưới sang mô tả cho Carousel hiển thị đầy đủ thông tin được không
+
+> mình cần chỉnh đảm bảo toàn bộ dữ liệu của cả 3 dịch vụ (tên gói, giá, thời lượng, số ảnh chỉnh, Đã gồm) đều có mặt sẵn trong DOM ngay khi trang vừa tải:
+>
+> Cách làm: Render sẵn cả 3 khối .pkg-detail trong PackageCarousel.jsx, ẩn các khối chưa chọn bằng hidden
+
+> đồng ý, push nhánh lên
+
+> (screenshot of the 3D story's Chân dung/CV close-up) hiệu ứng 3D bị lỗi ở chân dung ở responsive 1280
+
+> sửa luôn viền bảng ở Kỷ yếu rồi push
+
+> đồng ý, mở PR và soạn tin nhắn cho Khánh
+
+> check pr #11 cho mình
+
+> đã có câu trả lời cho hai câu hỏi (the team's two questions and the product owners' answer, pasted, with the links: comment 28889064580792339, reply 28891001313931999)
+
+> đăng review lên PR #11, push và soạn tin nhắn cho Khánh
+
+> check pr#11
+
+> đã merge PR #11, pull về rồi push

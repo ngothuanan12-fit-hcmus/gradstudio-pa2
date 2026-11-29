@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
+import PackageList from './PackageList.jsx';
 import { formatVND } from '../utils/money.js';
 
 // The three packages on a turntable: the front photo is the package being shown, the other two wait behind it.
 // Drag or swipe sideways, use the arrow keys on the turntable, the "Gói trước" / "Gói sau" buttons, or click a
-// photo behind to bring it forward. The front package's words, price and "Tư vấn gói này" sit beside or below.
-// Sizes come from the turntable's own width, so every card stays inside it at any screen width.
+// photo behind to bring it forward. The front service's words, its packages with their prices and details, and
+// "Hỏi studio về gói này" sit beside or below.
+// Sizes come from the turntable's own width, so every card stays inside it at any screen width; each card has its
+// photo's own proportions.
 // Idea from a card-turntable study; the layout, sizes and motion are our own.
 const STEP = 120;
 const TILT = [-2.4, 1.8, -1.4]; // each photo lies a little askew, like the photos pinned on the board in the story
 const REAR = 0.72; // size of a photo behind, against the front one
 const norm = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
-export default function PackageCarousel({ items }) {
+export default function PackageCarousel({ items, extras }) {
   const [front, setFront] = useState(0);
   const stageRef = useRef(null);
   const slotRefs = useRef([]);
@@ -40,20 +43,28 @@ export default function PackageCarousel({ items }) {
 
     function layout() {
       const w = s.width;
+      // Each photo keeps its own shape (width and height from the API) inside a box of cw by ch, so a portrait photo
+      // is a tall card and a landscape one a wide card, and nothing is cropped away.
       const cw = Math.min(w * 0.62, 460),
-        ch = cw * 0.75;
-      // Spread so that a photo behind, at its largest tilt, ends 8 px inside the turntable's edge.
+        ch = cw * 0.85;
+      // Spread so that a photo behind, at its largest tilt, ends 8 px inside the turntable's edge (cw is the widest
+      // any card can be).
       const spread = Math.max(0, (w / 2 - 8 - REAR * cw * 0.53) / Math.sin(Math.PI / 3));
       stage.style.height = `${Math.round(ch * 1.12 + 24)}px`;
       items.forEach((item, i) => {
+        const ratio = item.photo.width / item.photo.height;
+        const cardW = Math.min(cw, ch * ratio),
+          cardH = cardW / ratio;
         const th = (norm(i * STEP + s.rot) * Math.PI) / 180,
           cos = Math.cos(th);
         const depth = (1 - cos) / 1.5;
         const scale = 1 - depth * (1 - REAR);
         const slot = slotRefs.current[i];
-        slot.style.width = `${cw}px`;
-        slot.style.height = `${ch}px`;
-        slot.style.transform = `translate(-50%, 0) translate(${(spread * Math.sin(th)).toFixed(1)}px, ${(-depth * ch * 0.12 + 12).toFixed(1)}px) rotate(${TILT[i % TILT.length]}deg) scale(${scale.toFixed(4)})`;
+        slot.style.width = `${cardW.toFixed(1)}px`;
+        slot.style.height = `${cardH.toFixed(1)}px`;
+        // Cards of different heights share one middle line.
+        const y = -depth * ch * 0.12 + 12 + (ch - cardH) / 2;
+        slot.style.transform = `translate(-50%, 0) translate(${(spread * Math.sin(th)).toFixed(1)}px, ${y.toFixed(1)}px) rotate(${TILT[i % TILT.length]}deg) scale(${scale.toFixed(4)})`;
         slot.style.zIndex = String(Math.round(50 + 50 * cos));
         slot.dataset.front = cos > 0.95 ? 'true' : 'false';
       });
@@ -263,19 +274,25 @@ export default function PackageCarousel({ items }) {
           </Button>
         </div>
       </div>
-      <div className="pkg-detail">
-        <h3 className="package-name">{item.name}</h3>
-        <p>{item.summary}</p>
-        <p className="package-price">
-          <span>Từ</span> {formatVND(item.price)}
-          <wbr />
-          {item.unit}
-        </p>
-        {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
-        <Button variant="secondary" to="/tu-van" state={{ serviceId: item.id }}>
-          Hỏi studio về gói này
-        </Button>
-      </div>
+      {/* Every service's details are in the page from the start; only the front one is shown, the others are
+          hidden, so all packages, prices and details are there before anyone turns the turntable. */}
+      {items.map((pkg, i) => (
+        <div className="pkg-detail" key={pkg.id} hidden={i !== front}>
+          <h3 className="package-name">{pkg.name}</h3>
+          <p>{pkg.summary}</p>
+          <p className="package-price">
+            <span>Từ</span> {formatVND(pkg.price)}
+            <wbr />
+            {pkg.unit}
+          </p>
+          <h4 className="pkg-packages-title">Các gói của {pkg.name}</h4>
+          <PackageList packages={pkg.packages} extras={extras} />
+          {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
+          <Button variant="secondary" to="/tu-van" state={{ serviceId: pkg.id }}>
+            Hỏi studio về gói này
+          </Button>
+        </div>
+      ))}
     </div>
   );
 }
