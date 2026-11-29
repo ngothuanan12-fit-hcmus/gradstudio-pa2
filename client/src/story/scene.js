@@ -575,8 +575,11 @@ export function startStory({ canvas, story, caps, bar, veil, packages }) {
     const tv = 2 * Math.tan((camera.fov * Math.PI) / 360),
       wide = camera.aspect >= 1,
       off = stop.focus >= 0;
+    // On a wide screen a close-up leaves a margin above the photo, so on a short window its frame stays below
+    // "Xem gói chụp" and "Chat với studio"; the camera stays level with the photo, so the board's top edge stays out
+    // of view.
     const usableW = off && wide ? 0.54 : 1,
-      usableH = off && !wide ? 0.52 : 1;
+      usableH = off ? (wide ? 0.84 : 0.52) : 1;
     const d = Math.max(stop.h / (tv * usableH), stop.w / (tv * camera.aspect * usableW));
     return {
       x: stop.x - (off && wide ? d * tv * camera.aspect * 0.2 * stop.side : 0),

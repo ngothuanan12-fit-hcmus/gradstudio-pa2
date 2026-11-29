@@ -1057,3 +1057,7 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > mình cần chỉnh đảm bảo toàn bộ dữ liệu của cả 3 dịch vụ (tên gói, giá, thời lượng, số ảnh chỉnh, Đã gồm) đều có mặt sẵn trong DOM ngay khi trang vừa tải:
 >
 > Cách làm: Render sẵn cả 3 khối .pkg-detail trong PackageCarousel.jsx, ẩn các khối chưa chọn bằng hidden
+
+> đồng ý, push nhánh lên
+
+> (screenshot of the 3D story's Chân dung/CV close-up) hiệu ứng 3D bị lỗi ở chân dung ở responsive 1280
