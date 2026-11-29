@@ -2765,3 +2765,12 @@ Kept: awaiting An's review. Updated the test in `test/mock.test.mjs` to create a
 Changed: `npm test` on the isolated copy of `b666d00` failed (`actual: undefined` vs `'Chờ cọc 30%'` at `test/mock.test.mjs:1030`) because `c-linh` does not exist in fresh seed data; fixed the test to create and agree on the conversation first instead of referencing `c-linh`.
 Rejected: amending `b666d00`, keeping the append-only commit history rule.
 By hand: none.
+
+### 2026-11-29 — contract 05, 06, 08, 09: rule 3, staff per job, file-link gating, and 15-minute payment expiry
+Commit: the commit that adds this entry with `docs/api/05-bookings.md`, `docs/api/06-payments.md`, `docs/api/08-jobs.md`, `docs/api/09-gallery.md`, and `brief.md`, on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+Asked for: contract-first updates for rule 3 in `05-bookings.md` (2026-11-27 PO decision), `Booking.edit` + `makeupStaffId`/`shootStaffId`/`editStaffId` on `POST /api/bookings` + auto-creating `makeup`/`shoot`/`edit` jobs in `08-jobs.md`, `PUT /api/bookings/:id/file-link` requiring 70% paid + `edit` job *Hoàn thành* (moving `GS-1022` completion to `09-gallery.md` after `pay-3`), and 15-minute payment `expiresAt` + active-pending locks + late success on cancelled bookings (`05`, `06`, `09`), plus verbatim prompt in `brief.md` section `2.36`.
+Kept: awaiting review. Updated `docs/api/05-bookings.md`, `06-payments.md`, `08-jobs.md`, `09-gallery.md` with dated `## Changes` lines, and appended `brief.md` section `2.36`.
+Changed: nothing.
+Rejected: assigning `u-staff3` as `editStaffId` for `GS-1024` in `05-bookings.md` examples, because `08-jobs.md` `GET /api/jobs` for `staff3` expects only `job-gs-1022-edit`; used `u-tuan` for `GS-1024` instead.
+By hand: none.

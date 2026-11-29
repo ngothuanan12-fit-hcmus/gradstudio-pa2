@@ -8,6 +8,7 @@ Deposit (30%, step G7) and remainder (70%, step G9) payments through the app's t
 3. **Concurrent second-customer deposit ([product owners](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)):** if two bookings in *Chờ cọc 30%* reach checkout together for overlapping resources and the first customer pays first, when the second customer's deposit finishes (`POST /api/payments/:id/result` with `result: "success"`), the payment is still recorded as **`succeeded`** (never `failed`) and `booking.payment.depositStatus` becomes **`paid`** (preventing paying twice, `409`), while the booking **keeps status *Chờ cọc 30%*** (no blocks added to `busy`) and `payment.message` explains that the slot is already held by another customer. No auto-refund happens: the Admin refunds outside the system, cancels the booking, or — per the product owners ([2026-11-28 part I](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858446627187468)) — agrees on a new free time with the customer and moves the booking via `PATCH /api/bookings/:id` (`05-bookings.md`), which transitions the booking to *Đã đặt lịch*, adds its blocks to `busy`, and unlocks the remaining 70% payment (`GS-1025` illustrative example in `05-bookings.md`; verified end to end on its own fresh mock process in `test/mock.test.mjs`).
 4. **Failed payments & retries ([product owners](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)):** when `result: "fail"` is recorded, the booking keeps its status (*Chờ cọc 30%* or *Đã đặt lịch* waiting for 70%), with message `"Thanh toán không thành công, booking vẫn chờ cọc."` (deposit) or `"Thanh toán không thành công, booking vẫn chờ thanh toán 70% còn lại."` (remainder), and unlimited retries via `POST /api/payments`. An amount already `paid` answers `409`.
 5. **Team reading of step G9 in the brief & product owners' 2026-11-27 decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)):** the remaining 70% follows the order *chọn ảnh → trả 70% → Nhận ảnh*. Paying `remainder` (`POST /api/payments` and `POST /api/payments/:id/result` with `result: "success"`) requires: (1) booking in *Đã đặt lịch* with `depositStatus === "paid"`, (2) the booking's `shoot` job (`role === "shoot"` in `08-jobs.md`) has status *Hoàn thành*, and (3) a saved photo selection (`09-gallery.md`) with `remainderStatus !== "paid"`. If the `shoot` job is not *Hoàn thành*, the API answers `409` (`"Buổi chụp chưa hoàn thành, chưa thể thanh toán 70% còn lại."`); if no photo selection is saved yet, the API answers `409` (`"Cần chọn ảnh trước khi thanh toán 70% còn lại."`). When a remainder payment succeeds, `payment.remainderStatus` becomes `paid`; the booking stays *Đã đặt lịch* until *Nhận ảnh* (`09-gallery.md`).
+6. **15-minute payment expiry & late success on cancelled bookings:** every `Payment` has `expiresAt = createdAt + 15 phút`. While a booking has an active `pending` payment (`now < expiresAt`), `POST /api/payments` refuses creating a duplicate (`409` `"Đang có giao dịch chờ thanh toán đến HH:MM."`), and `PATCH /api/bookings/:id` (schedule edits) / `POST /api/bookings/:id/cancel` refuse with `409` stating the `HH:MM` expiry (`05-bookings.md`). Once `now >= expiresAt`, an unpaid `pending` payment automatically becomes `failed` (`"Giao dịch đã hết hạn thanh toán (15 phút)."`), and `POST /api/payments/:id/result` after expiry marks it `failed` and refuses with `409 CONFLICT` (for both `success` and `fail`). If `POST /api/payments/:id/result` receives `result: "success"` for a still-valid (`pending`, unexpired) payment when `booking.status === "Đã hủy"`, the API records `payment.status = "succeeded"`, sets `depositStatus`/`remainderStatus` to `"paid"` (with timestamp and `paidDeposit`), **keeps `booking.status = "Đã hủy"`** (no `busy` blocks, jobs, or reminders), and notes in `payment.message` that the studio handles refund outside the system (`booking.status === "Hoàn thành"` still answers `409`).
 
 **Team assumption.** For PA#3, because there is no external payment provider, the signed-in customer records the test gateway outcome directly via `POST /api/payments/:id/result`.
 
@@ -25,6 +26,7 @@ Deposit (30%, step G7) and remainder (70%, step G9) payments through the app's t
 | `status` | string | `pending`, `succeeded`, or `failed` |
 | `message` | string or `null` | Vietnamese outcome message once `succeeded` or `failed` |
 | `createdAt` | string | ISO 8601 with offset |
+| `expiresAt` | string | ISO 8601 with offset (`createdAt + 15 minutes`) |
 | `completedAt` | string or `null` | ISO 8601 with offset once finished |
 
 **Payment result response**: `{ "payment": <Payment>, "booking": <Booking> }`.
@@ -64,7 +66,7 @@ Errors:
 | `401` | `UNAUTHENTICATED` | no token | — |
 | `403` | `FORBIDDEN` | not a customer | — |
 | `404` | `NOT_FOUND` | unknown booking or another customer's booking | — |
-| `409` | `CONFLICT` | booking is *Đã hủy* or *Hoàn thành*; `deposit` already `paid`; `remainder` requested before *Đã đặt lịch* (`deposit` unpaid or concurrent clash left slot unheld), while `shoot` job (`08-jobs.md`) is not *Hoàn thành*, before a photo selection is saved, or already `paid`; `amount` is `null`; or resources now clash on `deposit` before opening checkout | `details` (`conflicts`, `freeTime`) on a pre-checkout clash |
+| `409` | `CONFLICT` | booking is *Đã hủy* or *Hoàn thành*; booking already has an active (unexpired) `pending` payment; `deposit` already `paid`; `remainder` requested before *Đã đặt lịch* (`deposit` unpaid or concurrent clash left slot unheld), while `shoot` job (`08-jobs.md`) is not *Hoàn thành*, before a photo selection is saved, or already `paid`; `amount` is `null`; or resources now clash on `deposit` before opening checkout | `details` (`conflicts`, `freeTime`) on a pre-checkout clash |
 
 Another customer cannot pay for GS-1022 (`linh` vs `customer2`):
 
@@ -148,7 +150,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "pending", "message": null, "createdAt": …, "completedAt": null}
+{"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "pending", "message": null, "createdAt": …, "expiresAt": …, "completedAt": null}
 ```
 
 ## GET /api/payments/:id
@@ -170,7 +172,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "pending", "message": null, "createdAt": …, "completedAt": null}
+{"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "pending", "message": null, "createdAt": …, "expiresAt": …, "completedAt": null}
 ```
 
 Another customer cannot read Linh's payment:
@@ -185,6 +187,23 @@ HTTP/1.1 404 Not Found
 Content-Type: application/json
 
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy."}}
+```
+
+Cannot start a second payment while `pay-1` is still `pending` and unexpired:
+
+```http
+POST /api/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"bookingId": "GS-1024", "kind": "deposit"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": …}}
 ```
 
 ## POST /api/payments/:id/result
@@ -215,7 +234,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"payment": {"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "failed", "message": "Thanh toán không thành công, booking vẫn chờ cọc.", "createdAt": …, "completedAt": …}, "booking": {"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}}
+{"payment": {"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "failed", "message": "Thanh toán không thành công, booking vẫn chờ cọc.", "createdAt": …, "expiresAt": …, "completedAt": …}, "booking": {"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}}
 ```
 
 Applying a result to the same payment twice is refused with `409`:
@@ -266,7 +285,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"id": "pay-2", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "pending", "message": null, "createdAt": …, "completedAt": null}
+{"id": "pay-2", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "pending", "message": null, "createdAt": …, "expiresAt": …, "completedAt": null}
 ```
 
 ```http
@@ -281,7 +300,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"payment": {"id": "pay-2", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "succeeded", "message": "Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.", "createdAt": …, "completedAt": …}, "booking": {"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Đã đặt lịch", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}}
+{"payment": {"id": "pay-2", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "succeeded", "message": "Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.", "createdAt": …, "expiresAt": …, "completedAt": …}, "booking": {"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Đã đặt lịch", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}}
 ```
 
 Starting another deposit after GS-1024 is already paid is refused with `409`:
@@ -363,7 +382,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "pay-2", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "succeeded", "message": "Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.", "createdAt": …, "completedAt": …}, {"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "failed", "message": "Thanh toán không thành công, booking vẫn chờ cọc.", "createdAt": …, "completedAt": …}]
+[{"id": "pay-2", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "succeeded", "message": "Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.", "createdAt": …, "expiresAt": …, "completedAt": …}, {"id": "pay-1", "bookingId": "GS-1024", "customerId": "u-linh", "kind": "deposit", "amount": 540000, "status": "failed", "message": "Thanh toán không thành công, booking vẫn chờ cọc.", "createdAt": …, "expiresAt": …, "completedAt": …}]
 ```
 
 ## Changes
@@ -374,3 +393,4 @@ Content-Type: application/json
 - 2026-11-23 — Clarify under Rule 3 (team assumption, follow-up question for product owners) that moving a deposit-paid unheld booking to a free slot via `PATCH /api/bookings/:id` (`05-bookings.md`) promotes it to *Đã đặt lịch*, adds `busy` blocks, and unlocks the 70% remainder payment (PR #6 review follow-up). No client code calls `remainder` recovery yet (`G7`/`G9`/`G10`).
 - 2026-11-28 — Require the booking's `shoot` job (`08-jobs.md`) to have status *Hoàn thành* on both `POST /api/payments` (`kind: "remainder"`) and `POST /api/payments/:id/result` (`result: "success"` for `remainder`), returning `409 CONFLICT` (`"Buổi chụp chưa hoàn thành, chưa thể thanh toán 70% còn lại."`) otherwise per the product owners' 2026-11-27 decision; add a `409` example on `GS-1024`.
 - 2026-11-28 — Cite product owners' [2026-11-28 part I](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858446627187468) confirming concurrent deposit rescheduling under Rule 3 and [part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108) that deposit checks look at people and rooms only without re-checking opening hours (PR #10 review).
+- 2026-11-29 — Add `expiresAt` (`createdAt + 15 minutes`) to `Payment`; refuse duplicate `pending` payments (`409` `"Đang có giao dịch chờ thanh toán đến HH:MM."`), auto-fail expired `pending` payments, refuse late `POST /api/payments/:id/result` after expiry with `409`, record late `success` on a `Đã hủy` booking as `succeeded` (`depositStatus`/`remainderStatus` `"paid"`) while keeping `booking.status === "Đã hủy"`, and add `edit` to `GS-1024` `Booking` examples.
