@@ -1279,3 +1279,5 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > chọn cách 1, làm mờ ảnh nền phần đánh giá
 
 > đồng ý, push và mở PR, soạn tin nhắn cho Khánh
+
+> check pr #13 cho mình

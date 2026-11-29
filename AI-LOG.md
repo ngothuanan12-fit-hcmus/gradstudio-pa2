@@ -3071,3 +3071,12 @@ Kept: the pull request lists the ten home-page commits with what each changes an
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — review of PR #13 (Khánh: G4 Admin conversations audit fixes)
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `origin/main` merged with `f77ec1b` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL; a new `quan-ly-rieng/checks/check_pr13.py` (preview 4185, mock 3108 in normal then error mode) at 360, 768 and 1280 px; W3C offline on the rendered `/quan-ly/hoi-thoai/c-anh` (0 errors); `git merge-tree` against PR #14.
+Asked for: check PR #13.
+Kept: client-only, no `docs/api/` or `mock/` change. Checked in the app: visible labels "Tìm hội thoại" and "Tin nhắn cho khách"; an empty send shows "Nhập tin nhắn." (the contract's text for `POST /api/conversations/:id/messages`) under the box, linked by `aria-describedby`, and the input carries no invalid `error` attribute; each list dot has the status as `sr-only` text and a `title`; the footer landmark at every width; no page scroll, no target under 24 px, no console error. In error mode one "Thử lại" is shown, and with the mock back in normal one press reloads conversations, services, extras, staff, rooms and the open conversation, leaving no "Thử lại". Notes for the review: the PR description's item 4 (a `StatusBadge` in each row) no longer matches the code after `579390f` restored the icon dots; the four dot colours are hex values in `admin.css` rather than tokens, and "Chưa trả lời" is amber in the list but red in the panel's badge; the AI-LOG entries name "Antigravity (Gemini)" without the model, where earlier entries named it; the status filter row is cut at "Đ…" at 1280 px (not changed by this PR). Conflicts with PR #14 only in `AI-LOG.md` and `brief.md`.
+Changed: the first run used `/quan-ly/hoi-thoai/c-linh`, which does not exist on a fresh mock (404): the script's mistake; rerun with `c-anh`.
+Rejected: posting the review before An reads it.
+By hand: none.
