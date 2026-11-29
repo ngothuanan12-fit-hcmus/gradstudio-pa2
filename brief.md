@@ -1149,3 +1149,36 @@ Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
 Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
 
 > Push lên với comment những gì đã làm và request review tới An
+
+### 2.38 Address PR #11 review comments (2026-11-29)
+
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+
+>   Dưới đây là bản prompt đã bổ sung yêu cầu không commit file PA3-rubric-react-front-end.md:
+>
+>     Đã có review comment mới trong pull request #11 của tôi. Hãy pull nhánh mới nhất về, đọc kỹ toàn bộ review comment trên PR #11 (bao gồm các link bài trả lời của product owners và nội dung đính
+>     kèm) rồi sửa triệt để theo các yêu cầu sau:
+>
+>     1. Tuân thủ quy tắc dự án trước khi làm:
+>     - Đọc và tuân thủ tuyệt đối `CLAUDE.md`, `AGENTS.md`, `FRONTEND.md`, `AI-LOG.md` và `brief.md`.
+>     - Giữ đúng thứ tự commit: **contract/docs (`docs/api/` + `FRONTEND.md`) → client (`PaymentGateway.jsx`)**. Không gộp chung contract và code UI vào cùng một commit; không sửa `mock/` hay các file
+>     ngoài phạm vi yêu cầu.
+>     - Tuyệt đối không chỉnh sửa hay commit file `PA3-rubric-react-front-end.md` (nếu đang có thay đổi hoặc untracked trong working tree thì bỏ qua, không stage/commit).
+>     - Commit message tuyệt đối không có dòng `Co-Auth-By` hay `Generated with`.
+>
+>     2. Cập nhật tài liệu contract & `FRONTEND.md` (commit phần docs/contract trước):
+>     - Trong `docs/api/05-bookings.md`, `docs/api/06-payments.md` (quy tắc 6) và `docs/api/08-jobs.md`: thêm link bài trả lời của product owners (lấy chính xác từ review PR #11) cho các quy tắc mới,
+>     đồng thời bổ sung link và nội dung vào các dòng `## Changes` có ghi ngày tương ứng.
+>     - Trong `docs/api/05-bookings.md` (quy tắc 2) và `docs/api/07-reminders.md`: cập nhật các dòng `Still open` theo câu trả lời hôm nay của product owners (gói nào cũng được ghi Makeup và Thuê trang
+>     phục; nội dung nhắc lịch hiện tại là đủ), kèm link và nội dung chính xác từ review PR #11 và dòng `## Changes`.
+>     - Trong `FRONTEND.md` mục 5 (`## 5. Product owner decisions`): thêm các dòng tương ứng cho các quy tắc mới ở trên và cập nhật các dòng `Still open` tương ứng với `05` và `07` cho đồng bộ.
+>
+>     3. Sửa lỗi điều hướng ở client (commit phần client sau):
+>     - Trong `PaymentGateway.jsx`, nút "Tạo giao dịch mới" đang chuyển trang bằng `onClick` + `navigate` (vi phạm quy tắc NEVER #5 trong `CLAUDE.md`, lỗi giống PR #7).
+>     - Hãy xem cách triển khai của `PaymentResult.jsx` (và tham khảo thêm PR #7 nếu cần) để sửa lại đúng chuẩn: dùng `<form>` với `onSubmit`.
+>
+>     4. Cập nhật `brief.md`, `AI-LOG.md` và kiểm tra trước khi hoàn tất:
+>     - Ghi nhận prompt vào `brief.md` đúng nguyên văn theo format hiện có (chỉ nối thêm ở cuối, không sửa các mục cũ).
+>     - Thêm entry mới vào `AI-LOG.md` (chỉ nối thêm ở cuối, không sửa các mục cũ) ghi rõ commit, những gì đã sửa/giữ/từ chối và các lệnh kiểm tra đã chạy.
+>     - Sau lần chỉnh sửa cuối cùng, chạy đầy đủ các check (`npm run format:check`, `npm run lint`, `npm test`, `npm run build` — và test trên bản `git archive` riêng biệt nếu cần chạy server/preview
+>     theo `CLAUDE.md`). Chỉ báo hoàn tất khi mọi check đều pass sạch sẽ.

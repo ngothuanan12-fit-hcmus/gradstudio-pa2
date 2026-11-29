@@ -2801,3 +2801,12 @@ Kept: awaiting An's review. Appended `brief.md` section `2.37`, pushed `feature/
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-29 — PR #11 review fixes: cite PO decisions in contract/FRONTEND.md and submit PaymentGateway retry via form
+Commit: `a326516` (`docs/api/05-bookings.md`, `06-payments.md`, `07-reminders.md`, `08-jobs.md`, `FRONTEND.md`), `d287ca8` (`client/src/pages/PaymentGateway.jsx`), and the commit that adds this entry with `brief.md` on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npm run format:check`, `npm run lint`, `npm test` (`18/18`), `npm run build` (`189` modules), and isolated `git archive` verification.
+Asked for: address An's PR #11 review comments in strict `contract/docs → client` commit order without touching `mock/` or committing `PA3-rubric-react-front-end.md`: cite PO posts in `05`–`08` + `## Changes`, resolve `Still open` items in `05` rule 2 and `07` using the 2026-11-29 PO answer, sync `FRONTEND.md` section 5, fix NEVER 5 in `PaymentGateway.jsx` (`<form>` with `onSubmit` instead of `onClick` + `navigate`), and append `brief.md` section `2.38` + this entry.
+Kept: awaiting An's re-review. Cited `2026-11-28` PO replies (`28858446627187468`, `28858454523853345`, `28865342853164512`) across `05-bookings.md`, `06-payments.md`, `08-jobs.md`, and their `## Changes` lines (also noting `test/mock.test.mjs` hand-built DB for `06` rule 6 and team's `shoot.to + 2h` edit-slot choice in `08`); closed `Still open` in `05` rule 2 and `07-reminders.md` with the `2026-11-29` PO answer (`28891001313931999`); synced `FRONTEND.md` section 5; updated `PaymentGateway.jsx` "Tạo giao dịch mới" to submit via `<form noValidate onSubmit={...}>` matching `PaymentResult.jsx`.
+Changed: nothing.
+Rejected: bundling `PaymentGateway.jsx` with docs/contract or touching `mock/` / `PA3-rubric-react-front-end.md`.
+By hand: none.
