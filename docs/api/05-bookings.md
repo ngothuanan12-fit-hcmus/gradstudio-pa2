@@ -6,8 +6,8 @@ Only bookings in *Đã đặt lịch* hold staff and rooms (R1). Creating a book
 
 **Product owner decisions, team assumptions, and sample data.** Per the product owners' answers ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)):
 1. A cancelled booking's status is *Đã hủy* (seen by the Admin and customer). Only the Admin cancels, from *Chờ cọc 30%* or *Đã đặt lịch* (*Hoàn thành* answers `409`); cancelling frees staff and rooms and removes reminders. When a booking is cancelled, the conversation linked to that booking keeps status *Đã chốt lịch* (it neither reverts to *Đang tư vấn* nor moves to *Hoàn thành*; 2026-11-27 [answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)). There is no refund tracking in the system: the booking keeps what was paid in `payment`, and the studio refunds outside the system. Rescheduling checks availability at the new time without the customer agreeing again; normally the status stays unchanged (unpaid *Chờ cọc 30%* stays *Chờ cọc 30%*; *Đã đặt lịch* stays *Đã đặt lịch*), while reminders and jobs update. Per the product owners ([2026-11-28 part I](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858446627187468)), if a booking's 30% deposit is already `paid` but the booking stayed *Chờ cọc 30%* because another customer paid first for the same slot (`06-payments.md` rule 3), moving it to a free time via `PATCH /api/bookings/:id` transitions it to *Đã đặt lịch*, adds its blocks to `busy`, and creates its pending reminder and assigned jobs.
-2. Extras have no price of their own: a booking costs its package's price (`pack.price * people` when `pack.priceUnit` is `"người"`, otherwise `pack.price`), computed by the server. The Admin cannot edit or discount a price. Extras are recorded only so the Admin can plan make-up staff and prepare costumes; costume stock is not checked. *Still open:* whether every package may record make-up or a costume (team assumption: yes).
-3. *Still open:* For a class yearbook (`Kỷ yếu lớp`, `350.000đ/người`), the team assumes the representative estimates head count, the Admin confirms `people`, and the server recomputes the price from `people` (no price typed by hand).
+2. Extras have no price of their own: a booking costs its package's price (`pack.price * people` when `pack.priceUnit` is `"người"`, otherwise `pack.price`), computed by the server. The Admin cannot edit or discount a price. Extras are recorded only so the Admin can plan make-up staff and prepare costumes; costume stock is not checked. Per the product owners ([2026-11-29 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28889064580792339&reply_comment_id=28891001313931999)), every package may record Makeup and Thuê trang phục at no price, and costumes are recorded only without checking stock.
+3. For a class yearbook (`Kỷ yếu lớp`, `350.000đ/người`), per the product owners' 2026-11-27 decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28854602184238579)), the customer or class representative enters the estimated head count in the booking request, the Admin confirms `people` (integer `1` to `200`) when creating the booking, the server computes total and 30% deposit from `people` (no manual price entry), and `people` is locked once the 30% deposit is paid (editable only while *Chờ cọc 30%* with `depositStatus === "unpaid"`).
 
 ## Statuses
 
@@ -38,6 +38,7 @@ Only bookings in *Đã đặt lịch* hold staff and rooms (R1). Creating a book
 | `date` | string | `YYYY-MM-DD` |
 | `makeup` | object or `null` | `{ "from", "to", "staffId", "staffName" }` |
 | `shoot` | object | `{ "from", "to", "staffId", "staffName", "roomId", "roomName" }` |
+| `edit` | object | `{ "staffId", "staffName" }`, assigned photo editor |
 | `status` | string | One of the four statuses above |
 | `pricing` | object | `{ "items": [{ "label", "amount" }], "total", "deposit", "remainder" }` (amounts in integer đồng, computed by the API from the package price and `people`; extras add `0đ`) |
 | `payment` | object | `{ "depositStatus", "depositPaidAt", "remainderStatus", "remainderPaidAt" }`; status is `unpaid` or `paid`, timestamps are ISO 8601 with offset or `null` |
@@ -45,7 +46,7 @@ Only bookings in *Đã đặt lịch* hold staff and rooms (R1). Creating a book
 
 ## POST /api/bookings
 
-Who: the Admin (step G6, Admin side). Creates a booking from a conversation whose latest proposal was agreed by the customer (*Đã chốt lịch*) and that does not have a booking yet. Checks for clashes (`04-schedule.md` rules) against currently held bookings before creating. Starts the booking in *Chờ cọc 30%* (`payment.depositStatus` = `unpaid`) and sets `conversation.bookingId`.
+Who: the Admin (step G6, Admin side). Creates a booking from a conversation whose latest proposal was agreed by the customer (*Đã chốt lịch*) and that does not have a booking yet. Checks for clashes (`04-schedule.md` rules) against currently held bookings before creating. Per the product owners ([2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345)), the Admin assigns staff per job (`makeupStaffId`, `shootStaffId`, `editStaffId`). Starts the booking in *Chờ cọc 30%* (`payment.depositStatus` = `unpaid`) and sets `conversation.bookingId`.
 
 Body:
 
@@ -56,6 +57,9 @@ Body:
 | `packageId` | string | yes | a package of that service |
 | `sessionType` | string | no | 1 to 100 characters; defaults to the service's `name` |
 | `people` | integer | yes | 1 to 200 |
+| `makeupStaffId` | string or `null` | no | valid `staff` user id; used for `makeup` when the agreed proposal has `makeup` (defaults to `proposal.makeup.staffId`); ignored when `proposal.makeup` is `null` |
+| `shootStaffId` | string | no | valid `staff` user id; defaults to `proposal.shoot.staffId` |
+| `editStaffId` | string | yes | valid `staff` user id for the post-production `edit` job (does not block `checkSchedule`) |
 | `extras` | list | no | each `{ "extraId", "modelId", "size", "quantity" }`; `modelId` and `size` required for a costume; `quantity` integer 1 to 200 (default `1`) |
 
 Success: `201` with the new booking object.
@@ -64,7 +68,7 @@ Errors:
 
 | Status | `code` | When | `fields` or `details` |
 |---|---|---|---|
-| `400` | `VALIDATION_ERROR` | missing or invalid fields | `conversationId`, `serviceId`, `packageId`, `sessionType`, `people`, `extras` |
+| `400` | `VALIDATION_ERROR` | missing or invalid fields | `conversationId`, `serviceId`, `packageId`, `sessionType`, `people`, `makeupStaffId`, `shootStaffId`, `editStaffId`, `extras` |
 | `401` | `UNAUTHENTICATED` | no token | — |
 | `403` | `FORBIDDEN` | not the Admin | — |
 | `404` | `NOT_FOUND` | unknown conversation | — |
@@ -77,7 +81,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-uyen", "serviceId": "ky-yeu", "packageId": "ky-yeu-lop", "people": 25}
+{"conversationId": "c-uyen", "serviceId": "ky-yeu", "packageId": "ky-yeu-lop", "people": 25, "editStaffId": "u-tuan"}
 ```
 
 ```http
@@ -94,7 +98,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-customer2", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "people": 1}
+{"conversationId": "c-customer2", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "people": 1, "editStaffId": "u-tuan"}
 ```
 
 ```http
@@ -111,7 +115,7 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-linh", "serviceId": "dam-cuoi", "packageId": "vip", "people": 0}
+{"conversationId": "c-linh", "serviceId": "dam-cuoi", "packageId": "vip", "people": 0, "editStaffId": "u-tuan"}
 ```
 
 ```http
@@ -128,7 +132,7 @@ POST /api/bookings
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"conversationId": "c-linh", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "people": 1}
+{"conversationId": "c-linh", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "people": 1, "editStaffId": "u-tuan"}
 ```
 
 ```http
@@ -145,14 +149,14 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"conversationId": "c-linh", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup"}]}
+{"conversationId": "c-linh", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "sessionType": "Tốt nghiệp cá nhân", "people": 1, "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "extras": [{"extraId": "makeup"}]}
 ```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
 ```
 
 ## GET /api/bookings
@@ -180,7 +184,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}]
+[{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}]
 ```
 
 Thảo lists all bookings:
@@ -194,7 +198,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "GS-1024", "conversationId": …, "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": …, "editedPhotos": …, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": …, "date": "2026-10-24", "makeup": …, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": …, "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": …, "remainderStatus": "unpaid", "remainderPaidAt": …}, "fileLink": …}, …]
+[{"id": "GS-1024", "conversationId": …, "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": …, "editedPhotos": …, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": …, "date": "2026-10-24", "makeup": …, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": …, "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": …, "remainderStatus": "unpaid", "remainderPaidAt": …}, "fileLink": …}, …]
 ```
 
 Filter by status (`Chờ cọc 30%`):
@@ -208,7 +212,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}]
+[{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}]
 ```
 
 Invalid status query:
@@ -271,7 +275,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
 ```
 
 Another customer cannot see Linh's booking:
@@ -332,7 +336,7 @@ Errors:
 | `401` | `UNAUTHENTICATED` | no token | — |
 | `403` | `FORBIDDEN` | not the Admin | — |
 | `404` | `NOT_FOUND` | unknown booking | — |
-| `409` | `CONFLICT` | booking is *Hoàn thành* or *Đã hủy*, requested slot clashes with held bookings, schedule changed when the `shoot` job is *Đang làm* or *Hoàn thành*, or `people` changed when booking is not *Chờ cọc 30%* with `depositStatus` `unpaid` | `details` (`conflicts`, `freeTime`) on a clash |
+| `409` | `CONFLICT` | booking is *Hoàn thành* or *Đã hủy*, requested slot clashes with held bookings, schedule changed when the `shoot` job is *Đang làm* or *Hoàn thành*, schedule changed while the booking has an active (non-expired) `pending` payment (`06-payments.md`, [2026-11-28 time-limit reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28865135763185221&reply_comment_id=28865342853164512); message states `HH:MM` expiry), or `people` changed when booking is not *Chờ cọc 30%* with `depositStatus` `unpaid` | `details` (`conflicts`, `freeTime`) on a clash |
 
 Refused when trying to move GS-1024 to 09:00 (Mai busy 08:00–12:00):
 
@@ -365,7 +369,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "14:00", "to": "15:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "15:00", "to": "17:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "14:00", "to": "15:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "15:00", "to": "17:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
 ```
 
 Restoring GS-1024 to the brief's agreed 13:00–14:00 and 14:00–16:00 slots (for `06-payments.md`–`08-jobs.md`):
@@ -382,7 +386,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
 ```
 
 Illustrative recovery after a concurrent deposit clash (`06-payments.md` rule 3 — verified end to end on its own fresh mock process in `test/mock.test.mjs` so sequential ids `pay-3` in `09-gallery.md` stay untouched): moving `GS-1025` (`status: "Chờ cọc 30%"`, `payment.depositStatus: "paid"`) to a free slot moves it to *Đã đặt lịch*, adds its blocks to `busy`, schedules its reminder/jobs, and unlocks the remaining 70%:
@@ -443,7 +447,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 2, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 2, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
 ```
 
 ```http
@@ -458,7 +462,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
 ```
 
 Refused when trying to change `people` after the 30% deposit is already `paid` (`GS-1023` is *Đã đặt lịch*):
@@ -548,7 +552,10 @@ Content-Type: application/json
 
 ## PUT /api/bookings/:id/file-link
 
-Who: the Admin (step G10). Sets the final delivery file link on a booking that is in *Đã đặt lịch* (or updates it before *Hoàn thành*).
+Who: the Admin (step G10). Per the product owners ([2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345)), sets the final delivery file link on a booking when all three conditions hold:
+1. `booking.status === "Đã đặt lịch"` (`409` `"Chỉ gắn link file ảnh cho booking đã đặt lịch."`),
+2. the customer has paid both the 30% deposit and the remaining 70% (`depositStatus === "paid" && remainderStatus === "paid"`, `409` `"Chỉ gắn link file ảnh sau khi khách đã thanh toán 70% còn lại."`), and
+3. the booking's `edit` job (`role === "edit"` in `08-jobs.md`) has status *Hoàn thành* (`409` `"Chỉ gắn link file ảnh sau khi việc chỉnh ảnh đã hoàn thành."`).
 
 Body:
 
@@ -558,9 +565,9 @@ Body:
 
 Success: `200` with the updated booking object.
 
-Errors: `400` (`fileLink`: `"Nhập đường dẫn file hợp lệ (http:// hoặc https://)."`), `401`, `403`, `404`, `409` (booking is still *Chờ cọc 30%* or *Đã hủy* / *Hoàn thành*).
+Errors: `400` (`fileLink`: `"Nhập đường dẫn file hợp lệ (http:// hoặc https://)."`), `401`, `403`, `404`, `409` (booking is not *Đã đặt lịch*, remaining 70% is unpaid, or `edit` job is not *Hoàn thành*).
 
-Thảo adds the final file link to GS-1022 (used by `09-gallery.md` for *Nhận ảnh*):
+Refused while GS-1022 has not paid the remaining 70% yet (`09-gallery.md` completes `pay-3` and `job-gs-1022-edit` before setting the final link and calling *Nhận ảnh*):
 
 ```http
 PUT /api/bookings/GS-1022/file-link
@@ -571,10 +578,10 @@ Content-Type: application/json
 ```
 
 ```http
-HTTP/1.1 200 OK
+HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"id": "GS-1022", "conversationId": "c-customer2", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-18", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "status": "Đã đặt lịch", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": "https://drive.gradstudio.test/gs-1022-final"}
+{"error": {"code": "CONFLICT", "message": "Chỉ gắn link file ảnh sau khi khách đã thanh toán 70% còn lại."}}
 ```
 
 Refused while GS-1024 has not paid its deposit (*Chờ cọc 30%*):
@@ -613,7 +620,7 @@ Content-Type: application/json
 
 ## POST /api/bookings/:id/cancel
 
-Who: the Admin (product owners' decision, [answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)). Cancels a booking in *Chờ cọc 30%* or *Đã đặt lịch*, moves its status to *Đã hủy*, and releases any held blocks in `busy`. The conversation linked to the cancelled booking keeps status *Đã chốt lịch* (it neither reverts to *Đang tư vấn* nor becomes *Hoàn thành*; 2026-11-27 [answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)). Paid amounts stay recorded in `payment` (there is no refund management in the system; the studio refunds outside the system). Refused with `409` if already *Hoàn thành* or *Đã hủy*.
+Who: the Admin (product owners' decision, [answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)). Cancels a booking in *Chờ cọc 30%* or *Đã đặt lịch*, moves its status to *Đã hủy*, and releases any held blocks in `busy`. The conversation linked to the cancelled booking keeps status *Đã chốt lịch* (it neither reverts to *Đang tư vấn* nor becomes *Hoàn thành*; 2026-11-27 [answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)). Paid amounts stay recorded in `payment` (there is no refund management in the system; the studio refunds outside the system). Refused with `409` if already *Hoàn thành* or *Đã hủy*, or if the booking has an active (non-expired) `pending` payment (`06-payments.md`, [2026-11-28 time-limit reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28865135763185221&reply_comment_id=28865342853164512), message states the `HH:MM` expiry time).
 
 Body: optional `{ "reason" }` (string, 0 to 500 characters).
 
@@ -685,3 +692,4 @@ Content-Type: application/json
 - 2026-11-28 — Lock `people` edits in `PATCH /api/bookings/:id` unless `status === "Chờ cọc 30%"` and `payment.depositStatus === "unpaid"` (`409 CONFLICT` `"Chỉ sửa được số người khi booking còn Chờ cọc 30%."`) per the product owners' 2026-11-27 decision; replace `GS-1023` `200` head-count examples with `GS-1024` (`Chờ cọc 30%`) and a `GS-1023` `409` refusal.
 - 2026-11-28 — State explicitly that `serviceId`, `packageId`, and unit price are locked from booking creation, and refuse schedule edits (`date`, `makeup`, `shoot`) on `PATCH /api/bookings/:id` with `409 CONFLICT` (`"Buổi chụp đã bắt đầu hoặc hoàn thành, không thể đổi giờ."`) once the booking's `shoot` job is *Đang làm* or *Hoàn thành*; add `GS-1022` `409` example.
 - 2026-11-28 — Cite product owners' posts for cancelled bookings keeping conversation status *Đã chốt lịch* ([2026-11-27 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)), concurrent deposit rescheduling ([2026-11-28 part I](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858446627187468)), and locking package/price + rescheduling once `shoot` starts ([2026-11-28 part II](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)) (PR #10 review).
+- 2026-11-29 — Update rule 2 to the product owners' 2026-11-29 decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28889064580792339&reply_comment_id=28891001313931999): every package may record Makeup and Thuê trang phục at no price, costumes recorded only); update rule 3 to the product owners' 2026-11-27 decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28854602184238579)); add `edit: { "staffId", "staffName" }` to `Booking` and `makeupStaffId`/`shootStaffId`/`editStaffId` to `POST /api/bookings` (`u-tuan` for `GS-1024` so `08-jobs.md` `staff3` stays unchanged) and require `remainderStatus === "paid"` and `edit` job *Hoàn thành* on `PUT /api/bookings/:id/file-link` (changing `GS-1022` here to `409` before `09-gallery.md` pays 70%) per [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345); block rescheduling and cancelling with `409` while an active `pending` payment exists (`06-payments.md`, [2026-11-28 time-limit reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28865135763185221&reply_comment_id=28865342853164512)).

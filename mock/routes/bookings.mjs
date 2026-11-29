@@ -1,8 +1,9 @@
 // docs/api/05-bookings.md: bookings (create from agreed conversation, read, change with clash check, file link, cancel).
 import { currentUser, fail, forbidden, invalid, notFound, ok, unauthenticated } from '../lib.mjs';
 import { syncJobsForBooking } from './jobs.mjs';
+import { activePendingPayment } from './payments.mjs';
 import { syncReminderForBooking } from './reminders.mjs';
-import { checkSchedule, roomName, userName, validateScheduleInput } from './schedule.mjs';
+import { checkSchedule, isStaff, roomName, userName, validateScheduleInput } from './schedule.mjs';
 
 const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy'];
 
@@ -108,6 +109,10 @@ export function bookingOut(db, booking) {
       roomId: booking.shoot.roomId,
       roomName: roomName(db, booking.shoot.roomId),
     },
+    edit: (() => {
+      const editStaffId = booking.edit?.staffId || booking.shoot.staffId;
+      return { staffId: editStaffId, staffName: userName(db, editStaffId) };
+    })(),
     status: booking.status,
     pricing: computePricing(db, booking),
     payment: { ...booking.payment },
@@ -189,6 +194,17 @@ function create({ req, db, body }) {
     fields.sessionType = 'Loại buổi chụp từ 1 đến 100 ký tự.';
   }
   const extras = parseExtras(db, b.extras, fields);
+  if (typeof b.editStaffId !== 'string' || b.editStaffId.trim() === '') {
+    fields.editStaffId = 'Chọn thợ chỉnh ảnh.';
+  } else if (!isStaff(db, b.editStaffId)) {
+    fields.editStaffId = 'Không có nhân viên này.';
+  }
+  if (b.shootStaffId !== undefined && !isStaff(db, b.shootStaffId)) {
+    fields.shootStaffId = 'Không có nhân viên này.';
+  }
+  if (b.makeupStaffId !== undefined && b.makeupStaffId !== null && !isStaff(db, b.makeupStaffId)) {
+    fields.makeupStaffId = 'Không có nhân viên này.';
+  }
   if (Object.keys(fields).length) return invalid(fields);
 
   const conv = db.conversations.find((c) => c.id === b.conversationId);
@@ -199,15 +215,19 @@ function create({ req, db, body }) {
     return fail(409, 'CONFLICT', 'Khách chưa đồng ý lịch đề xuất.');
   }
 
+  const resolvedMakeupStaffId = proposal.makeup ? b.makeupStaffId || proposal.makeup.staffId : null;
+  const resolvedShootStaffId = b.shootStaffId || proposal.shoot.staffId;
+  const resolvedEditStaffId = b.editStaffId;
+
   const check = checkSchedule(db, {
     date: proposal.date,
     makeup: proposal.makeup
-      ? { from: proposal.makeup.from, to: proposal.makeup.to, staffId: proposal.makeup.staffId }
+      ? { from: proposal.makeup.from, to: proposal.makeup.to, staffId: resolvedMakeupStaffId }
       : null,
     shoot: {
       from: proposal.shoot.from,
       to: proposal.shoot.to,
-      staffId: proposal.shoot.staffId,
+      staffId: resolvedShootStaffId,
       roomId: proposal.shoot.roomId,
     },
   });
@@ -229,14 +249,15 @@ function create({ req, db, body }) {
     extras,
     date: proposal.date,
     makeup: proposal.makeup
-      ? { from: proposal.makeup.from, to: proposal.makeup.to, staffId: proposal.makeup.staffId }
+      ? { from: proposal.makeup.from, to: proposal.makeup.to, staffId: resolvedMakeupStaffId }
       : null,
     shoot: {
       from: proposal.shoot.from,
       to: proposal.shoot.to,
-      staffId: proposal.shoot.staffId,
+      staffId: resolvedShootStaffId,
       roomId: proposal.shoot.roomId,
     },
+    edit: { staffId: resolvedEditStaffId },
     status: 'Chờ cọc 30%',
     payment: { depositStatus: 'unpaid', depositPaidAt: null, remainderStatus: 'unpaid', remainderPaidAt: null },
     fileLink: null,
@@ -310,6 +331,14 @@ function update({ req, db, params, body }) {
 
   const touchesSlot = b.date !== undefined || b.makeup !== undefined || b.shoot !== undefined;
   if (touchesSlot) {
+    const pendingPay = activePendingPayment(db, booking.id);
+    if (pendingPay) {
+      return fail(
+        409,
+        'CONFLICT',
+        `Đang có giao dịch chờ thanh toán đến ${pendingPay.expiresAt.slice(11, 16)}, chưa thể đổi lịch.`,
+      );
+    }
     const shootJob = db.jobs?.find((j) => j.bookingId === booking.id && j.role === 'shoot');
     if (shootJob && (shootJob.status === 'Đang làm' || shootJob.status === 'Hoàn thành')) {
       return fail(409, 'CONFLICT', 'Buổi chụp đã bắt đầu hoặc hoàn thành, không thể đổi giờ.');
@@ -365,6 +394,13 @@ function setFileLink({ req, db, params, body }) {
   if (booking.status !== 'Đã đặt lịch') {
     return fail(409, 'CONFLICT', 'Chỉ gắn link file ảnh cho booking đã đặt lịch.');
   }
+  if (booking.payment?.depositStatus !== 'paid' || booking.payment?.remainderStatus !== 'paid') {
+    return fail(409, 'CONFLICT', 'Chỉ gắn link file ảnh sau khi khách đã thanh toán 70% còn lại.');
+  }
+  const editJob = db.jobs?.find((j) => j.bookingId === booking.id && j.role === 'edit');
+  if (!editJob || editJob.status !== 'Hoàn thành') {
+    return fail(409, 'CONFLICT', 'Chỉ gắn link file ảnh sau khi việc chỉnh ảnh đã hoàn thành.');
+  }
   booking.fileLink = link.trim();
   return ok(bookingOut(db, booking));
 }
@@ -379,6 +415,14 @@ function cancel({ req, db, params, body }) {
   }
   if (booking.status === 'Hoàn thành' || booking.status === 'Đã hủy') {
     return fail(409, 'CONFLICT', 'Không thể hủy booking ở trạng thái này.');
+  }
+  const pendingPay = activePendingPayment(db, booking.id);
+  if (pendingPay) {
+    return fail(
+      409,
+      'CONFLICT',
+      `Đang có giao dịch chờ thanh toán đến ${pendingPay.expiresAt.slice(11, 16)}, chưa thể hủy booking.`,
+    );
   }
   booking.status = 'Đã hủy';
   syncBookingBusy(db, booking);

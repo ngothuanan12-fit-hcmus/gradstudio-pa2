@@ -70,6 +70,10 @@ function BookedSummaryView({ booking, onOpenSchedule }) {
             </dd>
           </div>
           <div>
+            <dt>Thợ chỉnh ảnh</dt>
+            <dd>{booking.edit?.staffName || 'Chưa phân công'}</dd>
+          </div>
+          <div>
             <dt>Số người</dt>
             <dd>{booking.people}</dd>
           </div>
@@ -165,6 +169,7 @@ function DraftBookingForm({
   const [makeupFrom, setMakeupFrom] = useState(agreedProposal?.makeup?.from || '13:00');
   const [makeupTo, setMakeupTo] = useState(agreedProposal?.makeup?.to || '14:00');
   const [shootStaffId, setShootStaffId] = useState(agreedProposal?.shoot?.staffId || '');
+  const [editStaffId, setEditStaffId] = useState('');
   const [roomId, setRoomId] = useState(agreedProposal?.shoot?.roomId || '');
 
   const [pickedExtras, setPickedExtras] = useState(initialPicked);
@@ -186,6 +191,8 @@ function DraftBookingForm({
   const selectedPkg = resolvedPair?.pkg || null;
 
   const resolvedShootStaffId = shootStaffId || photographers[0]?.id || '';
+  const resolvedEditStaffId =
+    editStaffId || staff.find((s) => s.id === 'u-staff3')?.id || photographers[0]?.id || staff[0]?.id || '';
   const resolvedRoomId = roomId || rooms[0]?.id || '';
 
   const lastTokenRef = useRef(0);
@@ -313,13 +320,9 @@ function DraftBookingForm({
     date === agreedProposal.date &&
     shootFrom === agreedProposal.shoot.from &&
     shootTo === agreedProposal.shoot.to &&
-    resolvedShootStaffId === agreedProposal.shoot.staffId &&
     resolvedRoomId === agreedProposal.shoot.roomId &&
     Boolean(makeupStaffId) === Boolean(agreedProposal.makeup) &&
-    (!makeupStaffId ||
-      (makeupStaffId === agreedProposal.makeup.staffId &&
-        makeupFrom === agreedProposal.makeup.from &&
-        makeupTo === agreedProposal.makeup.to)),
+    (!makeupStaffId || (makeupFrom === agreedProposal.makeup.from && makeupTo === agreedProposal.makeup.to)),
   );
 
   const hasConflict = checkState.data ? !checkState.data.available : false;
@@ -358,6 +361,8 @@ function DraftBookingForm({
     if (costumeExtra && pickedExtras[costumeExtra.id] && (!costumeModelId || !costumeSize)) {
       errs.extras = 'Chọn mẫu và size trang phục.';
     }
+    if (!resolvedShootStaffId) errs.shootStaffId = 'Chọn thợ chụp.';
+    if (!resolvedEditStaffId) errs.editStaffId = 'Chọn thợ chỉnh ảnh.';
     if (Object.keys(errs).length) {
       setFieldErrors(errs);
       return;
@@ -366,16 +371,22 @@ function DraftBookingForm({
 
     await createAction.run(async () => {
       try {
+        const body = {
+          conversationId: conv.id,
+          serviceId: selectedService.id,
+          packageId: selectedPkg.id,
+          sessionType: sessionType.trim(),
+          people: numPeople,
+          shootStaffId: resolvedShootStaffId,
+          editStaffId: resolvedEditStaffId,
+          extras: extrasPayload,
+        };
+        if (agreedProposal.makeup && makeupStaffId) {
+          body.makeupStaffId = makeupStaffId;
+        }
         const created = await api('/bookings', {
           method: 'POST',
-          body: {
-            conversationId: conv.id,
-            serviceId: selectedService.id,
-            packageId: selectedPkg.id,
-            sessionType: sessionType.trim(),
-            people: numPeople,
-            extras: extrasPayload,
-          },
+          body,
         });
         onBookingCreated(created);
       } catch (err) {
@@ -579,7 +590,7 @@ function DraftBookingForm({
 
         <fieldset className="inspector-fieldset">
           <legend>Nhân sự và phòng · Admin {conv.adminName || 'Thảo'}</legend>
-          <div className="inspector-grid-3">
+          <div className="inspector-grid-2">
             <Select
               id="bf-makeup"
               label="Thợ makeup"
@@ -588,14 +599,34 @@ function DraftBookingForm({
                 { value: '', label: 'Không makeup' },
                 ...makeupArtists.map((s) => ({ value: s.id, label: s.name })),
               ]}
+              error={fieldErrors.makeupStaffId}
               onChange={setMakeupStaffId}
             />
             <Select
               id="bf-photographer"
               label="Thợ chụp"
               value={resolvedShootStaffId}
-              options={photographers.map((s) => ({ value: s.id, label: s.name }))}
+              options={staff.map((s) => ({
+                value: s.id,
+                label: s.name,
+                sub: s.specialty === 'makeup' ? 'Thợ makeup' : 'Thợ chụp',
+              }))}
+              error={fieldErrors.shootStaffId}
               onChange={setShootStaffId}
+            />
+          </div>
+          <div className="inspector-grid-2">
+            <Select
+              id="bf-editor"
+              label="Thợ chỉnh ảnh"
+              value={resolvedEditStaffId}
+              options={staff.map((s) => ({
+                value: s.id,
+                label: s.name,
+                sub: s.specialty === 'makeup' ? 'Thợ makeup' : 'Thợ chụp',
+              }))}
+              error={fieldErrors.editStaffId}
+              onChange={setEditStaffId}
             />
             <Select
               id="bf-room"

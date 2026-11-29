@@ -258,7 +258,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"id": "pay-3", "bookingId": "GS-1022", "customerId": "u-customer2", "kind": "remainder", "amount": 1260000, "status": "pending", "message": …, "createdAt": …, "completedAt": null}
+{"id": "pay-3", "bookingId": "GS-1022", "customerId": "u-customer2", "kind": "remainder", "amount": 1260000, "status": "pending", "message": …, "createdAt": …, "expiresAt": …, "completedAt": null}
 ```
 
 ```http
@@ -273,7 +273,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"payment": {"id": "pay-3", "bookingId": "GS-1022", "customerId": "u-customer2", "kind": "remainder", "amount": 1260000, "status": "succeeded", "message": …, "createdAt": …, "completedAt": …}, "booking": …}
+{"payment": {"id": "pay-3", "bookingId": "GS-1022", "customerId": "u-customer2", "kind": "remainder", "amount": 1260000, "status": "succeeded", "message": …, "createdAt": …, "expiresAt": …, "completedAt": …}, "booking": …}
 ```
 
 ```http
@@ -303,7 +303,37 @@ Content-Type: application/json
 {"bookingId": "GS-1022", "limit": 30, "locked": true, "shootDone": true, "selected": ["prv-gs-1022-1", "prv-gs-1022-2", "prv-gs-1022-4", "prv-gs-1022-5"], "savedAt": …, "previews": […]}
 ```
 
-The file link is there (added in `05-bookings.md`), so *Nhận ảnh* completes the booking:
+Now that 70% is paid, `staff3` completes the `edit` job (`08-jobs.md`) and Thảo adds the final file link (`05-bookings.md`), so *Nhận ảnh* completes the booking:
+
+```http
+PATCH /api/jobs/job-gs-1022-edit
+Authorization: Bearer {{token:staff3}}
+Content-Type: application/json
+
+{"status": "Hoàn thành"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "job-gs-1022-edit", "bookingId": "GS-1022", "staffId": "u-staff3", "staffName": "Hoàng Gia Huy", "role": "edit", "title": "Chỉnh ảnh · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-18", "from": "16:00", "to": "18:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}
+```
+
+```http
+PUT /api/bookings/GS-1022/file-link
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"fileLink": "https://drive.gradstudio.test/gs-1022-final"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "GS-1022", "conversationId": "c-customer2", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-18", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-staff3", "staffName": "Hoàng Gia Huy"}, "status": "Đã đặt lịch", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1022-final"}
+```
 
 ```http
 POST /api/bookings/GS-1022/receive
@@ -314,7 +344,7 @@ Authorization: Bearer {{token:customer2}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1022", "conversationId": "c-customer2", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": …, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": …, "people": 1, "extras": …, "date": "2026-10-18", "makeup": …, "shoot": …, "status": "Hoàn thành", "pricing": …, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1022-final"}
+{"id": "GS-1022", "conversationId": "c-customer2", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": …, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": …, "people": 1, "extras": …, "date": "2026-10-18", "makeup": …, "shoot": …, "edit": {"staffId": "u-staff3", "staffName": "Hoàng Gia Huy"}, "status": "Hoàn thành", "pricing": …, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1022-final"}
 ```
 
 Its conversation is *Hoàn thành* too:
@@ -387,3 +417,4 @@ Content-Type: application/json
 - 2026-11-27 — Gallery gains boolean `shootDone` (`true` when the booking's `shoot` job in `08-jobs.md` has status *Hoàn thành*, `false` otherwise), so screen G9 disables *Thanh toán 70%* with a visible reason until the shoot job is *Hoàn thành* and a photo choice is saved, per the product owners' decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)). Added `shootDone` to every Gallery response example and added a read-only `GS-1024` (`shootDone: false`) example. Client G9 updated after mock.
 - 2026-11-28 — The `limit` row no longer says Kỷ yếu lớp and Chân dung/CV are *waiting*: every package has `editedPhotos` since `02-catalogue.md` changed on 2026-11-27 (PR #8 review). No example changes.
 - 2026-11-28 — The `POST /api/conversations` example at the end follows the product owners' rule of [part II, answer 6](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108): Minh Anh's message would now join `c-anh`, so the end of the file shows Linh instead, whose only conversation has a booking: plain text joins `c-linh` (`200`) and a booking request opens `c-linh-2` (`201`).
+- 2026-11-29 — Add `expiresAt` to `pay-3` `Payment` examples (`06-payments.md`), add `edit` to `GS-1022` `Booking` examples (`05-bookings.md`), and move `PATCH /api/jobs/job-gs-1022-edit` (*Hoàn thành*) + `PUT /api/bookings/GS-1022/file-link` (`200 OK`) here right after `pay-3` succeeds and before `POST /api/bookings/GS-1022/receive`.
