@@ -570,6 +570,9 @@ export function startStory({ canvas, story, caps, bar, veil, packages }) {
   const ROOM_END = 0.3;
   const BOARD_Z = -D + 0.09;
   const smooth = (t) => t * t * t * (t * (6 * t - 15) + 10);
+  // The green board's middle and height (the board box above: 1.55 tall at y 1.85), less a hair for the frame's edge.
+  const BOARD_Y = 1.85,
+    BOARD_H = 1.54;
   // Close-ups leave room for the words: the photo sits to one side on wide screens, higher on narrow ones.
   function framing(stop) {
     const tv = 2 * Math.tan((camera.fov * Math.PI) / 360),
@@ -580,10 +583,26 @@ export function startStory({ canvas, story, caps, bar, veil, packages }) {
     // of view.
     const usableW = off && wide ? 0.54 : 1,
       usableH = off ? (wide ? 0.84 : 0.52) : 1;
-    const d = Math.max(stop.h / (tv * usableH), stop.w / (tv * camera.aspect * usableW));
+    const byHeight = stop.h / (tv * usableH),
+      byWidth = stop.w / (tv * camera.aspect * usableW);
+    let d = Math.max(byHeight, byWidth),
+      y = stop.y - (off && !wide ? d * tv * 0.2 : 0);
+    if (off && wide) {
+      // A wide photo fitted to the width can put the camera so far back that the board's frame shows above and below.
+      // The photo may then grow to 58% of the width (still clear of the words beside it) so the view is no taller
+      // than the green board. Where even that is not enough (a screen near 4:3), the view keeps to the board's top
+      // edge, so only the chalk ledge below shows, never the frame and the banner above.
+      const onBoard = BOARD_H / tv,
+        widest = stop.w / (tv * camera.aspect * 0.58);
+      d = Math.max(byHeight, Math.min(byWidth, Math.max(onBoard, widest)));
+      const half = (d * tv) / 2,
+        low = BOARD_Y - BOARD_H / 2 + half,
+        high = BOARD_Y + BOARD_H / 2 - half;
+      y = Math.min(high, Math.max(low, stop.y));
+    }
     return {
       x: stop.x - (off && wide ? d * tv * camera.aspect * 0.2 * stop.side : 0),
-      y: stop.y - (off && !wide ? d * tv * 0.2 : 0),
+      y,
       d,
     };
   }
