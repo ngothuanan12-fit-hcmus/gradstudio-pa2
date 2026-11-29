@@ -2846,3 +2846,12 @@ Kept: checked first that removing the line breaks no rule: the brief (*Fix these
 Changed: nothing.
 Rejected: keeping the credit in small print under the turntable (An's choice to remove it); a new heading level that skips one (the list title is an `h4` under the service's `h3`).
 By hand: none.
+
+### 2026-11-29 — G1: every service's details in the page from the first load, the ones not in front `hidden`
+Commit: the commit that adds this entry with `client/src/components/PackageCarousel.jsx` and `client/src/styles/home.css`, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of `798e847` with these files (NEVER 15): `format:check`, lint (root and client), build, `npm test` 14/14; `check_carousel.py` with a new check of the DOM right after loading, before any turn, at 360, 768 and 1280 px.
+Asked for: all three services' data (package name, price, duration, edited photos, "Đã gồm") present in the DOM as soon as the page loads, by rendering the three `.pkg-detail` blocks and hiding the ones not chosen with `hidden`.
+Kept: `PackageCarousel` renders one `.pkg-detail` per service, `hidden` on every one but the front; turning only moves `hidden`. On load at each width the DOM holds all three blocks with their packages (Kỷ yếu lớp 350.000đ/người, 240 phút, 60 ảnh chỉnh; Tốt nghiệp Premium 1.800.000đ, 120 phút, 30 ảnh chỉnh, Đã gồm: Makeup; Chân dung/CV 690.000đ, 60 phút, 10 ảnh chỉnh), and exactly one is shown at each of the three turns; cards inside the turntable, no page scroll, no page error.
+Changed: `.pkg-detail` has `display: grid`, which beats the browser's own `[hidden] { display: none }`, so all three blocks would have shown at once; `.pkg-detail[hidden] { display: none; }` was added with the change, before any test, and the check confirms one block shown. The check script's new JavaScript first had a `\s` in a plain Python string (a `SyntaxWarning` in the first run, the regex still worked); made a raw string.
+Rejected: keeping the details out of the DOM until a turn (An's requirement).
+By hand: none.

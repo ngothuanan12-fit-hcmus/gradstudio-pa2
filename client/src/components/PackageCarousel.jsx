@@ -274,21 +274,25 @@ export default function PackageCarousel({ items, extras }) {
           </Button>
         </div>
       </div>
-      <div className="pkg-detail">
-        <h3 className="package-name">{item.name}</h3>
-        <p>{item.summary}</p>
-        <p className="package-price">
-          <span>Từ</span> {formatVND(item.price)}
-          <wbr />
-          {item.unit}
-        </p>
-        <h4 className="pkg-packages-title">Các gói của {item.name}</h4>
-        <PackageList packages={item.packages} extras={extras} />
-        {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
-        <Button variant="secondary" to="/tu-van" state={{ serviceId: item.id }}>
-          Hỏi studio về gói này
-        </Button>
-      </div>
+      {/* Every service's details are in the page from the start; only the front one is shown, the others are
+          hidden, so all packages, prices and details are there before anyone turns the turntable. */}
+      {items.map((pkg, i) => (
+        <div className="pkg-detail" key={pkg.id} hidden={i !== front}>
+          <h3 className="package-name">{pkg.name}</h3>
+          <p>{pkg.summary}</p>
+          <p className="package-price">
+            <span>Từ</span> {formatVND(pkg.price)}
+            <wbr />
+            {pkg.unit}
+          </p>
+          <h4 className="pkg-packages-title">Các gói của {pkg.name}</h4>
+          <PackageList packages={pkg.packages} extras={extras} />
+          {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
+          <Button variant="secondary" to="/tu-van" state={{ serviceId: pkg.id }}>
+            Hỏi studio về gói này
+          </Button>
+        </div>
+      ))}
     </div>
   );
 }

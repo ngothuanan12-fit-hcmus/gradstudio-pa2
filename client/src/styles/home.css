@@ -109,6 +109,10 @@
   align-content: start;
   justify-items: start;
 }
+/* The details of the services not in front stay in the page but hidden; display: grid above must not show them. */
+.pkg-detail[hidden] {
+  display: none;
+}
 .pkg-packages-title {
   margin: var(--space-8) 0 0;
   font-size: 16px;

@@ -1053,3 +1053,7 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 
 > mình nghĩ nên bỏ bỏ đoạn hiển thị photo-credit trong Home.jsx
 > có thể chuyển các thông tin từ thẻ dưới sang mô tả cho Carousel hiển thị đầy đủ thông tin được không
+
+> mình cần chỉnh đảm bảo toàn bộ dữ liệu của cả 3 dịch vụ (tên gói, giá, thời lượng, số ảnh chỉnh, Đã gồm) đều có mặt sẵn trong DOM ngay khi trang vừa tải:
+>
+> Cách làm: Render sẵn cả 3 khối .pkg-detail trong PackageCarousel.jsx, ẩn các khối chưa chọn bằng hidden
