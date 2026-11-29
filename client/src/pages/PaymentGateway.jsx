@@ -8,6 +8,7 @@ import useAction from '../forms/useAction.js';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { vnDateLong, vnWeekday } from '../utils/date.js';
+import { formatMoment, formatTime } from '../utils/moment.js';
 import { formatVND } from '../utils/money.js';
 import '../styles/schedule.css';
 
@@ -25,6 +26,7 @@ export default function PaymentGateway() {
   const bookingId = paymentQuery.data?.bookingId || null;
   const bookingQuery = useApi(bookingId ? `/bookings/${bookingId}` : null);
   const submitAction = useAction();
+  const retryAction = useAction();
 
   function chooseResult(event) {
     event.preventDefault();
@@ -32,11 +34,27 @@ export default function PaymentGateway() {
     const result = event.nativeEvent?.submitter?.value;
     if (result !== 'success' && result !== 'fail') return;
     submitAction.run(async () => {
-      await api(`/payments/${paymentId}/result`, {
+      try {
+        await api(`/payments/${paymentId}/result`, {
+          method: 'POST',
+          body: { result },
+        });
+        navigate(`/thanh-toan/${paymentId}/ket-qua`);
+      } catch (err) {
+        if (err.status === 409) paymentQuery.reload();
+        throw err;
+      }
+    });
+  }
+
+  function createReplacementPayment(payment) {
+    if (retryAction.busy) return;
+    retryAction.run(async () => {
+      const nextPay = await api('/payments', {
         method: 'POST',
-        body: { result },
+        body: { bookingId: payment.bookingId, kind: payment.kind },
       });
-      navigate(`/thanh-toan/${paymentId}/ket-qua`);
+      navigate(`/thanh-toan/${nextPay.id}`);
     });
   }
 
@@ -82,6 +100,12 @@ export default function PaymentGateway() {
                     <dt>Khoản thanh toán</dt>
                     <dd>{kindLabel}</dd>
                   </div>
+                  {payment.expiresAt ? (
+                    <div className="deposit-row">
+                      <dt>Hạn thanh toán</dt>
+                      <dd className="gs-tnum">{formatMoment(payment.expiresAt)}</dd>
+                    </div>
+                  ) : null}
                 </dl>
 
                 <DataState query={bookingQuery} isEmpty={(b) => !b} loadingLabel="Đang tải thông tin buổi chụp…">
@@ -110,7 +134,8 @@ export default function PaymentGateway() {
                 {payment.status === 'pending' ? (
                   <form className="gateway-action-box" noValidate onSubmit={chooseResult}>
                     <p className="meta-line">
-                      Chọn kết quả mô phỏng để hệ thống ghi nhận và chuyển về trang kết quả thanh toán.
+                      Chọn kết quả mô phỏng để hệ thống ghi nhận và chuyển về trang kết quả thanh toán
+                      {payment.expiresAt ? ` (hạn đến ${formatTime(payment.expiresAt)})` : ''}.
                     </p>
                     {submitAction.error ? (
                       <p className="form-error" role="alert">
@@ -147,8 +172,26 @@ export default function PaymentGateway() {
                         {payment.message ? <p>{payment.message}</p> : null}
                       </div>
                     </div>
+                    {retryAction.error ? (
+                      <p className="form-error" role="alert">
+                        {retryAction.error}
+                      </p>
+                    ) : null}
                     <div className="payment-actions">
-                      <Button variant="primary" to={`/thanh-toan/${payment.id}/ket-qua`}>
+                      {payment.status === 'failed' ? (
+                        <Button
+                          variant="primary"
+                          type="button"
+                          aria-disabled={retryAction.busy ? 'true' : undefined}
+                          onClick={() => createReplacementPayment(payment)}
+                        >
+                          {retryAction.busy ? 'Đang tạo giao dịch mới…' : 'Tạo giao dịch mới'}
+                        </Button>
+                      ) : null}
+                      <Button
+                        variant={payment.status === 'failed' ? 'secondary' : 'primary'}
+                        to={`/thanh-toan/${payment.id}/ket-qua`}
+                      >
                         Xem kết quả thanh toán
                       </Button>
                       <Button variant="secondary" to="/lich-chup">

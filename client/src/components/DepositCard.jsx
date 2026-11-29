@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 import { api } from '../api/client.js';
 import useAction from '../forms/useAction.js';
-import { formatMoment } from '../utils/moment.js';
+import { formatMoment, formatTime } from '../utils/moment.js';
 import { formatVND } from '../utils/money.js';
 import Button from './Button.jsx';
 import DataState from './DataState.jsx';
@@ -71,7 +71,10 @@ export default function DepositCard({ booking, paymentsQuery }) {
 
           {pendingPay ? (
             <div className="schedule-alert is-notice">
-              <p>Giao dịch {pendingPay.id} đang chờ hoàn tất trên cổng thanh toán thử nghiệm.</p>
+              <p>
+                Giao dịch {pendingPay.id} đang chờ hoàn tất trên cổng thanh toán thử nghiệm
+                {pendingPay.expiresAt ? ` (hạn đến ${formatTime(pendingPay.expiresAt)})` : ''}.
+              </p>
               <Button variant="secondary" to={`/thanh-toan/${pendingPay.id}`}>
                 Tiếp tục thanh toán ({pendingPay.id})
               </Button>
@@ -177,11 +180,15 @@ export default function DepositCard({ booking, paymentsQuery }) {
           <Icon name="alert" />
           <div>
             <p>Booking đã hủy. Nhân sự và phòng chụp đã được giải phóng.</p>
-            {booking.payment?.depositStatus === 'paid' ? (
+            {booking.payment?.depositStatus === 'paid' || booking.payment?.remainderStatus === 'paid' ? (
               <p className="meta-line">
-                Số tiền cọc đã thanh toán ({formatVND(booking.pricing.deposit)}
-                {booking.payment.depositPaidAt ? `, lúc ${formatMoment(booking.payment.depositPaidAt)}` : ''}) vẫn được
-                ghi nhận để studio hoàn ngoài hệ thống.
+                Đã ghi nhận{' '}
+                {booking.payment?.depositStatus === 'paid' ? `cọc 30% (${formatVND(booking.pricing.deposit)})` : ''}
+                {booking.payment?.depositStatus === 'paid' && booking.payment?.remainderStatus === 'paid' ? ' và ' : ''}
+                {booking.payment?.remainderStatus === 'paid'
+                  ? `phần còn lại 70% (${formatVND(booking.pricing.remainder)})`
+                  : ''}
+                . Studio xử lý hoàn tiền ngoài hệ thống.
               </p>
             ) : null}
           </div>
@@ -207,7 +214,10 @@ export default function DepositCard({ booking, paymentsQuery }) {
                       <span className="gs-tnum">{formatVND(p.amount)}</span>
                     </div>
                     <div className="schedule-pay-meta">
-                      <span>{PAY_STATUS_LABEL[p.status] || p.status}</span>
+                      <span>
+                        {PAY_STATUS_LABEL[p.status] || p.status}
+                        {p.status === 'pending' && p.expiresAt ? ` · Hạn đến ${formatTime(p.expiresAt)}` : ''}
+                      </span>
                       <time dateTime={p.completedAt || p.createdAt}>{formatMoment(p.completedAt || p.createdAt)}</time>
                     </div>
                     {p.message ? <p className="schedule-pay-note">{p.message}</p> : null}

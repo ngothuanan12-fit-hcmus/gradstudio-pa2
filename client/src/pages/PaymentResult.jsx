@@ -8,7 +8,7 @@ import useAction from '../forms/useAction.js';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { vnDateLong } from '../utils/date.js';
-import { formatMoment } from '../utils/moment.js';
+import { formatMoment, formatTime } from '../utils/moment.js';
 import { formatVND } from '../utils/money.js';
 import { BOOKING_TONE } from '../utils/status.js';
 import '../styles/schedule.css';
@@ -36,9 +36,10 @@ export default function PaymentResult() {
               const kindLabel = payment.kind === 'deposit' ? 'Cọc 30%' : 'Thanh toán 70% còn lại';
               const isPending = payment.status === 'pending';
               const isFailed = payment.status === 'failed';
+              const isCancelledSuccess = payment.status === 'succeeded' && booking.status === 'Đã hủy';
               const isRaceClash =
                 payment.status === 'succeeded' && payment.kind === 'deposit' && booking.status === 'Chờ cọc 30%';
-              const isHeldSuccess = payment.status === 'succeeded' && !isRaceClash;
+              const isHeldSuccess = payment.status === 'succeeded' && !isRaceClash && !isCancelledSuccess;
 
               function handleRetryPayment(event) {
                 event.preventDefault();
@@ -58,8 +59,14 @@ export default function PaymentResult() {
                     <h2 id="result-title">
                       Giao dịch {payment.id} · {payment.bookingId}
                     </h2>
-                    <StatusBadge tone={isRaceClash ? 'conflict' : BOOKING_TONE[booking.status] || 'neutral'}>
-                      {isRaceClash ? 'Chờ cọc 30% · Trùng lịch' : booking.status}
+                    <StatusBadge
+                      tone={isRaceClash || isCancelledSuccess ? 'conflict' : BOOKING_TONE[booking.status] || 'neutral'}
+                    >
+                      {isRaceClash
+                        ? 'Chờ cọc 30% · Trùng lịch'
+                        : isCancelledSuccess
+                          ? 'Đã hủy · Đã thu tiền'
+                          : booking.status}
                     </StatusBadge>
                   </div>
 
@@ -69,7 +76,8 @@ export default function PaymentResult() {
                         <Icon name="clock" />
                         <p>
                           Giao dịch {payment.id} ({kindLabel} · {formatVND(payment.amount)}) đang chờ xác nhận trên cổng
-                          thanh toán thử nghiệm.
+                          thanh toán thử nghiệm
+                          {payment.expiresAt ? ` (hạn đến ${formatTime(payment.expiresAt)})` : ''}.
                         </p>
                       </div>
                       <div className="payment-actions">
@@ -132,6 +140,28 @@ export default function PaymentResult() {
                         </Button>
                         <Button variant="secondary" to="/lich-chup">
                           Về lịch chụp của tôi
+                        </Button>
+                      </div>
+                    </>
+                  ) : null}
+
+                  {isCancelledSuccess ? (
+                    <>
+                      <div className="schedule-alert is-danger" role="status">
+                        <Icon name="alert" />
+                        <div>
+                          <p>
+                            <strong>Đã ghi nhận thanh toán, nhưng booking vẫn ở trạng thái Đã hủy</strong>
+                          </p>
+                          <p>{payment.message}</p>
+                        </div>
+                      </div>
+                      <div className="payment-actions">
+                        <Button variant="primary" to="/lich-chup">
+                          Về lịch chụp của tôi
+                        </Button>
+                        <Button variant="secondary" to="/tu-van">
+                          Nhắn với studio
                         </Button>
                       </div>
                     </>
