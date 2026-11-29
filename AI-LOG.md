@@ -3116,3 +3116,12 @@ Kept: the G5 commit (`29d17b8`) is client only: an empty state when there are no
 Changed: nothing.
 Rejected: posting before An reads it.
 By hand: none.
+
+### 2026-11-30 — review of PR #15 posted (*Changes requested*); PR #13 re-checked at `97cc8cd`
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 15 --request-changes` (English, no pronouns); on a `git archive` copy of `origin/main` merged with `97cc8cd` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL, `check_badges.py` (preview 4184, mock 3108).
+Asked for: post the review on PR #15 and check PR #13 again.
+Kept: PR #15's review gives the two points of the entry before (stacked on PR #13's `a8baa48`; time lists outside 08:00–18:00, both proposals refused with "Thứ Ba studio mở 08:00–18:00.", `openingHours` from `GET /api/schedule`). PR #13: Khánh's `97cc8cd` puts `tokens.css` and `ui.css` back exactly as on `main` (no diff) and keeps the four status colours in `admin.css` for the G4 list's dots only. Badge text contrast is back to `main`'s on every screen measured: G10 "Đã đặt lịch" 5.57, G4 "Chưa trả lời" 5.40, G8 "Hoàn thành" 5.57, G7 7.71. Gates and examples pass. One small point left: the green dot for *Hoàn thành* (`#22c55e`) on the light list is about 2.3:1, under the 3:1 WCAG asks for graphics, though the status is also given as screen-reader text, as `title`, and as the panel's badge.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
