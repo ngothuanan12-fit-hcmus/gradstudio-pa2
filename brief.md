@@ -1254,3 +1254,7 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > các việc trên nhắc mình làm sau, giờ cần phải sửa vài lỗi còn trên giao diện đã (a pasted request: responsive and motion for the home page's process steps, extras and packages sections, in the current design, W3C HTML5, semantic DOM and WCAG AA; full text kept by An)
 
 > (answers in the question dialog) Extras backdrop: "Không ảnh, nền vẽ bằng CSS". Packages: "1 lớp nền mờ dùng chung (position: absolute; inset: 0; filter: blur(48px) brightness(0.45);) lấy từ chính ảnh đang active (khi bạn bấm đổi sang 1/3, 2/3, 3/3, toàn bộ ánh sáng nền phía sau cả ảnh và chữ sẽ chuyển màu mượt theo bức ảnh đó). Carousel 3D giữ nguyên ở mọi breakpoint (375px, 768px, 1280px), thẻ ảnh dùng object-fit: contain nên ảnh dọc hay ngang đều hiện đủ 100% và phần nền kính mờ phía sau tự hòa vào khung chung. Khối mô tả nằm trong một tấm kính mờ nhẹ (backdrop-filter: blur(24px), background: rgba(12, 13, 16, 0.52)) nổi trên cùng lớp nền đó — vừa giữ trọn thông tin và độ tương phản chữ, vừa gắn kết với Carousel thành 1 khối thống nhất."
+
+> (An switched the session's model to Claude Opus 5.5 with `/model opus`; two screenshots at phone width: the steps, and the package turntable with "Gói sau" on a second line) khi bấm gói trước gói sau do kích thước ảnh khác nhau nên nút bị dịch chuyển lên dịch chuyển xuống chứ không cố định
+> các bước trên điện thoại làm dạng hover tự mở luôn chứ bấm sẽ hơi bất tiện
+> giao diện điện thoại nút bấm bị lệch, giao diện điện thoại có thể sửa thành > chứ không cần chữ chắc sẽ gọn hơn

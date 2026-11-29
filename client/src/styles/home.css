@@ -767,7 +767,7 @@
   }
   .pkg-show {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: center;
+    align-items: start;
     gap: var(--space-48);
   }
   /* Two panels: the heading, quick package choice and what to tell the studio in a card on the left, the chat
@@ -947,9 +947,38 @@
   padding: var(--space-8);
   border-radius: var(--radius-md);
 }
-/* Below 768 px the two buttons and the count stay on one row at 375 px. */
+/* Below 768 px the buttons are arrows (the words are kept for screen readers), so the row never wraps. */
 .pkg-show .pkg-nav {
+  flex-wrap: nowrap;
+  gap: var(--space-16);
+}
+.pkg-nav-btn {
   gap: var(--space-8);
+  min-width: 48px;
+}
+.pkg-nav-btn > [aria-hidden='true'] {
+  font-size: 22px;
+  line-height: 1;
+}
+.pkg-nav-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The three detail boxes share one cell; the hidden ones keep their room but are invisible, so they are out of
+   the tab order and the accessibility tree, as with display: none. */
+.pkg-details {
+  display: grid;
+}
+.pkg-details > .pkg-detail {
+  grid-area: 1 / 1;
+}
+.pkg-details > .pkg-detail[hidden] {
+  display: grid;
+  visibility: hidden;
 }
 .pkg-ambient {
   position: absolute;
@@ -1053,6 +1082,13 @@
   }
   .pkg-show .pkg-nav {
     gap: var(--space-12);
+  }
+  .pkg-nav-text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
   .pkg-detail {
     padding: var(--space-24);
