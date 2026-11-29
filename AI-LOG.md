@@ -2900,3 +2900,12 @@ Kept: the review lists the two points of the entry before (NEVER 5 in `PaymentGa
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-29 — re-check of PR #11 after the review fixes
+Commit: the commit that adds this entry (log only), on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); on a `git archive` copy of `origin/main` merged with `8224ce0` (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106) 169/169 with 0 FAIL; a new `quan-ly-rieng/checks/check_pr11.py` (preview 4193, mock 3108).
+Asked for: check PR #11 again.
+Kept: `a326516` cites the product owners in `05`–`08` (parts I and III–IV, the time-limit reply, the 2026-11-29 answer), drops the "Still open" lines of `05` rule 2 and `07`, states the edit job's slot as the team's choice, and updates `FRONTEND.md` section 5; `d287ca8` makes "Tạo giao dịch mới" a form. In the app: a failed deposit's gateway page shows the button inside a form (`type=submit`); a click at 1280 px opens `/thanh-toan/pay-2` and Enter at 360 px opens `/thanh-toan/pay-3`, no page error. API: a second payment and a cancel while one is pending answer `409` with the time; G10 shows "Chỉ gắn link file ảnh sau khi khách đã thanh toán 70% còn lại." for GS-1022 and the API refuses the same. GitHub: `MERGEABLE`, `CLEAN`, CI green; the review stays *Changes requested* until An approves.
+Changed: nothing.
+Rejected: nothing. To do after both PR #11 and PR #12 are merged: `FRONTEND.md` section 5 will hold the 2026-11-29 answer twice (PR #11 updated the reminder and extras rows; PR #12 added two rows), so the two PR #12 rows are to be removed then.
+By hand: none.

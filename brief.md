@@ -1071,3 +1071,5 @@ Numbered 2.36 because PR #10 uses 2.32–2.35.
 > đã có câu trả lời cho hai câu hỏi (the team's two questions and the product owners' answer, pasted, with the links: comment 28889064580792339, reply 28891001313931999)
 
 > đăng review lên PR #11, push và soạn tin nhắn cho Khánh
+
+> check pr#11
