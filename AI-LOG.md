@@ -2963,3 +2963,12 @@ Kept: `a326516` cites the product owners in `05`–`08` (parts I and III–IV, t
 Changed: nothing.
 Rejected: nothing. To do after both PR #11 and PR #12 are merged: `FRONTEND.md` section 5 will hold the 2026-11-29 answer twice (PR #11 updated the reminder and extras rows; PR #12 added two rows), so the two PR #12 rows are to be removed then.
 By hand: none.
+
+### 2026-11-29 — PR #11 merged: `main` pulled and merged into `feature/an-2811-b` (PR #12)
+Commit: the merge commit before this entry, and the commit that adds this entry, on `feature/an-2811-b`.
+Tool: Claude Code (Claude Sonnet 5.5); `git pull --ff-only` (`main` `0caebc5` → `d152ddd`), `git merge origin/main`, a short script rebuilding the two append-only logs; on a `git archive` copy of the result (NEVER 15): `format:check`, lint (root and client), build, `npm test` 18/18, `strict-check.mjs` (mock 3106); `git push`.
+Asked for: after An merged PR #11 (`d152ddd`, a merge commit), pull and push.
+Kept: `main` fast-forwarded. The PR #12 branch is already pushed and under review, so `main` was merged into it rather than the branch rebased (no force-push). `AI-LOG.md` and `brief.md` conflicted only because both sides appended: each was rebuilt as the common base, then `main`'s additions, then this branch's, with every entry whole. `FRONTEND.md` section 5: PR #11's two new rows (staff per job and the final link; the 15-minute limit) kept with this branch's two rows for the bookings-without-make-up answer; this branch's rows for the reminder text and extras on every package were dropped, since PR #11 had already put the same 2026-11-29 answer into the existing reminder and extras rows (the to-do in the entry of the PR #11 re-check).
+Changed: Git's own conflict hunks cut entries in the middle (several end with the same "Changed / Rejected / By hand" lines), so they were not resolved hunk by hunk. PR #11 also used `brief.md` 2.36–2.39, so this branch's section, 2.36 since the rebase after PR #10, is now 2.40, and its numbering note says so. The "Đồng ý" moved to the end of 2.31 in that rebase was kept there.
+Rejected: rebasing the pushed PR #12 branch.
+By hand: none.
