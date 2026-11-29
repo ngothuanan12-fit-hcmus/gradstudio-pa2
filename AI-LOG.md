@@ -2774,3 +2774,12 @@ Kept: awaiting review. Updated `docs/api/05-bookings.md`, `06-payments.md`, `08-
 Changed: nothing.
 Rejected: assigning `u-staff3` as `editStaffId` for `GS-1024` in `05-bookings.md` examples, because `08-jobs.md` `GET /api/jobs` for `staff3` expects only `job-gs-1022-edit`; used `u-tuan` for `GS-1024` instead.
 By hand: none.
+
+### 2026-11-29 — mock & tests: per-job staff, edit job sync, file-link gating, and 15-minute payment expiry
+Commit: the commit that adds this entry with `mock/data/bookings.json`, `mock/data/payments.json`, `mock/routes/bookings.mjs`, `mock/routes/jobs.mjs`, `mock/routes/payments.mjs`, and `test/mock.test.mjs`, after `a1fe373`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npx prettier --write`, `npm test` (`18/18` pass, including `contract-check` `169/169`).
+Asked for: implement the mock data, route handlers, and `test/mock.test.mjs` tests for Mục 3 (`Booking.edit`, `makeupStaffId`/`shootStaffId`/`editStaffId`, `syncJobsForBooking` creating `[makeup, shoot, edit]` or `[shoot, edit]`), Mục 5 (`PUT /api/bookings/:id/file-link` requiring 70% paid + `edit` job *Hoàn thành*), and Mục 8 (15-minute `expiresAt` with `MOCK_PAYMENT_TTL_MS`, auto-expiry, active-pending locks on `POST /api/payments`, `PATCH /api/bookings/:id`, `POST /api/bookings/:id/cancel`, and late `success` on `Đã hủy` bookings).
+Kept: awaiting review. Updated `mock/data/bookings.json`, `mock/data/payments.json`, `mock/routes/bookings.mjs`, `mock/routes/jobs.mjs`, `mock/routes/payments.mjs`, and `test/mock.test.mjs` (`18/18` pass).
+Changed: the first `npm test` run caught four issues: `03-conversations.md:653` was missing required `editStaffId` (fixed in `a1fe373`), an existing reschedule test expected `1` job instead of `2` (`shoot` + `edit`), the new `makeAgreedConv` helper used plain `{ text }` which routed into the already-booked conversation instead of opening a new one, and the `applyResult` unit-test mock user lacked `password` required by `currentUser`. Fixed all four and re-ran `npm test` (`18/18` pass).
+Rejected: adding a hidden clock-advance endpoint for expiry testing, using `MOCK_PAYMENT_TTL_MS` in `mock/routes/payments.mjs` instead so the mock exposes only documented `docs/api/` endpoints.
+By hand: none.

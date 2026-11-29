@@ -12,6 +12,7 @@
     "date": "2026-10-17",
     "makeup": { "from": "13:00", "to": "14:00", "staffId": "u-mai" },
     "shoot": { "from": "14:00", "to": "16:00", "staffId": "u-tuan", "roomId": "r-b" },
+    "edit": { "staffId": "u-staff3" },
     "status": "Đã đặt lịch",
     "payment": {
       "depositStatus": "paid",
@@ -34,6 +35,7 @@
     "date": "2026-10-10",
     "makeup": { "from": "09:00", "to": "10:00", "staffId": "u-mai" },
     "shoot": { "from": "10:00", "to": "12:00", "staffId": "u-tuan", "roomId": "r-b" },
+    "edit": { "staffId": "u-staff3" },
     "status": "Hoàn thành",
     "payment": {
       "depositStatus": "paid",
@@ -56,6 +58,7 @@
     "date": "2026-10-18",
     "makeup": { "from": "13:00", "to": "14:00", "staffId": "u-mai" },
     "shoot": { "from": "14:00", "to": "16:00", "staffId": "u-tuan", "roomId": "r-b" },
+    "edit": { "staffId": "u-staff3" },
     "status": "Đã đặt lịch",
     "payment": {
       "depositStatus": "paid",
@@ -78,6 +81,7 @@
     "date": "2026-10-24",
     "makeup": { "from": "08:00", "to": "12:00", "staffId": "u-mai" },
     "shoot": { "from": "08:00", "to": "12:00", "staffId": "u-mai", "roomId": "r-a" },
+    "edit": { "staffId": "u-staff3" },
     "status": "Đã đặt lịch",
     "payment": {
       "depositStatus": "paid",

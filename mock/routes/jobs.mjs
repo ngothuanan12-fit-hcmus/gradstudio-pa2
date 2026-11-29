@@ -96,6 +96,14 @@ function jobOut(db, job) {
   };
 }
 
+function addMinutesToTime(hhmm, delta) {
+  const [h, m] = String(hhmm || '16:00')
+    .split(':')
+    .map(Number);
+  const total = Math.min(23 * 60 + 59, h * 60 + m + delta);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 export function syncJobsForBooking(db, booking) {
   if (!Array.isArray(db.jobs)) return;
   if (booking.status === 'Đã hủy') {
@@ -135,6 +143,8 @@ export function syncJobsForBooking(db, booking) {
     db.jobs = db.jobs.filter((j) => j.id !== makeupId);
   }
   upsert('shoot', booking.shoot, roomName(db, booking.shoot.roomId));
+  const editStaffId = booking.edit?.staffId || booking.shoot.staffId;
+  upsert('edit', { staffId: editStaffId, from: booking.shoot.to, to: addMinutesToTime(booking.shoot.to, 120) }, null);
 }
 
 // Read multipart/form-data from req using Node built-ins only, draining excess bytes safely to avoid ECONNRESET.

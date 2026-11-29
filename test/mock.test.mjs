@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Starts `node mock/server.mjs` and resolves once it prints that it is listening.
-function startMock(mode, port) {
+function startMock(mode, port, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['mock/server.mjs'], {
       cwd: ROOT,
-      env: { ...process.env, MOCK_MODE: mode, PORT: String(port) },
+      env: { ...process.env, ...extraEnv, MOCK_MODE: mode, PORT: String(port) },
     });
     let out = '';
     const timer = setTimeout(() => reject(new Error(`mock did not start:\n${out}`)), 5000);
@@ -225,6 +225,7 @@ test('PATCH /api/bookings/:id allows people edits while Chờ cọc 30% unpaid a
           serviceId: 'ky-yeu',
           packageId: 'ky-yeu-lop',
           people: 20,
+          editStaffId: 'u-staff3',
         }),
       })
     ).json();
@@ -373,6 +374,7 @@ test('checkSchedule picks the first candidate window still free after busy block
         serviceId: 'tot-nghiep',
         packageId: 'tot-nghiep-premium',
         people: 1,
+        editStaffId: 'u-staff3',
       }),
     });
     assert.equal(bookRes.status, 201, await bookRes.clone().text());
@@ -469,6 +471,7 @@ test('concurrent second deposit is recorded as succeeded with reason while booki
             serviceId: 'tot-nghiep',
             packageId: 'tot-nghiep-premium',
             people: 1,
+            editStaffId: 'u-staff3',
           }),
         })
       ).json();
@@ -612,6 +615,7 @@ test('rescheduling a deposit-paid unheld booking to a free slot moves it to Đã
             serviceId: 'tot-nghiep',
             packageId: 'tot-nghiep-premium',
             people: 1,
+            editStaffId: 'u-staff3',
           }),
         })
       ).json();
@@ -715,8 +719,9 @@ test('rescheduling a deposit-paid unheld booking to a free slot moves it to Đã
     assert.equal(reminders.length, 1);
 
     const jobs = await (await fetch(`${mock.base}/api/jobs?bookingId=${bookingB.id}`, { headers: admin })).json();
-    assert.equal(jobs.length, 1);
-    assert.equal(jobs[0].staffId, 'u-tuan');
+    assert.equal(jobs.length, 2);
+    assert.equal(jobs.find((j) => j.role === 'shoot').staffId, 'u-tuan');
+    assert.equal(jobs.find((j) => j.role === 'edit').roomName, null);
 
     const remainderShootGuard = await fetch(`${mock.base}/api/payments`, {
       method: 'POST',
@@ -1057,6 +1062,7 @@ test('deposit checkout and completion check people and rooms only (checkHours: f
           serviceId: 'tot-nghiep',
           packageId: 'tot-nghiep-premium',
           people: 1,
+          editStaffId: 'u-staff3',
         }),
       })
     ).json();
@@ -1094,4 +1100,379 @@ test('deposit checkout and completion check people and rooms only (checkHours: f
   } finally {
     await mock.stop();
   }
+});
+
+test('POST /api/bookings assigns per-job staff (including overriding proposal staff) and creates all jobs on Đã đặt lịch', async () => {
+  const mock = await startMock('normal', 3213);
+  try {
+    const admin = { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' };
+    const linh = { Authorization: 'Bearer token-u-linh', 'Content-Type': 'application/json' };
+
+    const makeAgreedConv = async (date, makeup, shoot) => {
+      const conv = await (
+        await fetch(`${mock.base}/api/conversations`, {
+          method: 'POST',
+          headers: linh,
+          body: JSON.stringify({
+            request: {
+              serviceId: 'tot-nghiep',
+              packageId: 'tot-nghiep-premium',
+              date,
+              time: shoot.from,
+              people: 1,
+            },
+          }),
+        })
+      ).json();
+      const proposed = await (
+        await fetch(`${mock.base}/api/conversations/${conv.id}/proposals`, {
+          method: 'POST',
+          headers: admin,
+          body: JSON.stringify({ date, makeup, shoot }),
+        })
+      ).json();
+      const proposalId = proposed.messages[proposed.messages.length - 1].proposal.id;
+      await fetch(`${mock.base}/api/conversations/${conv.id}/proposals/${proposalId}/answer`, {
+        method: 'POST',
+        headers: linh,
+        body: JSON.stringify({ answer: 'agree' }),
+      });
+      return conv.id;
+    };
+
+    // 1. Booking with makeup: override shootStaffId to u-staff3 and assign editStaffId u-mai.
+    const conv1 = await makeAgreedConv(
+      '2026-10-24',
+      { from: '13:00', to: '14:00', staffId: 'u-mai' },
+      { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+    );
+    // Test invalid editStaffId -> 400.
+    const invalidEdit = await fetch(`${mock.base}/api/bookings`, {
+      method: 'POST',
+      headers: admin,
+      body: JSON.stringify({
+        conversationId: conv1,
+        serviceId: 'tot-nghiep',
+        packageId: 'tot-nghiep-premium',
+        people: 1,
+        editStaffId: 'u-nobody',
+      }),
+    });
+    assert.equal(invalidEdit.status, 400);
+
+    const b1Res = await fetch(`${mock.base}/api/bookings`, {
+      method: 'POST',
+      headers: admin,
+      body: JSON.stringify({
+        conversationId: conv1,
+        serviceId: 'tot-nghiep',
+        packageId: 'tot-nghiep-premium',
+        people: 1,
+        makeupStaffId: 'u-mai',
+        shootStaffId: 'u-staff3',
+        editStaffId: 'u-mai',
+      }),
+    });
+    assert.equal(b1Res.status, 201);
+    const b1 = await b1Res.json();
+    assert.equal(b1.shoot.staffId, 'u-staff3');
+    assert.equal(b1.edit.staffId, 'u-mai');
+
+    // Clash check on overridden shootStaffId: 09:00-11:00 on 2026-10-24 has u-mai busy -> proposal with u-tuan at 09:00-11:00 is free, overriding shootStaffId to u-mai clashes!
+    const convClash = await makeAgreedConv('2026-10-24', null, {
+      from: '09:00',
+      to: '11:00',
+      staffId: 'u-tuan',
+      roomId: 'r-b',
+    });
+    const clashRes = await fetch(`${mock.base}/api/bookings`, {
+      method: 'POST',
+      headers: admin,
+      body: JSON.stringify({
+        conversationId: convClash,
+        serviceId: 'tot-nghiep',
+        packageId: 'tot-nghiep-premium',
+        people: 1,
+        shootStaffId: 'u-mai',
+        editStaffId: 'u-staff3',
+      }),
+    });
+    assert.equal(clashRes.status, 409);
+
+    const p1 = await (
+      await fetch(`${mock.base}/api/payments`, {
+        method: 'POST',
+        headers: linh,
+        body: JSON.stringify({ bookingId: b1.id, kind: 'deposit' }),
+      })
+    ).json();
+    await fetch(`${mock.base}/api/payments/${p1.id}/result`, {
+      method: 'POST',
+      headers: linh,
+      body: JSON.stringify({ result: 'success' }),
+    });
+
+    const jobs1 = await (await fetch(`${mock.base}/api/jobs?bookingId=${b1.id}`, { headers: admin })).json();
+    assert.deepEqual(jobs1.map((j) => j.role).sort(), ['edit', 'makeup', 'shoot']);
+    assert.equal(jobs1.find((j) => j.role === 'edit').roomName, null);
+    assert.equal(jobs1.find((j) => j.role === 'edit').status, 'Chưa bắt đầu');
+    assert.equal(jobs1.find((j) => j.role === 'edit').staffId, 'u-mai');
+
+    // 2. Booking without makeup -> only [shoot, edit] are created when Đã đặt lịch.
+    const conv2 = await makeAgreedConv('2026-10-29', null, {
+      from: '09:00',
+      to: '11:00',
+      staffId: 'u-tuan',
+      roomId: 'r-a',
+    });
+    const b2 = await (
+      await fetch(`${mock.base}/api/bookings`, {
+        method: 'POST',
+        headers: admin,
+        body: JSON.stringify({
+          conversationId: conv2,
+          serviceId: 'chan-dung',
+          packageId: 'chan-dung-cv',
+          people: 1,
+          shootStaffId: 'u-tuan',
+          editStaffId: 'u-staff3',
+        }),
+      })
+    ).json();
+    assert.equal(b2.makeup, null);
+
+    const p2 = await (
+      await fetch(`${mock.base}/api/payments`, {
+        method: 'POST',
+        headers: linh,
+        body: JSON.stringify({ bookingId: b2.id, kind: 'deposit' }),
+      })
+    ).json();
+    await fetch(`${mock.base}/api/payments/${p2.id}/result`, {
+      method: 'POST',
+      headers: linh,
+      body: JSON.stringify({ result: 'success' }),
+    });
+    const jobs2 = await (await fetch(`${mock.base}/api/jobs?bookingId=${b2.id}`, { headers: admin })).json();
+    assert.deepEqual(jobs2.map((j) => j.role).sort(), ['edit', 'shoot']);
+  } finally {
+    await mock.stop();
+  }
+});
+
+test('PUT /api/bookings/:id/file-link requires 70% remainder paid AND edit job Hoàn thành', async () => {
+  const mock = await startMock('normal', 3214);
+  try {
+    const admin = { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' };
+    const cust2 = { Authorization: 'Bearer token-u-customer2', 'Content-Type': 'application/json' };
+    const staff3 = { Authorization: 'Bearer token-u-staff3', 'Content-Type': 'application/json' };
+
+    // 1. GS-1022 has not paid 70% yet -> 409.
+    const beforePay = await fetch(`${mock.base}/api/bookings/GS-1022/file-link`, {
+      method: 'PUT',
+      headers: admin,
+      body: JSON.stringify({ fileLink: 'https://drive.gradstudio.test/gs-1022-final' }),
+    });
+    assert.equal(beforePay.status, 409);
+
+    // 2. Select photo and pay 70%, but edit job is still Chưa bắt đầu -> still 409.
+    await fetch(`${mock.base}/api/bookings/GS-1022/selection`, {
+      method: 'PUT',
+      headers: cust2,
+      body: JSON.stringify({ previewIds: ['prv-gs-1022-1'] }),
+    });
+    const pay = await (
+      await fetch(`${mock.base}/api/payments`, {
+        method: 'POST',
+        headers: cust2,
+        body: JSON.stringify({ bookingId: 'GS-1022', kind: 'remainder' }),
+      })
+    ).json();
+    await fetch(`${mock.base}/api/payments/${pay.id}/result`, {
+      method: 'POST',
+      headers: cust2,
+      body: JSON.stringify({ result: 'success' }),
+    });
+
+    const beforeEditDone = await fetch(`${mock.base}/api/bookings/GS-1022/file-link`, {
+      method: 'PUT',
+      headers: admin,
+      body: JSON.stringify({ fileLink: 'https://drive.gradstudio.test/gs-1022-final' }),
+    });
+    assert.equal(beforeEditDone.status, 409);
+
+    // 3. Complete edit job -> file-link succeeds with 200.
+    await fetch(`${mock.base}/api/jobs/job-gs-1022-edit`, {
+      method: 'PATCH',
+      headers: staff3,
+      body: JSON.stringify({ status: 'Hoàn thành' }),
+    });
+    const afterEditDone = await fetch(`${mock.base}/api/bookings/GS-1022/file-link`, {
+      method: 'PUT',
+      headers: admin,
+      body: JSON.stringify({ fileLink: 'https://drive.gradstudio.test/gs-1022-final' }),
+    });
+    assert.equal(afterEditDone.status, 200);
+    assert.equal((await afterEditDone.json()).fileLink, 'https://drive.gradstudio.test/gs-1022-final');
+  } finally {
+    await mock.stop();
+  }
+});
+
+test('15-minute payment expiry locks cancel/reschedule while active and auto-fails after expiry', async () => {
+  // Part A: normal 15-minute TTL
+  const mock = await startMock('normal', 3215);
+  try {
+    const admin = { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' };
+    const cust2 = { Authorization: 'Bearer token-u-customer2', 'Content-Type': 'application/json' };
+
+    await fetch(`${mock.base}/api/bookings/GS-1022/selection`, {
+      method: 'PUT',
+      headers: cust2,
+      body: JSON.stringify({ previewIds: ['prv-gs-1022-1'] }),
+    });
+    const payRes = await fetch(`${mock.base}/api/payments`, {
+      method: 'POST',
+      headers: cust2,
+      body: JSON.stringify({ bookingId: 'GS-1022', kind: 'remainder' }),
+    });
+    assert.equal(payRes.status, 201);
+    const pay = await payRes.json();
+    const diffMs = Date.parse(pay.expiresAt) - Date.parse(pay.createdAt);
+    assert.equal(diffMs, 15 * 60 * 1000);
+    const hhmm = pay.expiresAt.slice(11, 16);
+
+    // Duplicate pending payment is refused with 409.
+    const dupRes = await fetch(`${mock.base}/api/payments`, {
+      method: 'POST',
+      headers: cust2,
+      body: JSON.stringify({ bookingId: 'GS-1022', kind: 'remainder' }),
+    });
+    assert.equal(dupRes.status, 409);
+
+    // Cancel and slot PATCH are blocked while active pending payment exists, stating HH:MM.
+    const cancelBlocked = await fetch(`${mock.base}/api/bookings/GS-1022/cancel`, {
+      method: 'POST',
+      headers: admin,
+      body: JSON.stringify({}),
+    });
+    assert.equal(cancelBlocked.status, 409);
+    assert.ok((await cancelBlocked.json()).error.message.includes(hhmm));
+
+    const patchBlocked = await fetch(`${mock.base}/api/bookings/GS-1022`, {
+      method: 'PATCH',
+      headers: admin,
+      body: JSON.stringify({ date: '2026-10-29' }),
+    });
+    assert.equal(patchBlocked.status, 409);
+    assert.ok((await patchBlocked.json()).error.message.includes(hhmm));
+  } finally {
+    await mock.stop();
+  }
+
+  // Part B: short TTL via MOCK_PAYMENT_TTL_MS -> expires, refuses result with 409, allows cancel
+  const shortMock = await startMock('normal', 3216, { MOCK_PAYMENT_TTL_MS: '150' });
+  try {
+    const admin = { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' };
+    const cust2 = { Authorization: 'Bearer token-u-customer2', 'Content-Type': 'application/json' };
+
+    await fetch(`${shortMock.base}/api/bookings/GS-1022/selection`, {
+      method: 'PUT',
+      headers: cust2,
+      body: JSON.stringify({ previewIds: ['prv-gs-1022-1'] }),
+    });
+    const pay = await (
+      await fetch(`${shortMock.base}/api/payments`, {
+        method: 'POST',
+        headers: cust2,
+        body: JSON.stringify({ bookingId: 'GS-1022', kind: 'remainder' }),
+      })
+    ).json();
+
+    await new Promise((r) => setTimeout(r, 220));
+
+    const lateSuccess = await fetch(`${shortMock.base}/api/payments/${pay.id}/result`, {
+      method: 'POST',
+      headers: cust2,
+      body: JSON.stringify({ result: 'success' }),
+    });
+    assert.equal(lateSuccess.status, 409);
+
+    const fetched = await (await fetch(`${shortMock.base}/api/payments/${pay.id}`, { headers: cust2 })).json();
+    assert.equal(fetched.status, 'failed');
+
+    const cancelAfterExpiry = await fetch(`${shortMock.base}/api/bookings/GS-1022/cancel`, {
+      method: 'POST',
+      headers: admin,
+      body: JSON.stringify({}),
+    });
+    assert.equal(cancelAfterExpiry.status, 200);
+  } finally {
+    await shortMock.stop();
+  }
+});
+
+test('late payment success after booking is Đã hủy records paid status while keeping booking Đã hủy', async () => {
+  const { applyResult } = await import('../mock/routes/payments.mjs');
+  const db = {
+    users: [
+      { id: 'u-linh', name: 'Nguyễn Thùy Linh', role: 'customer', password: 'demo' },
+      { id: 'u-thao', name: 'Thảo', role: 'admin', password: 'demo' },
+      { id: 'u-tuan', name: 'Tuấn', role: 'staff', password: 'demo' },
+    ],
+    services: JSON.parse(fs.readFileSync(path.join(ROOT, 'mock/data/services.json'), 'utf8')),
+    extras: JSON.parse(fs.readFileSync(path.join(ROOT, 'mock/data/extras.json'), 'utf8')),
+    rooms: JSON.parse(fs.readFileSync(path.join(ROOT, 'mock/data/rooms.json'), 'utf8')),
+    bookings: [
+      {
+        id: 'GS-9001',
+        conversationId: null,
+        customerId: 'u-linh',
+        adminId: 'u-thao',
+        serviceId: 'tot-nghiep',
+        packageId: 'tot-nghiep-premium',
+        sessionType: 'Tốt nghiệp cá nhân',
+        people: 1,
+        extras: [],
+        date: '2026-10-30',
+        makeup: null,
+        shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+        edit: { staffId: 'u-tuan' },
+        status: 'Đã hủy',
+        payment: { depositStatus: 'unpaid', depositPaidAt: null, remainderStatus: 'unpaid', remainderPaidAt: null },
+        fileLink: null,
+      },
+    ],
+    payments: [
+      {
+        id: 'pay-late-1',
+        bookingId: 'GS-9001',
+        customerId: 'u-linh',
+        kind: 'deposit',
+        amount: 540000,
+        status: 'pending',
+        message: null,
+        createdAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+        completedAt: null,
+      },
+    ],
+    busy: [],
+    jobs: [],
+    reminders: [],
+  };
+
+  const res = applyResult({
+    req: { headers: { authorization: 'Bearer token-u-linh' } },
+    db,
+    params: { id: 'pay-late-1' },
+    body: { result: 'success' },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.payment.status, 'succeeded');
+  assert.equal(res.body.booking.status, 'Đã hủy');
+  assert.equal(res.body.booking.payment.depositStatus, 'paid');
+  assert.equal(db.busy.length, 0);
+  assert.equal(db.jobs.length, 0);
+  assert.equal(db.reminders.length, 0);
 });
