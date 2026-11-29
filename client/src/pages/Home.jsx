@@ -152,11 +152,12 @@ export default function Home() {
       </section>
 
       <section className="home-section review-section" id="danh-gia" aria-labelledby="danh-gia-title">
-        {/* Decoration only: the empty classroom of the first screen (Unsplash, named in PROTOTYPE.md), dimmed. */}
+        {/* Decoration only: students in a classroom (Pexels, named in PROTOTYPE.md), blurred in the file itself so
+            no one can be recognised or taken for a reviewer, then dimmed. */}
         <img
           className="review-bg"
-          src="/photos/lop-hoc-800.webp"
-          srcSet="/photos/lop-hoc-800.webp 800w, /photos/lop-hoc-1600.webp 1600w"
+          src="/photos/hoc-sinh-mo-800.webp"
+          srcSet="/photos/hoc-sinh-mo-800.webp 800w, /photos/hoc-sinh-mo-1600.webp 1600w"
           sizes="100vw"
           alt=""
           aria-hidden="true"

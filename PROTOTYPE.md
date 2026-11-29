@@ -83,9 +83,10 @@ Licensed stock photos, named here as the GradStudio brief asks. Full details and
 
 | Photo | Author | Source | Licence |
 |---|---|---|---|
-| Empty classroom (first screen without 3D; behind the reviews) | Phú Lucas | [Unsplash rOIMcn2i2-M](https://unsplash.com/photos/rOIMcn2i2-M) | Unsplash License |
+| Empty classroom (first screen without 3D) | Phú Lucas | [Unsplash rOIMcn2i2-M](https://unsplash.com/photos/rOIMcn2i2-M) | Unsplash License |
 | Kỷ yếu lớp | Nguyễn Tiến Thịnh | [Pexels 36985960](https://www.pexels.com/photo/36985960/) | Pexels License |
 | Tốt nghiệp | Hưng Nguyễn | [Unsplash ILJfgW9YbcI](https://unsplash.com/photos/ILJfgW9YbcI) | Unsplash License |
+| Students in a classroom, blurred (behind the reviews) | Green odette | [Pexels 32059378](https://www.pexels.com/photo/group-of-students-in-classroom-making-heart-shapes-32059378/) | Pexels License |
 | Chân dung / CV | Darion Dewhirst | [Unsplash KDF7-23mAU8](https://unsplash.com/photos/KDF7-23mAU8) | Unsplash License |
 
 ## Not wired yet
