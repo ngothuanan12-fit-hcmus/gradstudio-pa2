@@ -1283,3 +1283,5 @@ Numbered 2.40 because PR #10 and PR #11 use 2.32–2.39.
 > check pr #13 cho mình
 
 > đăng review lên PR #13, push và soạn tin nhắn cho Khánh
+
+> đã merge PR #13, pull về rồi push

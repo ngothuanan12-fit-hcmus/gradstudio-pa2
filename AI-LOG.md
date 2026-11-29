@@ -3089,3 +3089,12 @@ Kept: posted as a comment, not an approval (approving and merging are An's on Gi
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — PR #13 not merged yet; Khánh's new commit `a8baa48` lowers badge contrast
+Commit: the commit that adds this entry (log only), on `feature/an-handin`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr view`; a new `quan-ly-rieng/checks/check_badges.py` (preview 4184, mock 3108) measuring the text contrast of every `StatusBadge` on five screens at 1280 px, on `git archive` copies of `origin/main` (`bf748eb`) and of the PR head `a8baa48` (NEVER 15).
+Asked for: pull and push after the merge of PR #13.
+Kept: GitHub shows PR #13 still open, so nothing was pulled (`main` unchanged at `bf748eb`) and nothing pushed. Khánh had pushed `a8baa48` for the review's notes: the status colours as tokens, the panel badge in the same colours, the filter row wrapping. It edits `ui.css`, the `StatusBadge` shared by every screen, and adds four colours by hand to `tokens.css`, which says it is generated from `tokens.json`. Measured text contrast, main → PR head: "Đã đặt lịch" on G10 5.57 → 4.16, "Chưa trả lời" on G4 5.40 → 4.45, job "Hoàn thành" on G8 5.57 → 4.16 (all under the 4.5:1 WCAG AA asks for text); on the customer's dark G7 7.71 → 11.43. The "confirmed" tone (bookings held, jobs done, reminders sent) also turns from green to amber on every light screen.
+Changed: nothing.
+Rejected: merging `main` into the branch (nothing new on `main`).
+By hand: none.
