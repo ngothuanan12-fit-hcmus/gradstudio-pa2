@@ -59,7 +59,8 @@ export default function ReviewSlider({ reviews, serviceName }) {
       >
         <ul className="review-track" ref={trackRef}>
           {reviews.map((review, i) => {
-            const active = i === index;
+            // With every card in view there is nothing to slide, so no card is "current".
+            const active = last > 0 && i === index;
             return (
               <li key={review.id} className="review-slide">
                 <figure
@@ -92,31 +93,34 @@ export default function ReviewSlider({ reviews, serviceName }) {
           })}
         </ul>
       </div>
-      <div className="review-controls">
-        <div className="review-progress" aria-hidden="true">
-          <span ref={fillRef} />
+      {/* Shown only when some cards are out of view; with all of them in view the bar would be two dead buttons. */}
+      {last > 0 ? (
+        <div className="review-controls">
+          <div className="review-progress" aria-hidden="true">
+            <span ref={fillRef} />
+          </div>
+          <div className="review-buttons">
+            <button
+              type="button"
+              className="review-btn"
+              aria-label="Đánh giá trước"
+              aria-disabled={atStart ? 'true' : undefined}
+              onClick={() => !atStart && go(index - 1)}
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <button
+              type="button"
+              className="review-btn"
+              aria-label="Đánh giá tiếp theo"
+              aria-disabled={atEnd ? 'true' : undefined}
+              onClick={() => !atEnd && go(index + 1)}
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
-        <div className="review-buttons">
-          <button
-            type="button"
-            className="review-btn"
-            aria-label="Đánh giá trước"
-            aria-disabled={atStart ? 'true' : undefined}
-            onClick={() => !atStart && go(index - 1)}
-          >
-            <span aria-hidden="true">←</span>
-          </button>
-          <button
-            type="button"
-            className="review-btn"
-            aria-label="Đánh giá tiếp theo"
-            aria-disabled={atEnd ? 'true' : undefined}
-            onClick={() => !atEnd && go(index + 1)}
-          >
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 }
