@@ -28,6 +28,8 @@ function checkBookingResources(db, booking) {
     makeup: booking.makeup,
     shoot: booking.shoot,
     excludeBookingId: booking.id,
+    // Product owners (2026-11-28 part II, answer 4): deposit resource checks look at people and rooms only.
+    checkHours: false,
   });
 }
 
@@ -46,6 +48,13 @@ function hasPhotoSelection(db, bookingId) {
   if (Array.isArray(sel)) return sel.some((item) => item && item.bookingId === bookingId && hasChosenItems(item));
   if (typeof sel === 'object') return hasChosenItems(sel[bookingId]);
   return false;
+}
+
+function isShootDone(db, bookingId) {
+  return (
+    Array.isArray(db.jobs) &&
+    db.jobs.some((j) => j.bookingId === bookingId && j.role === 'shoot' && j.status === 'Hoàn thành')
+  );
 }
 
 // --- handlers
@@ -100,11 +109,14 @@ function start({ req, db, body }) {
     if (booking.status !== 'Đã đặt lịch') {
       return fail(409, 'CONFLICT', 'Booking chưa giữ lịch thành công, không thể thanh toán phần còn lại.');
     }
-    if (!hasPhotoSelection(db, booking.id)) {
-      return fail(409, 'CONFLICT', 'Cần chọn ảnh trước khi thanh toán 70% còn lại.');
-    }
     if (booking.payment.remainderStatus === 'paid') {
       return fail(409, 'CONFLICT', 'Booking này đã thanh toán phần còn lại.');
+    }
+    if (!isShootDone(db, booking.id)) {
+      return fail(409, 'CONFLICT', 'Buổi chụp chưa hoàn thành, chưa thể thanh toán 70% còn lại.');
+    }
+    if (!hasPhotoSelection(db, booking.id)) {
+      return fail(409, 'CONFLICT', 'Cần chọn ảnh trước khi thanh toán 70% còn lại.');
     }
   }
 
@@ -203,11 +215,14 @@ function applyResult({ req, db, params, body }) {
   if (booking.status !== 'Đã đặt lịch') {
     return fail(409, 'CONFLICT', 'Booking chưa giữ lịch thành công, không thể thanh toán phần còn lại.');
   }
-  if (!hasPhotoSelection(db, booking.id)) {
-    return fail(409, 'CONFLICT', 'Cần chọn ảnh trước khi thanh toán 70% còn lại.');
-  }
   if (booking.payment.remainderStatus === 'paid') {
     return fail(409, 'CONFLICT', 'Booking này đã thanh toán phần còn lại.');
+  }
+  if (!isShootDone(db, booking.id)) {
+    return fail(409, 'CONFLICT', 'Buổi chụp chưa hoàn thành, chưa thể thanh toán 70% còn lại.');
+  }
+  if (!hasPhotoSelection(db, booking.id)) {
+    return fail(409, 'CONFLICT', 'Cần chọn ảnh trước khi thanh toán 70% còn lại.');
   }
   booking.payment.remainderStatus = 'paid';
   booking.payment.remainderPaidAt = at;
