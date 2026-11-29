@@ -2792,3 +2792,12 @@ Kept: awaiting review. Added `formatTime` to `client/src/utils/moment.js`; added
 Changed: nothing (`format:check`, `lint`, and `build` all passed on the first run).
 Rejected: disabling `Tạo booking` when Admin overrides `makeupStaffId` or `shootStaffId` from the proposal, keeping `slotMatchesAgreed` focused on date, time windows, room, and makeup presence while live `POST /api/schedule/check` guards against staff clashes.
 By hand: none.
+
+### 2026-11-29 — push branch and open PR for remaining rules
+Commit: the commit that adds this entry with `brief.md`, after `fa054f0`, on `feature/pa3-remaining-rules`.
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)); `npm run format:check`, `git push`, `gh pr create --reviewer ngothuanan12-fit-hcmus`.
+Asked for: push `feature/pa3-remaining-rules`, open a pull request summarizing what was done, and request review from An (`ngothuanan12-fit-hcmus`).
+Kept: awaiting An's review. Appended `brief.md` section `2.37`, pushed `feature/pa3-remaining-rules`, and opened the PR to `main` with summary and test results (no `Co-Authored-By` or `Generated with` lines).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

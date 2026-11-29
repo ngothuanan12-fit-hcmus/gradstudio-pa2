@@ -1143,3 +1143,9 @@ Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
 >       5. `node tools/contract-check.mjs --repo . --base http://localhost:<port> --strict-values` (**0 FAIL**)
 >       6. Kiểm tra giao diện bằng Playwright trên `vite preview` (màn G6, G7, G8, G10; kiểm tra responsive `360`/`768`/`1280` px và các chế độ `MOCK_MODE`, không lỗi console, không vỡ layout).
 >     - Báo cáo rõ danh sách commit (hash, message), file đã đổi, kết quả từng lệnh kiểm tra kèm số liệu, và các điểm lưu ý/lỗi đã tự phát hiện và sửa.
+
+### 2.37 Push and open PR for remaining rules (2026-11-29)
+
+Tool: Antigravity (Gemini 4 Hydrogen (Medium)).
+
+> Push lên với comment những gì đã làm và request review tới An
