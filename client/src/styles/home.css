@@ -653,6 +653,15 @@
     opacity: 1;
     transition: opacity 1200ms var(--ease-out) 700ms;
   }
+  /* Until the first frame the opening words are transparent; the links are also out of reach then, so Tab does
+     not land on a button no one can see. Afterwards they take the caption's own visibility ("inherit", not
+     "visible": a visible child would stay on screen when the scene hides the caption). */
+  .cap-open > .story-actions {
+    visibility: hidden;
+  }
+  .stage-view.is-ready ~ .cap-open > .story-actions {
+    visibility: inherit;
+  }
   .stage-view.is-ready ~ .cap-open .story-title {
     letter-spacing: 0;
     transition:

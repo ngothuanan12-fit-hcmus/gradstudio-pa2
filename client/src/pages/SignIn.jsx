@@ -22,6 +22,29 @@ function validate({ email, password }) {
   return errors;
 }
 
+// The page a signed-out visitor was sent from, by the heading it shows, so the line under the title can say what the
+// sign-in opens. Paths not listed fall back to "the page you chose".
+const PAGES = [
+  [/^\/tu-van(\/|$)/, () => 'Hội thoại'],
+  [/^\/lich-chup\/([^/]+)\/anh$/, (id) => `Ảnh buổi chụp ${id}`],
+  [/^\/lich-chup$/, () => 'Lịch chụp của tôi'],
+  [/^\/thanh-toan\/[^/]+\/ket-qua$/, () => 'Kết quả thanh toán'],
+  [/^\/thanh-toan\/[^/]+$/, () => 'Cổng thanh toán thử nghiệm'],
+  [/^\/quan-ly\/booking\/([^/]+)$/, (id) => `Chi tiết booking ${id}`],
+  [/^\/quan-ly\/booking$/, () => 'Quản lý booking'],
+  [/^\/quan-ly(\/|$)/, () => 'Quản lý hội thoại'],
+  [/^\/cong-viec$/, () => 'Việc của tôi'],
+  [/^\/quan-tri$/, () => 'Quản trị hệ thống'],
+];
+function pageName(from) {
+  const path = from.split(/[?#]/)[0];
+  for (const [pattern, name] of PAGES) {
+    const match = path.match(pattern);
+    if (match) return name(match[1]);
+  }
+  return null;
+}
+
 // Step G2. After sign-in: back to the protected screen that sent the user here, or to their role's home.
 // Moving on happens in the form's submit, not in a click handler (CLAUDE.md, NEVER 5).
 export default function SignIn() {
@@ -57,7 +80,7 @@ export default function SignIn() {
         </h1>
         <p className="sign-in-note">
           {from
-            ? 'Đăng nhập để mở trang bạn vừa chọn.'
+            ? `Đăng nhập để mở ${pageName(from) || 'trang bạn vừa chọn'}.`
             : 'Dùng tài khoản GradStudio để vào lịch chụp, hội thoại tư vấn hoặc trang làm việc của bạn.'}
         </p>
         {auth.status === 'checking' ? (

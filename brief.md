@@ -57,6 +57,8 @@ Build the whole main flow of GradStudio as a React app in `client/`, for the fou
 
 ## Part 2 — prompts as given
 
+Sections 2.9b to 2.15b were first numbered 2.9 to 2.15, the same numbers as Khánh's sections written on the same days; they were renamed on 2026-11-30, headings only. AI-LOG entries before that date that cite 2.9 to 2.15 for An's reviews mean 2.9b to 2.15b.
+
 ### 2.1 Preparing before the rubric (2026-11-17)
 
 These went to Claude Code before the PA#3 rubric was out. The work they produced lives in a separate lab folder, outside this repository; nothing from it is copied here.
@@ -261,13 +263,13 @@ In the question dialog An chose: fix the three remaining issues of the G2 review
 
 > Tạo pull request vào main, và viết comment những gì đã thực hiện được sau đó request cho lead An review
 
-### 2.9 Review of Khánh's PR #5, contracts and mocks 04–08 (2026-11-21)
+### 2.9b Review of Khánh's PR #5, contracts and mocks 04–08 (2026-11-21)
 
 > kiểm tra pr của repo
 
 > đăng review lên PR #5
 
-### 2.10 The two fixes to the proposal endpoint, found by Khánh (2026-11-22)
+### 2.10b The two fixes to the proposal endpoint, found by Khánh (2026-11-22)
 
 > hai vấn đề
 > Đề xuất bị trùng lịch phải dùng chung checkSchedule của Khánh, để giờ trống được kiểm tra thật, và để tính cả giờ mở cửa lẫn tồn kho trang phục.
@@ -284,7 +286,7 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 
 > đồng ý cả ba, soạn tin nhắn trả lời Khánh
 
-### 2.11 Refuse a proposal once the conversation has a booking (2026-11-22)
+### 2.11b Refuse a proposal once the conversation has a booking (2026-11-22)
 
 > làm việc chặn đề xuất khi đã có booking
 > mình có sửa luôn 03-conversations không
@@ -308,7 +310,7 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 > Sửa lại 06-payments.md cho khớp tên route /thanh-toan/:paymentId và /thanh-toan/:paymentId/ket-qua.
 > Rồi tiến hành luôn các bước 1. 2. 3.
 
-### 2.12 Second review of PR #5 (2026-11-22)
+### 2.12b Second review of PR #5 (2026-11-22)
 
 > push từng commit
 
@@ -316,7 +318,7 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 
 > Đồng ý
 
-### 2.13 The proposal uses the clash check of 04 (2026-11-22)
+### 2.13b The proposal uses the clash check of 04 (2026-11-22)
 
 > đã merge PR #5, pull về rồi push
 
@@ -326,12 +328,12 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 
 > Có
 
-### 2.14 The product-owner questions again, and a message to Khánh (2026-11-22)
+### 2.14b The product-owner questions again, and a message to Khánh (2026-11-22)
 
 > gửi lại cho mình 7 câu hỏi
 > soạn đoạn tin nhắn cho Khánh
 
-### 2.15 The product owners' answers (2026-11-22)
+### 2.15b The product owners' answers (2026-11-22)
 
 > (An's summary of the answers to the seven questions, then the post of ten questions and the product owners' answers, pasted)
 > bạn xem có cần sửa gì trong các việc làm tiếp theo không
@@ -1517,3 +1519,173 @@ These prompts were moved from 2.48 to 2.53 after merging `origin/main` (which us
 > PR #19 cho khánh review rồi merge luôn đúng không
 
 > đã merge PR #19, merge main vào PR #18 rồi push
+
+### 2.55 Header, menu, footer and the G1/G2 work on `feature/an-handin-2` (2026-11-30)
+
+These prompts were given on An's branch `feature/an-handin-2` after 2.47 and were first added at the end of 2.47 there. When `main` (2.48–2.52) was merged into that branch they would have read as part of 2.52, so they now sit under their own heading, in the order they were given. This section was first numbered 2.53; `main` took 2.53 (G5, PR #15) and 2.54 (PR #18) before this branch was merged, so it was renamed 2.55 on 2026-11-30, heading only, and AI-LOG entries of this branch that cite `brief.md` 2.53 mean 2.55.
+
+> đã merge PR #14, pull về rồi push
+
+> giờ mình merge pr#15 luôn được không, các lỗi kia sẽ làm ở pr khác được không
+
+> vậy để Khánh làm đủ theo review
+
+> đồng ý, làm việc 4 luôn
+
+> đồng ý, push nhánh luôn
+
+> Chỉnh lại phần <footer> trong client/src/layouts/CustomerLayout.jsx và client/src/styles/base.css theo phong cách editorial tối giản nhiều cột giống Maven Clinic, nhưng toàn bộ nội dung, cấu trúc và style tự viết cho GradStudio (không copy code hay chữ từ trang tham khảo, không sửa docs/api/ hay mock/):
+>
+> Bố cục (dùng CSS tokens trong tokens.css, không inline style, không !important):
+> Nền var(--surface) (hoặc tối hơn var(--ground)), viền trên 1px solid var(--line), căn giữa theo max-width: var(--content-max) đồng bộ với .page-main.
+> Phần trên (lưới cột): Trên 360 px xếp 1 cột; 768 px chia 2 cột; 1280 px chia 4 cột:
+> Cột 1 (Thương hiệu): Tên GradStudio (font var(--font-display)) và 1 câu mô tả ngắn về dịch vụ chụp kỷ yếu lớp, tốt nghiệp, chân dung CV.
+> Cột 2 (Dịch vụ): Các link dẫn tới /#goi-chup, /#dich-vu-them, /#danh-gia, /#chat.
+> Cột 3 (Tài khoản): Các link router tới /tu-van, /lich-chup, /dang-nhap.
+> Cột 4 (Liên hệ & Đặt lịch): Thông tin chữ thuần ngắn gọn (ví dụ: tư vấn & chốt lịch trực tiếp trên web, giữ lịch sau khi cọc 30% thành công).
+> Phần dưới (bottom bar): Ngăn cách bằng 1px solid var(--line), giữ dòng "GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa." bằng chữ 14px (var(--ink-muted)).
+> Ràng buộc PA#3 & Semantic bắt buộc:
+> Tuyệt đối không thêm link chết (#) hay trang không tồn tại (như Terms, Privacy, Blog, Careers) và không thêm form đăng ký newsletter vì contract không có endpoint.
+> Dùng <nav aria-label="Điều hướng chân trang"> cho phần link; tiêu đề các cột dùng <p> in đậm hoặc <h2> (tuyệt đối không dùng <h3> để tránh nhảy cấp heading ở các trang chỉ có <h1> như /dang-nhap).
+> Mọi link <a> trong footer phải có min-height: 44px (inline-flex, align-items: center) để đạt chuẩn tap target ở 360 px, không gây cuộn ngang ở 360 / 768 / 1280 px.
+> Kiểm tra bằng npm run format:check, npm run lint, npm run build và test W3C không có lỗi HTML.
+
+> footer ở trang đăng nhập bị chiếm 1/2 trang
+
+> Chỉnh lại phần header và menu điều hướng (.page-header, .page-nav) trong client/src/styles/base.css (chỉ sửa CSS trong client/src/, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không dùng !important hay inline style):
+>
+> Cố định vị trí menu để không nhảy trái/phải giữa các trang:
+> Ở 360 px và 768 px, giữ display: flex; flex-wrap: wrap; justify-content: space-between; để không bị tràn ngang khi tên tài khoản dài.
+> Từ @media (min-width: 1280px), chuyển .page-header sang display: grid; grid-template-columns: 1fr auto 1fr; với .page-brand căn trái (justify-self: start), .page-nav căn chính giữa (justify-self: center), .account-bar căn phải (justify-self: end) để menu luôn đứng cố định giữa màn hình dù đã đăng nhập hay chưa.
+> Đổi trạng thái chọn của .page-nav sang kiểu Soft Pill (Phương án A):
+> Bỏ gạch chân mặc định (text-decoration: none) trên .page-nav a; giữ min-height: var(--control-height-sm) (44 px), padding-inline: var(--space-12), border: 1px solid transparent, border-radius: var(--radius-pill), chữ mặc định var(--ink-muted).
+> Hover (chỉ trong @media (hover: hover) cho link chưa active): chữ var(--ink), nền color-mix(in srgb, var(--ink) 6%, transparent).
+> Link đang chọn (.page-nav a[aria-current='page']): chữ var(--accent), nền var(--accent-soft), viền color-mix(in srgb, var(--accent) 35%, transparent), font-weight: 600.
+> Hỗ trợ @media (prefers-reduced-motion: reduce) tắt transition.
+> Kiểm tra sau khi sửa: Chạy npm run format:check, npm run lint, npm run build và kiểm tra không tràn ngang ở 360 / 768 / 1280 px.
+
+> Chỉnh lại header và menu điều hướng trong client/src/layouts/CustomerLayout.jsx và client/src/styles/base.css theo hướng nút Menu đổ xuống kiểu Maven Clinic ở màn hình nhỏ/trung bình và menu ngang cố định giữa ở màn hình lớn (chỉ sửa trong client/src/, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không dùng !important hay inline style):
+>
+> Ở < 1280 px (bao gồm cả 360 px và 768 px — khớp breakpoint trong CLAUDE.md):
+> Thanh header trên cùng chỉ hiển thị GradStudio bên trái, cụm <AccountBar /> và 1 nút <button type="button" className="nav-toggle"> (Menu, min-height: 44px, aria-expanded={open}, aria-controls="customer-nav") ở bên phải.
+> Ở 360 px (hoặc < 768 px), nếu .account-who làm hàng trên bị chật khi đã đăng nhập, ẩn phần vai trò (hoặc cho phép tên rút gọn sạch sẽ) để GradStudio, tài khoản và nút Menu không gây tràn ngang.
+> Khi mở menu (open === true), <nav id="customer-nav" className="page-nav" aria-label="Trang khách"> đổ xuống ngay dưới header thành danh sách dọc (width: 100%), mỗi link (Trang chủ, Hội thoại, Lịch chụp của tôi — giữ nguyên tên) có min-height: 44px, áp dụng kiểu Soft Pill (Phương án A).
+> Tự động đóng menu khi chuyển route (useLocation().pathname thay đổi), khi bấm vào link, hoặc khi nhấn phím Escape (trả focus về nút Menu).
+> Ở >= 1280 px (@media (min-width: 1280px)):
+> Ẩn nút .nav-toggle, luôn hiển thị <nav id="customer-nav"> nằm ngang.
+> Dùng display: grid; grid-template-columns: 1fr auto 1fr; cho .page-header (.page-brand trái, .page-nav chính giữa, .account-bar phải) để menu không bị nhảy trái/phải khi tên tài khoản dài/ngắn khác nhau.
+> Kiểu chọn Soft Pill (Phương án A) cho .page-nav a:
+> text-decoration: none, border: 1px solid transparent, border-radius: var(--radius-pill), padding-inline: var(--space-12), color: var(--ink-muted).
+> Hover (trong @media (hover: hover) cho link chưa active): chữ var(--ink), nền color-mix(in srgb, var(--ink) 6%, transparent).
+> Link đang chọn (aria-current="page"): chữ var(--accent), nền var(--accent-soft), viền color-mix(in srgb, var(--accent) 35%, transparent), font-weight: 600.
+> Hỗ trợ @media (prefers-reduced-motion: reduce) tắt transition.
+> Kiểm tra sau khi sửa:
+> Chạy npm run format:check, npm run lint, npm run build.
+> Kiểm tra thực tế ở 360 px, 768 px, 1280 px (cả lúc chưa đăng nhập và lúc đã đăng nhập linh@gradstudio.test): không tràn ngang, tap target >= 44 px, không lỗi W3C HTML.
+
+> bấm hội thoại thì hiện màn hình đăng nhập nhưng không có thông báo gì và không có viên thuốc, có nên thêm thông báo cần phải đăng nhập trước không, xem lại yêu cầu, chưa sửa ở phiên này để xác định lỗi
+
+> đề xuất tiêu đề khác, đăng nhập để ...
+> Cập nhật header cho /dang-nhap và bố cục trang đăng nhập trong client/src/layouts/CustomerLayout.jsx, client/src/pages/SignIn.jsx, client/src/styles/sign-in.css và client/src/styles/base.css (chỉ sửa client/src/, không đụng docs/api/ hay mock/, dùng token từ tokens.css, không !important hay inline style):
+>
+> Header tối giản trên /dang-nhap (tất cả kích thước 360, 768, 1280 px):
+> Khi pathname === '/dang-nhap', ẩn .page-nav, ẩn .nav-toggle và AccountBar; chỉ giữ GradStudio (<Link to="/">) bên trái và 1 link ‹ Trang chủ (<Link to="/">, min-height: 44px) bên phải, luôn nằm gọn 1 hàng.
+> Bố cục card & nội dung trên /dang-nhap:
+> Bọc form trong card nổi (background: var(--surface), border: 1px solid var(--line), border-radius: var(--radius-md), box-shadow: var(--shadow-panel)).
+> Luôn hiện 1 dòng mô tả ngắn dưới <h1> Đăng nhập (khi bị redirect giữ dòng "Đăng nhập để mở trang bạn vừa chọn.", khi vào trực tiếp hiện "Đăng nhập tài khoản GradStudio để xem lịch chụp, hội thoại hoặc công việc.").
+> Thêm nút <button type="button"> (Hiện / Ẩn, aria-pressed, min-height: 48px) bên cạnh ô mật khẩu (dùng flex với min-width: 0 trên input để không tràn ngang ở 360 px; giữ nguyên duy nhất 1 ô email, 1 ô password và 1 nút submit trong form).
+> Cuối card thêm 1 link thật về trang chủ: "Muốn xem bảng giá và gói chụp trước? Về trang chủ". Không thêm link #, không thêm nút đăng ký/quên mật khẩu/tài khoản demo.
+> Responsive theo 3 mốc:
+> 360 px: card width: 100%, padding: var(--space-24) var(--space-16), khối phụ (nếu có) nằm dưới card.
+> 768 px: 1 cột căn giữa (max-width: 28rem; margin-inline: auto; padding: var(--space-32)).
+> 1280 px: giữ card trung tâm max-width: 28rem (hoặc chia 2 cột max-width: 56rem với card Đăng nhập đặt trước trong DOM để giữ đúng thứ tự <h1> và Tab).
+> Kiểm tra: Chạy npm run format:check, npm run lint, npm run build, và kiểm tra /dang-nhap ở 360 / 768 / 1280 px không cuộn ngang, tap target >= 44 px, W3C 0 lỗi.
+
+> chọn c,
+>
+> Cập nhật nút ẩn/hiện mật khẩu trên /dang-nhap dùng icon con mắt kiểu Maven Clinic và hỗ trợ hover xem nhãn ở client/src/components/Icon.jsx, client/src/pages/SignIn.jsx, client/src/styles/sign-in.css (hoặc TextField.jsx nếu truyền suffix; không thêm thư viện ngoài, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Thêm 2 SVG nội tuyến vào PATHS trong client/src/components/Icon.jsx:
+> eye: icon con mắt mở (viewBox="0 0 24 24", nét stroke 2.2 đồng bộ với các icon có sẵn).
+> eye-off: icon con mắt có gạch chéo.
+> Giữ aria-hidden="true" focusable="false" trên <svg>.
+> Đặt nút con mắt bên trong ô mật khẩu (đạt chuẩn 360 / 768 / 1280 px):
+> Bọc riêng thẻ <input> mật khẩu và <button type="button" className="password-eye"> trong <span className="password-wrap"> (position: relative; display: block;), không bọc <span className="field-error"> vào trong .password-wrap để nút không bị lệch khi hiện lỗi validation.
+> Trên <input>, đặt padding-right: 52px để chữ mật khẩu không đè lên icon; vẫn giữ đúng 1 ô email, 1 ô password và 1 nút submit trong <form className="sign-in-form">.
+> Nút .password-eye đặt position: absolute; right: 4px; top: 50%; transform: translateY(-50%);, kích thước width: 44px; height: 44px; (đạt tap target >= 44 px trên 360 px), màu chữ var(--ink-muted), hover sang var(--ink).
+> Trạng thái, Accessibility & Hover tooltip:
+> Dùng type={show ? 'text' : 'password'}.
+> Không dùng aria-pressed khi đổi nhãn:
+> Lúc show === false: hiện <Icon name="eye" />, aria-label="Hiện mật khẩu", title="Hiện mật khẩu" (và data-tooltip="Hiện mật khẩu").
+> Lúc show === true: hiện <Icon name="eye-off" />, aria-label="Ẩn mật khẩu", title="Ẩn mật khẩu" (và data-tooltip="Ẩn mật khẩu").
+> Thêm tooltip CSS gọn phía trên nút (hiện khi :hover trong @media (hover: hover) hoặc :focus-visible, nền var(--surface-raised), viền 1px solid var(--line-strong), chữ 12px–14px var(--ink), pointer-events: none, white-space: nowrap, căn phải right: 0 để không bao giờ tràn mép phải ở 360 px).
+> Hỗ trợ @media (prefers-reduced-motion: reduce) tắt transition.
+> Kiểm tra: Chạy npm run format:check, npm run lint, npm run build và kiểm tra trực tiếp ở 360 px, 768 px, 1280 px (cả lúc bình thường và lúc hiện lỗi 400/validation trên ô mật khẩu).
+
+> icon cần trích nguồn đầy đủ không
+
+> chỉ giữ aria-label + data-tooltip, bỏ thuộc tính title trên <button>.
+
+> Chỉnh lại vị trí 2 nút CTA của Hero (Xem gói chụp, Chat với studio) theo Cách A (kiểu Maven) và tăng độ thoáng cho thanh header trong client/src/components/StoryStage.jsx, client/src/components/StoryHero.jsx, client/src/styles/home.css và client/src/styles/base.css (chỉ sửa client/src/, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không !important hay inline style):
+>
+> Trong client/src/components/StoryStage.jsx:
+> Di chuyển <div className="story-actions"> từ ngoài vào bên trong <div className="cap at-center cap-open">, đặt ngay sau <p>Cuộn xuống để bước vào lớp.</p> (bỏ class stage-links để không còn ghim ở góc trên bên phải).
+> Đảm bảo khi .cap-open ẩn đi lúc cuộn trang (visibility: hidden), 2 nút bên trong cũng không che hay nhận nhầm click/focus.
+> Trong client/src/components/StoryHero.jsx:
+> Khi bare={true} (lúc đang chờ nạp 3D), đặt {actions} vào bên trong .hero-text ngay dưới <p>Cuộn xuống để bước vào lớp.</p> (giống bare={false}) để không bị giật vị trí khi chuyển sang StoryStage.
+> Trong client/src/styles/home.css và client/src/styles/base.css:
+> Trong home.css: bỏ rule ghim góc trên phải của .stage-links (top: var(--space-16); right: var(--space-24);), căn giữa .cap-open .story-actions (justify-content: center; margin-top: var(--space-8);) và giữ nền tối bán trong suốt cho .cap-open .btn-secondary (.btn-secondary trên nền cảnh 3D vẫn rõ chữ).
+> Trong base.css: tăng padding-block của .page-header từ var(--space-8) lên var(--space-12) để thanh menu thoáng hơn với đường viền dưới.
+> Kiểm tra: Chạy npm run format:check, npm run lint, npm run build và kiểm tra trực tiếp trang / ở 360 px, 768 px, 1280 px (cả khi đứng đầu trang lẫn khi cuộn xuống cảnh 3D tiếp theo) không tràn ngang, tap target >= 44 px, W3C 0 lỗi.
+
+> nhánh feature/an-handin-2, chưa được merge vào main:
+>
+> 541f84c / 836b690: Header menu căn giữa từ 1280 px, các link menu đổi thành Soft Pill.
+> 69c40f5 / fffbf14: Nút Menu đổ xuống dưới 1280 px.
+> 0a4ffde / 0a2b1b9: Footer nhiều cột.
+> Kèm một số commit ở G1/G2 (81ecda7..4480751) làm trùng với ui/g1-polish và ui/g2-polish bạn vừa merge vào main.
+>
+> lên kế hoạch xử lý vấn đề trên
+
+> đưa lại cả hai, làm đi
+
+> Kiểm tra lại phạm vi bỏ qua trong 3 script:
+>
+> Đảm bảo 3 script chỉ bỏ qua kiểm tra thanh menu (.page-nav) / AccountBar ở /dang-nhap (vì trang này cố tình dùng header tối giản), vẫn giữ các kiểm tra chung trên /dang-nhap như: đủ landmarks (header, main, footer), 1 <h1>, không tràn ngang ở 360 / 768 / 1280 px, <label> cho input, và tap target >= 44 px.
+> Chạy lại cả 3 script đó để xác nhận pass 100%.
+>
+> Ghi thêm 1 entry mới ở cuối AI-LOG.md (không sửa entry cũ):
+>
+> Nêu rõ đính chính: entry trước ghi origin/main là 1cfae43, đúng là 5be4a13 (commit merge PR #17).
+> Nêu rõ lý do sửa 3 script kiểm tra (do /dang-nhap dùng header tối giản) và kết quả chạy lại các script + các gate (format:check, lint, test, build).
+>
+> Commit các thay đổi đó (3 script + AI-LOG.md), đảm bảo git diff -- docs/api mock trống.
+>
+> kiểm tra có conflict nào không
+
+> đồng ý, đổi sang 2.55 nhưng sẽ làm sau, cần sửa lại
+>
+> Cập nhật nút đóng/mở menu trên màn hình nhỏ (< 1280 px) trong client/src/components/Icon.jsx, client/src/layouts/CustomerLayout.jsx và client/src/styles/base.css (chỉ sửa client/src/, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Trong client/src/components/Icon.jsx:
+> Thêm icon menu (3 gạch ngang viewBox="0 0 24 24", stroke 2.2 đồng bộ với các icon có sẵn) vào PATHS.
+> Dùng lại icon close (dấu ×) đang có sẵn trong Icon.jsx.
+> Trong client/src/layouts/CustomerLayout.jsx:
+> Nút .nav-toggle (type="button", aria-expanded={open}, aria-controls="customer-nav", không dùng aria-pressed):
+> Khi đóng (!open): hiện <Icon name="menu" />, aria-label="Mở menu".
+> Khi mở (open): hiện <Icon name="close" />, aria-label="Đóng menu".
+> Khi bấm mở, danh sách <nav id="customer-nav" className="page-nav"> xổ xuống theo chiều dọc ngay dưới hàng header (Trang chủ, Hội thoại, Lịch chụp của tôi), mỗi link rộng 100%, min-height: 44px, giữ nguyên kiểu Soft Pill cho mục đang chọn (aria-current="page").
+> Đóng menu khi bấm chọn link, đổi route, hoặc nhấn phím Escape (trả focus về .nav-toggle).
+> Trong client/src/styles/base.css:
+> Ở < 1280 px: đặt .nav-toggle kích thước 44×44 px (min-width: var(--control-height-sm); min-height: var(--control-height-sm);), căn giữa icon (display: inline-grid; place-items: center;), kích thước icon 22px–24px, đặt ở góc phải ngoài cùng hàng header; .page-nav khi mở chiếm flex-basis: 100%; và xếp dọc các <li> với khoảng cách thoáng (gap: var(--space-4) hoặc --space-8, padding-block: var(--space-12)).
+> Từ >= 1280 px: ẩn .nav-toggle, giữ nguyên header Grid 3 cột với menu ngang ở chính giữa.
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm run build và kiểm tra thực tế ở 360 / 768 / 1280 px (cả trạng thái đóng/mở menu), W3C 0 lỗi, sau đó ghi AI-LOG.md + brief.md và commit.
+
+> Chỉnh lại style của nút .nav-toggle trong client/src/styles/base.css (chỉ sửa client/src/styles/base.css, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Bỏ khung viền và nền mặc định của .nav-toggle: border: 0; background: transparent; padding: 0; color: var(--ink); (chỉ hiện icon 3 gạch ngang hoặc dấu ×, không có vòng tròn hay ô vuông bao quanh).
+> Vẫn giữ vùng bấm min-width: var(--control-height-sm); min-height: var(--control-height-sm); (44×44 px) để đạt chuẩn tap target trên 360 px, và giữ :focus-visible rõ ràng khi Tab vào bằng bàn phím.
+> Hover (trong @media (hover: hover)): chỉ đổi màu icon nhẹ sang var(--accent) (không hiện khung viền bao quanh).
+> Chạy npm run format:check, npm run lint, npm run build, ghi AI-LOG.md + brief.md và commit.
+
+> đổi sang 2. phù hợp vì vừa có phần merge mới vào nên cần kiểm để đổi cho đúng rồi push và mở PR
