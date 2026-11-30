@@ -3451,3 +3451,12 @@ Kept: `Icon.jsx` gains `menu` (three lines at y 6.5, 12 and 17.5, in the shared 
 Changed: the request's `flex-basis: 100%` for the open `.page-nav` was not written: the customer header is a grid since `69c40f5`, where `flex-basis` does nothing; the nav already takes the whole second row (`grid-column: 1 / -1; width: 100%`). `.nav-toggle .icon { vertical-align: 0 }` was added, as `.icon`'s `-0.125em` would sit the icon 3 px low inside the grid cell. `check_menu.py` gained the button's name, icon, size, centring and edge, and the links' width, height and current page.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — correction: the icon's `vertical-align` rule did nothing
+Commit: `de6f417` (`base.css`), and the commit that adds this entry, on `feature/an-handin-2`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); a throw-away Playwright script on the copy of `4dbe94a` (preview on 4202, mock on 3108, both stopped by that script), measuring the icon's vertical offset in the button with and without the rule; `format:check`; on a `git archive` copy of `de6f417`: `format:check`, lint (client), build, `check_menu.py`.
+Asked for: nothing new; the assistant found its own mistake after the entry before was committed.
+Kept: the entry before says `.nav-toggle .icon { vertical-align: 0 }` was added because `.icon`'s `-0.125em` "would sit the icon 3 px low inside the grid cell". That was not measured, and it is wrong: in an `inline-grid` button the SVG is a grid item, and `vertical-align` does not apply to grid items. Measured: the icon's centre is 0 px from the button's centre with the rule and also with `-0.125em` restored. `de6f417` removes the rule. `check_menu.py`: `RESULT: PASS`, 0 failed checks.
+Changed: the first commit of this removal left two blank lines, and `format:check` failed; the shell line went on to commit anyway because its exit code was read through `tail`. Caught by reading the output; fixed with `prettier --write` and folded into the same commit with `--amend` (local, not pushed, cited by no entry yet), which is why its hash is `de6f417`, not `6b80a5d`.
+Rejected: nothing.
+By hand: none.
