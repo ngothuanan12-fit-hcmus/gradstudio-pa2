@@ -1457,3 +1457,11 @@ These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but t
 
 > xóa file ảnh đó
 > dưới đây là prompt với G2
+
+### 2.52 Push of `main`; second look at PR #15 (2026-11-30)
+
+> push lên đi
+
+> xem PR #15 của Khánh đã push chưa
+
+> kiểm tra chạy thật rồi soạn lại review
