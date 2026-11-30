@@ -1370,3 +1370,6 @@ Tool: Claude Code (Claude Sonnet 4.6), then Claude Code (Claude Sonnet 5.5). On 
 > * Kết thúc: Chạy `git diff -- docs/api mock` (phải rỗng), `npm run format:check`, `npm run lint`, rồi `git commit` độc lập trên nhánh `ui/g1-polish`.
 >
 > xem trước các thông tin, chưa cần sửa gì
+
+> (An switched the session's model to Claude Sonnet 5.5 with `/model claude-sonnet-5-5`) Giữ nguyên visibility: hidden (shared-cell height) ở dòng 1007–1011, không đổi sang display: none.
+> và cần ghi AI-LOG và brief và commit đầy đủ cho phiên này và cả phiên trước
