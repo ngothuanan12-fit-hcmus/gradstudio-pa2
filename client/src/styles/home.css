@@ -37,22 +37,57 @@
   gap: var(--space-8);
 }
 
+/* The first screen without 3D: the words over the photo at every width, as on the 3D stage. */
 .hero {
+  position: relative;
   display: grid;
   gap: var(--space-16);
+  min-height: 82vh;
+  min-height: 82svh;
+  align-content: center;
+  justify-items: center;
 }
 .hero-photo {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
+  height: 100%;
+  aspect-ratio: auto;
   object-fit: cover;
   object-position: center 30%;
 }
+/* A dark layer between the photo and the words, darker towards the buttons, so the title, its accent line and
+   both buttons keep their contrast over the photo's reds and whites. */
+.hero:not(.hero-bare)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 16, 15, 0.56) 0%, rgba(12, 16, 15, 0.84) 100%);
+}
 .hero-text {
+  position: relative;
+  z-index: 2;
   display: grid;
   gap: var(--space-16);
-  padding-inline: var(--space-16);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-32) var(--space-16);
+}
+/* Below 768 px the two buttons stack, each as wide as the column allows up to 20rem. */
+@media (max-width: 767px) {
+  .hero .story-actions {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .hero .story-actions .btn {
+    width: 100%;
+    max-width: 20rem;
+    min-height: 48px;
+  }
 }
 
 /* Packages: a turntable of the three photos, the front package's words beside it from 1280 px, below it before.
@@ -419,33 +454,10 @@
 
   /* The same size as the 3D stage, so nothing jumps when the scene takes over. */
   .hero {
-    position: relative;
     min-height: 100vh;
     min-height: 100svh;
-    align-content: center;
-    justify-items: center;
-  }
-  .hero-photo {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  /* A dark layer between the photo and the words, darker towards the buttons, so the title, its accent line and
-     both buttons keep their contrast over the photo's reds and whites. */
-  .hero:not(.hero-bare)::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(12, 16, 15, 0.56) 0%, rgba(12, 16, 15, 0.84) 100%);
   }
   .hero-text {
-    position: relative;
-    z-index: 2;
-    justify-items: center;
-    text-align: center;
     padding: var(--space-24);
   }
 }
@@ -528,15 +540,15 @@
 /* The opening buttons sit under the opening words, centred with them; over the 3D scene the second button gets a
    dark backing and the buttons drop the words' shadow, so their labels keep their usual contrast. */
 .cap-open .story-actions,
-.hero-bare .story-actions {
+.hero .story-actions {
   justify-content: center;
   margin-top: var(--space-8);
   text-shadow: none;
 }
 .cap-open .btn-secondary,
 .cap-open .btn-secondary:not(:disabled):hover,
-.hero-bare .btn-secondary,
-.hero-bare .btn-secondary:not(:disabled):hover {
+.hero .btn-secondary,
+.hero .btn-secondary:not(:disabled):hover {
   background-color: var(--scrim);
 }
 .stage-bar {
