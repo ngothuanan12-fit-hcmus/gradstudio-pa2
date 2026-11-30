@@ -3197,3 +3197,12 @@ Kept: `main` fast-forwarded from `3e87ad9` to `65392cc`; nothing of An's was lef
 Changed: nothing.
 Rejected: pushing to `main` directly.
 By hand: none.
+
+### 2026-11-30 — can PR #15 be merged now, with its fixes in a later pull request?
+Commit: the commit that adds this entry (log only), on `feature/an-handin-2`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr view`, `gh api .../pulls/15`, `git merge-tree` of `origin/main` (`65392cc`) with the PR head `1385167`.
+Asked for: whether An may merge PR #15 now and leave the review's points to another pull request.
+Kept: Khánh has merged `97cc8cd` into the branch (`1385167`), so the badge fault is gone: after a merge, `tokens.css` and `ui.css` stay exactly as on `main`, and the code change is the five G5 files only. The time lists (06:00–22:00 against hours of 08:00–18:00) are still there; they lead to a clear `409` from the server, not to a broken flow, so they can move to a follow-up pull request before the hand-in. But the PR cannot merge as it is: GitHub's "clean" was computed against the old base (`97cc8cd`); against today's `main` with PR #14, `AI-LOG.md` and `brief.md` conflict, and the PR's `brief.md` section 2.45 has the same number as PR #13's 2.45 on `main`. So: Khánh merges `main` into `fix/g5-audit` keeping both sides and renumbers his section (next free: 2.48); An approves with a comment that the time lists move to a named follow-up; that follow-up fixes them before 2 December.
+Changed: nothing.
+Rejected: merging over the conflict on GitHub's web editor without the renumbering.
+By hand: none.
