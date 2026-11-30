@@ -1490,3 +1490,30 @@ These prompts were moved from 2.48 to 2.53 after merging `origin/main` (which us
 > Đã có feedback từ lead, pull về và fix theo chỉ dấn đó, vấn tuân thủ AI-LOG.md + brief.md và các file .md khác
 
 > Quay lại pr #15 để lấy feedback và sữa theo chỉ dẫn. Sau đó push + comment những gì đã thực hiện lên
+
+### 2.54 PR #17 merged; `main` pulled; the log branch deleted (2026-11-30)
+
+2.53 is left for Khánh's G5 prompts on PR #15 (the note in PR #17).
+
+> đã merge PR #17, pull về main
+
+> xóa nhánh log/pr15-review-2
+> nhớ ghi log và brief cho mình
+
+> push và mở PR vào main
+
+> bạn kiểm tra pr#15 cho mình trước đã
+
+> đã merge PR #15, merge main vào PR #18 rồi push
+
+> làm cách 1, mở PR vào main, có cần thành viên khác approve trước khi merge thì nhớ báo mình
+
+> khánh cần approve cái nào theo thứ tự nào, mình vẫn là người merge hết được không
+
+> sửa lại 17 để approve lại được không
+
+> đã có comment PR#17
+
+> PR #19 cho khánh review rồi merge luôn đúng không
+
+> đã merge PR #19, merge main vào PR #18 rồi push
