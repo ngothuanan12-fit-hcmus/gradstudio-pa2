@@ -1,4 +1,5 @@
 import EmptyState from '../EmptyState.jsx';
+import Icon from '../Icon.jsx';
 import LoadingState from '../LoadingState.jsx';
 import AdminBookingForm from './AdminBookingForm.jsx';
 import ConsultationPanel from './ConsultationPanel.jsx';
@@ -16,10 +17,13 @@ export default function AdminInspector({
   staffQuery,
   roomsQuery,
   panelOpen,
+  onBackToChat,
   onConversationUpdated,
   onBookingCreated,
   onOpenSchedule,
   schedulePick,
+  convDraft = {},
+  onDraftSectionChange,
 }) {
   const conv = activeId && convQuery.data?.id === activeId ? convQuery.data : null;
 
@@ -68,6 +72,8 @@ export default function AdminInspector({
         onConversationUpdated={onConversationUpdated}
         onOpenSchedule={onOpenSchedule}
         schedulePick={schedulePick}
+        convDraft={convDraft}
+        onDraftSectionChange={onDraftSectionChange}
       />
     );
   } else if (conv.status === 'Đã chốt lịch') {
@@ -84,6 +90,8 @@ export default function AdminInspector({
         onConversationUpdated={onConversationUpdated}
         onOpenSchedule={onOpenSchedule}
         schedulePick={schedulePick}
+        initialDraft={convDraft.booking}
+        onDraftChange={onDraftSectionChange ? (next) => onDraftSectionChange(conv.id, 'booking', next) : undefined}
       />
     );
   } else {
@@ -93,18 +101,31 @@ export default function AdminInspector({
         conv={conv}
         bookingQuery={bookingQuery}
         onConversationUpdated={onConversationUpdated}
+        initialDraft={convDraft.invoice}
+        onDraftChange={onDraftSectionChange ? (next) => onDraftSectionChange(conv.id, 'invoice', next) : undefined}
       />
     );
   }
+
+  const isVisible = onBackToChat ? true : panelOpen;
 
   return (
     <aside
       id="booking-panel"
       className="admin-card admin-inspector"
       aria-label="Thông tin tư vấn và booking"
-      aria-hidden={!panelOpen}
-      inert={panelOpen ? undefined : true}
+      aria-hidden={!isVisible}
+      inert={isVisible ? undefined : true}
     >
+      {onBackToChat ? (
+        <div className="inspector-topbar">
+          <button type="button" className="inspector-back-btn" onClick={onBackToChat} aria-label="Quay lại hội thoại">
+            <Icon name="arrow-left" />
+            <span>Quay lại hội thoại</span>
+          </button>
+          <h1 className="inspector-topbar-title">{conv?.customer?.name || 'Booking & Tư vấn'}</h1>
+        </div>
+      ) : null}
       <div className="admin-inspector-inner">{content}</div>
     </aside>
   );
