@@ -129,6 +129,11 @@
     width: auto;
   }
 }
+/* /tu-van: the main part is a screen tall (base.css); its rows keep their own height instead of sharing the spare
+   space, so the title is not pushed away from the content on a short page. */
+.page-main:has(> .conv-workspace) {
+  align-content: start;
+}
 /* /tu-van from 1280 px: two columns, the conversations on the left and the new message in a card on the right. */
 .conv-workspace {
   display: grid;

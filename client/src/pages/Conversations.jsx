@@ -133,7 +133,7 @@ export default function Conversations() {
           </h2>
           <DataState
             query={list}
-            emptyText="Bạn chưa có hội thoại nào. Bắt đầu ở phần bên dưới."
+            emptyText="Bạn chưa có hội thoại nào. Gửi tin đầu tiên ở phần Bắt đầu hội thoại mới."
             loadingLabel="Đang tải hội thoại…"
           >
             {(items) => (
