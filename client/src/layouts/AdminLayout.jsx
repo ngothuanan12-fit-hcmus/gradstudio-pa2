@@ -58,7 +58,7 @@ export default function AdminLayout({
                 className="page-nav-btn"
                 aria-haspopup="dialog"
                 aria-expanded={scheduleOpen}
-                aria-controls="schedule-sheet"
+                aria-controls={scheduleOpen ? 'schedule-sheet' : undefined}
                 onClick={onOpenSchedule}
               >
                 Lịch thợ và phòng

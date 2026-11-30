@@ -3189,6 +3189,24 @@ Changed: nothing.
 Rejected: rebasing the pushed PR #14 branch.
 By hand: none.
 
+### 2026-11-30 — G5 clash check & proposal form fixes on `fix/g5-audit`
+Commit: the commit on `fix/g5-audit` with the G5 fixes (`ProposalForm.jsx`, `AdminResourceSchedule.jsx`, `AdminLayout.jsx`, `Select.jsx`, `DatePicker.jsx`), `brief.md` (2.47), and this entry.
+Tool: Antigravity (Gemini); code audit against `PA3-rubric-react-front-end.md`, `FRONTEND.md`, `CLAUDE.md`, and `docs/api/04-schedule.md`; `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: create a new branch (`fix/g5-audit`) and fix the 5 G5 findings while updating `brief.md` and `AI-LOG.md`.
+Kept: (1) `ProposalForm.jsx` renders `EmptyState` with back navigation when `photographers` or `rooms` is empty (`MOCK_MODE=empty`), and `AdminResourceSchedule.jsx` Month tab checks `!list || list.length === 0` so `emptyText` renders in empty mode; (2) `ProposalForm.jsx` retries `staffQuery` and `roomsQuery` together when either fails, and both `ProposalForm.jsx` and `AdminResourceSchedule.jsx` include a **Thử lại** button on live `/schedule/check` errors (`checkAttempt`); (3) `ProposalForm.jsx` clears `fieldErrors` on `Select` changes and focuses the first invalid field (`FIELD_ID`) on local or `400` API errors; (4) `TIME_START_OPTIONS` covers `06:00–20:00` and `buildEndTimeOptions` covers up to `22:00`, preventing `07:00` make-up shifts (`06:00`) or `18:00` 120-minute shoots (`20:00`) from falling out of option bounds, plus a short hint noting free slot selection; (5) `AdminLayout.jsx`, `Select.jsx`, and `DatePicker.jsx` only set `aria-controls` when their dialog/listbox/popover is open in the DOM.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: replacing the summary conflict banner with per-field-only errors (kept the `aria-live` summary banner + free-time button so automated checks and screen readers always see the full clash reason); staging `PA3-rubric-react-front-end.md`.
+By hand: none.
+
+### 2026-11-30 — PR #15 review fixes: merge `origin/main` and build `ProposalForm` time lists from `openingHours`
+Commit: the merge commit (`d1b4b68`) and the commit that adds this entry with `client/src/utils/schedule.js`, `client/src/components/admin/ProposalForm.jsx`, `brief.md` (2.48), and this entry on `fix/g5-audit`.
+Tool: Antigravity (Gemini); `git fetch --all`, `git merge origin/main`, `gh api` (PR #15 review), `npm run format:check`, `npm run lint`, `npm test` (18/18), `npm run build` (192 modules), `git diff origin/main -- docs/api mock`.
+Asked for: pull `origin/main` (containing PR #13's `97cc8cd` fix and PR #14) and address the two points in the lead's PR #15 review while following `AI-LOG.md`, `brief.md`, and `CLAUDE.md`.
+Kept: (1) merged `origin/main` into `fix/g5-audit` (no rebase/force-push on the pushed branch), resolving append-only log conflicts in `AI-LOG.md` and `brief.md` (renumbering G5 prompts to `2.48`) while keeping `tokens.css` and `ui.css` synced with `main`; (2) added `parseOpeningHours` and `buildStartTimeOptions` and updated `buildEndTimeOptions` in `client/src/utils/schedule.js` so `ProposalForm.jsx` fetches `GET /api/schedule?date=${date}` via `useApi`, builds start/end time lists for both shoot and make-up from that date's `openingHours` (defaulting to `08:00–18:00`), clamps auto-computed end times to `closeMin`, and bounds auto-shifted make-up start to `openMin` instead of fixed `06:00–22:00` bounds.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: rebasing `fix/g5-audit`; keeping fixed `06:00–20:00`/`22:00` options that produce `409` studio-hours refusals.
+By hand: none.
+
 ### 2026-11-30 — G1 polish: read-only review of the four points before any change
 Commit: none for the review itself (nothing was edited); logged in the commit that adds this entry, on `ui/g1-polish` (from `main` at `65392cc`).
 Tool: Claude Code (Claude Sonnet 4.6); read `FRONTEND.md`, `Home.jsx`, `StoryStage.jsx`, `StoryHero.jsx`, `PackageCarousel.jsx`, `PackageList.jsx`, `ReviewSlider.jsx`, `home.css`.
@@ -3296,6 +3314,66 @@ Kept: the draft of the entry before, with points 4 (the "bấm giờ gợi ý" h
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — PR #15 second review fixes: merge `origin/main`, log order, out-of-hours clamp, hint, and shortened-shoot notice
+Commit: the merge commit (`effdde5`) and the commit that adds this entry with `client/src/utils/schedule.js`, `client/src/components/admin/ProposalForm.jsx`, `brief.md` (2.53), and this entry on `fix/g5-audit`.
+Tool: Antigravity (Gemini); `gh api` (PR #15 review `6109366564`), `git merge origin/main`, `npx prettier --write`, `npm run format:check`, `npm run lint`, `npm test` (18/18), `npm run build` (192 modules), Node assertions on `client/src/utils/schedule.js`, `git diff origin/main -- docs/api mock`.
+Asked for: address all five points in the second review on PR #15, push, and comment on the PR.
+Kept: (1) merged `origin/main` (no rebase) into `fix/g5-audit` and renumbered the G5 `brief.md` section to `2.53` after `origin/main`'s `2.48–2.52`; (2) restored `By hand: none.` at the end of the PR #14 `AI-LOG.md` entry and kept `By hand: none.` on the first G5 entry; (3) added `clampEndTime` and `includeTimeOption` and clamped `buildEndTimeOptions` to `Math.max(toMinutes(fromTime), openMin) + stepMinutes` in `schedule.js`, and in `ProposalForm.jsx` waited for `scheduleQuery` for the current date before normalizing out-of-hours `shootFrom`/`makeupFrom` into `[openMin, lastStartMin]` and recomputing end times, replaced the fixed `'08:00'` in `initialMakeupFrom` with `parseOpeningHours(null).openMin`, and showed a `field-hint` when a requested time before opening hours is shifted; (4) showed `"Có thể bấm giờ gợi ý…"` only when `checkState.data.freeTime` is present and `"Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên."` otherwise; (5) tracked `intendedDurationRef` and displayed an inline `role="status"` notice whenever clamping to `closeMin` shortens the shoot below its intended package/selected duration.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: leaving out-of-hours start values hidden behind `"Chọn…"` or silently shortening a 4-hour package without notice.
+By hand: none.
+
+### 2026-11-30 — PR #17 opened and merged, `main` pulled, the log branch deleted
+Commit: the commit that adds this entry, on `log/after-pr17`, after `5be4a13`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git push`, `gh pr create`, `gh pr view 17`, `git pull --ff-only`, `git branch -d`, `git push origin --delete`.
+Asked for: before this entry, after the review of PR #15 was posted: push `log/pr15-review-2` and open a pull request into `main`. Then the requests of `brief.md` 2.54: pull `main` after An merged PR #17; delete the branch; log it.
+Kept: `log/pr15-review-2` pushed with its two log commits, `0a0b4fd` and `1cfae43` (`AI-LOG.md` and `brief.md` only, no code, no attribution lines). PR #17 opened into `main`, with a note for PR #15: once #17 is merged, Khánh numbers the G5 section 2.53. CI green on both runs of the gates. An merged it at 2026-11-30 09:12 UTC as merge commit `5be4a13`. `main` fast-forwarded to `5be4a13`, matching `origin/main`, with a clean working tree. `log/pr15-review-2` deleted locally (it was at `1cfae43`, already in `main`) and on GitHub.
+Changed: the push and the PR were not logged when they were made. They are recorded here, in the next step's entry, as the previous session said it would do, and as was done for the push of `main` (entry 2026-11-30, second look at PR #15). The first `git rev-parse` after the pull printed nothing, because the shell's `rtk` wrapper mangled it. Rerun with `rtk proxy`, it showed `main` and `origin/main` both at `5be4a13`.
+Rejected: nothing.
+By hand: merging PR #17 (An, the human gate in `HARNESS.md` section 6).
+
+### 2026-11-30 — PR #18 opened; third run of PR #15 on `2e7cbd9`
+Commit: the commit that adds this entry, on `log/after-pr17`, after `1f4f653`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5). `git push`, `gh pr create`, `gh pr checks`, `gh pr view 15`, `git merge-tree`, and `git worktree` for this branch's commits. A `git archive` copy of `2e7cbd9` (NEVER 15) ran `format:check`, lint, `npm test` 18/18 and the build. On that copy, `check_pr15_r3.py` (private; `check_pr15.py` with three start times added) used the copy's mock on 3109 and `vite preview` on 4201, both stopped by the script (NEVER 14).
+Asked for: `brief.md` 2.54: push this branch and open a pull request into `main`; then check PR #15 first.
+Kept: PR #18 opened with `306efbb` and `1f4f653`; the gates passed on both runs. PR #15: Khánh's `effdde5` (merge of `origin/main`) and `2e7cbd9` answer the five points of the second review.
+- (1) `brief.md` section 2.53; PR #15 merges into `main` without a conflict.
+- (2) `AI-LOG.md` only adds lines, and the PR #14 entry keeps `By hand: none.`.
+- (3) With weekend hours 09:00–17:00, **Giờ chụp từ** and **Makeup từ** show 09:00, not "Chọn…". **Đến giờ** starts at 09:30. The form says "Khách mong muốn 08:00, nhưng giờ mở cửa là 09:00–17:00 nên đã chuyển sang 09:00.".
+- (4) In `ProposalForm.jsx`, the hint "Có thể bấm giờ gợi ý…" sits in the branch that shows **Chọn giờ trống**; without a suggested time, the form says "Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên.". Read in the code only: no screen without a suggested time was reached.
+- (5) At a 16:00 start, the end is 17:00, and the form says "Giờ kết thúc đã giới hạn ở 17:00 theo giờ đóng cửa (còn 60 phút, gói mặc định 240 phút).". Going back to 09:00 restores 13:00.
+Both 500 cases recover with **Thử lại**; empty mode shows its message; no console errors; `git diff -- docs/api mock` is empty.
+Changed: (a) While this branch was being pushed, another session had the shared working tree on `feature/an-handin-2`, in the middle of a merge of `origin/main` with conflicts in `AI-LOG.md` and `brief.md`. The prompt line meant for 2.54 was appended to that `brief.md`, and the commit refused it ("cannot do a partial commit during a merge"). The line was removed by an exact match on the file's end; the other session's merge state was left as found. This branch's later commits are made in a separate worktree. (b) The script's new `hints` and `status` fields did not print, because a string replacement in the script missed; the notices of points 3 and 5 were read from the panel's text and the screenshot instead. (c) PR #15 and PR #18 both add to the end of `AI-LOG.md` and `brief.md`, so `git merge-tree` shows a conflict between them: whichever is merged second needs `main` merged in first.
+Rejected: nothing.
+By hand: merging PR #17 and approving PR #15 stay with An.
+
+### 2026-11-30 — PR #15 merged into `fix/g4-audit`, not `main`; PR #19 opened to bring G5 into `main`
+Commit: the commit that adds this entry, on `log/after-pr17`, after `96fd13a`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 15`, `git ls-remote`, `git merge-tree`, `gh api` (branch protection, rulesets), `gh pr create`, `git worktree`.
+Asked for: the last two prompts of `brief.md` 2.54: merge `main` into PR #18 and push now that PR #15 is merged; then open a pull request into `main` (way 1), and say if another member must approve before the merge.
+Kept: nothing was merged into PR #18 and nothing was pushed: `origin/main` was still `5be4a13`. PR #19 opened, `fix/g4-audit` → `main`. Ahead of `main` it holds only Khánh's G5 commits (`29d17b8`, `8d1a850`, `2e7cbd9`), their merges, and `9ecfba1`. `git merge-tree` shows no conflict. `main` has no branch protection and no ruleset, so GitHub does not ask for an approval. The team rule does: PR #19 is opened by An, and nobody merges their own pull request (`HARNESS.md` section 6), so Khánh approves and merges it.
+Changed: PR #15's base was `fix/g4-audit` (stacked on PR #13, already merged into `main`), so An's merge (`9ecfba1`, 09:53 UTC) put G5 into `fix/g4-audit` only. Caught when `git merge origin/main` said "Already up to date": the first fetch had not moved `origin/main`, and `git ls-remote` and `gh pr view 15 --json baseRefName` showed why. The entry before says "PR #15 merges into `main` without a conflict". That was measured against `main`, but the pull request's base was never checked, and An was not told it was `fix/g4-audit` before merging. Before reporting that a pull request is ready, check its `baseRefName`.
+Rejected: way 2 (a pull request from `fix/g5-audit`), which would leave out the merge commit of PR #15.
+By hand: An merged PR #15 and chose way 1.
+
+### 2026-11-30 — PR #17 approved after its merge; order of approvals
+Commit: the commit that adds this entry, on `log/after-pr17`, after `3773304`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view` on PRs 13–19, `gh api` for the collaborators, and the reviews and comments of PR #17.
+Asked for: the three prompts of `brief.md` 2.54 that follow PR #19: which pull requests Khánh approves and in what order, and whether An may merge them all; whether PR #17 can be approved again; then "đã có comment PR#17".
+Kept: the order given to An. Khánh approves PR #19 first. PR #18 comes after PR #19 is merged and `main` is merged into it, so that Khánh approves the final version. An reviews and merges PR #16, which Khánh opened. Two rules apply: `CLAUDE.md` How we work 3 ("the other member reviews the pull request") and `HARNESS.md` section 6 ("never your own; PR #4 was a recorded exception"). In practice, PR #14 was opened by An, approved by Khánh, and merged by An. Which reading holds from now on is An's decision; it is not decided here. PR #17 cannot be redone without a revert, so Khánh reviewed it after the merge: an *Approved* review at 2026-11-30 10:06 UTC, "Reviewed after merge: log only, no code." (<https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/17#pullrequestreview-6110179602>).
+Changed: PR #17 was opened by An and merged by An at 09:12 UTC with no approval, against both rules. It was found while comparing who opened, approved and merged PRs 13–19. The approval after the merge is recorded here; the history is not rewritten.
+Rejected: reverting PR #17 and opening it again, which would add two commits and a conflict with PR #18.
+By hand: Khánh's review of PR #17.
+
+### 2026-11-30 — PR #19 merged; `main` merged into PR #18 and pushed
+Commit: the merge commit `f405f84` and the commit that adds this entry, on `log/after-pr17`; pushed to PR #18.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 19`, `git ls-remote`, `git merge origin/main` in a separate worktree, `git push`.
+Asked for: the last two prompts of `brief.md` 2.54: whether Khánh reviews and merges PR #19; then merge `main` into PR #18 and push.
+Kept: yes for PR #19. An opened it, so Khánh, the other member, reviews it (`CLAUDE.md` How we work 3) and merges it ("never your own", `HARNESS.md` section 6). He did both: *Approved*, and merged as `4fa04f5`, so G5 is now in `main`. `origin/main` (`4fa04f5`) was merged into `log/after-pr17` as `f405f84`. `AI-LOG.md` and `brief.md` conflicted because both sides add at the end. The conflict was resolved by keeping `main`'s lines first (`brief.md` 2.53, Khánh's entry "PR #15 second review fixes") and this branch's lines after them (2.54 and its entries). Against `main`, the branch now only adds lines: 42 to `AI-LOG.md`, 23 to `brief.md`.
+Changed: nothing beyond the conflict.
+Rejected: nothing.
+By hand: Khánh reviewed and merged PR #19. Khánh approves PR #18 on this pushed version.
 
 ### 2026-11-30 — PR #14 merged: `main` pulled; a new branch for the hand-in checks
 Commit: the commit that adds this entry (log only), on `feature/an-handin-2`.
@@ -3469,3 +3547,12 @@ Kept: `.nav-toggle` now has `border: 0`, `background: transparent`, `padding: 0`
 Changed: keeping the pill radius and dropping the open state's fill were the assistant's choices; the request names neither.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — `main` merged again (PRs #15, #18, #19); this branch's `brief.md` section renamed 2.55
+Commit: the merge commit that adds this entry, on `feature/an-handin-2` (`2338ff7` + `origin/main` at `99afe36`).
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr list`; `git merge origin/main`; a short script rebuilding the two logs; on a `git archive` copy of the staged tree (NEVER 15): `format:check`, lint (root and client), `npm test`, build, `check_menu.py` and `check_signin_card.py` (mock on 3108, own preview ports, stopped by the scripts that started them, NEVER 14).
+Asked for: the request at the end of `brief.md` 2.55: find the right section number after the new merges into `main`, rename, then push and open a pull request.
+Kept: since the last merge, `main` gained PR #15 (G5, `brief.md` 2.53), PR #19 (G4) and PR #18 (2.54); PR #16 is still open. Only `AI-LOG.md` and `brief.md` conflicted; no code did. `AI-LOG.md`: `main`'s file as it is (including the G5 entries PR #15 placed after the PR #14 entry), then this branch's additions. `brief.md`: this branch's renamed headings 2.9b–2.15b and their note, then `main`'s 2.53 and 2.54, then this branch's section, now **2.55**, the first number `main` has not used; its note says it was first 2.53 and that this branch's entries citing 2.53 mean 2.55.
+Changed: nothing.
+Rejected: renumbering by rewriting this branch's earlier commits (part of the branch is pushed, and the entries cite those hashes).
+By hand: none. Note: PR #16 still uses 2.48–2.50, which `main` has used since 2.48 was merged; it needs the next free number after this branch, 2.56.
