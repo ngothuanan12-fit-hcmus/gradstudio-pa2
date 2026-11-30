@@ -17,12 +17,13 @@ export default function StoryHero({ bare = false }) {
       {!bare && (
         <img
           className="hero-photo"
-          src="/photos/lop-hoc-800.webp"
-          srcSet="/photos/lop-hoc-800.webp 800w, /photos/lop-hoc-1600.webp 1600w"
+          src="/photos/tot-nghiep-hero-800.webp"
+          srcSet="/photos/tot-nghiep-hero-800.webp 800w, /photos/tot-nghiep-hero-1600.webp 1600w"
           sizes="100vw"
           width="1600"
-          height="1067"
-          alt="Phòng học trống với bàn gỗ, tường vàng và cửa sổ xanh"
+          height="2400"
+          alt=""
+          aria-hidden="true"
         />
       )}
       <div className="hero-text">
@@ -34,8 +35,6 @@ export default function StoryHero({ bare = false }) {
         ) : (
           <p>Studio chụp kỷ yếu lớp, ảnh tốt nghiệp và chân dung CV. Hỏi giá và lịch trống ngay trên web.</p>
         )}
-        {/* Under the words in both forms, where the scene's opening caption has them, so nothing jumps when the
-            scene takes over. */}
         {actions}
       </div>
     </section>

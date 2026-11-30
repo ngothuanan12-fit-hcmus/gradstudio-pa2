@@ -1,30 +1,50 @@
-/* Step G2. The form on a raised card: full width at 360 px, one centred column no wider than 28rem from 768 px.
-   `width: 100%` so the card takes the column's width inside the .page-main grid instead of shrinking to its content,
-   and does not jump when a message appears. `align-self: start`: the main part is at least a screen tall, and the
-   card would otherwise stretch to it, spreading its rows apart. */
+/* Step G2. A card in one column. At 360 px it takes the column's whole width; from 768 px it is centred and never
+   wider than a comfortable form. `width: 100%` so it does not shrink to its content inside the .page-main grid, and
+   does not jump when a message appears. */
 .sign-in {
   display: grid;
-  align-self: start;
-  align-content: start;
   gap: var(--space-16);
   width: 100%;
+  max-width: 28rem;
+  margin: var(--space-16) auto;
   padding: var(--space-24) var(--space-16);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-panel);
 }
+@media (min-width: 768px) {
+  .sign-in {
+    margin-block: var(--space-32);
+    padding: var(--space-32);
+  }
+}
+.sign-in .page-title {
+  margin: 0;
+}
 .sign-in-form {
   display: grid;
   gap: var(--space-16);
 }
-.sign-in-note {
+.sign-in-note,
+.sign-in-home {
   margin: 0;
   color: var(--ink-muted);
 }
+.sign-in-home {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+/* A tap target of 44 px, though the link sits inside a sentence. */
+.sign-in-home a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+}
 
-/* The eye sits inside the password field, at its right end; the input leaves it room. The wrapper holds only the input
-   and the eye, so a message under the field does not move the eye. */
+/* Password with a show/hide button inside the input, on the right. Only the input and the button are in the wrapper,
+   so the field's message below does not move the button off the input's centre. */
 .password-wrap {
   position: relative;
   display: block;
@@ -35,7 +55,7 @@
 .password-eye {
   position: absolute;
   top: 50%;
-  right: 4px;
+  right: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -49,22 +69,23 @@
   font-size: 20px;
   cursor: pointer;
   transform: translateY(-50%);
-  transition: color var(--motion-fast) var(--ease-out);
 }
-
-/* Its name above it on hover or keyboard focus, from the button's own data-tooltip; aligned to the right edge so it
-   never passes the edge of the screen at 360 px. */
+/* The ring stays inside the input's edge instead of being drawn over it. */
+.password-eye:focus-visible {
+  outline-offset: -2px;
+}
+/* The tooltip repeats the button's name above it, right-aligned so it never runs past the card at 360 px. */
 .password-eye::after {
   content: attr(data-tooltip);
   position: absolute;
   right: 0;
   bottom: calc(100% + var(--space-4));
   padding: var(--space-4) var(--space-8);
-  color: var(--ink);
-  background: var(--surface-raised);
-  border: 1px solid var(--line-strong);
+  color: var(--surface);
+  background: var(--ink);
   border-radius: var(--radius-sm);
-  font: 500 13px/18px var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -72,9 +93,6 @@
   transition:
     opacity var(--motion-fast) var(--ease-out),
     visibility var(--motion-fast) var(--ease-out);
-}
-.password-eye:focus-visible {
-  color: var(--ink);
 }
 .password-eye:focus-visible::after {
   opacity: 1;
@@ -87,30 +105,5 @@
   .password-eye:hover::after {
     opacity: 1;
     visibility: visible;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .password-eye,
-  .password-eye::after {
-    transition: none;
-  }
-}
-
-.sign-in-foot {
-  padding-top: var(--space-16);
-  border-top: 1px solid var(--line);
-  color: var(--ink-muted);
-}
-.sign-in-foot a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-height-sm);
-}
-
-@media (min-width: 768px) {
-  .sign-in {
-    max-width: 28rem;
-    margin-inline: auto;
-    padding: var(--space-32);
   }
 }

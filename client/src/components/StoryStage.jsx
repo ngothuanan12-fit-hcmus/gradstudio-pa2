@@ -36,8 +36,6 @@ export default function StoryStage({ start, packages }) {
             Lưu lại ngày <em>ra trường</em>
           </h1>
           <p>Cuộn xuống để bước vào lớp.</p>
-          {/* Under the opening words, so they leave with them: the scene hides this caption (visibility) once the
-              reader scrolls on, and the two links can then be neither seen, clicked nor reached by Tab. */}
           <div className="story-actions">
             <Button href="#goi-chup">Xem gói chụp</Button>
             <Button variant="secondary" href="#chat">

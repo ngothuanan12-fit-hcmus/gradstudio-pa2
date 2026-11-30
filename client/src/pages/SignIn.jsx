@@ -22,29 +22,6 @@ function validate({ email, password }) {
   return errors;
 }
 
-// The page a signed-out visitor was sent from, by the heading it shows, so the line under the title can say what the
-// sign-in opens. Paths not listed fall back to "the page you chose".
-const PAGES = [
-  [/^\/tu-van(\/|$)/, () => 'Hội thoại'],
-  [/^\/lich-chup\/([^/]+)\/anh$/, (id) => `Ảnh buổi chụp ${id}`],
-  [/^\/lich-chup$/, () => 'Lịch chụp của tôi'],
-  [/^\/thanh-toan\/[^/]+\/ket-qua$/, () => 'Kết quả thanh toán'],
-  [/^\/thanh-toan\/[^/]+$/, () => 'Cổng thanh toán thử nghiệm'],
-  [/^\/quan-ly\/booking\/([^/]+)$/, (id) => `Chi tiết booking ${id}`],
-  [/^\/quan-ly\/booking$/, () => 'Quản lý booking'],
-  [/^\/quan-ly(\/|$)/, () => 'Quản lý hội thoại'],
-  [/^\/cong-viec$/, () => 'Việc của tôi'],
-  [/^\/quan-tri$/, () => 'Quản trị hệ thống'],
-];
-function pageName(from) {
-  const path = from.split(/[?#]/)[0];
-  for (const [pattern, name] of PAGES) {
-    const match = path.match(pattern);
-    if (match) return name(match[1]);
-  }
-  return null;
-}
-
 // Step G2. After sign-in: back to the protected screen that sent the user here, or to their role's home.
 // Moving on happens in the form's submit, not in a click handler (CLAUDE.md, NEVER 5).
 export default function SignIn() {
@@ -52,7 +29,7 @@ export default function SignIn() {
   const location = useLocation();
   const navigate = useNavigate();
   const from = location.state?.from;
-  const [showPassword, setShowPassword] = useState(false);
+  const [shown, setShown] = useState(false);
 
   const form = useForm({
     initial: { email: '', password: '' },
@@ -67,17 +44,21 @@ export default function SignIn() {
   // because right after a sign-in both run, and the router's move (a transition) may land after this one.
   if (auth.status === 'signed-in' && !form.busy) return <Navigate to={from || HOME[auth.user.role]} replace />;
 
+  // The password field is written out instead of TextField, so that only the input and the eye button share the
+  // wrapper: the message stays below it and the button stays centred on the input when a message appears.
+  const password = form.field('password');
+  const eyeLabel = shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+
   return (
     <CustomerLayout title="Đăng nhập: GradStudio">
       <section className="sign-in" aria-labelledby="sign-in-title">
         <h1 className="page-title" id="sign-in-title">
           Đăng nhập
         </h1>
-        {/* Sent here from a protected page, or come here on purpose: one line either way. */}
-        <p className="sign-in-note" id="sign-in-note">
+        <p className="sign-in-note">
           {from
-            ? `Đăng nhập để mở ${pageName(from) || 'trang bạn vừa chọn'}.`
-            : 'Đăng nhập tài khoản GradStudio để xem lịch chụp, hội thoại hoặc công việc.'}
+            ? 'Đăng nhập để mở trang bạn vừa chọn.'
+            : 'Dùng tài khoản GradStudio để vào lịch chụp, hội thoại tư vấn hoặc trang làm việc của bạn.'}
         </p>
         {auth.status === 'checking' ? (
           <LoadingState label="Đang kiểm tra đăng nhập…" />
@@ -89,29 +70,42 @@ export default function SignIn() {
               </p>
             ) : null}
             <TextField id="sign-in-email" label="E-mail" type="email" autoComplete="email" {...form.field('email')} />
-            <TextField
-              id="sign-in-password"
-              label="Mật khẩu"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              {...form.field('password')}
-              after={
-                // The eye inside the field. Its name says what a press does; no aria-pressed, as the name changes.
+            <p className="field">
+              <label className="field-label" htmlFor="sign-in-password">
+                Mật khẩu
+              </label>
+              <span className="password-wrap">
+                <input
+                  className="input"
+                  id="sign-in-password"
+                  name={password.name}
+                  type={shown ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password.value}
+                  onChange={password.onChange}
+                  aria-invalid={password.error ? 'true' : undefined}
+                  aria-describedby={password.error ? 'sign-in-password-error' : undefined}
+                />
                 <button
                   type="button"
                   className="password-eye"
-                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  data-tooltip={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  onClick={() => setShowPassword((on) => !on)}
+                  aria-label={eyeLabel}
+                  data-tooltip={eyeLabel}
+                  onClick={() => setShown((s) => !s)}
                 >
-                  <Icon name={showPassword ? 'eye-off' : 'eye'} />
+                  <Icon name={shown ? 'eye-off' : 'eye'} />
                 </button>
-              }
-            />
+              </span>
+              {password.error ? (
+                <span className="field-error" id="sign-in-password-error">
+                  {password.error}
+                </span>
+              ) : null}
+            </p>
             <Button {...form.submitProps}>{form.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
           </form>
         )}
-        <p className="sign-in-foot">
+        <p className="sign-in-home">
           Muốn xem bảng giá và gói chụp trước? <Link to="/">Về trang chủ</Link>
         </p>
       </section>
