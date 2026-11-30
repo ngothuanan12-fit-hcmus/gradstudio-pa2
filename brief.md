@@ -1784,3 +1784,30 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 > Thêm className="extra-option" cho <div key={extra.id}> trong Conversations.jsx với .extra-option { display: grid; gap: var(--space-8); }.
 > Dùng form.chat-form { gap: var(--space-16); }; nút submit rộng 100% ở 360 px và justify-self: start; từ 768 px.
 > Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm run build, kiểm tra /tu-van ở 360 / 768 / 1280 px (cả lúc mở form đặt lịch + thuê trang phục), ghi AI-LOG.md + brief.md và commit.
+
+### 2.65 G3 look: conversation cards, the thread panel, bubbles, send buttons (2026-11-30)
+
+> Hoàn thiện giao diện G3 (/tu-van và /tu-van/:id) trong client/src/pages/Conversations.jsx, client/src/pages/Conversation.jsx, client/src/components/chat/MessageList.jsx và client/src/styles/chat.css (dùng lại icon có sẵn trong Icon.jsx, dùng token từ tokens.css, không thêm thư viện ngoài, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Item card danh sách hội thoại (.conv-links a trong Conversations.jsx & chat.css):
+> Thẻ bo góc 12px, nền tối dịu var(--surface), viền 1px solid var(--line) tách nhẹ khỏi nền tổng thể var(--ground).
+> Giữ kích thước các thẻ đồng đều nhau (display: grid; grid-template-rows: 1fr auto; min-height: 96px; padding: var(--space-16); gap: var(--space-12);): phần trên là nội dung tin nhắn cuối, phần dưới là StatusBadge + <time>.
+> Hover (trong @media (hover: hover)): chuyển viền sang var(--accent) và nền var(--surface-raised). Không thêm ảnh avatar người thật hay chấm tròn màu đứng một mình.
+> Panel hội thoại chi tiết /tu-van/:id (Conversation.jsx & chat.css):
+> Gom phần trạng thái (StatusBadge), luồng tin nhắn (MessageList) và thanh soạn tin nhắn ở đáy vào một panel .conv-thread (background: var(--surface); border: 1px solid var(--line); border-radius: 12px;).
+> Ngăn cách phần đầu, phần tin nhắn và phần soạn tin ở đáy bằng đường kẻ ngang 1px solid var(--line).
+> Từ 1280 px, giới hạn chiều rộng đọc tối đa dễ chịu (max-width: 56rem;) để tin nhắn 2 phía không bị trôi quá xa nhau. Giữ luồng tin nhắn chảy tự nhiên theo trang (tuyệt đối không tạo hộp cuộn riêng overflow-y: auto để tránh cắt chữ ở 360 px).
+> Sắc độ màu sắc & Bong bóng tin nhắn (MessageList.jsx & chat.css):
+> Tin nhắn đến (Studio — .msg, căn trái): bo góc 12px, nền tối sẫm nâng rõ hơn nền panel (background: var(--surface-raised); border: 1px solid var(--line-strong);) để phân biệt rõ với nền var(--surface) và var(--ground). Các thẻ RequestCard / ProposalCard bên trong giữ vạch nhấn trái 4px solid var(--accent).
+> Tin nhắn gửi đi (Khách — .msg-mine, căn phải): bo góc 12px, giữ nền tối var(--surface) và dùng viền highlight 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent) để tạo điểm nhấn khác biệt rõ ràng.
+> Dòng thời gian (.msg-time): Căn gọn bên dưới góc phải của bong bóng; với tin .msg-mine, gắn thêm <Icon name="double-check" /> nhỏ (aria-hidden="true") màu var(--accent) cạnh thời gian.
+> Thanh soạn tin nhắn & nút gửi có icon (Conversation.jsx, Conversations.jsx, chat.css):
+> Giữ nguyên <TextField> (có <label> hiển thị rõ, validation và lỗi 400 đúng chuẩn useForm), không thêm nút mic, emoji, đính kèm hay chuông giả.
+> Gắn <Icon name="send" /> vào nút gửi ở cả Conversation.jsx (Gửi) và Conversations.jsx (Gửi cho studio). Trên 360 px nút gửi rộng 100% (min-height: 48px), từ 768 px đặt justify-self: start; width: auto;.
+> Kiểm tra:
+> Chạy git diff -- docs/api mock (phải rỗng), npm run format:check, npm run lint, npm test, npm run build.
+> Kiểm tra trực tiếp /tu-van và /tu-van/c-anh ở 360 / 768 / 1280 px (cả 4 MOCK_MODE, kiểm tra không tràn ngang, tap target >= 44 px, W3C 0 lỗi), ghi AI-LOG.md + brief.md và commit.
+
+The assistant asked about the `double-check` icon (the API has no read status; the icon already marks the status Hoàn thành). Answer chosen in the question dialog:
+
+> Một dấu tick (Recommended)
