@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
@@ -32,6 +32,19 @@ export default function Conversation() {
   const list = useApi('/conversations');
   const answer = useAction();
   const statusLine = useRef(null);
+  const scrollRef = useRef(null);
+  const messageCount = conversation.data?.messages.length ?? 0;
+
+  // From 1280 px only the messages scroll, inside the panel: open it at the newest one, and again after each send.
+  // Below 1280 px the area does not scroll, so this changes nothing there.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return undefined;
+    const frame = requestAnimationFrame(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [id, messageCount]);
 
   // The API's answer after a send or a reply: the panel shows it, and the open card in the list takes its new last
   // message, status and time (the list stays newest first), with no second request.
@@ -92,7 +105,7 @@ export default function Conversation() {
   });
 
   return (
-    <CustomerLayout title="Hội thoại với studio: GradStudio">
+    <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
       <p className="back-link conv-back">
         <Link to="/tu-van">‹ Tất cả hội thoại</Link>
       </p>
@@ -102,17 +115,21 @@ export default function Conversation() {
         <DataState query={conversation} isEmpty={() => false} loadingLabel="Đang tải hội thoại…">
           {(c) => (
             <div className="conv-thread">
-              <p className="conv-status-line" ref={statusLine} tabIndex={-1}>
-                Trạng thái: <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
-              </p>
-              <section className="chat-block conv-thread-messages" aria-label="Tin nhắn">
+              <div className="conv-thread-head">
+                <h2 className="conv-thread-title">Hội thoại với GradStudio</h2>
+                <p className="conv-status-line" ref={statusLine} tabIndex={-1}>
+                  Trạng thái: <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
+                </p>
+              </div>
+              {/* A scrolling area from 1280 px, so it takes the keyboard focus to scroll with the arrow keys. */}
+              <section className="chat-block conv-thread-messages" aria-label="Tin nhắn" ref={scrollRef} tabIndex={0}>
                 {c.messages.length ? (
                   <MessageList messages={c.messages} viewer="customer" proposalActions={proposalActions} />
                 ) : (
                   <EmptyState>Chưa có tin nhắn nào.</EmptyState>
                 )}
               </section>
-              <form className="chat-form" noValidate onSubmit={form.handleSubmit}>
+              <form className="chat-form conv-compose" noValidate onSubmit={form.handleSubmit}>
                 {form.formError ? (
                   <p className="form-error" role="alert">
                     {form.formError}

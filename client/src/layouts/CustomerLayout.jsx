@@ -8,10 +8,21 @@ import usePageMeta from '../hooks/usePageMeta.js';
 // stays at the foot of the screen. /dang-nhap is kept to one screen: a short header, the card, and only the footer's
 // bottom line.
 // `wide` lets a page run edge to edge and set its own section widths.
-export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt nghiệp', wide = false, children }) {
+// `variant="workspace"` (/tu-van, /tu-van/:id): the footer is only its bottom line, and from 1280 px the page is one
+// screen tall, like /quan-ly: the main part takes what the header and footer leave, and the page's own parts scroll.
+export default function CustomerLayout({
+  title = 'GradStudio: chụp ảnh tốt nghiệp',
+  wide = false,
+  variant = 'page',
+  children,
+}) {
   usePageMeta(title, 'cinema');
   const { pathname } = useLocation();
   const signIn = pathname === '/dang-nhap';
+  const workspace = variant === 'workspace';
+  let shellClass = 'page-shell';
+  if (signIn) shellClass = 'page-shell page-shell-short';
+  else if (workspace) shellClass = 'page-shell customer-shell';
   // Below 1280 px the menu folds under a Menu button. It is open only for the page it was opened on, so moving to
   // another page closes it without an effect; a link click and Escape close it too.
   const [openOn, setOpenOn] = useState(null);
@@ -34,7 +45,7 @@ export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt
   const bottomLine = <p className="site-footer-bottom">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</p>;
 
   return (
-    <div className={signIn ? 'page-shell page-shell-short' : 'page-shell'}>
+    <div className={shellClass}>
       {signIn ? (
         // The sign-in screen keeps only the way back: no menu (its pages all need a sign-in) and no account part.
         <header className="page-header sign-in-header">
@@ -86,8 +97,8 @@ export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt
         </header>
       )}
       <main className={wide ? 'page-main-wide' : 'page-main'}>{children}</main>
-      {signIn ? (
-        // The sign-in screen: the footer landmark with only its bottom line, so the page fits one screen.
+      {signIn || workspace ? (
+        // The sign-in screen and the chat workspace: the footer landmark with only its bottom line.
         <footer className="page-footer site-footer site-footer-short">
           <div className="site-footer-inner">{bottomLine}</div>
         </footer>

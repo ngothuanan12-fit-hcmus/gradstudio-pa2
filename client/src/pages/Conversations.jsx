@@ -90,7 +90,8 @@ function destinationNote(target, withRequest) {
 export function ConversationList({ query, currentId = null }) {
   return (
     <section className="chat-block conv-master" aria-labelledby="my-conversations">
-      <h2 className="section-heading" id="my-conversations">
+      {/* Read by screen readers only: the page's h1 already says what the list is. */}
+      <h2 className="sr-only" id="my-conversations">
         Danh sách hội thoại
       </h2>
       {currentId ? (
@@ -100,7 +101,7 @@ export function ConversationList({ query, currentId = null }) {
       ) : null}
       <DataState
         query={query}
-        emptyText="Bạn chưa có hội thoại nào. Gửi tin đầu tiên ở phần Bắt đầu hội thoại mới."
+        emptyText="Bạn chưa có hội thoại nào. Gửi tin đầu tiên trong khung chat với GradStudio."
         loadingLabel="Đang tải hội thoại…"
       >
         {(items) => (
@@ -164,36 +165,37 @@ export default function Conversations() {
   const ready = Boolean(v.text.trim()) || v.withRequest;
 
   return (
-    <CustomerLayout title="Hội thoại với studio: GradStudio">
+    <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
       <h1 className="page-title">Hội thoại với studio</h1>
 
-      {/* From 1280 px: the conversations on the left, the form for a new message in a card on the right. */}
+      {/* From 1280 px: the conversations on the left, a chat panel on the right. With no conversation open, the panel
+          greets the customer, and its foot holds the booking request (when ticked) above the message row. */}
       <div className="conv-workspace">
         <ConversationList query={list} />
 
-        <section className="chat-block conv-new" aria-labelledby="new-conversation">
-          <h2 className="section-heading" id="new-conversation">
-            {target ? 'Gửi vào hội thoại đang mở' : 'Bắt đầu hội thoại mới'}
-          </h2>
-          {list.status === 'ready' && Array.isArray(list.data) ? (
-            <p className="status-line" id="conv-destination">
-              {destinationNote(target, v.withRequest)}
+        <section className="conv-thread conv-new" aria-labelledby="new-conversation">
+          <div className="conv-thread-head">
+            <h2 className="conv-thread-title" id="new-conversation">
+              Hội thoại với GradStudio
+            </h2>
+            {list.status === 'ready' && Array.isArray(list.data) ? (
+              <p className="conv-destination" id="conv-destination">
+                {destinationNote(target, v.withRequest)}
+              </p>
+            ) : null}
+          </div>
+          <div className="conv-thread-messages conv-greeting">
+            <p>
+              Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc chọn “Gửi kèm yêu cầu đặt lịch” để gửi dịch
+              vụ, ngày và giờ bạn muốn chụp.
             </p>
-          ) : null}
-          <form className="chat-form" noValidate onSubmit={form.handleSubmit}>
+          </div>
+          <form className="chat-form conv-compose" noValidate onSubmit={form.handleSubmit}>
             {form.formError ? (
               <p className="form-error" role="alert">
                 {form.formError}
               </p>
             ) : null}
-            <TextField
-              id="new-text"
-              as="textarea"
-              rows={4}
-              label="Tin nhắn cho studio"
-              hint="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
-              {...form.field('text')}
-            />
             <CheckField
               id="new-with-request"
               label="Gửi kèm yêu cầu đặt lịch"
@@ -303,10 +305,27 @@ export default function Conversations() {
                 </fieldset>
               </fieldset>
             ) : null}
-            <Button className={ready ? 'send-btn' : 'send-btn is-idle'} {...form.submitProps}>
-              <Icon name="send" />
-              {form.busy ? 'Đang gửi…' : 'Gửi cho studio'}
-            </Button>
+            {/* The label above, then the box and the send button on one row. */}
+            <div className="chat-composer-row">
+              <TextField
+                id="new-text"
+                as="textarea"
+                rows={1}
+                label="Tin nhắn cho studio"
+                hint="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
+                {...form.field('text')}
+              />
+              <Button
+                className={ready ? 'send-btn send-icon-btn' : 'send-btn send-icon-btn is-idle'}
+                aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi cho studio'}
+                {...form.submitProps}
+              >
+                <Icon name="send" />
+                <span className="send-tip" aria-hidden="true">
+                  {form.busy ? 'Đang gửi…' : 'Gửi cho studio'}
+                </span>
+              </Button>
+            </div>
           </form>
         </section>
       </div>

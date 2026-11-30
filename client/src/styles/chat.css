@@ -165,7 +165,8 @@
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   box-shadow: none;
 }
-/* /tu-van/:id: the box and an icon-only send button (48 × 48) on one row; the label above, the message below the box.
+/* /tu-van and /tu-van/:id: the box and an icon-only send button (48 × 48) on one row; the label above, the message
+   below the box.
    Scoped to .conv-thread: admin.css gives .chat-composer-row (the Admin's chat) a flex row, and the build puts all
    stylesheets in one file. */
 .conv-thread .chat-composer-row {
@@ -223,10 +224,12 @@
     opacity: 1;
   }
 }
-/* /tu-van/:id: the status, the messages and the message box in one panel, split by rules. The messages stay in the
-   page's flow (no inner scrolling box). From 1280 px the panel keeps a reading width, so the two sides stay close. */
+/* The chat panel of /tu-van and /tu-van/:id: a head (title and status, or where a new message will go), the messages
+   (or a greeting on /tu-van), and the foot where the customer writes, split by rules. Below 1280 px it flows in the
+   page; from 1280 px it fills the workspace's height and only the messages (and a tall foot) scroll inside it. */
 .conv-thread {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
@@ -239,6 +242,30 @@
 }
 .conv-thread > .chat-form {
   gap: var(--space-16);
+}
+.conv-thread-head {
+  display: grid;
+  gap: var(--space-8);
+}
+.conv-thread-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+.conv-destination {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.conv-greeting {
+  display: grid;
+  align-content: center;
+  min-height: 160px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.conv-greeting p {
+  max-width: 32rem;
+  margin: 0 auto;
 }
 /* /tu-van: the main part is a screen tall (base.css); its rows keep their own height instead of sharing the spare
    space, so the title is not pushed away from the content on a short page. */
@@ -266,19 +293,42 @@
   min-height: 44px;
 }
 @media (min-width: 1280px) {
+  /* The workspace takes the main part's remaining height (base.css, .customer-shell); each column keeps to it. */
   .conv-workspace {
+    flex: 1 1 0;
+    min-height: 0;
     gap: var(--space-32);
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
+    grid-template-rows: minmax(0, 1fr);
   }
   .conv-back {
     display: none;
   }
-  .conv-new {
-    padding: var(--space-24);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
+  /* A long list scrolls in its column; the small inset keeps the cards' focus ring inside the scrolling box. */
+  .conv-master {
+    align-content: start;
+    min-height: 0;
+    margin: calc(-1 * var(--space-4));
+    padding: var(--space-4);
+    overflow-y: auto;
+  }
+  .conv-thread {
+    min-height: 0;
+  }
+  .conv-thread > .conv-thread-head {
+    flex: none;
+  }
+  /* The messages take what is left and scroll; the foot keeps its height unless the booking request makes it taller
+     than the room left, then it scrolls too. */
+  .conv-thread > .conv-thread-messages {
+    flex: 1 1 0;
+    min-height: 96px;
+    overflow-y: auto;
+  }
+  .conv-thread > .conv-compose {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 .field-row {
