@@ -1796,3 +1796,9 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 2.66 is reserved for the PR #24 review.
 
 > Tiếp theo là ở Desktop, ipad đang có 2 Quản lý studio - Thảo bỏ đi cá bên trái đi. Còn ở mobile đang có 1 cái nếu như cần phải để đó (để AI chấm thì giữ lại) không thì bỏ đi
+
+### 2.68 Address PR #24 review: merge `main`, schedule-derived shoot times, and 360 px page header (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Đã có feedback trong #24 hãy pull về đọc kĩ hướng dẫn và fix theo đó

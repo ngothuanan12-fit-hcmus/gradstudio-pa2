@@ -3731,3 +3731,30 @@ Kept: `@media (min-width: 768px) { .admin-header .page-role { display: none; } }
 Changed: nothing.
 Rejected: deleting `.page-role` completely on mobile (keeping one visible role indicator per breakpoint supports signed-in role verification).
 By hand: none.
+
+### 2026-11-30 — Merge `origin/main` into `fix/g6-audit` and renumber new log sections (`PR #24` review point 3)
+Commit: `00f95c4` on `fix/g6-audit`.
+Tool: Antigravity (Gemini 4 Hydrogen); `git fetch origin main`, `git merge origin/main`, conflict resolution keeping `origin/main`'s lines first.
+Asked for: PR #24 review point 3 (`brief.md` 2.68): resolve the merge conflict with `origin/main` (`3b7472c`, which had appended `brief.md` 2.62–2.63 and PR #16 review #2 / PR #23 entries) cleanly.
+Kept: `origin/main`'s `AI-LOG.md` and `brief.md` lines untouched at the top, followed by `fix/g6-audit`'s new sections renumbered to `2.64`, `2.65`, and `2.67` (leaving `2.66` free for the PR #24 review log).
+Changed: updated cross-references in the new `fix/g6-audit` entries from `(2.62–2.64)` to `(2.64, 2.65, 2.67)` and noted what the two follow-up commits below fix.
+Rejected: rebasing pushed history or rewriting `origin/main` entries.
+By hand: none.
+
+### 2026-11-30 — Derive G6 booking shoot times from `GET /api/schedule` opening hours and refine conflict hint (`PR #24` review point 1)
+Commit: `a893f31` on `fix/g6-audit` (`AdminBookingForm.jsx`).
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), and Playwright MCP inspection on `/quan-ly/hoi-thoai/c-linh-2`.
+Asked for: PR #24 review point 1 (`brief.md` 2.68): remove hard-coded `TIME_OPTIONS = buildTimeOptions(6, 20, 30)`, build `#bf-shoot-start` options from `GET /api/schedule?date=...` opening hours via `buildStartTimeOptions` + `includeTimeOption`, and update `#bf-create-why` so out-of-hours conflicts (`kind === 'hours'`) show an opening-hours reason rather than only an overlap message.
+Kept: `useApi(isValidIsoDate(date) ? '/schedule?date=${date}' : null)` in `DraftBookingForm` with `parseOpeningHours(openingHours)` and `buildStartTimeOptions(openingHours, 60, 30)` plus `includeTimeOption` for `agreedProposal.shoot.from` and `shootFrom`; `clampEndTime` in `handleShootStartChange`; **Thử lại** also retries `scheduleQuery` if errored; `#bf-create-why` checks `conflicts` for `kind === 'hours'` vs `'staff' | 'room'` overlaps. Verified in Playwright on `2026-10-29`: `#bf-shoot-start` lists `08:00–17:00` only (no hard-coded `06:00` or `19:30`).
+Changed: first `prettier --check .` run tripped on Playwright's untracked `.playwright-mcp/` YAML snapshot; cleared by running `npm run format` before commit.
+Rejected: leaving a static 06:00–20:00 list regardless of weekday/weekend opening hours (`NEVER 11`).
+By hand: none.
+
+### 2026-11-30 — Fix 360 px non-workspace admin header sign-out alignment and role label (`PR #24` review point 2)
+Commit: `d80f269` on `fix/g6-audit` (`AdminLayout.jsx`, `admin.css`), and the commit on `fix/g6-audit` adding `brief.md` `2.68` and these entries.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), `npm test` (18/18), and Playwright MCP measurements + screenshot at `360x800`, `768x1024`, and `1280x800` on `/quan-ly/booking`.
+Asked for: PR #24 review point 2 (`brief.md` 2.68): on admin pages outside `/quan-ly` (such as `/quan-ly/booking`) at `360 px`, the sign-out icon dropped under the nav links on the left and no name/role showed.
+Kept: imported `admin.css` and `ROLE_NAME` in `AdminLayout.jsx` and wrapped `<Link className="page-brand">` + `<span className="page-role">{roleLabel}</span>` inside `.admin-header-left` in `variant="page"` as well; increased selector specificity in `admin.css` to `.page-header.admin-page-header` at `@media (max-width: 1279px)` so `display: grid; grid-template-columns: minmax(0, 1fr) auto` beats `base.css`'s `.page-header { display: flex }` regardless of CSS chunk load order, and hid `.page-role` at `@media (min-width: 768px)` while hiding `.account-who` at `@media (max-width: 767px)` so every admin page keeps one role/name label per width. Verified on `/quan-ly/booking`: at `360x800`, `display: grid`, `Quản lý studio · Thảo` (`block`) in row 1 left, logout icon (`x: 289..333`) in row 1 right margin; at `768x1024` and `1280x800`, `.page-role` hidden and `.account-who` (`block`) shown beside logout.
+Changed: caught by Playwright `getComputedStyle` on `/quan-ly/booking` before the fix that `.page-header` (`display: flex`) overrode `.admin-page-header` at `0,1,0` specificity; fixed via `.page-header.admin-page-header`.
+Rejected: changing `base.css` or `CustomerLayout.jsx`.
+By hand: none.
