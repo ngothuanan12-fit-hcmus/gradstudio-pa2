@@ -1811,3 +1811,28 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 The assistant asked about the `double-check` icon (the API has no read status; the icon already marks the status Hoàn thành). Answer chosen in the question dialog:
 
 > Một dấu tick (Recommended)
+
+### 2.66 G3 master–detail, softer cards, one-row composer (2026-11-30)
+
+> Nâng cấp G3 (/tu-van và /tu-van/:id) trong client/src/pages/Conversations.jsx, client/src/pages/Conversation.jsx, client/src/components/chat/MessageList.jsx và client/src/styles/chat.css sau khi đã có icon send (máy bay giấy) từ PR #24 (chỉ sửa các file trên, không sửa docs/api/, mock/, Icon.jsx, base.css, tokens.css, không !important hay inline style):
+>
+> Bố cục 2 cột Master–Detail trên desktop (>= 1280 px) cho cả /tu-van và /tu-van/:id:
+> Giữ duy nhất <h1> Hội thoại với studio ở đầu trang; đổi tiêu đề cột trái thành <h2> Danh sách hội thoại (bỏ lặp chữ "Hội thoại của bạn").
+> Từ 1280 px, cả /tu-van lẫn /tu-van/:id dùng cùng lưới 2 cột (minmax(0, 5fr) minmax(0, 7fr), gap: var(--space-32), align-items: start):
+> Cột trái: Danh sách các thẻ hội thoại (bấm vào vẫn dùng <Link to="/tu-van/:id"> đổi URL, thẻ đang mở trên /tu-van/:id có aria-current="page" và viền nổi var(--accent) + nền var(--surface-raised)), kèm 1 link <Link to="/tu-van"> (Bắt đầu hội thoại mới) khi đang xem chi tiết.
+> Cột phải: Trên /tu-van/:id hiển thị khung chat của hội thoại đang mở (.conv-thread); trên /tu-van hiển thị card form soạn tin nhắn + yêu cầu đặt lịch (.conv-new).
+> Dưới 1280 px (360 px và 768 px): xếp 1 cột bình thường (trên /tu-van/:id chỉ hiện khung chat + link ‹ Tất cả hội thoại để quay lại, không để 2 cột chen chúc; giữ luồng tin nhắn chảy tự nhiên theo trang, không dùng overflow-y: auto).
+> Item card bên trái mềm và cân đối hơn:
+> Bo góc 16px, padding: var(--space-16) 20px, min-height: 108px, nền var(--surface), viền 1px solid var(--line).
+> Bỏ grid-auto-rows: 1fr (để 1 tin nhắn dài không kéo cao toàn bộ thẻ khác); giới hạn dòng xem trước tin nhắn tối đa 2 dòng gọn gàng (overflow-wrap: anywhere).
+> Khung chat /tu-van/:id, bong bóng tin nhắn & icon tick:
+> Panel .conv-thread: nền var(--surface), viền 1px solid var(--line), bo góc 16px, phân tách đầu khung (StatusBadge), luồng tin nhắn và đáy soạn tin bằng đường kẻ 1px solid var(--line).
+> Tin nhắn đến (Studio — .msg, trái): bo góc 12px, nền tối sẫm nâng rõ (var(--surface-raised)), viền 1px solid var(--line-strong).
+> Tin nhắn đi (Khách — .msg-mine, phải): bo góc 12px, nền var(--surface), viền highlight 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent); dòng thời gian gắn 1 dấu tick <Icon name="check" /> (aria-hidden="true", nghĩa là đã gửi).
+> Thanh nhập tin nhắn 1 hàng ngang & nút gửi icon máy bay giấy đồng bộ PR #24:
+> Trong Conversation.jsx, đặt ô nhập tin nhắn (chiều cao gọn min-height: 48px, vẫn giữ <label> hiển thị rõ phía trên) và nút gửi nằm cùng 1 hàng ngang (.chat-composer-row).
+> Nút gửi dùng <Icon name="send" /> (máy bay giấy), min-width: 48px; min-height: 48px;, có aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi'} và tooltip hover trên desktop (>= 1280 px) đồng bộ với AdminChatWindow.jsx.
+> Trạng thái khi chưa nhập chữ (giữ nguyên validation PA#3): Không khóa disabled nút gửi (bấm khi trống vẫn kích hoạt validation báo "Nhập tin nhắn."), chỉ đổi sắc độ: khi ô trống dùng màu dịu cùng tông hổ phách (background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); — không dùng màu xám); khi đã có chữ thì sáng nổi background: var(--accent); color: var(--on-accent);. Áp dụng tương tự cho nút Gửi cho studio ở Conversations.jsx (vẫn giữ chữ + <Icon name="send" />).
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm test, npm run build; kiểm tra trực tiếp /tu-van và /tu-van/c-anh ở 360 / 768 / 1280 px (cả 4 MOCK_MODE, kiểm tra bấm Gửi khi ô trống vẫn báo lỗi validation, W3C 0 lỗi), ghi AI-LOG.md + brief.md và commit.
+>
+> chưa merge được pr#24 nhưng bạn xem trước để làm
