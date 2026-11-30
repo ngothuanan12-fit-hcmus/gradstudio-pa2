@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router';
 import useAuth from '../auth/useAuth.js';
 import { showcase } from '../catalogue/showcase.js';
 import Button from '../components/Button.jsx';
@@ -65,6 +67,16 @@ export default function Home() {
   const reviews = useApi('/reviews');
   const catalogue = both(services, photos);
   const cards = catalogue.data ? showcase(...catalogue.data) : null;
+  const { hash } = useLocation();
+  const ready = Boolean(cards);
+
+  // A link such as /#goi-chup from another page (the footer's) opens this page before the packages and the story
+  // above them have loaded, so the browser's own jump lands too high. Once they are in, go to the section again.
+  useEffect(() => {
+    if (!hash || !ready) return undefined;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash, ready]);
 
   return (
     <CustomerLayout wide>

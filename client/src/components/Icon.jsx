@@ -72,7 +72,21 @@ const PATHS = {
   'chevron-down': <path d="M6.5 9.5L12 15l5.5-5.5" />,
   'arrow-left': <path d="M19 12H5.5M11 6.5L5.5 12 11 17.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  menu: <path d="M4 6.5h16M4 12h16M4 17.5h16" />,
   send: <path d="M4.5 12h14.5M13.5 6.5L19 12l-5.5 5.5" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  'eye-off': (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M4 4l16 16" />
+    </>
+  ),
 };
 
 export default function Icon({ name }) {
