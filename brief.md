@@ -1395,3 +1395,22 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > Link đang chọn (.page-nav a[aria-current='page']): chữ var(--accent), nền var(--accent-soft), viền color-mix(in srgb, var(--accent) 35%, transparent), font-weight: 600.
 > Hỗ trợ @media (prefers-reduced-motion: reduce) tắt transition.
 > Kiểm tra sau khi sửa: Chạy npm run format:check, npm run lint, npm run build và kiểm tra không tràn ngang ở 360 / 768 / 1280 px.
+
+> Chỉnh lại header và menu điều hướng trong client/src/layouts/CustomerLayout.jsx và client/src/styles/base.css theo hướng nút Menu đổ xuống kiểu Maven Clinic ở màn hình nhỏ/trung bình và menu ngang cố định giữa ở màn hình lớn (chỉ sửa trong client/src/, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không dùng !important hay inline style):
+>
+> Ở < 1280 px (bao gồm cả 360 px và 768 px — khớp breakpoint trong CLAUDE.md):
+> Thanh header trên cùng chỉ hiển thị GradStudio bên trái, cụm <AccountBar /> và 1 nút <button type="button" className="nav-toggle"> (Menu, min-height: 44px, aria-expanded={open}, aria-controls="customer-nav") ở bên phải.
+> Ở 360 px (hoặc < 768 px), nếu .account-who làm hàng trên bị chật khi đã đăng nhập, ẩn phần vai trò (hoặc cho phép tên rút gọn sạch sẽ) để GradStudio, tài khoản và nút Menu không gây tràn ngang.
+> Khi mở menu (open === true), <nav id="customer-nav" className="page-nav" aria-label="Trang khách"> đổ xuống ngay dưới header thành danh sách dọc (width: 100%), mỗi link (Trang chủ, Hội thoại, Lịch chụp của tôi — giữ nguyên tên) có min-height: 44px, áp dụng kiểu Soft Pill (Phương án A).
+> Tự động đóng menu khi chuyển route (useLocation().pathname thay đổi), khi bấm vào link, hoặc khi nhấn phím Escape (trả focus về nút Menu).
+> Ở >= 1280 px (@media (min-width: 1280px)):
+> Ẩn nút .nav-toggle, luôn hiển thị <nav id="customer-nav"> nằm ngang.
+> Dùng display: grid; grid-template-columns: 1fr auto 1fr; cho .page-header (.page-brand trái, .page-nav chính giữa, .account-bar phải) để menu không bị nhảy trái/phải khi tên tài khoản dài/ngắn khác nhau.
+> Kiểu chọn Soft Pill (Phương án A) cho .page-nav a:
+> text-decoration: none, border: 1px solid transparent, border-radius: var(--radius-pill), padding-inline: var(--space-12), color: var(--ink-muted).
+> Hover (trong @media (hover: hover) cho link chưa active): chữ var(--ink), nền color-mix(in srgb, var(--ink) 6%, transparent).
+> Link đang chọn (aria-current="page"): chữ var(--accent), nền var(--accent-soft), viền color-mix(in srgb, var(--accent) 35%, transparent), font-weight: 600.
+> Hỗ trợ @media (prefers-reduced-motion: reduce) tắt transition.
+> Kiểm tra sau khi sửa:
+> Chạy npm run format:check, npm run lint, npm run build.
+> Kiểm tra thực tế ở 360 px, 768 px, 1280 px (cả lúc chưa đăng nhập và lúc đã đăng nhập linh@gradstudio.test): không tràn ngang, tap target >= 44 px, không lỗi W3C HTML.
