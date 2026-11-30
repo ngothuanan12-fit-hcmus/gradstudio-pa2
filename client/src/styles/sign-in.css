@@ -1,8 +1,11 @@
 /* Step G2. The form on a raised card: full width at 360 px, one centred column no wider than 28rem from 768 px.
    `width: 100%` so the card takes the column's width inside the .page-main grid instead of shrinking to its content,
-   and does not jump when a message appears. */
+   and does not jump when a message appears. `align-self: start`: the main part is at least a screen tall, and the
+   card would otherwise stretch to it, spreading its rows apart. */
 .sign-in {
   display: grid;
+  align-self: start;
+  align-content: start;
   gap: var(--space-16);
   width: 100%;
   padding: var(--space-24) var(--space-16);
