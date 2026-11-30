@@ -1697,3 +1697,9 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > soạn review cho pr16 của Khánh để khánh sửa
 
 > đăng review lên PR #16
+
+### 2.57 PR #21 merged; `main` pulled (2026-11-30)
+
+> push lên và mở PR đi
+
+> đã merge PR #21, pull về rồi push

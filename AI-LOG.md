@@ -3583,3 +3583,12 @@ Kept: the draft of the entry before, posted as written at 2026-11-30 10:51 UTC; 
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — PR #21 opened and merged; `main` pulled; this log pushed
+Commit: the commit that adds this entry, on `log/after-pr21` (from `main` at `879885e`).
+Tool: Claude Code (Claude Opus 5.5); `git push origin log/after-pr20`, `gh pr create` (PR #21, English, no pronouns, no attribution lines), `gh pr checks 21` (two `gates` runs green, `MERGEABLE`, `CLEAN`); after An merged it, `git fetch`, `git merge --ff-only origin/main`, `git push`.
+Asked for: the two requests of `brief.md` 2.57.
+Kept: PR #21 (`log/after-pr20` at `4d896ee`, log only) was opened with a note that PR #16's `brief.md` sections take 2.57 onwards. An merged it at 11:00 UTC as `879885e`; local `main` fast-forwarded to it. This entry is on its own branch, as `main` takes changes through pull requests.
+Changed: this branch takes 2.57 for its prompts, so PR #16's sections now need 2.58 onwards, not the 2.57 that PR #21's description and the PR #16 review gave.
+Rejected: committing straight to `main`.
+By hand: An merged PR #21.
