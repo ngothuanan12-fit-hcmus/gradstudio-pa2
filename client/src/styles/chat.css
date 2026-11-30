@@ -88,8 +88,7 @@
   display: grid;
   gap: var(--space-16);
 }
-.request-fields,
-.request-extras {
+.request-fields {
   margin: 0;
   padding: var(--space-16);
   border: 1px solid var(--line);
@@ -99,6 +98,50 @@
 .request-extras legend {
   padding-inline: var(--space-4);
   font-weight: 600;
+}
+/* The extras sit inside the request's box, so they get a rule above, not a second box. */
+.request-extras {
+  margin: 0;
+  padding: var(--space-16) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.request-extras legend {
+  padding-inline: 0;
+}
+/* One extra: its checkbox, and for the costume, the model and size below it. */
+.extra-option {
+  display: grid;
+  gap: var(--space-8);
+}
+/* /tu-van: the send button is full width on a phone, and its own width from 768 px. */
+.conv-new .chat-form > .btn {
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .conv-new .chat-form > .btn {
+    justify-self: start;
+    width: auto;
+  }
+}
+/* /tu-van from 1280 px: two columns, the conversations on the left and the new message in a card on the right. */
+.conv-workspace {
+  display: grid;
+  gap: var(--space-24);
+}
+@media (min-width: 1280px) {
+  .conv-workspace {
+    gap: var(--space-32);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+  .conv-new {
+    padding: var(--space-24);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
 }
 .field-row {
   display: grid;

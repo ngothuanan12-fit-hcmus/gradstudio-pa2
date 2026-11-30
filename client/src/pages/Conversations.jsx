@@ -125,163 +125,171 @@ export default function Conversations() {
     <CustomerLayout title="Hội thoại với studio: GradStudio">
       <h1 className="page-title">Hội thoại với studio</h1>
 
-      <section className="chat-block" aria-labelledby="my-conversations">
-        <h2 className="section-heading" id="my-conversations">
-          Hội thoại của bạn
-        </h2>
-        <DataState
-          query={list}
-          emptyText="Bạn chưa có hội thoại nào. Bắt đầu ở phần bên dưới."
-          loadingLabel="Đang tải hội thoại…"
-        >
-          {(items) => (
-            <ul className="conv-links">
-              {items.map((c) => (
-                <li key={c.id}>
-                  <Link to={`/tu-van/${c.id}`}>
-                    <span className="conv-link-text">{c.lastMessage.text}</span>
-                    <span className="conv-link-meta">
-                      <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
-                      <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </DataState>
-      </section>
+      {/* From 1280 px: the conversations on the left, the form for a new message in a card on the right. */}
+      <div className="conv-workspace">
+        <section className="chat-block" aria-labelledby="my-conversations">
+          <h2 className="section-heading" id="my-conversations">
+            Hội thoại của bạn
+          </h2>
+          <DataState
+            query={list}
+            emptyText="Bạn chưa có hội thoại nào. Bắt đầu ở phần bên dưới."
+            loadingLabel="Đang tải hội thoại…"
+          >
+            {(items) => (
+              <ul className="conv-links">
+                {items.map((c) => (
+                  <li key={c.id}>
+                    <Link to={`/tu-van/${c.id}`}>
+                      <span className="conv-link-text">{c.lastMessage.text}</span>
+                      <span className="conv-link-meta">
+                        <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
+                        <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </DataState>
+        </section>
 
-      <section className="chat-block" aria-labelledby="new-conversation">
-        <h2 className="section-heading" id="new-conversation">
-          {target ? 'Gửi vào hội thoại đang mở' : 'Bắt đầu hội thoại mới'}
-        </h2>
-        {list.status === 'ready' && Array.isArray(list.data) ? (
-          <p className="status-line" id="conv-destination">
-            {destinationNote(target, v.withRequest)}
-          </p>
-        ) : null}
-        <form className="chat-form" noValidate onSubmit={form.handleSubmit}>
-          {form.formError ? (
-            <p className="form-error" role="alert">
-              {form.formError}
+        <section className="chat-block conv-new" aria-labelledby="new-conversation">
+          <h2 className="section-heading" id="new-conversation">
+            {target ? 'Gửi vào hội thoại đang mở' : 'Bắt đầu hội thoại mới'}
+          </h2>
+          {list.status === 'ready' && Array.isArray(list.data) ? (
+            <p className="status-line" id="conv-destination">
+              {destinationNote(target, v.withRequest)}
             </p>
           ) : null}
-          <TextField
-            id="new-text"
-            as="textarea"
-            rows={4}
-            label="Tin nhắn cho studio"
-            hint="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
-            {...form.field('text')}
-          />
-          <CheckField
-            id="new-with-request"
-            label="Gửi kèm yêu cầu đặt lịch"
-            name="withRequest"
-            checked={v.withRequest}
-            onChange={(e) => form.setValue('withRequest', e.target.checked)}
-          />
-          {v.withRequest ? (
-            <fieldset className="request-fields">
-              <legend>Yêu cầu đặt lịch</legend>
-              {services.status === 'error' ? (
-                <ErrorState error={services.error} onRetry={services.retry} />
-              ) : (
-                <>
-                  <TextField
-                    id="new-service"
-                    as="select"
-                    label="Dịch vụ"
-                    {...form.field('request.serviceId')}
-                    onChange={(e) => {
-                      form.setValue('request.serviceId', e.target.value);
-                      form.setValue('request.packageId', '');
-                    }}
-                  >
-                    <option value="">Chọn dịch vụ</option>
-                    {(services.data || []).map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </TextField>
-                  <TextField
-                    id="new-package"
-                    as="select"
-                    label="Gói (không bắt buộc)"
-                    {...form.field('request.packageId')}
-                  >
-                    <option value="">Chưa chọn gói</option>
-                    {(service?.packages || []).map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </TextField>
-                </>
-              )}
-              <div className="field-row">
-                <TextField id="new-date" type="date" label="Ngày muốn chụp" {...form.field('request.date')} />
-                <TextField id="new-time" type="time" label="Giờ muốn chụp" {...form.field('request.time')} />
-              </div>
-              <TextField
-                id="new-people"
-                type="number"
-                inputMode="numeric"
-                min="1"
-                max="200"
-                label="Số người"
-                hint={
-                  service?.priceUnit
-                    ? `Giá tính theo ${service.priceUnit}: nhập số ước lượng, studio xác nhận lại.`
-                    : undefined
-                }
-                {...form.field('request.people')}
-              />
-              <fieldset className="request-extras">
-                <legend>Dịch vụ thêm</legend>
-                {extras.status === 'error' ? <ErrorState error={extras.error} onRetry={extras.retry} /> : null}
-                {(extras.data || []).map((extra) => (
-                  <div key={extra.id}>
-                    <CheckField
-                      id={`new-extra-${extra.id}`}
-                      label={extra.name}
-                      name={`extra-${extra.id}`}
-                      checked={Boolean(v.picked[extra.id])}
+          <form className="chat-form" noValidate onSubmit={form.handleSubmit}>
+            {form.formError ? (
+              <p className="form-error" role="alert">
+                {form.formError}
+              </p>
+            ) : null}
+            <TextField
+              id="new-text"
+              as="textarea"
+              rows={4}
+              label="Tin nhắn cho studio"
+              hint="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
+              {...form.field('text')}
+            />
+            <CheckField
+              id="new-with-request"
+              label="Gửi kèm yêu cầu đặt lịch"
+              name="withRequest"
+              checked={v.withRequest}
+              onChange={(e) => form.setValue('withRequest', e.target.checked)}
+            />
+            {v.withRequest ? (
+              <fieldset className="request-fields">
+                <legend>Yêu cầu đặt lịch</legend>
+                {services.status === 'error' ? (
+                  <ErrorState error={services.error} onRetry={services.retry} />
+                ) : (
+                  <>
+                    <TextField
+                      id="new-service"
+                      as="select"
+                      label="Dịch vụ"
+                      {...form.field('request.serviceId')}
                       onChange={(e) => {
-                        form.setValue('picked', { ...v.picked, [extra.id]: e.target.checked });
-                        if (extra.kind === 'costume') form.setValue('costumeId', extra.id);
+                        form.setValue('request.serviceId', e.target.value);
+                        form.setValue('request.packageId', '');
                       }}
-                    />
-                    {extra.kind === 'costume' && v.picked[extra.id] ? (
-                      <div className="field-row">
-                        <TextField id="new-model" as="select" label="Mẫu trang phục" {...form.field('request.extras')}>
-                          <option value="">Chọn mẫu</option>
-                          {extra.models.map((m) => (
-                            <option key={m.id} value={m.id}>
-                              {m.name}
-                            </option>
-                          ))}
-                        </TextField>
-                        <TextField id="new-size" as="select" label="Size" {...form.field('costumeSize')}>
-                          <option value="">Chọn size</option>
-                          {(extra.models.find((m) => m.id === v['request.extras'])?.sizes || []).map((size) => (
-                            <option key={size} value={size}>
-                              {size}
-                            </option>
-                          ))}
-                        </TextField>
-                      </div>
-                    ) : null}
-                  </div>
-                ))}
+                    >
+                      <option value="">Chọn dịch vụ</option>
+                      {(services.data || []).map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </TextField>
+                    <TextField
+                      id="new-package"
+                      as="select"
+                      label="Gói (không bắt buộc)"
+                      {...form.field('request.packageId')}
+                    >
+                      <option value="">Chưa chọn gói</option>
+                      {(service?.packages || []).map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </TextField>
+                  </>
+                )}
+                <div className="field-row">
+                  <TextField id="new-date" type="date" label="Ngày muốn chụp" {...form.field('request.date')} />
+                  <TextField id="new-time" type="time" label="Giờ muốn chụp" {...form.field('request.time')} />
+                </div>
+                <TextField
+                  id="new-people"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="200"
+                  label="Số người"
+                  hint={
+                    service?.priceUnit
+                      ? `Giá tính theo ${service.priceUnit}: nhập số ước lượng, studio xác nhận lại.`
+                      : undefined
+                  }
+                  {...form.field('request.people')}
+                />
+                <fieldset className="request-extras">
+                  <legend>Dịch vụ thêm</legend>
+                  {extras.status === 'error' ? <ErrorState error={extras.error} onRetry={extras.retry} /> : null}
+                  {(extras.data || []).map((extra) => (
+                    <div key={extra.id} className="extra-option">
+                      <CheckField
+                        id={`new-extra-${extra.id}`}
+                        label={extra.name}
+                        name={`extra-${extra.id}`}
+                        checked={Boolean(v.picked[extra.id])}
+                        onChange={(e) => {
+                          form.setValue('picked', { ...v.picked, [extra.id]: e.target.checked });
+                          if (extra.kind === 'costume') form.setValue('costumeId', extra.id);
+                        }}
+                      />
+                      {extra.kind === 'costume' && v.picked[extra.id] ? (
+                        <div className="field-row">
+                          <TextField
+                            id="new-model"
+                            as="select"
+                            label="Mẫu trang phục"
+                            {...form.field('request.extras')}
+                          >
+                            <option value="">Chọn mẫu</option>
+                            {extra.models.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {m.name}
+                              </option>
+                            ))}
+                          </TextField>
+                          <TextField id="new-size" as="select" label="Size" {...form.field('costumeSize')}>
+                            <option value="">Chọn size</option>
+                            {(extra.models.find((m) => m.id === v['request.extras'])?.sizes || []).map((size) => (
+                              <option key={size} value={size}>
+                                {size}
+                              </option>
+                            ))}
+                          </TextField>
+                        </div>
+                      ) : null}
+                    </div>
+                  ))}
+                </fieldset>
               </fieldset>
-            </fieldset>
-          ) : null}
-          <Button {...form.submitProps}>{form.busy ? 'Đang gửi…' : 'Gửi cho studio'}</Button>
-        </form>
-      </section>
+            ) : null}
+            <Button {...form.submitProps}>{form.busy ? 'Đang gửi…' : 'Gửi cho studio'}</Button>
+          </form>
+        </section>
+      </div>
     </CustomerLayout>
   );
 }
