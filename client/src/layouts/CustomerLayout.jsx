@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import AccountBar from '../components/AccountBar.jsx';
+import Icon from '../components/Icon.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 
 // Customer screens, dark theme. Includes the header, menu and footer landmarks. The main part grows, so the footer
@@ -53,9 +54,10 @@ export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt
             ref={toggleRef}
             aria-expanded={open}
             aria-controls="customer-nav"
+            aria-label={open ? 'Đóng menu' : 'Mở menu'}
             onClick={() => setOpenOn(open ? null : pathname)}
           >
-            Menu
+            <Icon name={open ? 'close' : 'menu'} />
           </button>
           <nav id="customer-nav" className="page-nav" aria-label="Trang khách" data-open={open ? 'true' : 'false'}>
             <ul>

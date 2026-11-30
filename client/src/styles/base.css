@@ -382,19 +382,26 @@ a {
   padding-inline: var(--space-16);
 }
 
+/* The Menu button: an icon (three lines, or × while open) in a 44 × 44 px circle at the row's right end; its name is
+   the aria-label, which changes with the state. */
 .nav-toggle {
   grid-row: 1;
   grid-column: 3;
-  display: inline-flex;
-  align-items: center;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--control-height-sm);
   min-height: var(--control-height-sm);
-  padding-inline: var(--space-16);
+  padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
   color: var(--ink);
   background: transparent;
-  font: 600 16px/24px var(--font-sans);
+  font-size: 22px;
   cursor: pointer;
+}
+
+.nav-toggle .icon {
+  vertical-align: 0;
 }
 
 .nav-toggle[aria-expanded='true'] {
@@ -416,7 +423,7 @@ a {
 .customer-header .page-nav ul {
   flex-direction: column;
   gap: var(--space-4);
-  padding-block: var(--space-8);
+  padding-block: var(--space-12);
 }
 
 .customer-header .page-nav a {
@@ -438,9 +445,6 @@ a {
   }
   .customer-header .account-bar .btn,
   .customer-header > .btn {
-    padding-inline: var(--space-12);
-  }
-  .nav-toggle {
     padding-inline: var(--space-12);
   }
 }
