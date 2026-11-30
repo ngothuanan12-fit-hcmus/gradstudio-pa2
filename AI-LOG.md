@@ -3671,3 +3671,16 @@ Kept: the draft of the previous entry, posted as An's review (`PRR_kwDOVmGl5c8AA
 Changed: "Screenshot attached." removed from point 2, because `gh pr review` cannot attach an image.
 Rejected: nothing.
 By hand: none; Khánh fixes the three points and asks for a second review.
+
+### 2026-11-30 — Second run of PR #24 on `dc10262`
+Commit: the commit that adds this entry, on `log/pr24-review`, after `e84f7a9`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24`, `git merge-base`, `git merge-tree`, gates on a `git archive` copy of `dc10262` (`format:check`, lint, `npm test` 18/18, build), Playwright scripts `check_pr24_r2.py` and `check_pr24_r2_form.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204, W3C Nu checker.
+Asked for: the last prompt of `brief.md` 2.66: Khánh has fixed PR #24; review it again.
+Kept: the three points are fixed:
+- (1) Shoot times come from the opening hours. With the weekend set to 09:00–17:00 through the copy's mock, Saturday shows 09:00–16:00 plus the agreed 08:00, and the hint for 08:00 says the slot is outside opening hours.
+- (2) At 360 px, the sign-out icon is at the right of the first row on `/quan-ly/booking`, `/cong-viec` and `/quan-tri`, with one role label. W3C finds 0 errors.
+- (3) `main` (`3b7472c`) is merged, and the branch's sections are 2.64, 2.65, 2.67 and 2.68.
+Review draft with changes requested on one point: compared with `6631be7`, the `Commit:` and `Changed:` lines of the branch's first three AI-LOG entries were rewritten (How we work 4). One point is not blocking: when make-up cannot fit before opening, it is left where it was. The check then went out with make-up 13:00–14:00 after a 09:00 shoot, and the form has no make-up time fields to correct it.
+Changed: the form script's field-error step pressed **Tạo booking** while it was disabled (the agreed 08:00 is outside the new hours) and waited out the timeout; its traceback caught it. The step was removed; the first run covered those errors, and this change does not touch them. The note under `brief.md` 2.66, "2.63–2.65 are left for PR #24", is out of date: PR #23 took 2.63, and PR #24 uses 2.64, 2.65, 2.67 and 2.68.
+Rejected: nothing.
+By hand: posting the review on PR #24 stays with An.
