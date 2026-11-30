@@ -1742,3 +1742,9 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 
 > 1/ Chuyển tất cả các nút như Đăng xuất, Gửi,( Mở booking, Quay lại hộp thoại bên mobile, ipad) chuyển thành icon hết cho tôi, ở Desktop thì có hover giống nút Mở booking hiêtnj tại
 > 2/ Nút đăng xuất ở mobile, ipad chuyển sang lề bên phải cho tôi
+
+### 2.64 Hide duplicate role label on iPad/Desktop workspace header (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Tiếp theo là ở Desktop, ipad đang có 2 Quản lý studio - Thảo bỏ đi cá bên trái đi. Còn ở mobile đang có 1 cái nếu như cần phải để đó (để AI chấm thì giữ lại) không thì bỏ đi

@@ -207,6 +207,12 @@ body.modal-open {
   }
 }
 
+@media (min-width: 768px) {
+  .admin-header .page-role {
+    display: none;
+  }
+}
+
 /* Desktop >= 1280px: full-viewport 3 columns with animated right-panel collapse */
 @media (min-width: 1280px) {
   .admin-shell {

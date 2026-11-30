@@ -3637,3 +3637,12 @@ Kept: `Icon.jsx` paper-plane `send` and `logout` SVGs; `AccountBar.jsx` (`iconOn
 Changed: `.btn.chat-send-btn` selector specificity and `@media (min-width: 1280px)` scope for `.panel-tooltip` in `admin.css`.
 Rejected: modifying `CustomerLayout.jsx` or shared `base.css`/`ui.css` rules (scoped strictly to `AdminLayout` + `AccountBar` `iconOnly` + `admin.css`).
 By hand: none.
+
+### 2026-11-30 — Hide duplicate left `.page-role` label on iPad/Desktop admin header (`fix/g6-audit`)
+Commit: the commit on `fix/g6-audit` that adds this entry with `admin.css`, `brief.md` (`2.64`), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), `npm test` (18/18), and Playwright MCP verification at `1280x800`, `768x1024`, and `360x800`.
+Asked for: remove the duplicate left-hand `Quản lý studio · Thảo` label on Desktop and iPad while keeping the single role label on mobile (`360px`) for clear signed-in identity.
+Kept: `@media (min-width: 768px) { .admin-header .page-role { display: none; } }` in `admin.css` so Desktop and iPad show only `Thảo · Quản lý studio` beside the right-aligned logout button, while `< 768px` (where `.account-who` is hidden) keeps the single `Quản lý studio · Thảo` subtitle under the brand.
+Changed: nothing.
+Rejected: deleting `.page-role` completely on mobile (keeping one visible role indicator per breakpoint supports signed-in role verification).
+By hand: none.
