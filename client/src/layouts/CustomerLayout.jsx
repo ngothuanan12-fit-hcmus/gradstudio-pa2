@@ -1,4 +1,5 @@
-import { Link, NavLink } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
 import AccountBar from '../components/AccountBar.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 
@@ -7,24 +8,60 @@ import usePageMeta from '../hooks/usePageMeta.js';
 // `wide` lets a page run edge to edge and set its own section widths.
 export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt nghiệp', wide = false, children }) {
   usePageMeta(title, 'cinema');
+  const { pathname } = useLocation();
+  // Below 1280 px the menu folds under a Menu button. It is open only for the page it was opened on, so moving to
+  // another page closes it without an effect; a link click and Escape close it too.
+  const [openOn, setOpenOn] = useState(null);
+  const open = openOn === pathname;
+  const toggleRef = useRef(null);
+  const close = () => setOpenOn(null);
+
+  // Escape closes the open menu from anywhere on the page and puts the focus back on the Menu button.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      setOpenOn(null);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
     <div className="page-shell">
-      <header className="page-header">
+      {/* Source order brand, Menu, menu, account: the links follow the button that opens them. The stylesheet shows
+          the account part before the button, and from 1280 px puts the menu in the middle with no button. */}
+      <header className="page-header customer-header">
         <Link className="page-brand" to="/">
           GradStudio
         </Link>
-        <nav className="page-nav" aria-label="Trang khách">
+        <button
+          type="button"
+          className="nav-toggle"
+          ref={toggleRef}
+          aria-expanded={open}
+          aria-controls="customer-nav"
+          onClick={() => setOpenOn(open ? null : pathname)}
+        >
+          Menu
+        </button>
+        <nav id="customer-nav" className="page-nav" aria-label="Trang khách" data-open={open ? 'true' : 'false'}>
           <ul>
             <li>
-              <NavLink to="/" end>
+              <NavLink to="/" end onClick={close}>
                 Trang chủ
               </NavLink>
             </li>
             <li>
-              <NavLink to="/tu-van">Hội thoại</NavLink>
+              <NavLink to="/tu-van" onClick={close}>
+                Hội thoại
+              </NavLink>
             </li>
             <li>
-              <NavLink to="/lich-chup">Lịch chụp của tôi</NavLink>
+              <NavLink to="/lich-chup" onClick={close}>
+                Lịch chụp của tôi
+              </NavLink>
             </li>
           </ul>
         </nav>

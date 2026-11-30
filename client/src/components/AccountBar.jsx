@@ -15,7 +15,17 @@ export default function AccountBar() {
     const role = ROLE_NAME[auth.user.role];
     return (
       <div className="account-bar">
-        <p className="account-who">{auth.user.name === role ? role : `${auth.user.name} · ${role}`}</p>
+        {/* The role in its own span, so a narrow header can leave it out of view and keep the name. */}
+        <p className="account-who">
+          {auth.user.name === role ? (
+            role
+          ) : (
+            <>
+              <span className="account-name">{auth.user.name}</span>
+              <span className="account-role"> · {role}</span>
+            </>
+          )}
+        </p>
         <Link className="btn btn-secondary" to="/" onClick={() => startTransition(auth.signOut)}>
           Đăng xuất
         </Link>
