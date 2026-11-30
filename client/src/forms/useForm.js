@@ -65,8 +65,8 @@ export default function useForm({ initial, validate, onSubmit }) {
     handleSubmit,
     setValue,
     // Back to the first values with no messages, for a form that stays on screen after sending (a chat box).
-    reset: () => {
-      setValues(initial);
+    reset: (nextValues) => {
+      setValues(nextValues ?? initial);
       setTried(false);
       setApiErrors({});
       setFormError(null);

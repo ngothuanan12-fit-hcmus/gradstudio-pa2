@@ -75,11 +75,21 @@ function EmptyInvoiceView({ customerName }) {
 }
 
 // Handles "Hoàn thành": booking summary + payment breakdown + transaction list + invoice preview & send to chat.
-export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated }) {
+export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated, initialDraft, onDraftChange }) {
   const paymentsQuery = useApi(conv.bookingId ? `/payments?bookingId=${conv.bookingId}` : null);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [sentDone, setSentDone] = useState('');
+  const [draft, setDraft] = useState(() => ({
+    previewOpen: initialDraft?.previewOpen ?? false,
+    sentDone: initialDraft?.sentDone ?? '',
+  }));
   const sendInvoice = useAction();
+
+  const { previewOpen, sentDone } = draft;
+
+  function patchDraft(patch) {
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    onDraftChange?.(next);
+  }
 
   if (!conv.bookingId) {
     return <EmptyInvoiceView customerName={conv.customer.name} />;
@@ -126,7 +136,7 @@ export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated
               : 'Chưa thanh toán';
 
         function handleSendInvoice() {
-          setSentDone('');
+          patchDraft({ sentDone: '' });
           sendInvoice.run(async () => {
             const text = formatInvoiceMessage(booking, paidTotal);
             const updated = await api(`/conversations/${conv.id}/messages`, {
@@ -134,7 +144,7 @@ export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated
               body: { text },
             });
             onConversationUpdated(updated);
-            setSentDone(`Đã gửi thông tin hóa đơn ${booking.id} vào hội thoại.`);
+            patchDraft({ sentDone: `Đã gửi thông tin hóa đơn ${booking.id} vào hội thoại.` });
           });
         }
 
@@ -260,7 +270,7 @@ export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated
             ) : null}
 
             <div className="inspector-grid-2">
-              <Button variant="secondary" onClick={() => setPreviewOpen((v) => !v)}>
+              <Button variant="secondary" onClick={() => patchDraft({ previewOpen: !previewOpen })}>
                 {previewOpen ? 'Ẩn hóa đơn' : 'Xem hóa đơn'}
               </Button>
               <Button

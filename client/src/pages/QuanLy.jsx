@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { useParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useParams } from 'react-router';
 import useMediaQuery from '../components/useMediaQuery.js';
 import AdminChatWindow from '../components/admin/AdminChatWindow.jsx';
 import AdminConversationList from '../components/admin/AdminConversationList.jsx';
@@ -12,6 +12,7 @@ import '../styles/admin.css';
 // Steps G4–G6 (Admin side): 3-column studio workspace on /quan-ly and /quan-ly/hoi-thoai/:id.
 export default function QuanLy() {
   const { id: routeConvId } = useParams();
+  const location = useLocation();
 
   const conversationsQuery = useApi('/conversations');
   const servicesQuery = useApi('/services');
@@ -22,6 +23,7 @@ export default function QuanLy() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [panelOpen, setPanelOpen] = useState(true);
+  const [workspaceDrafts, setWorkspaceDrafts] = useState({});
   const [createdBookings, setCreatedBookings] = useState({});
 
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -30,8 +32,14 @@ export default function QuanLy() {
 
   const headerSchedTriggerRef = useRef(null);
   const activeModalTriggerRef = useRef(null);
+  const listHeadingRef = useRef(null);
+  const chatHeadingRef = useRef(null);
+  const chatBookingLinkRef = useRef(null);
+  const inspectorBackRef = useRef(null);
 
-  const activeId = routeConvId || conversationsQuery.data?.[0]?.id || null;
+  const isSingleView = useMediaQuery('(max-width: 1279px)');
+
+  const activeId = routeConvId || (isSingleView ? null : conversationsQuery.data?.[0]?.id) || null;
   const convQuery = useApi(activeId ? `/conversations/${activeId}` : null);
   const activeConv = activeId && convQuery.data?.id === activeId ? convQuery.data : null;
 
@@ -120,8 +128,71 @@ export default function QuanLy() {
     setSchedulePick({ ...slot, token: Date.now() });
   }
 
-  const isMobile = useMediaQuery('(max-width: 767px)');
-  const chatFirst = Boolean(isMobile && routeConvId);
+  function setConvDraftSection(convId, section, nextSectionValue) {
+    if (!convId) return;
+    setWorkspaceDrafts((prev) => ({
+      ...prev,
+      [convId]: {
+        ...(prev[convId] || {}),
+        [section]: nextSectionValue,
+      },
+    }));
+  }
+
+  const singleView = !isSingleView
+    ? null
+    : !routeConvId
+      ? 'list'
+      : location.state?.view === 'booking'
+        ? 'booking'
+        : 'chat';
+  const activeDraft = activeId ? workspaceDrafts[activeId] || {} : {};
+
+  const prevSingleViewRef = useRef(singleView);
+  const pendingFocusRef = useRef(null);
+
+  useEffect(() => {
+    const prev = prevSingleViewRef.current;
+    prevSingleViewRef.current = singleView;
+    if (!singleView || prev === singleView) return undefined;
+
+    if (singleView === 'booking') {
+      pendingFocusRef.current = 'booking-back';
+    } else if (singleView === 'chat' && prev === 'booking') {
+      pendingFocusRef.current = 'chat-booking';
+    } else if (singleView === 'chat') {
+      pendingFocusRef.current = 'chat-heading';
+    } else if (singleView === 'list') {
+      pendingFocusRef.current = 'list-heading';
+    }
+    return undefined;
+  }, [singleView]);
+
+  useEffect(() => {
+    const target = pendingFocusRef.current;
+    if (!target || !singleView) return undefined;
+
+    if (target === 'chat-heading' && !activeConv && convQuery.status !== 'error') {
+      return undefined;
+    }
+
+    const frameId = requestAnimationFrame(() => {
+      if (target === 'booking-back' && inspectorBackRef.current) {
+        inspectorBackRef.current.focus();
+        pendingFocusRef.current = null;
+      } else if (target === 'chat-booking' && chatBookingLinkRef.current) {
+        chatBookingLinkRef.current.focus();
+        pendingFocusRef.current = null;
+      } else if (target === 'chat-heading' && chatHeadingRef.current) {
+        chatHeadingRef.current.focus();
+        pendingFocusRef.current = null;
+      } else if (target === 'list-heading' && listHeadingRef.current) {
+        listHeadingRef.current.focus();
+        pendingFocusRef.current = null;
+      }
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [singleView, activeConv, convQuery.status]);
 
   const convList = (
     <AdminConversationList
@@ -132,7 +203,8 @@ export default function QuanLy() {
       onSearchChange={setSearch}
       statusFilter={statusFilter}
       onFilterChange={setStatusFilter}
-      isPrimaryHeading={!chatFirst}
+      isPrimaryHeading={!singleView || singleView === 'list'}
+      headingRef={listHeadingRef}
     />
   );
 
@@ -144,12 +216,18 @@ export default function QuanLy() {
       conversationsStatus={conversationsQuery.status}
       hasConversations={hasConversations}
       bookingDate={activeBooking?.date || null}
-      panelOpen={panelOpen}
-      onTogglePanel={() => setPanelOpen((v) => !v)}
+      panelOpen={isSingleView ? singleView === 'booking' : panelOpen}
+      singleViewMode={isSingleView}
+      bookingTo={isSingleView ? location.pathname : undefined}
+      bookingLinkRef={chatBookingLinkRef}
+      headingRef={chatHeadingRef}
+      onTogglePanel={isSingleView ? undefined : () => setPanelOpen((v) => !v)}
       services={servicesQuery.data || []}
       onConversationUpdated={handleConversationUpdated}
       onOpenSchedule={openSchedule}
-      isPrimaryHeading={chatFirst}
+      isPrimaryHeading={singleView === 'chat'}
+      convDraft={activeDraft}
+      onDraftSectionChange={setConvDraftSection}
     />
   );
 
@@ -165,13 +243,25 @@ export default function QuanLy() {
       extrasQuery={extrasQuery}
       staffQuery={staffQuery}
       roomsQuery={roomsQuery}
-      panelOpen={panelOpen}
+      panelOpen={isSingleView ? singleView === 'booking' : panelOpen}
+      backToChatTo={isSingleView ? location.pathname : undefined}
+      backToChatRef={inspectorBackRef}
       onConversationUpdated={handleConversationUpdated}
       onBookingCreated={handleBookingCreated}
       onOpenSchedule={openSchedule}
       schedulePick={schedulePick}
+      convDraft={activeDraft}
+      onDraftSectionChange={setConvDraftSection}
     />
   );
+
+  const workspaceContent = isSingleView
+    ? singleView === 'list'
+      ? convList
+      : singleView === 'booking'
+        ? inspector
+        : chatWindow
+    : [convList, chatWindow, inspector];
 
   return (
     <AdminLayout
@@ -185,8 +275,9 @@ export default function QuanLy() {
         className="admin-workspace"
         data-panel-open={panelOpen ? 'true' : 'false'}
         data-route-conv={routeConvId ? 'true' : 'false'}
+        data-single-view={singleView || undefined}
       >
-        {chatFirst ? [chatWindow, inspector, convList] : [convList, chatWindow, inspector]}
+        {workspaceContent}
       </div>
 
       <ScheduleSheet

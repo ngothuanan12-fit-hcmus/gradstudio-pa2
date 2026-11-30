@@ -20,9 +20,9 @@ function validateMessage({ text }) {
   return {};
 }
 
-function ComposerForm({ convId, onConversationUpdated }) {
+function ComposerForm({ convId, initialText = '', onDraftTextChange, onConversationUpdated }) {
   const form = useForm({
-    initial: { text: '' },
+    initial: { text: initialText },
     validate: validateMessage,
     onSubmit: async ({ text }) => {
       const updated = await api(`/conversations/${convId}/messages`, {
@@ -30,11 +30,12 @@ function ComposerForm({ convId, onConversationUpdated }) {
         body: { text: text.trim() },
       });
       onConversationUpdated(updated);
-      form.reset();
+      form.reset({ text: '' });
+      onDraftTextChange?.('');
     },
   });
 
-  const { error: _fieldError, ...textInputProps } = form.field('text');
+  const { error: _fieldError, onChange: fieldOnChange, ...textInputProps } = form.field('text');
   const errorText = form.errors.text || form.formError || null;
 
   return (
@@ -52,6 +53,10 @@ function ComposerForm({ convId, onConversationUpdated }) {
           aria-invalid={errorText ? 'true' : undefined}
           aria-describedby={errorText ? 'admin-chat-error' : undefined}
           {...textInputProps}
+          onChange={(event) => {
+            fieldOnChange(event);
+            onDraftTextChange?.(event.target.value);
+          }}
         />
         <Button variant="secondary" className="chat-send-btn" {...form.submitProps}>
           {form.busy ? 'Đang gửi…' : 'Gửi'}
@@ -184,11 +189,17 @@ export default function AdminChatWindow({
   hasConversations,
   bookingDate,
   panelOpen,
+  singleViewMode = false,
+  bookingTo,
+  bookingLinkRef,
+  headingRef,
   onTogglePanel,
   services,
   onConversationUpdated,
   onOpenSchedule,
   isPrimaryHeading = false,
+  convDraft = {},
+  onDraftSectionChange,
 }) {
   const scrollRef = useRef(null);
   const [usedChipsByConv, setUsedChipsByConv] = useState({});
@@ -206,6 +217,39 @@ export default function AdminChatWindow({
     return () => cancelAnimationFrame(frameId);
   }, [conv?.id, messages.length]);
 
+  function renderPanelToggle() {
+    if (singleViewMode && bookingTo) {
+      return (
+        <Link
+          ref={bookingLinkRef}
+          className="panel-toggle is-labeled"
+          to={bookingTo}
+          state={{ view: 'booking' }}
+          replace={false}
+          aria-label="Mở booking"
+        >
+          <Icon name="sidebar" />
+          <span className="panel-toggle-label">Booking</span>
+        </Link>
+      );
+    }
+    return (
+      <button
+        type="button"
+        className="panel-toggle"
+        aria-expanded={panelOpen}
+        aria-controls="booking-panel"
+        aria-label={panelOpen ? 'Ẩn booking' : 'Mở booking'}
+        onClick={onTogglePanel}
+      >
+        <Icon name="sidebar" />
+        <span className="panel-tooltip" aria-hidden="true">
+          {panelOpen ? 'Ẩn booking' : 'Mở booking'}
+        </span>
+      </button>
+    );
+  }
+
   function renderFallbackBar(headingText) {
     return (
       <div className="chat-window-bar">
@@ -214,24 +258,17 @@ export default function AdminChatWindow({
             <Icon name="arrow-left" />
           </Link>
           <div className="chat-window-meta">
-            <HeadingTag id="chat-customer-heading" className="chat-window-name">
+            <HeadingTag
+              id="chat-customer-heading"
+              ref={headingRef}
+              tabIndex={isPrimaryHeading ? -1 : undefined}
+              className="chat-window-name"
+            >
               {headingText}
             </HeadingTag>
           </div>
         </div>
-        <button
-          type="button"
-          className="panel-toggle"
-          aria-expanded={panelOpen}
-          aria-controls="booking-panel"
-          aria-label={panelOpen ? 'Ẩn booking' : 'Mở booking'}
-          onClick={onTogglePanel}
-        >
-          <Icon name="sidebar" />
-          <span className="panel-tooltip" aria-hidden="true">
-            {panelOpen ? 'Ẩn booking' : 'Mở booking'}
-          </span>
-        </button>
+        {renderPanelToggle()}
       </div>
     );
   }
@@ -308,9 +345,16 @@ export default function AdminChatWindow({
       ? `Đề xuất ${vnWeekdayAndDate(activeProposal.date)}`
       : null;
 
-  const usedSet = usedChipsByConv[conv.id] || [];
+  const usedSet = onDraftSectionChange ? convDraft.usedChips || [] : usedChipsByConv[conv.id] || [];
 
   function markUsed(chipId) {
+    if (onDraftSectionChange) {
+      const current = convDraft.usedChips || [];
+      if (!current.includes(chipId)) {
+        onDraftSectionChange(conv.id, 'usedChips', [...current, chipId]);
+      }
+      return;
+    }
     setUsedChipsByConv((prev) => {
       const current = prev[conv.id] || [];
       if (current.includes(chipId)) return prev;
@@ -333,25 +377,18 @@ export default function AdminChatWindow({
             </span>
           </span>
           <div className="chat-window-meta">
-            <HeadingTag id="chat-customer-heading" className="chat-window-name">
+            <HeadingTag
+              id="chat-customer-heading"
+              ref={headingRef}
+              tabIndex={isPrimaryHeading ? -1 : undefined}
+              className="chat-window-name"
+            >
               {conv.customer.name}
             </HeadingTag>
             {refLine ? <p className="chat-window-ref">{refLine}</p> : null}
           </div>
         </div>
-        <button
-          type="button"
-          className="panel-toggle"
-          aria-expanded={panelOpen}
-          aria-controls="booking-panel"
-          aria-label={panelOpen ? 'Ẩn booking' : 'Mở booking'}
-          onClick={onTogglePanel}
-        >
-          <Icon name="sidebar" />
-          <span className="panel-tooltip" aria-hidden="true">
-            {panelOpen ? 'Ẩn booking' : 'Mở booking'}
-          </span>
-        </button>
+        {renderPanelToggle()}
       </div>
 
       <div className="chat-scroll" ref={scrollRef}>
@@ -431,7 +468,15 @@ export default function AdminChatWindow({
           onOpenSchedule={onOpenSchedule}
         />
 
-        <ComposerForm key={`composer:${conv.id}`} convId={conv.id} onConversationUpdated={onConversationUpdated} />
+        <ComposerForm
+          key={`composer:${conv.id}`}
+          convId={conv.id}
+          initialText={convDraft.chatText || ''}
+          onDraftTextChange={
+            onDraftSectionChange ? (nextText) => onDraftSectionChange(conv.id, 'chatText', nextText) : undefined
+          }
+          onConversationUpdated={onConversationUpdated}
+        />
       </div>
     </section>
   );

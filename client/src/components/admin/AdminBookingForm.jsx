@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import useAction from '../../forms/useAction.js';
@@ -132,6 +132,8 @@ function DraftBookingForm({
   onConversationUpdated,
   onOpenSchedule,
   schedulePick,
+  initialDraft,
+  onDraftChange,
 }) {
   const services = servicesQuery.data || [];
   const extras = extrasQuery.data || [];
@@ -154,32 +156,79 @@ function DraftBookingForm({
   if (agreedProposal?.makeup) initialPicked.makeup = true;
   const initialCostume = (latestRequest?.extras || []).find((x) => x.modelId);
 
-  const [packageId, setPackageId] = useState(initialPkgId);
-  const [sessionType, setSessionType] = useState(
+  const defaultSessionType =
     initialService?.id === 'tot-nghiep' && (latestRequest?.people || 1) === 1
       ? 'Tốt nghiệp cá nhân'
-      : initialService?.name || 'Tốt nghiệp cá nhân',
-  );
-  const [people, setPeople] = useState(String(latestRequest?.people || 1));
+      : initialService?.name || 'Tốt nghiệp cá nhân';
 
-  const [date, setDate] = useState(agreedProposal?.date || latestRequest?.date || '2026-10-24');
-  const [shootFrom, setShootFrom] = useState(agreedProposal?.shoot?.from || '14:00');
-  const [shootTo, setShootTo] = useState(agreedProposal?.shoot?.to || '16:00');
-  const [makeupStaffId, setMakeupStaffId] = useState(agreedProposal?.makeup?.staffId || '');
-  const [makeupFrom, setMakeupFrom] = useState(agreedProposal?.makeup?.from || '13:00');
-  const [makeupTo, setMakeupTo] = useState(agreedProposal?.makeup?.to || '14:00');
-  const [shootStaffId, setShootStaffId] = useState(agreedProposal?.shoot?.staffId || '');
-  const [editStaffId, setEditStaffId] = useState('');
-  const [roomId, setRoomId] = useState(agreedProposal?.shoot?.roomId || '');
+  const [draft, setDraft] = useState(() => ({
+    packageId: initialDraft?.packageId ?? initialPkgId,
+    sessionType: initialDraft?.sessionType ?? defaultSessionType,
+    people: initialDraft?.people ?? String(latestRequest?.people || 1),
+    date: initialDraft?.date ?? (agreedProposal?.date || latestRequest?.date || '2026-10-24'),
+    shootFrom: initialDraft?.shootFrom ?? (agreedProposal?.shoot?.from || '14:00'),
+    shootTo: initialDraft?.shootTo ?? (agreedProposal?.shoot?.to || '16:00'),
+    makeupStaffId: initialDraft?.makeupStaffId ?? (agreedProposal?.makeup?.staffId || ''),
+    makeupFrom: initialDraft?.makeupFrom ?? (agreedProposal?.makeup?.from || '13:00'),
+    makeupTo: initialDraft?.makeupTo ?? (agreedProposal?.makeup?.to || '14:00'),
+    shootStaffId: initialDraft?.shootStaffId ?? (agreedProposal?.shoot?.staffId || ''),
+    editStaffId: initialDraft?.editStaffId ?? '',
+    roomId: initialDraft?.roomId ?? (agreedProposal?.shoot?.roomId || ''),
+    pickedExtras: initialDraft?.pickedExtras ?? initialPicked,
+    costumeModelId: initialDraft?.costumeModelId ?? (initialCostume?.modelId || ''),
+    costumeSize: initialDraft?.costumeSize ?? (initialCostume?.size || ''),
+    costumeQty: initialDraft?.costumeQty ?? '1',
+    proposeDone: initialDraft?.proposeDone ?? '',
+    appliedScheduleToken: initialDraft?.appliedScheduleToken ?? 0,
+  }));
 
-  const [pickedExtras, setPickedExtras] = useState(initialPicked);
-  const [costumeModelId, setCostumeModelId] = useState(initialCostume?.modelId || '');
-  const [costumeSize, setCostumeSize] = useState(initialCostume?.size || '');
-  const [costumeQty, setCostumeQty] = useState('1');
+  const draftRef = useRef(draft);
+  const onDraftChangeRef = useRef(onDraftChange);
+
+  useEffect(() => {
+    draftRef.current = draft;
+    return () => {
+      draftRef.current = draft;
+    };
+  }, [draft]);
+
+  useEffect(() => {
+    onDraftChangeRef.current = onDraftChange;
+    return () => {
+      onDraftChangeRef.current = undefined;
+    };
+  }, [onDraftChange]);
+
+  const patchDraft = useCallback((patch) => {
+    const prev = draftRef.current;
+    const next = typeof patch === 'function' ? { ...prev, ...patch(prev) } : { ...prev, ...patch };
+    draftRef.current = next;
+    setDraft(next);
+    onDraftChangeRef.current?.(next);
+  }, []);
+
+  const {
+    packageId,
+    sessionType,
+    people,
+    date,
+    shootFrom,
+    shootTo,
+    makeupStaffId,
+    makeupFrom,
+    makeupTo,
+    shootStaffId,
+    editStaffId,
+    roomId,
+    pickedExtras,
+    costumeModelId,
+    costumeSize,
+    costumeQty,
+    proposeDone,
+  } = draft;
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
-  const [proposeDone, setProposeDone] = useState('');
   const createAction = useAction();
   const proposeAction = useAction();
   const schedBtnRef = useRef(null);
@@ -195,24 +244,28 @@ function DraftBookingForm({
     editStaffId || staff.find((s) => s.id === 'u-staff3')?.id || photographers[0]?.id || staff[0]?.id || '';
   const resolvedRoomId = roomId || rooms[0]?.id || '';
 
-  const lastTokenRef = useRef(0);
+  const lastTokenRef = useRef(initialDraft?.appliedScheduleToken ?? 0);
   useEffect(() => {
     if (!schedulePick || schedulePick.token === lastTokenRef.current) return undefined;
     lastTokenRef.current = schedulePick.token;
-    if (schedulePick.date) setDate(schedulePick.date);
-    if (schedulePick.shootFrom) {
-      setShootFrom(schedulePick.shootFrom);
-      setShootTo(schedulePick.shootTo || addMinutesToTime(schedulePick.shootFrom, 120));
-    }
-    if (schedulePick.makeupFrom && schedulePick.makeupTo) {
-      setMakeupFrom(schedulePick.makeupFrom);
-      setMakeupTo(schedulePick.makeupTo);
-      if (schedulePick.makeupStaffId) setMakeupStaffId(schedulePick.makeupStaffId);
-    }
-    if (schedulePick.shootStaffId) setShootStaffId(schedulePick.shootStaffId);
-    if (schedulePick.roomId) setRoomId(schedulePick.roomId);
+    patchDraft(() => {
+      const next = { appliedScheduleToken: schedulePick.token };
+      if (schedulePick.date) next.date = schedulePick.date;
+      if (schedulePick.shootFrom) {
+        next.shootFrom = schedulePick.shootFrom;
+        next.shootTo = schedulePick.shootTo || addMinutesToTime(schedulePick.shootFrom, 120);
+      }
+      if (schedulePick.makeupFrom && schedulePick.makeupTo) {
+        next.makeupFrom = schedulePick.makeupFrom;
+        next.makeupTo = schedulePick.makeupTo;
+        if (schedulePick.makeupStaffId) next.makeupStaffId = schedulePick.makeupStaffId;
+      }
+      if (schedulePick.shootStaffId) next.shootStaffId = schedulePick.shootStaffId;
+      if (schedulePick.roomId) next.roomId = schedulePick.roomId;
+      return next;
+    });
     return undefined;
-  }, [schedulePick]);
+  }, [schedulePick, patchDraft]);
 
   const costumeExtra = extras.find((e) => e.kind === 'costume');
   const selectedCostumeModel = costumeExtra?.models?.find((m) => m.id === costumeModelId) || null;
@@ -273,45 +326,52 @@ function DraftBookingForm({
       shootFrom && shootTo && toMinutes(shootTo) > toMinutes(shootFrom)
         ? toMinutes(shootTo) - toMinutes(shootFrom)
         : selectedPkg?.durationMinutes || 120;
-    setShootFrom(nextFrom);
-    setShootTo(addMinutesToTime(nextFrom, duration));
+    const patch = {
+      shootFrom: nextFrom,
+      shootTo: addMinutesToTime(nextFrom, duration),
+      proposeDone: '',
+    };
     if (makeupStaffId) {
       const mDur = makeupFrom && makeupTo ? Math.max(60, toMinutes(makeupTo) - toMinutes(makeupFrom)) : 60;
-      const candidateFrom = addMinutesToTime(nextFrom, -mDur);
-      setMakeupFrom(candidateFrom);
-      setMakeupTo(nextFrom);
+      patch.makeupFrom = addMinutesToTime(nextFrom, -mDur);
+      patch.makeupTo = nextFrom;
     }
-    setProposeDone('');
+    patchDraft(patch);
   }
 
   function restoreAgreedSlot() {
     if (!agreedProposal) return;
-    setDate(agreedProposal.date);
-    setShootFrom(agreedProposal.shoot.from);
-    setShootTo(agreedProposal.shoot.to);
-    setShootStaffId(agreedProposal.shoot.staffId);
-    setRoomId(agreedProposal.shoot.roomId);
+    const patch = {
+      date: agreedProposal.date,
+      shootFrom: agreedProposal.shoot.from,
+      shootTo: agreedProposal.shoot.to,
+      shootStaffId: agreedProposal.shoot.staffId,
+      roomId: agreedProposal.shoot.roomId,
+    };
     if (agreedProposal.makeup) {
-      setMakeupStaffId(agreedProposal.makeup.staffId);
-      setMakeupFrom(agreedProposal.makeup.from);
-      setMakeupTo(agreedProposal.makeup.to);
+      patch.makeupStaffId = agreedProposal.makeup.staffId;
+      patch.makeupFrom = agreedProposal.makeup.from;
+      patch.makeupTo = agreedProposal.makeup.to;
     } else {
-      setMakeupStaffId('');
+      patch.makeupStaffId = '';
     }
+    patchDraft(patch);
     setSubmitError(null);
   }
 
   function applyFreeTime(freeTime) {
     if (!freeTime) return;
+    const patch = {};
     if (freeTime.makeup) {
-      setMakeupFrom(freeTime.makeup.from);
-      setMakeupTo(freeTime.makeup.to);
-      if (!makeupStaffId && makeupArtists[0]) setMakeupStaffId(makeupArtists[0].id);
+      patch.makeupFrom = freeTime.makeup.from;
+      patch.makeupTo = freeTime.makeup.to;
+      if (!makeupStaffId && makeupArtists[0]) patch.makeupStaffId = makeupArtists[0].id;
     }
     if (freeTime.shoot) {
-      setShootFrom(freeTime.shoot.from);
-      setShootTo(freeTime.shoot.to);
+      patch.shootFrom = freeTime.shoot.from;
+      patch.shootTo = freeTime.shoot.to;
     }
+    patchDraft(patch);
     setSubmitError(null);
   }
 
@@ -328,7 +388,7 @@ function DraftBookingForm({
   const hasConflict = checkState.data ? !checkState.data.available : false;
 
   async function handleProposeNewSlot() {
-    setProposeDone('');
+    patchDraft({ proposeDone: '' });
     setSubmitError(null);
     await proposeAction.run(async () => {
       const updated = await api(`/conversations/${conv.id}/proposals`, {
@@ -340,7 +400,7 @@ function DraftBookingForm({
         },
       });
       onConversationUpdated(updated);
-      setProposeDone('Đã gửi đề xuất giờ mới vào hội thoại để khách xác nhận.');
+      patchDraft({ proposeDone: 'Đã gửi đề xuất giờ mới vào hội thoại để khách xác nhận.' });
     });
   }
 
@@ -348,7 +408,7 @@ function DraftBookingForm({
     event.preventDefault();
     if (!canCreate || createAction.busy) return;
     setSubmitError(null);
-    setProposeDone('');
+    patchDraft({ proposeDone: '' });
     const errs = {};
     if (!selectedService || !selectedPkg) errs.packageId = 'Chọn gói chụp.';
     const numPeople = Number(people);
@@ -534,7 +594,7 @@ function DraftBookingForm({
               label="Ngày chụp"
               value={date}
               suggestedDate={agreedProposal.date}
-              onChange={setDate}
+              onChange={(val) => patchDraft({ date: val })}
             />
           </div>
 
@@ -546,13 +606,13 @@ function DraftBookingForm({
               options={packageOptions}
               error={fieldErrors.packageId}
               onChange={(val) => {
-                setPackageId(val);
+                const patch = { packageId: val };
                 const pair = allPairs.find((p) => p.pkg.id === val);
                 if (pair) {
-                  setSessionType(
-                    pair.service.id === 'tot-nghiep' && Number(people) === 1 ? 'Tốt nghiệp cá nhân' : pair.service.name,
-                  );
+                  patch.sessionType =
+                    pair.service.id === 'tot-nghiep' && Number(people) === 1 ? 'Tốt nghiệp cá nhân' : pair.service.name;
                 }
+                patchDraft(patch);
               }}
             />
             <Select
@@ -571,7 +631,7 @@ function DraftBookingForm({
               label="Loại buổi chụp"
               value={sessionType}
               error={fieldErrors.sessionType}
-              onChange={(e) => setSessionType(e.target.value)}
+              onChange={(e) => patchDraft({ sessionType: e.target.value })}
             />
             <TextField
               id="bf-people"
@@ -583,7 +643,7 @@ function DraftBookingForm({
               label="Số người"
               value={people}
               error={fieldErrors.people}
-              onChange={(e) => setPeople(e.target.value)}
+              onChange={(e) => patchDraft({ people: e.target.value })}
             />
           </div>
         </fieldset>
@@ -600,7 +660,7 @@ function DraftBookingForm({
                 ...makeupArtists.map((s) => ({ value: s.id, label: s.name })),
               ]}
               error={fieldErrors.makeupStaffId}
-              onChange={setMakeupStaffId}
+              onChange={(val) => patchDraft({ makeupStaffId: val })}
             />
             <Select
               id="bf-photographer"
@@ -612,7 +672,7 @@ function DraftBookingForm({
                 sub: s.specialty === 'makeup' ? 'Thợ makeup' : 'Thợ chụp',
               }))}
               error={fieldErrors.shootStaffId}
-              onChange={setShootStaffId}
+              onChange={(val) => patchDraft({ shootStaffId: val })}
             />
           </div>
           <div className="inspector-grid-2">
@@ -626,14 +686,14 @@ function DraftBookingForm({
                 sub: s.specialty === 'makeup' ? 'Thợ makeup' : 'Thợ chụp',
               }))}
               error={fieldErrors.editStaffId}
-              onChange={setEditStaffId}
+              onChange={(val) => patchDraft({ editStaffId: val })}
             />
             <Select
               id="bf-room"
               label="Phòng chụp"
               value={resolvedRoomId}
               options={rooms.map((r) => ({ value: r.id, label: r.name }))}
-              onChange={setRoomId}
+              onChange={(val) => patchDraft({ roomId: val })}
             />
           </div>
           <p className="field-hint">
@@ -651,7 +711,11 @@ function DraftBookingForm({
                     id={`bf-extra-${ex.id}`}
                     label={ex.name}
                     checked={Boolean(pickedExtras[ex.id])}
-                    onChange={(e) => setPickedExtras((prev) => ({ ...prev, [ex.id]: e.target.checked }))}
+                    onChange={(e) =>
+                      patchDraft((prev) => ({
+                        pickedExtras: { ...prev.pickedExtras, [ex.id]: e.target.checked },
+                      }))
+                    }
                   />
                   {ex.kind === 'costume' && pickedExtras[ex.id] ? (
                     <div className="inspector-costume-fields">
@@ -662,9 +726,10 @@ function DraftBookingForm({
                         placeholder="Chọn mẫu"
                         options={(ex.models || []).map((m) => ({ value: m.id, label: m.name }))}
                         onChange={(val) => {
-                          setCostumeModelId(val);
+                          const patch = { costumeModelId: val };
                           const m = ex.models.find((x) => x.id === val);
-                          if (m && !m.sizes.includes(costumeSize)) setCostumeSize(m.sizes[0] || '');
+                          if (m && !m.sizes.includes(costumeSize)) patch.costumeSize = m.sizes[0] || '';
+                          patchDraft(patch);
                         }}
                       />
                       <div className="inspector-grid-2">
@@ -675,7 +740,7 @@ function DraftBookingForm({
                           placeholder="Size"
                           disabled={!selectedCostumeModel}
                           options={(selectedCostumeModel?.sizes || []).map((sz) => ({ value: sz, label: sz }))}
-                          onChange={setCostumeSize}
+                          onChange={(val) => patchDraft({ costumeSize: val })}
                         />
                         <TextField
                           id="bf-costume-qty"
@@ -686,7 +751,7 @@ function DraftBookingForm({
                           max="200"
                           label="Số lượng"
                           value={costumeQty}
-                          onChange={(e) => setCostumeQty(e.target.value)}
+                          onChange={(e) => patchDraft({ costumeQty: e.target.value })}
                         />
                       </div>
                     </div>
@@ -751,6 +816,8 @@ export default function AdminBookingForm({
   onConversationUpdated,
   onOpenSchedule,
   schedulePick,
+  initialDraft,
+  onDraftChange,
 }) {
   if (conv.bookingId) {
     const matchedQuery =
@@ -785,6 +852,8 @@ export default function AdminBookingForm({
           onConversationUpdated={onConversationUpdated}
           onOpenSchedule={onOpenSchedule}
           schedulePick={schedulePick}
+          initialDraft={initialDraft}
+          onDraftChange={onDraftChange}
         />
       )}
     </DataState>
