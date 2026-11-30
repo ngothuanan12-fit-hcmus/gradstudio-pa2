@@ -3287,3 +3287,12 @@ Kept: Khánh's two fixes are in: `origin/main` merged at `d1b4b68` and the time 
 Changed: `MOCK_MODE=error` also fails the sign-in check, so the form's own error states were reached by failing single requests in `normal` mode instead. The script's first runs failed on the console's code page, on a line break written into a string, and on the route handler's second argument; fixed and run again.
 Rejected: posting the review before An reads it; asking Khánh for the number 2.52, which this entry's section takes.
 By hand: none.
+
+### 2026-11-30 — second review of PR #15 posted (*Changes requested*), the two small points made required
+Commit: the commit that adds this entry, on `log/pr15-review-2`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 15 --request-changes --body-file` (English, no pronouns).
+Asked for: the last two lines of `brief.md` 2.52: post the review, and ask for the small points as well.
+Kept: the draft of the entry before, with points 4 (the "bấm giờ gợi ý" hint shown with no suggestion button) and 5 (a 16:00 start clamping a four-hour package to one hour without a message) moved from "not blocking" into the list needed before merge, each given a bold title like points 1–3, and a closing line saying all five are needed. Posted at 2026-11-30 09:07 UTC; the pull request stays *Changes requested*.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

@@ -1465,3 +1465,6 @@ These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but t
 > xem PR #15 của Khánh đã push chưa
 
 > kiểm tra chạy thật rồi soạn lại review
+
+> đăng review lên PR #15
+> cần review cải thiện điểm nhỏ đó luôn
