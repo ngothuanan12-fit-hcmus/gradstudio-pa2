@@ -3278,3 +3278,21 @@ Kept: `brief.md` 2.51 holds the four G2 prompts as given (the first request, the
 Changed: nothing.
 Rejected: nothing.
 By hand: An pasted the prompts.
+
+### 2026-11-30 — `main` pushed; PR #15 at `8d1a850` run on a copy and a second review drafted (not posted)
+Commit: the commit that adds this entry, on `log/pr15-review-2` (from `main` at `b237525`), not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git push origin main` (13 commits, CI green) after checking the commit messages for attribution lines; `gh pr view 15`, `git merge-tree` of `origin/main` with `origin/fix/g5-audit`; on a `git archive` copy of `8d1a850` (NEVER 15): `npm ci`, `format:check`, lint (root and client), `npm test` 18/18, build, and a Playwright script (private) with the copy's mock on 3109 and `vite preview` on 4201, both stopped by the script that started them (NEVER 14): as Thảo on `c-uyen`, the time lists with the sample hours and after `PUT /api/settings` (weekend 09:00–17:00, superadmin), `MOCK_MODE=empty`, a 500 on `GET /api/staff` and on `POST /api/schedule/check` through request interception.
+Asked for: the requests of `brief.md` 2.52.
+Kept: Khánh's two fixes are in: `origin/main` merged at `d1b4b68` and the time lists built from the date's `openingHours` (`8d1a850`). Measured: sample hours give starts 08:00–17:00 and ends up to 18:00; weekend 09:00–17:00 gives starts 09:00–16:00 and ends up to 17:00; the empty and error states show with the back button, and **Thử lại** recovers both errors; no console errors. The draft review asks for three things: merge `main` again (`brief.md` now conflicts, `main` has used 2.48 since `d1b4b68`); restore the `By hand: none.` line the G5 entries took from the PR #14 entry; and stop an out-of-hours start (the request's 08:00 on a 09:00 Saturday) from showing as "Chọn…" while the form still holds it, with **Đến giờ** listing 08:30 and 09:00. Two smaller points: the "bấm giờ gợi ý" hint shows with no suggestion button, and a 16:00 start clamps a four-hour package to one hour without a message.
+Changed: `MOCK_MODE=error` also fails the sign-in check, so the form's own error states were reached by failing single requests in `normal` mode instead. The script's first runs failed on the console's code page, on a line break written into a string, and on the route handler's second argument; fixed and run again.
+Rejected: posting the review before An reads it; asking Khánh for the number 2.52, which this entry's section takes.
+By hand: none.
+
+### 2026-11-30 — second review of PR #15 posted (*Changes requested*), the two small points made required
+Commit: the commit that adds this entry, on `log/pr15-review-2`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 15 --request-changes --body-file` (English, no pronouns).
+Asked for: the last two lines of `brief.md` 2.52: post the review, and ask for the small points as well.
+Kept: the draft of the entry before, with points 4 (the "bấm giờ gợi ý" hint shown with no suggestion button) and 5 (a 16:00 start clamping a four-hour package to one hour without a message) moved from "not blocking" into the list needed before merge, each given a bold title like points 1–3, and a closing line saying all five are needed. Posted at 2026-11-30 09:07 UTC; the pull request stays *Changes requested*.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
