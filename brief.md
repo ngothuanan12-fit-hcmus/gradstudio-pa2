@@ -57,6 +57,8 @@ Build the whole main flow of GradStudio as a React app in `client/`, for the fou
 
 ## Part 2 — prompts as given
 
+Sections 2.9b to 2.15b were first numbered 2.9 to 2.15, the same numbers as Khánh's sections written on the same days; they were renamed on 2026-11-30, headings only. AI-LOG entries before that date that cite 2.9 to 2.15 for An's reviews mean 2.9b to 2.15b.
+
 ### 2.1 Preparing before the rubric (2026-11-17)
 
 These went to Claude Code before the PA#3 rubric was out. The work they produced lives in a separate lab folder, outside this repository; nothing from it is copied here.
@@ -261,13 +263,13 @@ In the question dialog An chose: fix the three remaining issues of the G2 review
 
 > Tạo pull request vào main, và viết comment những gì đã thực hiện được sau đó request cho lead An review
 
-### 2.9 Review of Khánh's PR #5, contracts and mocks 04–08 (2026-11-21)
+### 2.9b Review of Khánh's PR #5, contracts and mocks 04–08 (2026-11-21)
 
 > kiểm tra pr của repo
 
 > đăng review lên PR #5
 
-### 2.10 The two fixes to the proposal endpoint, found by Khánh (2026-11-22)
+### 2.10b The two fixes to the proposal endpoint, found by Khánh (2026-11-22)
 
 > hai vấn đề
 > Đề xuất bị trùng lịch phải dùng chung checkSchedule của Khánh, để giờ trống được kiểm tra thật, và để tính cả giờ mở cửa lẫn tồn kho trang phục.
@@ -284,7 +286,7 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 
 > đồng ý cả ba, soạn tin nhắn trả lời Khánh
 
-### 2.11 Refuse a proposal once the conversation has a booking (2026-11-22)
+### 2.11b Refuse a proposal once the conversation has a booking (2026-11-22)
 
 > làm việc chặn đề xuất khi đã có booking
 > mình có sửa luôn 03-conversations không
@@ -308,7 +310,7 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 > Sửa lại 06-payments.md cho khớp tên route /thanh-toan/:paymentId và /thanh-toan/:paymentId/ket-qua.
 > Rồi tiến hành luôn các bước 1. 2. 3.
 
-### 2.12 Second review of PR #5 (2026-11-22)
+### 2.12b Second review of PR #5 (2026-11-22)
 
 > push từng commit
 
@@ -316,7 +318,7 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 
 > Đồng ý
 
-### 2.13 The proposal uses the clash check of 04 (2026-11-22)
+### 2.13b The proposal uses the clash check of 04 (2026-11-22)
 
 > đã merge PR #5, pull về rồi push
 
@@ -326,12 +328,12 @@ Followed by Khánh's three questions, items 5 to 7 of the PR #5 review (when the
 
 > Có
 
-### 2.14 The product-owner questions again, and a message to Khánh (2026-11-22)
+### 2.14b The product-owner questions again, and a message to Khánh (2026-11-22)
 
 > gửi lại cho mình 7 câu hỏi
 > soạn đoạn tin nhắn cho Khánh
 
-### 2.15 The product owners' answers (2026-11-22)
+### 2.15b The product owners' answers (2026-11-22)
 
 > (An's summary of the answers to the seven questions, then the post of ten questions and the product owners' answers, pasted)
 > bạn xem có cần sửa gì trong các việc làm tiếp theo không
@@ -1359,3 +1361,5 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > giờ mình merge pr#15 luôn được không, các lỗi kia sẽ làm ở pr khác được không
 
 > vậy để Khánh làm đủ theo review
+
+> đồng ý, làm việc 4 luôn

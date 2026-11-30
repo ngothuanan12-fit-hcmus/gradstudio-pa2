@@ -3215,3 +3215,12 @@ Kept: the message lists the three things to do on `fix/g5-audit` (merge today's 
 Changed: nothing.
 Rejected: merging PR #15 now with a follow-up pull request (An's choice).
 By hand: none.
+
+### 2026-11-30 — hand-in item 4: `brief.md` headings made unique; route examples with "after G3/G6/G7" in `FRONTEND.md`
+Commit: the commit that adds this entry with `brief.md` and `FRONTEND.md`, on `feature/an-handin-2`.
+Tool: Claude Code (Claude Opus 5.5); a short script listing every `### 2.N` heading of `brief.md`; `prettier --check`.
+Asked for: item 4 of the hand-in list: the duplicated `brief.md` headings 2.9–2.15, and the routes whose example ids exist only after a step.
+Kept: seven of An's sections (written 2026-11-21 – 2026-11-22, alongside Khánh's 2.9–2.15) are now 2.9b–2.15b, headings only, with a note at the top of Part 2 saying so and that older AI-LOG entries citing 2.9–2.15 for An's reviews mean 2.9b–2.15b (old entries are not rewritten); no section number repeats now. `FRONTEND.md` section 4: example ids added to `/lich-chup/:id/anh` (`GS-1024` after G7), `/thanh-toan/:paymentId` and `/ket-qua` (`pay-1` after G7), `/quan-ly/hoi-thoai/:id` (`c-anh`; `c-linh` after G3) and `/quan-ly/booking/:id` (`GS-1022`; `GS-1024` after G6), matching the ids a fresh mock has (seen in this session's checks: `c-linh` and `pay-1` answer `404` on a fresh mock, `GS-1024` only exists once G6 creates it).
+Changed: nothing.
+Rejected: renumbering every later section (it would break every AI-LOG reference from 2.16 on).
+By hand: none.
