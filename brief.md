@@ -1513,3 +1513,7 @@ These prompts were moved from 2.48 to 2.53 after merging `origin/main` (which us
 > sửa lại 17 để approve lại được không
 
 > đã có comment PR#17
+
+> PR #19 cho khánh review rồi merge luôn đúng không
+
+> đã merge PR #19, merge main vào PR #18 rồi push

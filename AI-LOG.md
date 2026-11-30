@@ -3365,3 +3365,12 @@ Kept: the order given to An. Khánh approves PR #19 first. PR #18 comes after PR
 Changed: PR #17 was opened by An and merged by An at 09:12 UTC with no approval, against both rules. It was found while comparing who opened, approved and merged PRs 13–19. The approval after the merge is recorded here; the history is not rewritten.
 Rejected: reverting PR #17 and opening it again, which would add two commits and a conflict with PR #18.
 By hand: Khánh's review of PR #17.
+
+### 2026-11-30 — PR #19 merged; `main` merged into PR #18 and pushed
+Commit: the merge commit `f405f84` and the commit that adds this entry, on `log/after-pr17`; pushed to PR #18.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 19`, `git ls-remote`, `git merge origin/main` in a separate worktree, `git push`.
+Asked for: the last two prompts of `brief.md` 2.54: whether Khánh reviews and merges PR #19; then merge `main` into PR #18 and push.
+Kept: yes for PR #19. An opened it, so Khánh, the other member, reviews it (`CLAUDE.md` How we work 3) and merges it ("never your own", `HARNESS.md` section 6). He did both: *Approved*, and merged as `4fa04f5`, so G5 is now in `main`. `origin/main` (`4fa04f5`) was merged into `log/after-pr17` as `f405f84`. `AI-LOG.md` and `brief.md` conflicted because both sides add at the end. The conflict was resolved by keeping `main`'s lines first (`brief.md` 2.53, Khánh's entry "PR #15 second review fixes") and this branch's lines after them (2.54 and its entries). Against `main`, the branch now only adds lines: 42 to `AI-LOG.md`, 23 to `brief.md`.
+Changed: nothing beyond the conflict.
+Rejected: nothing.
+By hand: Khánh reviewed and merged PR #19. Khánh approves PR #18 on this pushed version.
