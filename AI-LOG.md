@@ -3287,3 +3287,12 @@ Kept: `SignIn.jsx`: a table from path to the page's own `h1` wording ("Hội tho
 Changed: nothing after the check. Noted, not changed: with `title` kept as the spec asks, a mouse user who rests on the eye gets the browser's own tooltip too, after a delay, with the same words.
 Rejected: an icon library (the spec forbids one).
 By hand: none.
+
+### 2026-11-30 — sign-in eye: `title` removed
+Commit: `16616eb` (code), and the commit that adds this entry, on `feature/an-handin-2`.
+Tool: Claude Code (Claude Sonnet 5.5); `prettier`, `eslint`, `vite build`, `npm test`; the same Playwright script on a `git archive` copy (mock 3108, preview 4199) at 360, 768 and 1280 px; W3C `vnu.jar --errors-only`.
+Asked for: keep only `aria-label` and `data-tooltip` on the eye, drop `title` (the browser's own tooltip doubled the CSS one, noted in the previous entry).
+Kept: one line removed from `SignIn.jsx`. The check on `16616eb`: no `title` on the button; `aria-label` and `data-tooltip` "Hiện mật khẩu" / "Ẩn mật khẩu"; the CSS tooltip still shows on keyboard focus and hover; the eye 44 × 44 px, centred, 4 px from the right, also with the server's error; no page scroll; no console errors; W3C 0 errors.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

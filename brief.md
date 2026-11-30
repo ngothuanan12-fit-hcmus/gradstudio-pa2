@@ -1455,3 +1455,5 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > Kiểm tra: Chạy npm run format:check, npm run lint, npm run build và kiểm tra trực tiếp ở 360 px, 768 px, 1280 px (cả lúc bình thường và lúc hiện lỗi 400/validation trên ô mật khẩu).
 
 > icon cần trích nguồn đầy đủ không
+
+> chỉ giữ aria-label + data-tooltip, bỏ thuộc tính title trên <button>.
