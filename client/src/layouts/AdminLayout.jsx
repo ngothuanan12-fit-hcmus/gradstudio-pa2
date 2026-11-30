@@ -1,7 +1,9 @@
 import { Link, useLocation } from 'react-router';
+import { ROLE_NAME } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import AccountBar from '../components/AccountBar.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
+import '../styles/admin.css';
 
 // The studio's screens (Admin, staff, Superadmin), light theme. Access is checked by RequireRole on the route; this is
 // only the layout. Admin routes show Hội thoại + Booking in both workspace and page variants; staff and superadmin
@@ -21,6 +23,8 @@ export default function AdminLayout({
   const isAdmin = auth.user?.role === 'admin';
   const isConvRoute = pathname === '/quan-ly' || pathname.startsWith('/quan-ly/hoi-thoai');
   const isBookingRoute = pathname === '/quan-ly/booking' || pathname.startsWith('/quan-ly/booking/');
+  const role = auth.user ? ROLE_NAME[auth.user.role] : null;
+  const roleLabel = auth.user ? (auth.user.name === role ? role : `${role} · ${auth.user.name}`) : null;
 
   if (variant === 'workspace') {
     return (
@@ -30,7 +34,7 @@ export default function AdminLayout({
             <Link className="page-brand" to="/">
               GradStudio
             </Link>
-            <span className="page-role">Quản lý studio · {auth.user?.name || 'Admin'}</span>
+            <span className="page-role">{roleLabel || 'Admin'}</span>
           </div>
           <nav className="admin-nav" aria-label="Điều hướng quản lý">
             {isAdmin ? (
@@ -79,9 +83,12 @@ export default function AdminLayout({
   return (
     <>
       <header className="page-header admin-page-header">
-        <Link className="page-brand" to="/">
-          GradStudio
-        </Link>
+        <div className="admin-header-left">
+          <Link className="page-brand" to="/">
+            GradStudio
+          </Link>
+          {roleLabel ? <span className="page-role">{roleLabel}</span> : null}
+        </div>
         {isAdmin ? (
           <nav className="page-nav" aria-label="Điều hướng quản lý">
             <ul>

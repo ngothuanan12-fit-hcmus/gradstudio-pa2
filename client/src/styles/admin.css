@@ -36,7 +36,8 @@ body.modal-open {
   min-width: 0;
 }
 
-.admin-header .page-role {
+.admin-header .page-role,
+.page-header.admin-page-header .page-role {
   color: var(--ink-muted);
   margin-right: 0;
 }
@@ -141,28 +142,28 @@ body.modal-open {
 /* Mobile & Tablet < 1280px: Single View Navigation (100dvh, independent scroll per view) */
 @media (max-width: 1279px) {
   .admin-header,
-  .admin-page-header {
+  .page-header.admin-page-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-4) var(--space-12);
   }
   .admin-header-left,
-  .admin-page-header .page-brand {
+  .page-header.admin-page-header .admin-header-left {
     grid-row: 1;
     grid-column: 1;
     justify-self: start;
   }
   .admin-header > .account-bar,
   .admin-header > .btn,
-  .admin-page-header > .account-bar,
-  .admin-page-header > .btn {
+  .page-header.admin-page-header > .account-bar,
+  .page-header.admin-page-header > .btn {
     grid-row: 1;
     grid-column: 2;
     justify-self: end;
   }
   .admin-header .admin-nav,
-  .admin-page-header .page-nav {
+  .page-header.admin-page-header .page-nav {
     grid-row: 2;
     grid-column: 1 / -1;
   }
@@ -194,7 +195,8 @@ body.modal-open {
 }
 
 @media (max-width: 767px) {
-  .admin-header {
+  .admin-header,
+  .page-header.admin-page-header {
     gap: var(--space-4) var(--space-12);
     padding: var(--space-4) var(--space-12);
   }
@@ -202,13 +204,14 @@ body.modal-open {
     gap: var(--space-4) var(--space-12);
   }
   .admin-header .account-who,
-  .admin-page-header .account-who {
+  .page-header.admin-page-header .account-who {
     display: none;
   }
 }
 
 @media (min-width: 768px) {
-  .admin-header .page-role {
+  .admin-header .page-role,
+  .page-header.admin-page-header .page-role {
     display: none;
   }
 }
@@ -227,6 +230,9 @@ body.modal-open {
   }
   .admin-header .admin-nav {
     margin-left: auto;
+  }
+  .page-header.admin-page-header .admin-header-left {
+    justify-self: start;
   }
   .admin-workspace-main {
     display: flex;
