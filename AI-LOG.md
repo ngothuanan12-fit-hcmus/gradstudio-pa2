@@ -3684,3 +3684,12 @@ Review draft with changes requested on one point: compared with `6631be7`, the `
 Changed: the form script's field-error step pressed **Tạo booking** while it was disabled (the agreed 08:00 is outside the new hours) and waited out the timeout; its traceback caught it. The step was removed; the first run covered those errors, and this change does not touch them. The note under `brief.md` 2.66, "2.63–2.65 are left for PR #24", is out of date: PR #23 took 2.63, and PR #24 uses 2.64, 2.65, 2.67 and 2.68.
 Rejected: nothing.
 By hand: posting the review on PR #24 stays with An.
+
+### 2026-11-30 — Changes requested again on PR #24
+Commit: the commit that adds this entry, on `log/pr24-review`, after `506b9c5`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git ls-remote` (the branch was still at `dc10262`), `gh pr review 24 --request-changes --body-file`, in English with no pronouns.
+Asked for: the last prompt of `brief.md` 2.66: post the second review with changes requested.
+Kept: the draft of the previous entry, posted unchanged as An's review (`PRR_kwDOVmGl5c8AAAABbI1MqA`). The one required point: restore the rewritten `Changed:` lines of the branch's first three AI-LOG entries. The make-up point is not blocking.
+Changed: nothing.
+Rejected: approving with the AI-LOG point as a note. It was offered; An chose to request changes.
+By hand: none; Khánh restores the lines and asks for a third look.
