@@ -3556,3 +3556,12 @@ Kept: since the last merge, `main` gained PR #15 (G5, `brief.md` 2.53), PR #19 (
 Changed: nothing.
 Rejected: renumbering by rewriting this branch's earlier commits (part of the branch is pushed, and the entries cite those hashes).
 By hand: none. Note: PR #16 still uses 2.48–2.50, which `main` has used since 2.48 was merged; it needs the next free number after this branch, 2.56.
+
+### 2026-11-30 — PR #20 opened and merged; `main` pulled; this log pushed
+Commit: the commit that adds this entry, on `log/after-pr20` (from `main` at `63e4e94`).
+Tool: Claude Code (Claude Opus 5.5); `git push origin feature/an-handin-2`, `gh pr create` (PR #20, English, no pronouns, no attribution lines), `gh pr checks 20` (two `gates` runs green, `MERGEABLE`, `CLEAN`); after An merged it, `git fetch`, `git merge --ff-only origin/main`, `git push`.
+Asked for: the push and pull request of `brief.md` 2.55, then the request of 2.56.
+Kept: PR #20 (`feature/an-handin-2` at `9bb83f1`) was opened with a description of the header, Menu button, footer, sign-in page names, hidden hero links and docs, the checks, the inline link found on `/lich-chup`, and a note that PR #16 needs `brief.md` numbers from 2.56. An merged it at 10:43 UTC as `63e4e94`; local `main` fast-forwarded to it, and `feature/an-handin-2` is now inside `main`. This entry is on its own branch, as `main` takes changes through pull requests.
+Changed: this branch takes 2.56 for its prompt, so PR #16's sections need the numbers after it, from 2.57, not the 2.56 the PR #20 description gave.
+Rejected: committing straight to `main`.
+By hand: An merged PR #20.
