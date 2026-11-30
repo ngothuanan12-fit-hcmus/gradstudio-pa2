@@ -3583,3 +3583,16 @@ Kept: the draft of the entry before, posted as written at 2026-11-30 10:51 UTC; 
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — second run of PR #16 on `602ee3f`; review drafted
+Commit: the commit that adds this entry, on `log/pr16-review-2` (from `main` at `879885e`); not pushed.
+Tool: Claude Code (Claude Sonnet 5.5). `gh pr view` and `gh pr checks` on PRs 16, 20 and 21, and `git merge-base`. A `git archive` copy of `602ee3f` (NEVER 15) ran `format:check`, lint, `npm test` 18/18 and the build. Private scripts ran on the copy: `check_pr16_r2.py` (`check_pr16.py` with Back pressed three times and `history.length`), `check_pr16_hist.py` (`history.state` at each step) and `check_pr15_r3.py`, with the copy's mock on 3108 or 3109 and `vite preview` on 4204 or 4201, all stopped by the scripts (NEVER 14). The W3C Nu checker ran locally (`quan-ly-rieng/tools/vnu`) on the rendered list, chat and booking views at 360 px.
+Asked for: `brief.md` 2.62. Whether Khánh approves and merges PR #20, then PR #21: yes for both. An opened them, so Khánh reviews and merges them, as with PR #18 and PR #19. Both were mergeable with the latest `main`, with green CI, and PR #21 holds log only. Then a review of PR #16.
+Kept: awaiting An. A draft review, not posted, says that Khánh's `ad7d24c` (merge of `main`) and `602ee3f` answer the three points of the first review.
+- (1) The branch contains `879885e` and merges without a conflict. `AI-LOG.md` and `brief.md` only gain lines. `docs/api` and `mock` are unchanged. The G5 checks give the same results as on `2e7cbd9`.
+- (2) Focus goes to **Quay lại hội thoại** when the booking panel opens, back to **Mở booking** when it closes, to the customer's name when a conversation opens, and to "Hội thoại" on the list. It never falls to `<body>`.
+- (3) Back from the booking panel returns to the chat.
+At 360, 768 and 1280 px: one panel per state below 1280 px, one `h1`, labelled inputs, controls of 44 px, no page scroll, the chat draft kept, no console errors, and 0 W3C errors.
+Changed: one small point, not blocking. **Quay lại hội thoại** links to the same path without `state`, so React Router replaces the booking entry with a second chat entry. `history.length` stays 4, and the entries become list, chat, chat, so the first Back after it changes nothing on screen. Caught by `check_pr16_r2.py`: Back #2 was still on the chat. `check_pr16_hist.py` printed `history.state` at each step and showed why. The first try to run the W3C checker used `vnu-jar` from an old scratchpad path that no longer existed; it was rerun with `quan-ly-rieng/tools/vnu/vnu.jar`.
+Rejected: nothing.
+By hand: posting the review and approving PR #16 stay with An.

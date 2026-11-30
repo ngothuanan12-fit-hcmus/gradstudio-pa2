@@ -1697,3 +1697,13 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > soạn review cho pr16 của Khánh để khánh sửa
 
 > đăng review lên PR #16
+
+### 2.62 Second look at PR #16 (2026-11-30)
+
+2.57 is taken by `log/after-pr21`, 2.58–2.61 by PR #16.
+
+> giờ mình nhờ Khánh approve và merge PR#20 đúng không
+
+> PR#21 để Khánh approve và merge đúng không
+
+> review PR16
