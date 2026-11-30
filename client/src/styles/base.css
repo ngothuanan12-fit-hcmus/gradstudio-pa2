@@ -88,17 +88,41 @@ a {
   list-style: none;
 }
 
+/* Menu links as soft pills: no underline, a faint fill on hover, the current page in the accent on its soft fill.
+   The border is there (transparent) on every link, so the current one is no larger than the others. */
 .page-nav a {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height-sm);
-  padding-inline: var(--space-8);
-  color: var(--ink);
+  padding-inline: var(--space-12);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
   font-weight: 500;
+  text-decoration: none;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .page-nav a:not([aria-current='page']):hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
 }
 
 .page-nav a[aria-current='page'] {
   color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-nav a {
+    transition: none;
+  }
 }
 
 .page-main {
@@ -267,6 +291,23 @@ a {
   .page-footer,
   .page-main {
     padding-inline: var(--space-48);
+  }
+  /* Brand left, menu in the middle of the screen, account right: the two side columns share the free width, so the
+     menu stays put whether or not someone is signed in. The account bar keeps the third column on pages with no
+     menu. */
+  .page-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .page-header .page-brand {
+    justify-self: start;
+  }
+  .page-header .page-nav {
+    justify-self: center;
+  }
+  .page-header .account-bar {
+    grid-column: 3;
+    justify-self: end;
   }
 }
 
