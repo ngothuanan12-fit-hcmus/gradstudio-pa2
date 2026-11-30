@@ -1859,3 +1859,21 @@ The assistant asked about the `double-check` icon (the API has no read status; t
 Numbered 2.74, the next number free on both `main` (2.64–2.69 from PR #24) and this branch, whose 2.64–2.67 become 2.70–2.73 when `main` is merged in.
 
 > viết prompt cho AI khác sửa tiếp và đúng trạng thái hiện tại, việc sửa gì mình sẽ nêu sau, nêu sao để ghi đúng commit và các file theo đúng quy định
+
+### 2026-12-01 (An) — question: `merge=union` for the logs, and brief headings by date and name
+
+First section headed by date and name instead of a number (the proposal below); the numbered sections above are kept as they are.
+
+> Bật merge=union trong .gitattributes (hết conflict tự động)
+>
+> Thêm 2 dòng này vào cuối file .gitattributes trên main:
+>
+> gitattributes
+> AI-LOG.md merge=union
+> brief.md merge=union
+> Tác dụng: Vì cả 2 bạn chỉ nối thêm vào cuối file (append-only, không sửa entry cũ), khi 2 nhánh cùng ghi vào cuối AI-LOG.md hoặc brief.md, Git sẽ tự động giữ cả 2 phần nối tiếp nhau mà không báo conflict nữa.
+> Mẹo tránh trùng số mục trong brief.md: Thay vì đánh số thứ tự tăng dần (2.62, 2.63, 2.64 — rất dễ trùng khi 2 người làm song song), đặt tiêu đề theo ngày + tên: ví dụ ### 2026-11-30 (An) — G3 /tu-van và ### 2026-11-30 (Khánh) — G6 audit.
+>
+> Giữ nguyên toàn bộ các mục cũ đã đánh số 2.1 → 2.64 ở phía trên (không sửa lại các mục cũ để đúng nguyên tắc không viết lại lịch sử trong CLAUDE.md).
+> Từ mục mới tiếp theo trở đi, bạn chỉ cần chuyển sang ghi theo ngày + tên (ví dụ ### 2026-11-30 (An) — ... và ### 2026-11-30 (Khánh) — ...) — rubric PA#3 không chấm cách đánh số trong brief.md, chỉ cần các prompt thực tế được dán theo thứ tự là đạt chuẩn.
+> mình muốn đổi lại như trên được không

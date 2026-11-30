@@ -3749,3 +3749,12 @@ Kept: a prompt in Vietnamese, kept in An's private folder (not in the repo), wit
 Changed: the first draft said the next free brief number was 2.74; this request itself takes 2.74, so the prompt says 2.75. The draft also counted 13 earlier commits on the branch; `git rev-list --count` gives 12 (13 with this log commit); corrected in the prompt and in this entry before it left the machine.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-01 — question: `merge=union` for `AI-LOG.md` and `brief.md`, and brief headings by date and name
+Commit: the commit that adds this entry (log only), on `ui/tu-van-layout`, not pushed.
+Tool: Claude Code (Claude Opus 5.5); `git merge-file --union` on the real logs (base `f647f57`, this branch, `origin/main` `fbaef52`) in a temp folder, compared with the append-only result (base + this branch's new lines + `main`'s new lines).
+Asked for: the request in the `brief.md` section headed "2026-12-01 (An)".
+Kept: advice only, nothing changed in `.gitattributes`. The union merge was tried before advising: it gave no conflict, but it was not the two tails one after the other. In `AI-LOG.md` it dropped 16 characters: both sides' last entries end with the same lines (`By hand: none.` and a blank line), and Git merges an identical end of the two sides once, after both, so this branch's last entry lost its `By hand: none.` line and ran straight into PR #24's first entry. In `brief.md` it dropped the blank line between two sections. With no conflict shown, such a loss would go in unseen, and it would rewrite an old entry, against CLAUDE.md step 4. Advice: do not turn on `merge=union`; keep the append-only rebuild (base + main's tail + branch's tail, checked with `startswith`). The heading by date and name is a good change by itself: it removes the clash of numbers, the real cause of the trouble at each merge (`main` and this branch both used 2.64–2.67).
+Changed: nothing.
+Rejected: `merge=union` (recommended against; An decides).
+By hand: none.
