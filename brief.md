@@ -1363,3 +1363,5 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > vậy để Khánh làm đủ theo review
 
 > đồng ý, làm việc 4 luôn
+
+> đồng ý, push nhánh luôn

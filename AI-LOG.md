@@ -3224,3 +3224,12 @@ Kept: seven of An's sections (written 2026-11-21 – 2026-11-22, alongside Khán
 Changed: nothing.
 Rejected: renumbering every later section (it would break every AI-LOG reference from 2.16 on).
 By hand: none.
+
+### 2026-11-30 — `feature/an-handin-2` pushed
+Commit: the commit that adds this entry (log only), on `feature/an-handin-2`.
+Tool: Claude Code (Claude Opus 5.5); `prettier --check`, `git push`.
+Asked for: push the branch now.
+Kept: pushed with the three log commits and `64e4240` (item 4 of the hand-in list); no pull request yet, the branch will carry the remaining hand-in checks.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
