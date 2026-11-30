@@ -1717,3 +1717,5 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > Trong client/src/styles/sign-in.css: đổi .sign-in từ align-self: start; sang align-self: center; (giữ nguyên align-content: start;) để card nằm cân đối giữa header và footer ở 360 px, 768 px và 1280 px, không bị dồn khoảng trống xuống dưới đáy.
 > Trên /dang-nhap, giữ thẻ <footer> landmark nhưng chỉ hiện dòng bottom bar bản quyền gọn bên dưới, ẩn phần lưới cột link để trang đăng nhập gọn gàng trong một màn hình.
 > Chạy npm run format:check, npm run lint, npm run build, kiểm tra ở 360 / 768 / 1280 px, ghi AI-LOG.md + brief.md và commit.
+
+> có nên bỏ GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa. không

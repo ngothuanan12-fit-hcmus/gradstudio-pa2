@@ -3610,3 +3610,12 @@ Kept: `sign-in.css`: `.sign-in` `align-self: center`, `align-content: start` kep
 Changed: the request's "ẩn phần lưới cột link" is done by not rendering the columns on `/dang-nhap`, not by hiding them with CSS, so no hidden links stay in the page; the footer's site links are still on every other customer page. The `min-height: 0` on the main area was not in the request; without it the main area stays a full screen tall and the footer stays below the fold. `check_footer.py` measured the columns on `/dang-nhap` and failed there (no `.site-footer-brand`); it now checks the short footer on `/dang-nhap` and the columns on `/`, and its section-link test moved from `/dang-nhap` (no links now) to the footer on `/` (the first try from `/lich-chup` timed out: signed out, it redirects to `/dang-nhap`).
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — question: drop the footer's line "Bản mẫu cho môn CSC13008, dữ liệu minh họa"?
+Commit: the commit that adds this entry (log only), on `log/after-pr21`, not pushed.
+Tool: Claude Code (Claude Opus 5.5); a search of the team's Markdown files, `CLAUDE.md` and the lecturer's `FEEDBACK.md` for a rule about the line; `client/src` for where it is used.
+Asked for: the request at the end of `brief.md` 2.57 (advice only; nothing changed).
+Kept: no rule asks for the line, and none forbids it. Advice to keep it: GradStudio is not a real studio, and the prices, reviews, names and preview photos are sample data, as each `docs/api` file says; the line tells a visitor and the grader so, in the spirit of NEVER 11 and of the image rule (no suggestion of a real customer or school). It is also the only content of the `/dang-nhap` footer since `011b0c0`: dropping it there means either an empty `<footer>` landmark or no footer, unlike every other page. The same line is in `AdminLayout.jsx`, so a change would touch both layouts.
+Changed: nothing.
+Rejected: nothing.
+By hand: none. An decides.
