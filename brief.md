@@ -1613,3 +1613,21 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > Commit các thay đổi đó (3 script + AI-LOG.md), đảm bảo git diff -- docs/api mock trống.
 >
 > kiểm tra có conflict nào không
+
+> đồng ý, đổi sang 2.55 nhưng sẽ làm sau, cần sửa lại
+>
+> Cập nhật nút đóng/mở menu trên màn hình nhỏ (< 1280 px) trong client/src/components/Icon.jsx, client/src/layouts/CustomerLayout.jsx và client/src/styles/base.css (chỉ sửa client/src/, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Trong client/src/components/Icon.jsx:
+> Thêm icon menu (3 gạch ngang viewBox="0 0 24 24", stroke 2.2 đồng bộ với các icon có sẵn) vào PATHS.
+> Dùng lại icon close (dấu ×) đang có sẵn trong Icon.jsx.
+> Trong client/src/layouts/CustomerLayout.jsx:
+> Nút .nav-toggle (type="button", aria-expanded={open}, aria-controls="customer-nav", không dùng aria-pressed):
+> Khi đóng (!open): hiện <Icon name="menu" />, aria-label="Mở menu".
+> Khi mở (open): hiện <Icon name="close" />, aria-label="Đóng menu".
+> Khi bấm mở, danh sách <nav id="customer-nav" className="page-nav"> xổ xuống theo chiều dọc ngay dưới hàng header (Trang chủ, Hội thoại, Lịch chụp của tôi), mỗi link rộng 100%, min-height: 44px, giữ nguyên kiểu Soft Pill cho mục đang chọn (aria-current="page").
+> Đóng menu khi bấm chọn link, đổi route, hoặc nhấn phím Escape (trả focus về .nav-toggle).
+> Trong client/src/styles/base.css:
+> Ở < 1280 px: đặt .nav-toggle kích thước 44×44 px (min-width: var(--control-height-sm); min-height: var(--control-height-sm);), căn giữa icon (display: inline-grid; place-items: center;), kích thước icon 22px–24px, đặt ở góc phải ngoài cùng hàng header; .page-nav khi mở chiếm flex-basis: 100%; và xếp dọc các <li> với khoảng cách thoáng (gap: var(--space-4) hoặc --space-8, padding-block: var(--space-12)).
+> Từ >= 1280 px: ẩn .nav-toggle, giữ nguyên header Grid 3 cột với menu ngang ở chính giữa.
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm run build và kiểm tra thực tế ở 360 / 768 / 1280 px (cả trạng thái đóng/mở menu), W3C 0 lỗi, sau đó ghi AI-LOG.md + brief.md và commit.
