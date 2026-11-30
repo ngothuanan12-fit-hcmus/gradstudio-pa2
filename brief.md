@@ -1836,3 +1836,20 @@ The assistant asked about the `double-check` icon (the API has no read status; t
 > Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm test, npm run build; kiểm tra trực tiếp /tu-van và /tu-van/c-anh ở 360 / 768 / 1280 px (cả 4 MOCK_MODE, kiểm tra bấm Gửi khi ô trống vẫn báo lỗi validation, W3C 0 lỗi), ghi AI-LOG.md + brief.md và commit.
 >
 > chưa merge được pr#24 nhưng bạn xem trước để làm
+
+### 2.67 G3 as a chat workspace from 1280 px (2026-11-30)
+
+> Nâng cấp /tu-van và /tu-van/:id sang dạng khung chat workspace cố định trên desktop (>= 1280 px) giống /quan-ly trong client/src/layouts/CustomerLayout.jsx, client/src/pages/Conversations.jsx, client/src/pages/Conversation.jsx, client/src/styles/base.css và client/src/styles/chat.css (không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Thêm variant="workspace" cho CustomerLayout.jsx (dùng cho Conversations.jsx và Conversation.jsx):
+> Khi variant="workspace": bọc trong .customer-shell và dùng <footer> thu gọn 1 dòng duy nhất (giống .admin-footer ở /quan-ly), không hiện footer 4 cột lớn.
+> Từ @media (min-width: 1280px): .customer-shell có height: 100svh; display: flex; flex-direction: column;, <main> chiếm phần còn lại (flex: 1 1 0; min-height: 0;), thanh nhập tin nằm cố định ở đáy khung chat, chỉ vùng danh sách tin nhắn bên trong cuộn khi tin dài.
+> Dưới 1280 px (360 px và 768 px): không khóa 100svh, giữ trang cuộn tự nhiên bình thường để không bị cắt nội dung.
+> Bỏ lặp tiêu đề trên giao diện:
+> Giữ duy nhất <h1> Hội thoại với studio; gắn className="sr-only" cho <h2> Danh sách hội thoại để không lặp 2 dòng tiêu đề lớn sát nhau mà vẫn đúng semantic heading.
+> Dạng khung chat thống nhất ở cột phải (cả /tu-van khi chưa chat lẫn /tu-van/:id):
+> Cột phải luôn là panel .conv-thread (display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; ở 1280 px chiếm hết chiều cao workspace):
+> Đầu khung: Tên Hội thoại với GradStudio + StatusBadge (hoặc dòng đích đến #conv-destination gọn khi ở /tu-van).
+> Giữa khung (flex: 1 1 auto): Luồng tin nhắn (MessageList) khi đang xem /tu-van/:id; còn khi ở /tu-van (chưa mở hội thoại nào) hiện khung trống với 1 lời chào ngắn mời khách nhắn tin hoặc gửi yêu cầu đặt lịch — trông như khung chat bình thường thay vì form đứng tách biệt.
+> Đáy khung: Thanh nhập tin nhắn 1 hàng ngang (ô nhập + nút gửi icon <Icon name="send" /> máy bay giấy có aria-label + tooltip desktop, chưa nhập thì màu dịu --accent-soft/--accent, có chữ thì --accent/--on-accent, vẫn bấm được để trigger validation). Trên /tu-van, đặt checkbox "Gửi kèm yêu cầu đặt lịch" và các trường đặt lịch (khi tích chọn) gọn ngay phía trên thanh nhập bên trong đáy khung chat.
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm test, npm run build, kiểm tra /tu-van (linh và customer2) và /tu-van/c-anh ở 360 / 768 / 1280 px (W3C 0 lỗi, tap target >= 44 px, không tràn ngang), ghi AI-LOG.md + brief.md và commit.
