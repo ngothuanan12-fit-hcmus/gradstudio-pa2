@@ -3197,3 +3197,12 @@ Kept: client-only changes in `QuanLy.jsx`, `useForm.js`, `AdminChatWindow.jsx`, 
 Changed: `ConsultationPanel.jsx` `patchDraft` to use `draftRef` before calling `setDraft` and `onDraftSectionChange`.
 Rejected: hiding inactive columns only with CSS on iPad (`display: none`), which would keep unnecessary panels mounted instead of true state-based single-view rendering.
 By hand: none.
+
+### 2026-11-30 — Extend Single View Navigation to Mobile (`360x800`) on `/quan-ly`
+Commit: the commit on `fix/ipad-single-view-nav` that adds this entry with the `< 1280px` single-view navigation and `360x800` responsive fixes.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build`, `npm test` (18/18), and Playwright MCP screenshots & DOM measurements at `360x800`, `768x1024`, and `1440x900`.
+Asked for: apply the same Single View Navigation layout to mobile (`360x800`).
+Kept: unified Tablet and Mobile in `QuanLy.jsx` under `isSingleView = useMediaQuery('(max-width: 1279px)')` (`data-single-view` `'list' | 'chat' | 'booking'`), preserving the 3-column Desktop layout at `>= 1280px` and all lifted draft state across transitions. Updated `admin.css` so `@media (max-width: 1279px)` shares the `100dvh` single-view shell, and refined `@media (max-width: 767px)` / `@media (max-width: 480px)` for `360x800` (hide duplicate `.account-who` in `.admin-header`, hide `.chat-window-bar .conv-avatar`, single-line `.inspector-topbar-title` with ellipsis, and 1-column `.pkg-grid` and `.inspector-grid-pkg`). Caught and fixed via Playwright `360x800` screenshots: `.admin-header` shrank vertically inside the `100dvh` flex column when `.admin-chat` or `.admin-inspector` mounted, causing `"Trang khách"` and `"Đăng xuất"` to overlap the top of the active card; fixed by setting `flex: none` on `.admin-header` and `.admin-footer`, and `flex: 1 1 0; min-height: 0` on `.admin-workspace-main` and `.admin-workspace`. Re-verified `360x800` (1 card, `scrollWidth === 360`, `scrollHeight === 800`, `headerRect.bottom = 149 < cardRect.top = 157`, 0 console errors), `768x1024`, and `1440x900`.
+Changed: `.admin-header`/`.admin-footer` (`flex: none`) and `.admin-workspace-main`/`.admin-workspace` (`flex: 1 1 0`) plus `@media (max-width: 480px)` topbar/package grid rules in `admin.css`.
+Rejected: keeping the older stacked 3-card mobile layout below `768px`.
+By hand: none.

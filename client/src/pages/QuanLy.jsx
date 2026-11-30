@@ -22,14 +22,14 @@ export default function QuanLy() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [panelOpen, setPanelOpen] = useState(true);
-  const [tabletBookingConvId, setTabletBookingConvId] = useState(null);
+  const [singleBookingConvId, setSingleBookingConvId] = useState(null);
   const [prevRouteConvId, setPrevRouteConvId] = useState(routeConvId);
   const [workspaceDrafts, setWorkspaceDrafts] = useState({});
   const [createdBookings, setCreatedBookings] = useState({});
 
   if (prevRouteConvId !== routeConvId) {
     setPrevRouteConvId(routeConvId);
-    setTabletBookingConvId(null);
+    setSingleBookingConvId(null);
   }
 
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -39,10 +39,9 @@ export default function QuanLy() {
   const headerSchedTriggerRef = useRef(null);
   const activeModalTriggerRef = useRef(null);
 
-  const isMobile = useMediaQuery('(max-width: 767px)');
-  const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1279px)');
+  const isSingleView = useMediaQuery('(max-width: 1279px)');
 
-  const activeId = routeConvId || (isTablet ? null : conversationsQuery.data?.[0]?.id) || null;
+  const activeId = routeConvId || (isSingleView ? null : conversationsQuery.data?.[0]?.id) || null;
   const convQuery = useApi(activeId ? `/conversations/${activeId}` : null);
   const activeConv = activeId && convQuery.data?.id === activeId ? convQuery.data : null;
 
@@ -142,12 +141,11 @@ export default function QuanLy() {
     }));
   }
 
-  const chatFirst = Boolean(isMobile && routeConvId);
-  const tabletView = !isTablet
+  const singleView = !isSingleView
     ? null
     : !routeConvId
       ? 'list'
-      : tabletBookingConvId === routeConvId
+      : singleBookingConvId === routeConvId
         ? 'booking'
         : 'chat';
   const activeDraft = activeId ? workspaceDrafts[activeId] || {} : {};
@@ -161,7 +159,7 @@ export default function QuanLy() {
       onSearchChange={setSearch}
       statusFilter={statusFilter}
       onFilterChange={setStatusFilter}
-      isPrimaryHeading={tabletView ? tabletView === 'list' : !chatFirst}
+      isPrimaryHeading={!singleView || singleView === 'list'}
     />
   );
 
@@ -173,13 +171,13 @@ export default function QuanLy() {
       conversationsStatus={conversationsQuery.status}
       hasConversations={hasConversations}
       bookingDate={activeBooking?.date || null}
-      panelOpen={isTablet ? tabletView === 'booking' : panelOpen}
-      singleViewMode={isTablet}
-      onTogglePanel={isTablet ? () => setTabletBookingConvId(activeId) : () => setPanelOpen((v) => !v)}
+      panelOpen={isSingleView ? singleView === 'booking' : panelOpen}
+      singleViewMode={isSingleView}
+      onTogglePanel={isSingleView ? () => setSingleBookingConvId(activeId) : () => setPanelOpen((v) => !v)}
       services={servicesQuery.data || []}
       onConversationUpdated={handleConversationUpdated}
       onOpenSchedule={openSchedule}
-      isPrimaryHeading={tabletView ? tabletView === 'chat' : chatFirst}
+      isPrimaryHeading={singleView === 'chat'}
       convDraft={activeDraft}
       onDraftSectionChange={setConvDraftSection}
     />
@@ -197,8 +195,8 @@ export default function QuanLy() {
       extrasQuery={extrasQuery}
       staffQuery={staffQuery}
       roomsQuery={roomsQuery}
-      panelOpen={isTablet ? tabletView === 'booking' : panelOpen}
-      onBackToChat={isTablet ? () => setTabletBookingConvId(null) : undefined}
+      panelOpen={isSingleView ? singleView === 'booking' : panelOpen}
+      onBackToChat={isSingleView ? () => setSingleBookingConvId(null) : undefined}
       onConversationUpdated={handleConversationUpdated}
       onBookingCreated={handleBookingCreated}
       onOpenSchedule={openSchedule}
@@ -208,15 +206,13 @@ export default function QuanLy() {
     />
   );
 
-  const workspaceContent = isTablet
-    ? tabletView === 'list'
+  const workspaceContent = isSingleView
+    ? singleView === 'list'
       ? convList
-      : tabletView === 'booking'
+      : singleView === 'booking'
         ? inspector
         : chatWindow
-    : chatFirst
-      ? [chatWindow, inspector, convList]
-      : [convList, chatWindow, inspector];
+    : [convList, chatWindow, inspector];
 
   return (
     <AdminLayout
@@ -230,7 +226,7 @@ export default function QuanLy() {
         className="admin-workspace"
         data-panel-open={panelOpen ? 'true' : 'false'}
         data-route-conv={routeConvId ? 'true' : 'false'}
-        data-tablet-view={tabletView || undefined}
+        data-single-view={singleView || undefined}
       >
         {workspaceContent}
       </div>

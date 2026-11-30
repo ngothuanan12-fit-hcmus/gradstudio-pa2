@@ -1361,3 +1361,9 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 > Hãy kiểm tra và sửa lại toàn bộ Responsive của giao diện quản lý studio trên thiết bị iPad, đặc biệt tại kích thước màn hình **768x1024 (iPad Portrait)**. (Chuyển sang Single View Navigation cho 3 trạng thái Hội thoại → Khung chat → Form booking dựa trên state, không render đồng thời layout không cần thiết, tối ưu `100dvh`, cuộn độc lập, không tràn ngang, giữ nguyên dữ liệu/trạng thái khi quay lại, giữ nguyên Desktop và Mobile.)
 
 > Tạo nhánh mới và triển khai. Luôn phải tuân thủ theo các file rule, và phải cập nhật AI-LOG.md + brief.md
+
+### 2.49 Mobile (360x800) Single View Navigation for Admin Workspace (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Tiếp tục layout như vậy áp dụng với mobile (360x800)

@@ -16,6 +16,7 @@ body.modal-open {
   position: sticky;
   top: 0;
   z-index: 30;
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -111,18 +112,19 @@ body.modal-open {
   overflow: clip;
 }
 
-/* Tablet 768px - 1279px: Single View Navigation (100dvh, independent scroll per view) */
-@media (min-width: 768px) and (max-width: 1279px) {
+/* Mobile & Tablet < 1280px: Single View Navigation (100dvh, independent scroll per view) */
+@media (max-width: 1279px) {
   .admin-shell {
     height: 100dvh;
   }
   .admin-workspace-main {
     display: flex;
     flex-direction: column;
+    flex: 1 1 0;
     min-height: 0;
   }
   .admin-workspace {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
@@ -140,7 +142,14 @@ body.modal-open {
 }
 
 @media (max-width: 767px) {
-  .admin-workspace[data-panel-open='false'] .admin-inspector {
+  .admin-header {
+    gap: var(--space-4) var(--space-12);
+    padding: var(--space-4) var(--space-12);
+  }
+  .admin-nav {
+    gap: var(--space-4) var(--space-12);
+  }
+  .admin-header .account-who {
     display: none;
   }
 }
@@ -463,12 +472,6 @@ body.modal-open {
 @media (min-width: 1280px) {
   .chat-back-link {
     display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .admin-workspace[data-route-conv='true'] .admin-chat {
-    max-height: 75dvh;
   }
 }
 
@@ -1152,7 +1155,36 @@ body.modal-open {
 }
 
 @media (max-width: 480px) {
+  .chat-window-bar {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+  }
+  .chat-window-who {
+    gap: var(--space-8);
+  }
+  .chat-window-bar .conv-avatar {
+    display: none;
+  }
+  .chat-bottom {
+    padding: var(--space-8) var(--space-12);
+  }
+  .chat-send-btn {
+    padding-inline: var(--space-16);
+  }
+  .inspector-topbar {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+  }
+  .inspector-topbar-title {
+    font-size: 16px;
+    line-height: 24px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pkg-grid,
   .inspector-grid-2,
+  .inspector-grid-pkg,
   .inspector-grid-3 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2280,6 +2312,7 @@ body.modal-open {
 }
 
 .admin-footer {
+  flex: none;
   padding: var(--space-8) var(--space-16);
   border-top: 1px solid var(--line);
   background: var(--surface);
