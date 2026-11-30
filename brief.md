@@ -1771,3 +1771,16 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 ### 2.63 PR #22 merged; `main` pulled (2026-11-30)
 
 > đã merge PR #22, pull về rồi push
+
+### 2.64 Layout of `/tu-van`: two columns, flat extras, form spacing (2026-11-30)
+
+> Cải thiện bố cục trang /tu-van trong client/src/pages/Conversations.jsx và client/src/styles/chat.css (chỉ sửa 2 file này, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không !important hay inline style):
+>
+> Bố cục 2 cột trên desktop (@media (min-width: 1280px)):
+> Bọc 2 section (Hội thoại của bạn và form gửi mới) vào <div className="conv-workspace">.
+> Từ 1280 px, chia .conv-workspace thành 2 cột grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-32); align-items: start; (cột trái là danh sách hội thoại + #conv-destination, cột phải là card form background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-24);). Dưới 1280 px xếp 1 cột dọc bình thường.
+> Làm phẳng fieldset.request-extras & sửa khoảng cách form:
+> Giữ nguyên <fieldset className="request-extras"> và <legend>, nhưng trong chat.css bỏ khung viền của .request-extras, đổi thành border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: var(--space-16) 0 0; và padding-inline: 0; cho legend.
+> Thêm className="extra-option" cho <div key={extra.id}> trong Conversations.jsx với .extra-option { display: grid; gap: var(--space-8); }.
+> Dùng form.chat-form { gap: var(--space-16); }; nút submit rộng 100% ở 360 px và justify-self: start; từ 768 px.
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm run build, kiểm tra /tu-van ở 360 / 768 / 1280 px (cả lúc mở form đặt lịch + thuê trang phục), ghi AI-LOG.md + brief.md và commit.
