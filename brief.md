@@ -1383,3 +1383,15 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > Kiểm tra bằng npm run format:check, npm run lint, npm run build và test W3C không có lỗi HTML.
 
 > footer ở trang đăng nhập bị chiếm 1/2 trang
+
+> Chỉnh lại phần header và menu điều hướng (.page-header, .page-nav) trong client/src/styles/base.css (chỉ sửa CSS trong client/src/, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không dùng !important hay inline style):
+>
+> Cố định vị trí menu để không nhảy trái/phải giữa các trang:
+> Ở 360 px và 768 px, giữ display: flex; flex-wrap: wrap; justify-content: space-between; để không bị tràn ngang khi tên tài khoản dài.
+> Từ @media (min-width: 1280px), chuyển .page-header sang display: grid; grid-template-columns: 1fr auto 1fr; với .page-brand căn trái (justify-self: start), .page-nav căn chính giữa (justify-self: center), .account-bar căn phải (justify-self: end) để menu luôn đứng cố định giữa màn hình dù đã đăng nhập hay chưa.
+> Đổi trạng thái chọn của .page-nav sang kiểu Soft Pill (Phương án A):
+> Bỏ gạch chân mặc định (text-decoration: none) trên .page-nav a; giữ min-height: var(--control-height-sm) (44 px), padding-inline: var(--space-12), border: 1px solid transparent, border-radius: var(--radius-pill), chữ mặc định var(--ink-muted).
+> Hover (chỉ trong @media (hover: hover) cho link chưa active): chữ var(--ink), nền color-mix(in srgb, var(--ink) 6%, transparent).
+> Link đang chọn (.page-nav a[aria-current='page']): chữ var(--accent), nền var(--accent-soft), viền color-mix(in srgb, var(--accent) 35%, transparent), font-weight: 600.
+> Hỗ trợ @media (prefers-reduced-motion: reduce) tắt transition.
+> Kiểm tra sau khi sửa: Chạy npm run format:check, npm run lint, npm run build và kiểm tra không tràn ngang ở 360 / 768 / 1280 px.
