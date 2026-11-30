@@ -3556,3 +3556,30 @@ Kept: since the last merge, `main` gained PR #15 (G5, `brief.md` 2.53), PR #19 (
 Changed: nothing.
 Rejected: renumbering by rewriting this branch's earlier commits (part of the branch is pushed, and the entries cite those hashes).
 By hand: none. Note: PR #16 still uses 2.48–2.50, which `main` has used since 2.48 was merged; it needs the next free number after this branch, 2.56.
+
+### 2026-11-30 — PR #20 opened and merged; `main` pulled; this log pushed
+Commit: the commit that adds this entry, on `log/after-pr20` (from `main` at `63e4e94`).
+Tool: Claude Code (Claude Opus 5.5); `git push origin feature/an-handin-2`, `gh pr create` (PR #20, English, no pronouns, no attribution lines), `gh pr checks 20` (two `gates` runs green, `MERGEABLE`, `CLEAN`); after An merged it, `git fetch`, `git merge --ff-only origin/main`, `git push`.
+Asked for: the push and pull request of `brief.md` 2.55, then the request of 2.56.
+Kept: PR #20 (`feature/an-handin-2` at `9bb83f1`) was opened with a description of the header, Menu button, footer, sign-in page names, hidden hero links and docs, the checks, the inline link found on `/lich-chup`, and a note that PR #16 needs `brief.md` numbers from 2.56. An merged it at 10:43 UTC as `63e4e94`; local `main` fast-forwarded to it, and `feature/an-handin-2` is now inside `main`. This entry is on its own branch, as `main` takes changes through pull requests.
+Changed: this branch takes 2.56 for its prompt, so PR #16's sections need the numbers after it, from 2.57, not the 2.56 the PR #20 description gave.
+Rejected: committing straight to `main`.
+By hand: An merged PR #20.
+
+### 2026-11-30 — PR #16 at `a73dcb6` run on a copy; first review drafted (not posted)
+Commit: the commit that adds this entry, on `log/after-pr20`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr view 16`, `git merge-tree` of `origin/main` with the PR head, `git diff` of its logs against its base `65392cc`; on a `git archive` copy of `a73dcb6` (NEVER 15): `npm ci`, `format:check`, lint (root and client), `npm test` 18/18, build, a private Playwright script (`check_pr16.py`, preview on 4204, mock on 3108, both stopped by it, NEVER 14) as Thảo at 360 × 800, 768 × 1024 and 1280 × 900, and the W3C Nu checker on the three rendered views at 360 px.
+Asked for: the request at the end of `brief.md` 2.56.
+Kept: below 1280 px one panel per state (list, chat, booking), no page scroll, one `h1` per state, targets 44 px or more, labels present, the chat draft kept across the switch, no console errors; at 1280 px three columns; W3C 0 errors; the PR's logs only add lines. The draft asks for three things: merge `main` again (the branch starts at `65392cc`; `ProposalForm.jsx` now conflicts with PR #15's G5 changes, and its `brief.md` 2.48–2.50 need the next free numbers, from 2.57 today); move focus when the view changes (it falls to `<body>` after **Booking** and after **Quay lại hội thoại**); and make the browser's Back from the booking view return to the chat (it lands on the list, since the view is only component state), for example with a router link carrying `state`.
+Changed: the first run's draft check looked for a `textarea`; the chat box is `input#admin-chat-input`, so the script was fixed and run again. The booking and invoice drafts were not tested: `c-uyen`'s booking panel has no plain text input; the draft says so.
+Rejected: posting before An reads it.
+By hand: none.
+
+### 2026-11-30 — first review of PR #16 posted (*Changes requested*)
+Commit: the commit that adds this entry, on `log/after-pr20`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 16 --request-changes --body-file` (English, no pronouns), on the head checked in the entry before (`a73dcb6`, unchanged).
+Asked for: the last line of `brief.md` 2.56.
+Kept: the draft of the entry before, posted as written at 2026-11-30 10:51 UTC; the pull request is now *Changes requested*.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

@@ -1689,3 +1689,11 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > Chạy npm run format:check, npm run lint, npm run build, ghi AI-LOG.md + brief.md và commit.
 
 > đổi sang 2. phù hợp vì vừa có phần merge mới vào nên cần kiểm để đổi cho đúng rồi push và mở PR
+
+### 2.56 PR #20 merged; `main` pulled (2026-11-30)
+
+> đã merge PR #20, pull về rồi push
+
+> soạn review cho pr16 của Khánh để khánh sửa
+
+> đăng review lên PR #16
