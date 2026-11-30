@@ -3693,3 +3693,12 @@ Kept: the draft of the previous entry, posted unchanged as An's review (`PRR_kwD
 Changed: nothing.
 Rejected: approving with the AI-LOG point as a note. It was offered; An chose to request changes.
 By hand: none; Khánh restores the lines and asks for a third look.
+
+### 2026-11-30 — Third run of PR #24 on `5592fa1`
+Commit: the commit that adds this entry, on `log/pr24-review`, after `7bc6c68`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24`, `git merge-base`, a Python `difflib` comparison of the branch's first three AI-LOG entries at `6631be7` and `5592fa1`, gates on a `git archive` copy of `5592fa1` (`format:check`, lint, `npm test` 18/18, build), Playwright script `check_pr24_r3_form.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204.
+Asked for: the last prompt of `brief.md` 2.66: Khánh has fixed PR #24 again; review it.
+Kept: the restored entries differ from `6631be7` only in their `brief.md` numbers, and the correction is in the new entry (2.69). Make-up now always ends at the shoot's start. At 09:00 on a Saturday opening at 09:00, the check is sent with make-up 08:00–09:00, the new hint says make-up starts before opening, and **Tạo booking** stays locked. The second run's results are unchanged. Review draft: approve, with one point that does not block. The numbers of entries 1 and 3 are swapped: the G6 audit says 2.67 for prompts that are in 2.64, and the role-label entry says 2.64 for prompts that are in 2.67. A line in the next entry is enough.
+Changed: nothing.
+Rejected: asking for the swapped numbers to be edited in place; that would rewrite the entries a second time.
+By hand: posting the review on PR #24 stays with An.
