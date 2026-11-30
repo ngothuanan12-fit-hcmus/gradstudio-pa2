@@ -1479,3 +1479,5 @@ These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but t
 > nhớ ghi log và brief cho mình
 
 > push và mở PR vào main
+
+> bạn kiểm tra pr#15 cho mình trước đã

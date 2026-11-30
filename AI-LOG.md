@@ -3305,3 +3305,18 @@ Kept: `log/pr15-review-2` pushed with its two log commits, `0a0b4fd` and `1cfae4
 Changed: the push and the PR were not logged when they were made. They are recorded here, in the next step's entry, as the previous session said it would do, and as was done for the push of `main` (entry 2026-11-30, second look at PR #15). The first `git rev-parse` after the pull printed nothing, because the shell's `rtk` wrapper mangled it. Rerun with `rtk proxy`, it showed `main` and `origin/main` both at `5be4a13`.
 Rejected: nothing.
 By hand: merging PR #17 (An, the human gate in `HARNESS.md` section 6).
+
+### 2026-11-30 — PR #18 opened; third run of PR #15 on `2e7cbd9`
+Commit: the commit that adds this entry, on `log/after-pr17`, after `1f4f653`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5). `git push`, `gh pr create`, `gh pr checks`, `gh pr view 15`, `git merge-tree`, and `git worktree` for this branch's commits. A `git archive` copy of `2e7cbd9` (NEVER 15) ran `format:check`, lint, `npm test` 18/18 and the build. On that copy, `check_pr15_r3.py` (private; `check_pr15.py` with three start times added) used the copy's mock on 3109 and `vite preview` on 4201, both stopped by the script (NEVER 14).
+Asked for: `brief.md` 2.54: push this branch and open a pull request into `main`; then check PR #15 first.
+Kept: PR #18 opened with `306efbb` and `1f4f653`; the gates passed on both runs. PR #15: Khánh's `effdde5` (merge of `origin/main`) and `2e7cbd9` answer the five points of the second review.
+- (1) `brief.md` section 2.53; PR #15 merges into `main` without a conflict.
+- (2) `AI-LOG.md` only adds lines, and the PR #14 entry keeps `By hand: none.`.
+- (3) With weekend hours 09:00–17:00, **Giờ chụp từ** and **Makeup từ** show 09:00, not "Chọn…". **Đến giờ** starts at 09:30. The form says "Khách mong muốn 08:00, nhưng giờ mở cửa là 09:00–17:00 nên đã chuyển sang 09:00.".
+- (4) In `ProposalForm.jsx`, the hint "Có thể bấm giờ gợi ý…" sits in the branch that shows **Chọn giờ trống**; without a suggested time, the form says "Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên.". Read in the code only: no screen without a suggested time was reached.
+- (5) At a 16:00 start, the end is 17:00, and the form says "Giờ kết thúc đã giới hạn ở 17:00 theo giờ đóng cửa (còn 60 phút, gói mặc định 240 phút).". Going back to 09:00 restores 13:00.
+Both 500 cases recover with **Thử lại**; empty mode shows its message; no console errors; `git diff -- docs/api mock` is empty.
+Changed: (a) While this branch was being pushed, another session had the shared working tree on `feature/an-handin-2`, in the middle of a merge of `origin/main` with conflicts in `AI-LOG.md` and `brief.md`. The prompt line meant for 2.54 was appended to that `brief.md`, and the commit refused it ("cannot do a partial commit during a merge"). The line was removed by an exact match on the file's end; the other session's merge state was left as found. This branch's later commits are made in a separate worktree. (b) The script's new `hints` and `status` fields did not print, because a string replacement in the script missed; the notices of points 3 and 5 were read from the panel's text and the screenshot instead. (c) PR #15 and PR #18 both add to the end of `AI-LOG.md` and `brief.md`, so `git merge-tree` shows a conflict between them: whichever is merged second needs `main` merged in first.
+Rejected: nothing.
+By hand: merging PR #17 and approving PR #15 stay with An.
