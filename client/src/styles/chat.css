@@ -165,19 +165,21 @@
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   box-shadow: none;
 }
-/* /tu-van/:id: the box and an icon-only send button (48 × 48) on one row; the label above, the message below the box. */
-.chat-composer-row {
+/* /tu-van/:id: the box and an icon-only send button (48 × 48) on one row; the label above, the message below the box.
+   Scoped to .conv-thread: admin.css gives .chat-composer-row (the Admin's chat) a flex row, and the build puts all
+   stylesheets in one file. */
+.conv-thread .chat-composer-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-4) var(--space-8);
 }
-.chat-composer-row > .field {
+.conv-thread .chat-composer-row > .field {
   display: contents;
 }
-.chat-composer-row > .field > * {
+.conv-thread .chat-composer-row > .field > * {
   grid-column: 1;
 }
-.chat-composer-row .input {
+.conv-thread .chat-composer-row .input {
   min-height: 48px;
 }
 .btn.send-btn.send-icon-btn {
