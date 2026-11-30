@@ -3296,3 +3296,12 @@ Kept: one line removed from `SignIn.jsx`. The check on `16616eb`: no `title` on 
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — hero links under the opening words; header padding 12 px
+Commit: `a7ba1be` (code), and the commit that adds this entry, on `feature/an-handin-2`.
+Tool: Claude Code (Claude Sonnet 5.5); `prettier`, `eslint`, `vite build`, `npm test`; a Playwright script on a `git archive` copy with its own mock (3108) and preview (4200) at 360, 768 and 1280 px, with WebGL (SwiftShader) so the 3D scene runs, at the top and after scrolling into the next scene; W3C `vnu.jar --errors-only` on the rendered `/`.
+Asked for: An's hero spec (brief.md): "Xem gói chụp" and "Chat với studio" moved from the top-right corner into the scene's opening caption under "Cuộn xuống để bước vào lớp.", and the same place on the waiting screen, centred, the outlined one on a dark scrim; hidden links must not take clicks or focus; header `padding-block` 8 → 12 px.
+Kept: `StoryStage.jsx` and `StoryHero.jsx` as specified (`stage-links` gone from the markup and the stylesheet); `home.css`: centred links with `margin-top: --space-8`, the scrim on the outlined one, no caption text shadow on the buttons; `base.css`: 12 px. Added beyond the spec: until the scene's first frame the opening words are transparent, so the links are `visibility: hidden` then and `inherit` afterwards — `inherit`, not `visible`, because a visible child stays on screen when the scene hides its caption. The check on `a7ba1be`: the links sit at the same place on the waiting screen and in the scene (x 216 / 381, y 523 at 768 px; x 472 / 637, y 547 at 1280 px), centred (offset 0), 20 px under the words, 48 px high, both clickable at the top and reached by Tab after the header; after scrolling into the next scene the caption is `visibility: hidden`, the links are hidden, `elementFromPoint` no longer finds them, and Tab skips them; the outlined link on `rgba(8,11,10,.78)`; header 69 px with 12 px padding; no page scroll; no console errors; W3C 0 errors. At 360 px the page shows the photo hero (no 3D below 768 px), unchanged apart from the header.
+Changed: nothing after the check.
+Rejected: nothing.
+By hand: none.

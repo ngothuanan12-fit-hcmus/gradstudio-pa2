@@ -1457,3 +1457,15 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > icon cần trích nguồn đầy đủ không
 
 > chỉ giữ aria-label + data-tooltip, bỏ thuộc tính title trên <button>.
+
+> Chỉnh lại vị trí 2 nút CTA của Hero (Xem gói chụp, Chat với studio) theo Cách A (kiểu Maven) và tăng độ thoáng cho thanh header trong client/src/components/StoryStage.jsx, client/src/components/StoryHero.jsx, client/src/styles/home.css và client/src/styles/base.css (chỉ sửa client/src/, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không !important hay inline style):
+>
+> Trong client/src/components/StoryStage.jsx:
+> Di chuyển <div className="story-actions"> từ ngoài vào bên trong <div className="cap at-center cap-open">, đặt ngay sau <p>Cuộn xuống để bước vào lớp.</p> (bỏ class stage-links để không còn ghim ở góc trên bên phải).
+> Đảm bảo khi .cap-open ẩn đi lúc cuộn trang (visibility: hidden), 2 nút bên trong cũng không che hay nhận nhầm click/focus.
+> Trong client/src/components/StoryHero.jsx:
+> Khi bare={true} (lúc đang chờ nạp 3D), đặt {actions} vào bên trong .hero-text ngay dưới <p>Cuộn xuống để bước vào lớp.</p> (giống bare={false}) để không bị giật vị trí khi chuyển sang StoryStage.
+> Trong client/src/styles/home.css và client/src/styles/base.css:
+> Trong home.css: bỏ rule ghim góc trên phải của .stage-links (top: var(--space-16); right: var(--space-24);), căn giữa .cap-open .story-actions (justify-content: center; margin-top: var(--space-8);) và giữ nền tối bán trong suốt cho .cap-open .btn-secondary (.btn-secondary trên nền cảnh 3D vẫn rõ chữ).
+> Trong base.css: tăng padding-block của .page-header từ var(--space-8) lên var(--space-12) để thanh menu thoáng hơn với đường viền dưới.
+> Kiểm tra: Chạy npm run format:check, npm run lint, npm run build và kiểm tra trực tiếp trang / ở 360 px, 768 px, 1280 px (cả khi đứng đầu trang lẫn khi cuộn xuống cảnh 3D tiếp theo) không tràn ngang, tap target >= 44 px, W3C 0 lỗi.
