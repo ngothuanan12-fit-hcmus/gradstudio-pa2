@@ -1749,3 +1749,25 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Quay lại pr #16 để pull comment mới nhất của lead, phân tích kĩ kĩ các yêu cầu trong để fix theo yêu cầu. Trong comment có bảo ghi brief từ 2.57 nhưng mà khi ghi brief thì đánh số từ 2.58
+
+### 2.62 Second look at PR #16 (2026-11-30)
+
+2.57 is taken by `log/after-pr21`, 2.58–2.61 by PR #16.
+
+> giờ mình nhờ Khánh approve và merge PR#20 đúng không
+
+> PR#21 để Khánh approve và merge đúng không
+
+> review PR16
+
+> mình approve rồi merge luôn được không
+
+> có nên sửa lại cho đúng trước không
+
+> đăng review approve rồi mình merge
+
+> đã merge PR #16, merge main vào nhánh log rồi push
+
+### 2.63 PR #22 merged; `main` pulled (2026-11-30)
+
+> đã merge PR #22, pull về rồi push

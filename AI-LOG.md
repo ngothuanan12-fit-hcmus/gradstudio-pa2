@@ -3620,6 +3620,37 @@ Changed: `AdminChatWindow.jsx` (`replace={false}` on `bookingTo` `<Link>`), `Qua
 Rejected: `navigate(-1)` or `onClick` navigation (`CLAUDE.md` NEVER 5); leaving `brief.md` at `2.57` (reserved for `log/after-pr21`).
 By hand: none.
 
+### 2026-11-30 — second run of PR #16 on `602ee3f`; review drafted
+Commit: the commit that adds this entry, on `log/pr16-review-2` (from `main` at `879885e`); not pushed.
+Tool: Claude Code (Claude Sonnet 5.5). `gh pr view` and `gh pr checks` on PRs 16, 20 and 21, and `git merge-base`. A `git archive` copy of `602ee3f` (NEVER 15) ran `format:check`, lint, `npm test` 18/18 and the build. Private scripts ran on the copy: `check_pr16_r2.py` (`check_pr16.py` with Back pressed three times and `history.length`), `check_pr16_hist.py` (`history.state` at each step) and `check_pr15_r3.py`, with the copy's mock on 3108 or 3109 and `vite preview` on 4204 or 4201, all stopped by the scripts (NEVER 14). The W3C Nu checker ran locally (`quan-ly-rieng/tools/vnu`) on the rendered list, chat and booking views at 360 px.
+Asked for: `brief.md` 2.62. Whether Khánh approves and merges PR #20, then PR #21: yes for both. An opened them, so Khánh reviews and merges them, as with PR #18 and PR #19. Both were mergeable with the latest `main`, with green CI, and PR #21 holds log only. Then a review of PR #16.
+Kept: awaiting An. A draft review, not posted, says that Khánh's `ad7d24c` (merge of `main`) and `602ee3f` answer the three points of the first review.
+- (1) The branch contains `879885e` and merges without a conflict. `AI-LOG.md` and `brief.md` only gain lines. `docs/api` and `mock` are unchanged. The G5 checks give the same results as on `2e7cbd9`.
+- (2) Focus goes to **Quay lại hội thoại** when the booking panel opens, back to **Mở booking** when it closes, to the customer's name when a conversation opens, and to "Hội thoại" on the list. It never falls to `<body>`.
+- (3) Back from the booking panel returns to the chat.
+At 360, 768 and 1280 px: one panel per state below 1280 px, one `h1`, labelled inputs, controls of 44 px, no page scroll, the chat draft kept, no console errors, and 0 W3C errors.
+Changed: one small point, not blocking. **Quay lại hội thoại** links to the same path without `state`, so React Router replaces the booking entry with a second chat entry. `history.length` stays 4, and the entries become list, chat, chat, so the first Back after it changes nothing on screen. Caught by `check_pr16_r2.py`: Back #2 was still on the chat. `check_pr16_hist.py` printed `history.state` at each step and showed why. The first try to run the W3C checker used `vnu-jar` from an old scratchpad path that no longer existed; it was rerun with `quan-ly-rieng/tools/vnu/vnu.jar`.
+Rejected: nothing.
+By hand: posting the review and approving PR #16 stay with An.
+
+### 2026-11-30 — PR #16 approved; the Back point left as a known issue
+Commit: the commit that adds this entry, on `log/pr16-review-2`, after `4be659f`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 16 --approve --body-file`, in English with no pronouns.
+Asked for: the last three prompts of `brief.md` 2.62: whether An may approve and merge PR #16; whether the Back point should be fixed first; then post the approval, and An merges.
+Kept: An may do both. Khánh opened PR #16, so An is the other member who reviews it (`CLAUDE.md` How we work 3), and merging it is not merging his own (`HARNESS.md` section 6). The Back point is left for after the merge. A clean fix would have **Quay lại hội thoại** step back in history (`navigate(-1)`), which means navigating in an `onClick`, against NEVER 5. A fix with a `<Link>` either leaves the extra entry or breaks point 3 of the first review. The point does not break anything. The draft of the entry before was posted unchanged as an *Approved* review on `602ee3f` at 2026-11-30 11:37 UTC (<https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/16#pullrequestreview-6111466039>). The point is to be added to `FRONTEND.md`'s list of what is not done, in the step after the merge.
+Changed: nothing.
+Rejected: posting *Request changes* with the Back point made required, and an exception to NEVER 5 for it. Both were offered; An chose to approve.
+By hand: An merges PR #16.
+
+### 2026-11-30 — PR #16 merged; `main` merged into the log branch; the Back point in `FRONTEND.md`
+Commit: the merge commit `e81f6e3` and the commit that adds this entry with `FRONTEND.md`, on `log/pr16-review-2`; pushed, and a pull request opened into `main`.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 16`, `git ls-remote`, `git merge origin/main` in a separate worktree, `git push`, `gh pr create`.
+Asked for: the last prompt of `brief.md` 2.62: PR #16 is merged; merge `main` into the log branch and push.
+Kept: An merged PR #16 as `d7115ba`. `origin/main` was merged into `log/pr16-review-2` as `e81f6e3`. `AI-LOG.md` and `brief.md` conflicted because both sides append. `main`'s lines were kept first (PR #16's 2.58–2.61 and its entries), then this branch's (2.62 and its entries). Against `main` the branch only adds lines. `FRONTEND.md` section 7 gains the Back point as a known issue left on purpose, as the entry before said.
+Changed: nothing beyond the conflict.
+Rejected: nothing.
+By hand: An merged PR #16. Khánh reviews and merges this log pull request, because An opens it.
+
 ### 2026-11-30 — PR #21 opened and merged; `main` pulled; this log pushed
 Commit: the commit that adds this entry, on `log/after-pr21` (from `main` at `879885e`).
 Tool: Claude Code (Claude Opus 5.5); `git push origin log/after-pr20`, `gh pr create` (PR #21, English, no pronouns, no attribution lines), `gh pr checks 21` (two `gates` runs green, `MERGEABLE`, `CLEAN`); after An merged it, `git fetch`, `git merge --ff-only origin/main`, `git push`.
@@ -3664,3 +3695,12 @@ Kept: `main` had moved to `602ee3f` (PR #16 merged, with `brief.md` 2.58–2.59)
 Changed: nothing.
 Rejected: nothing.
 By hand: none. Open PR #22 (`log/pr16-review-2`) also appends to both logs and will need the same rebuild after one of the two merges.
+
+### 2026-11-30 — PR #22 merged; `main` merged again into `log/after-pr21`
+Commit: the merge commit that adds this entry, on `log/after-pr21` (PR #23).
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `main` fast-forwarded to `6b60f67`, `git merge origin/main`, `format:check`, `git diff -- docs/api mock` (empty).
+Asked for: the request in `brief.md` 2.63.
+Kept: PR #22 added lines to the end of `AI-LOG.md` and `brief.md` (2.62) and two lines to `FRONTEND.md`. Checked that `main`'s two logs start with the previous common base `d7115ba`, then rebuilt them: `AI-LOG.md` as `main` + this branch's new entries; `brief.md` as this branch (with 2.57 between 2.56 and 2.58) + `main`'s new lines. `FRONTEND.md` merged without conflict. This request goes in a new section 2.63 at the end, after 2.62.
+Changed: the first write of this entry used an unquoted shell heredoc, so the shell ran each backticked word as a command and the text came out broken; caught by the shell errors in the same run, rewritten with a quoted heredoc before the commit.
+Rejected: nothing.
+By hand: none.
