@@ -1,10 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
+import useApi from '../../hooks/useApi.js';
 import { isValidIsoDate } from '../../utils/date.js';
-import { addMinutesToTime, buildEndTimeOptions, buildTimeOptions } from '../../utils/schedule.js';
-import { toMinutes } from '../../utils/time.js';
+import {
+  addMinutesToTime,
+  buildEndTimeOptions,
+  buildStartTimeOptions,
+  clampEndTime,
+  includeTimeOption,
+  parseOpeningHours,
+} from '../../utils/schedule.js';
+import { fmtTime, toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
+import EmptyState from '../EmptyState.jsx';
 import ErrorState from '../ErrorState.jsx';
 import Icon from '../Icon.jsx';
 import LoadingState from '../LoadingState.jsx';
@@ -12,7 +21,16 @@ import StatusBadge from '../StatusBadge.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
 import Select from '../ui/Select.jsx';
 
-const TIME_START_OPTIONS = buildTimeOptions(7, 18, 60);
+const FIELD_ID = {
+  date: 'prop-date',
+  'shoot.from': 'prop-shoot-from',
+  'shoot.to': 'prop-shoot-to',
+  'makeup.staffId': 'prop-makeup-staff',
+  'makeup.from': 'prop-makeup-from',
+  'makeup.to': 'prop-makeup-to',
+  'shoot.staffId': 'prop-photographer',
+  'shoot.roomId': 'prop-room',
+};
 
 // Màn 2 of "Đang tư vấn" (G5/G6): clash check (staff, room, opening hours), slot selection, and sending proposal.
 export default function ProposalForm({
@@ -35,9 +53,11 @@ export default function ProposalForm({
   const latestProposal = [...(conv.messages || [])].reverse().find((m) => m.proposal)?.proposal || null;
   const openProposal = latestProposal?.status === 'open' ? latestProposal : null;
 
+  const defaultHours = parseOpeningHours(null);
   const defaultDuration = selectedPkg?.durationMinutes || (selectedService?.id === 'ky-yeu' ? 120 : 60);
   const initialShootFrom = latestProposal?.shoot?.from || latestRequest?.time || '09:00';
-  const initialShootTo = latestProposal?.shoot?.to || addMinutesToTime(initialShootFrom, defaultDuration);
+  const initialShootTo =
+    latestProposal?.shoot?.to || clampEndTime(toMinutes(initialShootFrom), defaultDuration, defaultHours.closeMin);
   const wantsMakeup = Boolean(
     latestProposal?.makeup ||
     latestRequest?.extras?.some((x) => x.extraId === 'makeup') ||
@@ -45,10 +65,14 @@ export default function ProposalForm({
   );
   const initialMakeupFrom =
     latestProposal?.makeup?.from ||
-    (toMinutes(initialShootFrom) >= 9 * 60 ? addMinutesToTime(initialShootFrom, -60) : '08:00');
+    (toMinutes(initialShootFrom) - 60 >= defaultHours.openMin
+      ? addMinutesToTime(initialShootFrom, -60)
+      : fmtTime(defaultHours.openMin));
   const initialMakeupTo =
     latestProposal?.makeup?.to ||
-    (initialMakeupFrom < initialShootFrom ? initialShootFrom : addMinutesToTime(initialMakeupFrom, 60));
+    (initialMakeupFrom < initialShootFrom
+      ? initialShootFrom
+      : clampEndTime(toMinutes(initialMakeupFrom), 60, defaultHours.closeMin));
 
   const [date, setDate] = useState(latestRequest?.date || latestProposal?.date || '2026-10-24');
   const [makeupStaffId, setMakeupStaffId] = useState(latestProposal?.makeup?.staffId || (wantsMakeup ? 'AUTO' : ''));
@@ -58,6 +82,7 @@ export default function ProposalForm({
   const [shootTo, setShootTo] = useState(initialShootTo);
   const [shootStaffId, setShootStaffId] = useState(latestProposal?.shoot?.staffId || 'AUTO');
   const [roomId, setRoomId] = useState(latestProposal?.shoot?.roomId || 'AUTO');
+  const [hoursAdjustedNote, setHoursAdjustedNote] = useState('');
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
@@ -67,8 +92,96 @@ export default function ProposalForm({
   const [submitting, setSubmitting] = useState(false);
   const sendingRef = useRef(false);
   const schedLinkRef = useRef(null);
+  const intendedDurationRef = useRef(
+    toMinutes(initialShootTo) > toMinutes(initialShootFrom)
+      ? toMinutes(initialShootTo) - toMinutes(initialShootFrom)
+      : defaultDuration,
+  );
 
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
+  const [checkAttempt, setCheckAttempt] = useState(0);
+
+  const scheduleQuery = useApi(isValidIsoDate(date) ? `/schedule?date=${date}` : null);
+  const scheduleReadyForDate = scheduleQuery.status === 'ready' && scheduleQuery.data?.date === date;
+  const hoursKnown = !isValidIsoDate(date) || scheduleReadyForDate || scheduleQuery.status === 'error';
+  const openingHours = scheduleReadyForDate ? scheduleQuery.data.openingHours : null;
+  const { openMin, closeMin } = useMemo(() => parseOpeningHours(openingHours), [openingHours]);
+  const startTimeOptions = useMemo(() => buildStartTimeOptions(openingHours, 60, 30), [openingHours]);
+  const shootStartOptions = useMemo(
+    () => includeTimeOption(startTimeOptions, shootFrom),
+    [startTimeOptions, shootFrom],
+  );
+  const makeupStartOptions = useMemo(
+    () => includeTimeOption(startTimeOptions, makeupFrom),
+    [startTimeOptions, makeupFrom],
+  );
+  const shootEndOptions = useMemo(() => buildEndTimeOptions(shootFrom, openingHours, 30), [shootFrom, openingHours]);
+  const makeupEndOptions = useMemo(() => buildEndTimeOptions(makeupFrom, openingHours, 30), [makeupFrom, openingHours]);
+
+  useEffect(() => {
+    if (!hoursKnown) return;
+    const lastStartMin = startTimeOptions.length
+      ? toMinutes(startTimeOptions[startTimeOptions.length - 1].value)
+      : closeMin - 30;
+    const desiredShootDuration = Math.max(30, intendedDurationRef.current || defaultDuration);
+    const curShootFromMin = toMinutes(shootFrom);
+    const curShootToMin = toMinutes(shootTo);
+
+    let nextShootFrom = shootFrom;
+    if (curShootFromMin < openMin || curShootFromMin > lastStartMin) {
+      const targetFromMin = curShootFromMin < openMin ? openMin : lastStartMin;
+      nextShootFrom = fmtTime(targetFromMin);
+      const nextShootTo = clampEndTime(targetFromMin, desiredShootDuration, closeMin);
+      if (latestRequest?.time && shootFrom === latestRequest.time && curShootFromMin < openMin) {
+        setHoursAdjustedNote(
+          `Khách mong muốn ${latestRequest.time}, nhưng giờ mở cửa là ${fmtTime(openMin)}–${fmtTime(closeMin)} nên đã chuyển sang ${nextShootFrom}.`,
+        );
+      }
+      setShootFrom(nextShootFrom);
+      setShootTo(nextShootTo);
+    } else if (curShootToMin <= curShootFromMin || curShootToMin > closeMin) {
+      setShootTo(
+        clampEndTime(
+          curShootFromMin,
+          curShootToMin > curShootFromMin ? curShootToMin - curShootFromMin : desiredShootDuration,
+          closeMin,
+        ),
+      );
+    }
+
+    const nextShootFromMin = toMinutes(nextShootFrom);
+    const curMakeupFromMin = toMinutes(makeupFrom);
+    const curMakeupToMin = toMinutes(makeupTo);
+    const mDuration = curMakeupToMin > curMakeupFromMin ? curMakeupToMin - curMakeupFromMin : 60;
+    if (curMakeupFromMin < openMin || curMakeupFromMin > lastStartMin) {
+      const targetMakeupFromMin =
+        nextShootFromMin - mDuration >= openMin
+          ? nextShootFromMin - mDuration
+          : curMakeupFromMin < openMin
+            ? openMin
+            : lastStartMin;
+      const nextMakeupFrom = fmtTime(targetMakeupFromMin);
+      const nextMakeupTo =
+        targetMakeupFromMin < nextShootFromMin && targetMakeupFromMin + mDuration === nextShootFromMin
+          ? nextShootFrom
+          : clampEndTime(targetMakeupFromMin, mDuration, closeMin);
+      setMakeupFrom(nextMakeupFrom);
+      setMakeupTo(nextMakeupTo);
+    } else if (curMakeupToMin <= curMakeupFromMin || curMakeupToMin > closeMin) {
+      setMakeupTo(clampEndTime(curMakeupFromMin, mDuration, closeMin));
+    }
+  }, [
+    hoursKnown,
+    openMin,
+    closeMin,
+    startTimeOptions,
+    shootFrom,
+    shootTo,
+    makeupFrom,
+    makeupTo,
+    defaultDuration,
+    latestRequest?.time,
+  ]);
 
   const resolvedMakeupId = makeupStaffId === 'AUTO' ? makeupArtists[0]?.id || '' : makeupStaffId;
   const resolvedShootStaffId = shootStaffId === 'AUTO' ? photographers[0]?.id || '' : shootStaffId;
@@ -80,8 +193,11 @@ export default function ProposalForm({
     lastTokenRef.current = schedulePick.token;
     if (schedulePick.date) setDate(schedulePick.date);
     if (schedulePick.shootFrom) {
+      const nextTo = schedulePick.shootTo || addMinutesToTime(schedulePick.shootFrom, defaultDuration);
+      intendedDurationRef.current = toMinutes(nextTo) - toMinutes(schedulePick.shootFrom);
       setShootFrom(schedulePick.shootFrom);
-      setShootTo(schedulePick.shootTo || addMinutesToTime(schedulePick.shootFrom, defaultDuration));
+      setShootTo(nextTo);
+      setHoursAdjustedNote('');
     }
     if (schedulePick.makeupFrom && schedulePick.makeupTo) {
       setMakeupFrom(schedulePick.makeupFrom);
@@ -95,6 +211,7 @@ export default function ProposalForm({
   }, [schedulePick, defaultDuration, resolvedMakeupId, makeupArtists]);
 
   const checkBody = useMemo(() => {
+    if (!hoursKnown) return null;
     if (!isValidIsoDate(date) || !resolvedShootStaffId || !resolvedRoomId) return null;
     if (!shootFrom || !shootTo || shootTo <= shootFrom) return null;
     if (resolvedMakeupId && (!makeupFrom || !makeupTo || makeupTo <= makeupFrom)) return null;
@@ -103,7 +220,17 @@ export default function ProposalForm({
       makeup: resolvedMakeupId ? { from: makeupFrom, to: makeupTo, staffId: resolvedMakeupId } : null,
       shoot: { from: shootFrom, to: shootTo, staffId: resolvedShootStaffId, roomId: resolvedRoomId },
     };
-  }, [date, resolvedMakeupId, makeupFrom, makeupTo, shootFrom, shootTo, resolvedShootStaffId, resolvedRoomId]);
+  }, [
+    hoursKnown,
+    date,
+    resolvedMakeupId,
+    makeupFrom,
+    makeupTo,
+    shootFrom,
+    shootTo,
+    resolvedShootStaffId,
+    resolvedRoomId,
+  ]);
 
   // Live clash check via POST /api/schedule/check whenever parameters change.
   useEffect(() => {
@@ -125,20 +252,20 @@ export default function ProposalForm({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [checkBody]);
+  }, [checkBody, checkAttempt]);
 
   function handleShootFromChange(nextFrom) {
-    const duration =
-      shootFrom && shootTo && toMinutes(shootTo) > toMinutes(shootFrom)
-        ? toMinutes(shootTo) - toMinutes(shootFrom)
-        : defaultDuration;
+    const desiredDuration = Math.max(30, intendedDurationRef.current || defaultDuration);
+    const nextTo = clampEndTime(toMinutes(nextFrom), desiredDuration, closeMin);
     setShootFrom(nextFrom);
-    setShootTo(addMinutesToTime(nextFrom, duration));
+    setShootTo(nextTo);
+    setHoursAdjustedNote('');
     if (resolvedMakeupId && makeupTo === shootFrom) {
       const mDuration = Math.max(60, toMinutes(makeupTo) - toMinutes(makeupFrom));
-      const candidateFrom = addMinutesToTime(nextFrom, -mDuration);
-      setMakeupFrom(candidateFrom);
-      setMakeupTo(nextFrom);
+      if (toMinutes(nextFrom) - mDuration >= openMin) {
+        setMakeupFrom(addMinutesToTime(nextFrom, -mDuration));
+        setMakeupTo(nextFrom);
+      }
     }
     setFieldErrors((prev) => ({ ...prev, 'shoot.from': undefined, 'shoot.to': undefined }));
   }
@@ -151,8 +278,10 @@ export default function ProposalForm({
       if (!resolvedMakeupId && makeupArtists[0]) setMakeupStaffId(makeupArtists[0].id);
     }
     if (freeTime.shoot) {
+      intendedDurationRef.current = toMinutes(freeTime.shoot.to) - toMinutes(freeTime.shoot.from);
       setShootFrom(freeTime.shoot.from);
       setShootTo(freeTime.shoot.to);
+      setHoursAdjustedNote('');
     }
     setSubmitError(null);
     setSubmitFreeTime(null);
@@ -175,14 +304,17 @@ export default function ProposalForm({
   async function handleSubmit(event) {
     event.preventDefault();
     if (sendingRef.current) return;
+    const formEl = event.currentTarget;
     setSubmitError(null);
     setSubmitFreeTime(null);
     setSubmitBookingId(null);
     setSubmitSuccess('');
 
     const errs = validateLocal();
-    if (Object.keys(errs).length) {
+    const firstLocal = Object.keys(errs)[0];
+    if (firstLocal) {
       setFieldErrors(errs);
+      if (FIELD_ID[firstLocal]) formEl.querySelector(`#${FIELD_ID[firstLocal]}`)?.focus();
       return;
     }
 
@@ -198,8 +330,10 @@ export default function ProposalForm({
       onConversationUpdated(updated);
       setSubmitSuccess('Đã gửi đề xuất giờ vào hội thoại cho khách.');
     } catch (err) {
-      if (Object.keys(err.fields || {}).length) {
+      const firstApi = Object.keys(err.fields || {})[0];
+      if (firstApi) {
         setFieldErrors(err.fields);
+        if (FIELD_ID[firstApi]) formEl.querySelector(`#${FIELD_ID[firstApi]}`)?.focus();
       } else {
         setSubmitError(err.message);
         if (err.details?.freeTime) setSubmitFreeTime(err.details.freeTime);
@@ -211,14 +345,46 @@ export default function ProposalForm({
     }
   }
 
-  if (staffQuery.status === 'error') {
-    return <ErrorState error={staffQuery.error} onRetry={staffQuery.retry} />;
+  function retryResources() {
+    if (staffQuery.status === 'error') staffQuery.retry();
+    if (roomsQuery.status === 'error') roomsQuery.retry();
   }
-  if (roomsQuery.status === 'error') {
-    return <ErrorState error={roomsQuery.error} onRetry={roomsQuery.retry} />;
+
+  if (staffQuery.status === 'error' || roomsQuery.status === 'error') {
+    const firstError = staffQuery.status === 'error' ? staffQuery.error : roomsQuery.error;
+    return (
+      <div className="inspector-body">
+        <div className="inspector-head-with-back">
+          <button type="button" className="panel-back-btn" aria-label="Quay lại Tư vấn & Báo giá" onClick={onBack}>
+            <Icon name="arrow-left" />
+          </button>
+          <div className="inspector-head-text">
+            <h2>Đề xuất lịch / Chốt lịch</h2>
+            <p className="inspector-sub">{conv.customer.name}</p>
+          </div>
+        </div>
+        <ErrorState error={firstError} onRetry={retryResources} />
+      </div>
+    );
   }
   if (!staffQuery.data || !roomsQuery.data) {
     return <LoadingState label="Đang tải danh sách nhân sự và phòng…" />;
+  }
+  if (!photographers.length || !rooms.length) {
+    return (
+      <div className="inspector-body">
+        <div className="inspector-head-with-back">
+          <button type="button" className="panel-back-btn" aria-label="Quay lại Tư vấn & Báo giá" onClick={onBack}>
+            <Icon name="arrow-left" />
+          </button>
+          <div className="inspector-head-text">
+            <h2>Đề xuất lịch / Chốt lịch</h2>
+            <p className="inspector-sub">{conv.customer.name}</p>
+          </div>
+        </div>
+        <EmptyState>Chưa có dữ liệu nhân sự hoặc phòng chụp để đề xuất lịch.</EmptyState>
+      </div>
+    );
   }
 
   const makeupOptions = [
@@ -275,6 +441,15 @@ export default function ProposalForm({
     );
   }
 
+  const intendedShootDuration = Math.max(30, intendedDurationRef.current || defaultDuration);
+  const shootDurationMin = shootFrom && shootTo ? toMinutes(shootTo) - toMinutes(shootFrom) : 0;
+  const shootClampedToClose =
+    Boolean(shootFrom && shootTo) &&
+    shootTo === fmtTime(closeMin) &&
+    toMinutes(shootFrom) + intendedShootDuration > closeMin &&
+    shootDurationMin > 0 &&
+    shootDurationMin < intendedShootDuration;
+
   return (
     <div className="inspector-body">
       <div className="inspector-head-with-back">
@@ -304,6 +479,7 @@ export default function ProposalForm({
           error={fieldErrors.date}
           onChange={(next) => {
             setDate(next);
+            setHoursAdjustedNote('');
             setFieldErrors((p) => ({ ...p, date: undefined }));
           }}
         />
@@ -313,7 +489,7 @@ export default function ProposalForm({
             id="prop-shoot-from"
             label="Giờ chụp từ"
             value={shootFrom}
-            options={TIME_START_OPTIONS}
+            options={shootStartOptions}
             error={fieldErrors['shoot.from']}
             onChange={handleShootFromChange}
           />
@@ -321,14 +497,29 @@ export default function ProposalForm({
             id="prop-shoot-to"
             label="Đến giờ"
             value={shootTo}
-            options={buildEndTimeOptions(shootFrom, 19, 30)}
+            options={shootEndOptions}
             error={fieldErrors['shoot.to']}
             onChange={(val) => {
               setShootTo(val);
+              intendedDurationRef.current = toMinutes(val) - toMinutes(shootFrom);
+              setHoursAdjustedNote('');
               setFieldErrors((p) => ({ ...p, 'shoot.to': undefined }));
             }}
           />
         </div>
+
+        {hoursAdjustedNote ? (
+          <p className="field-hint" role="status">
+            {hoursAdjustedNote}
+          </p>
+        ) : null}
+
+        {shootClampedToClose ? (
+          <p className="field-hint" role="status">
+            Giờ kết thúc đã giới hạn ở {fmtTime(closeMin)} theo giờ đóng cửa (còn {shootDurationMin} phút, gói mặc định{' '}
+            {defaultDuration} phút).
+          </p>
+        ) : null}
 
         <Select
           id="prop-makeup-staff"
@@ -339,11 +530,17 @@ export default function ProposalForm({
           onChange={(val) => {
             setMakeupStaffId(val);
             if (val && (!makeupFrom || !makeupTo || makeupTo <= makeupFrom)) {
-              const mFrom = toMinutes(shootFrom) >= 9 * 60 ? addMinutesToTime(shootFrom, -60) : '08:00';
-              const mTo = mFrom < shootFrom ? shootFrom : addMinutesToTime(mFrom, 60);
+              const mFrom = toMinutes(shootFrom) - 60 >= openMin ? addMinutesToTime(shootFrom, -60) : fmtTime(openMin);
+              const mTo = mFrom < shootFrom ? shootFrom : clampEndTime(toMinutes(mFrom), 60, closeMin);
               setMakeupFrom(mFrom);
               setMakeupTo(mTo);
             }
+            setFieldErrors((p) => ({
+              ...p,
+              'makeup.staffId': undefined,
+              'makeup.from': undefined,
+              'makeup.to': undefined,
+            }));
           }}
         />
 
@@ -353,11 +550,13 @@ export default function ProposalForm({
               id="prop-makeup-from"
               label="Makeup từ"
               value={makeupFrom}
-              options={TIME_START_OPTIONS}
+              options={makeupStartOptions}
               error={fieldErrors['makeup.from']}
               onChange={(val) => {
                 setMakeupFrom(val);
-                if (makeupTo <= val) setMakeupTo(addMinutesToTime(val, 60));
+                if (makeupTo <= val) {
+                  setMakeupTo(clampEndTime(toMinutes(val), 60, closeMin));
+                }
                 setFieldErrors((p) => ({ ...p, 'makeup.from': undefined, 'makeup.to': undefined }));
               }}
             />
@@ -365,7 +564,7 @@ export default function ProposalForm({
               id="prop-makeup-to"
               label="Makeup đến"
               value={makeupTo}
-              options={buildEndTimeOptions(makeupFrom, 19, 30)}
+              options={makeupEndOptions}
               error={fieldErrors['makeup.to']}
               onChange={(val) => {
                 setMakeupTo(val);
@@ -382,7 +581,10 @@ export default function ProposalForm({
             value={resolvedShootStaffId}
             options={photographerOptions}
             error={fieldErrors['shoot.staffId']}
-            onChange={(val) => setShootStaffId(val)}
+            onChange={(val) => {
+              setShootStaffId(val);
+              setFieldErrors((p) => ({ ...p, 'shoot.staffId': undefined }));
+            }}
           />
           <Select
             id="prop-room"
@@ -390,7 +592,10 @@ export default function ProposalForm({
             value={resolvedRoomId}
             options={roomOptions}
             error={fieldErrors['shoot.roomId']}
-            onChange={(val) => setRoomId(val)}
+            onChange={(val) => {
+              setRoomId(val);
+              setFieldErrors((p) => ({ ...p, 'shoot.roomId': undefined }));
+            }}
           />
         </div>
 
@@ -399,22 +604,34 @@ export default function ProposalForm({
           {checkState.status === 'loading' ? (
             <p className="avail-banner is-checking">Đang kiểm tra lịch trống…</p>
           ) : checkState.status === 'error' ? (
-            <p className="avail-banner is-conflict" role="alert">
-              <Icon name="alert" /> {checkState.error}
-            </p>
+            <div className="avail-banner is-conflict" role="alert">
+              <p>
+                <Icon name="alert" /> {checkState.error}
+              </p>
+              <div className="avail-actions">
+                <Button variant="secondary" className="btn-compact" onClick={() => setCheckAttempt((n) => n + 1)}>
+                  Thử lại
+                </Button>
+              </div>
+            </div>
           ) : checkState.data ? (
             <div className={`avail-banner ${checkState.data.available ? 'is-free' : 'is-conflict'}`}>
               <p>
                 <Icon name={checkState.data.available ? 'check' : 'alert'} /> {checkState.data.message}
               </p>
               {!checkState.data.available && checkState.data.freeTime ? (
-                <Button
-                  variant="secondary"
-                  className="btn-compact"
-                  onClick={() => applyFreeTime(checkState.data.freeTime)}
-                >
-                  Chọn giờ trống ({checkState.data.freeTime.shoot.from}–{checkState.data.freeTime.shoot.to})
-                </Button>
+                <>
+                  <Button
+                    variant="secondary"
+                    className="btn-compact"
+                    onClick={() => applyFreeTime(checkState.data.freeTime)}
+                  >
+                    Chọn giờ trống ({checkState.data.freeTime.shoot.from}–{checkState.data.freeTime.shoot.to})
+                  </Button>
+                  <p className="field-hint">Có thể bấm giờ gợi ý hoặc tự chọn ngày, giờ, thợ và phòng bất kỳ ở trên.</p>
+                </>
+              ) : !checkState.data.available ? (
+                <p className="field-hint">Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên.</p>
               ) : null}
             </div>
           ) : null}

@@ -3189,6 +3189,24 @@ Changed: nothing.
 Rejected: rebasing the pushed PR #14 branch.
 By hand: none.
 
+### 2026-11-30 — G5 clash check & proposal form fixes on `fix/g5-audit`
+Commit: the commit on `fix/g5-audit` with the G5 fixes (`ProposalForm.jsx`, `AdminResourceSchedule.jsx`, `AdminLayout.jsx`, `Select.jsx`, `DatePicker.jsx`), `brief.md` (2.47), and this entry.
+Tool: Antigravity (Gemini); code audit against `PA3-rubric-react-front-end.md`, `FRONTEND.md`, `CLAUDE.md`, and `docs/api/04-schedule.md`; `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, `git diff -- docs/api mock`.
+Asked for: create a new branch (`fix/g5-audit`) and fix the 5 G5 findings while updating `brief.md` and `AI-LOG.md`.
+Kept: (1) `ProposalForm.jsx` renders `EmptyState` with back navigation when `photographers` or `rooms` is empty (`MOCK_MODE=empty`), and `AdminResourceSchedule.jsx` Month tab checks `!list || list.length === 0` so `emptyText` renders in empty mode; (2) `ProposalForm.jsx` retries `staffQuery` and `roomsQuery` together when either fails, and both `ProposalForm.jsx` and `AdminResourceSchedule.jsx` include a **Thử lại** button on live `/schedule/check` errors (`checkAttempt`); (3) `ProposalForm.jsx` clears `fieldErrors` on `Select` changes and focuses the first invalid field (`FIELD_ID`) on local or `400` API errors; (4) `TIME_START_OPTIONS` covers `06:00–20:00` and `buildEndTimeOptions` covers up to `22:00`, preventing `07:00` make-up shifts (`06:00`) or `18:00` 120-minute shoots (`20:00`) from falling out of option bounds, plus a short hint noting free slot selection; (5) `AdminLayout.jsx`, `Select.jsx`, and `DatePicker.jsx` only set `aria-controls` when their dialog/listbox/popover is open in the DOM.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: replacing the summary conflict banner with per-field-only errors (kept the `aria-live` summary banner + free-time button so automated checks and screen readers always see the full clash reason); staging `PA3-rubric-react-front-end.md`.
+By hand: none.
+
+### 2026-11-30 — PR #15 review fixes: merge `origin/main` and build `ProposalForm` time lists from `openingHours`
+Commit: the merge commit (`d1b4b68`) and the commit that adds this entry with `client/src/utils/schedule.js`, `client/src/components/admin/ProposalForm.jsx`, `brief.md` (2.48), and this entry on `fix/g5-audit`.
+Tool: Antigravity (Gemini); `git fetch --all`, `git merge origin/main`, `gh api` (PR #15 review), `npm run format:check`, `npm run lint`, `npm test` (18/18), `npm run build` (192 modules), `git diff origin/main -- docs/api mock`.
+Asked for: pull `origin/main` (containing PR #13's `97cc8cd` fix and PR #14) and address the two points in the lead's PR #15 review while following `AI-LOG.md`, `brief.md`, and `CLAUDE.md`.
+Kept: (1) merged `origin/main` into `fix/g5-audit` (no rebase/force-push on the pushed branch), resolving append-only log conflicts in `AI-LOG.md` and `brief.md` (renumbering G5 prompts to `2.48`) while keeping `tokens.css` and `ui.css` synced with `main`; (2) added `parseOpeningHours` and `buildStartTimeOptions` and updated `buildEndTimeOptions` in `client/src/utils/schedule.js` so `ProposalForm.jsx` fetches `GET /api/schedule?date=${date}` via `useApi`, builds start/end time lists for both shoot and make-up from that date's `openingHours` (defaulting to `08:00–18:00`), clamps auto-computed end times to `closeMin`, and bounds auto-shifted make-up start to `openMin` instead of fixed `06:00–22:00` bounds.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: rebasing `fix/g5-audit`; keeping fixed `06:00–20:00`/`22:00` options that produce `409` studio-hours refusals.
+By hand: none.
+
 ### 2026-11-30 — G1 polish: read-only review of the four points before any change
 Commit: none for the review itself (nothing was edited); logged in the commit that adds this entry, on `ui/g1-polish` (from `main` at `65392cc`).
 Tool: Claude Code (Claude Sonnet 4.6); read `FRONTEND.md`, `Home.jsx`, `StoryStage.jsx`, `StoryHero.jsx`, `PackageCarousel.jsx`, `PackageList.jsx`, `ReviewSlider.jsx`, `home.css`.
@@ -3295,6 +3313,15 @@ Asked for: the last two lines of `brief.md` 2.52: post the review, and ask for t
 Kept: the draft of the entry before, with points 4 (the "bấm giờ gợi ý" hint shown with no suggestion button) and 5 (a 16:00 start clamping a four-hour package to one hour without a message) moved from "not blocking" into the list needed before merge, each given a bold title like points 1–3, and a closing line saying all five are needed. Posted at 2026-11-30 09:07 UTC; the pull request stays *Changes requested*.
 Changed: nothing.
 Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — PR #15 second review fixes: merge `origin/main`, log order, out-of-hours clamp, hint, and shortened-shoot notice
+Commit: the merge commit (`effdde5`) and the commit that adds this entry with `client/src/utils/schedule.js`, `client/src/components/admin/ProposalForm.jsx`, `brief.md` (2.53), and this entry on `fix/g5-audit`.
+Tool: Antigravity (Gemini); `gh api` (PR #15 review `6109366564`), `git merge origin/main`, `npx prettier --write`, `npm run format:check`, `npm run lint`, `npm test` (18/18), `npm run build` (192 modules), Node assertions on `client/src/utils/schedule.js`, `git diff origin/main -- docs/api mock`.
+Asked for: address all five points in the second review on PR #15, push, and comment on the PR.
+Kept: (1) merged `origin/main` (no rebase) into `fix/g5-audit` and renumbered the G5 `brief.md` section to `2.53` after `origin/main`'s `2.48–2.52`; (2) restored `By hand: none.` at the end of the PR #14 `AI-LOG.md` entry and kept `By hand: none.` on the first G5 entry; (3) added `clampEndTime` and `includeTimeOption` and clamped `buildEndTimeOptions` to `Math.max(toMinutes(fromTime), openMin) + stepMinutes` in `schedule.js`, and in `ProposalForm.jsx` waited for `scheduleQuery` for the current date before normalizing out-of-hours `shootFrom`/`makeupFrom` into `[openMin, lastStartMin]` and recomputing end times, replaced the fixed `'08:00'` in `initialMakeupFrom` with `parseOpeningHours(null).openMin`, and showed a `field-hint` when a requested time before opening hours is shifted; (4) showed `"Có thể bấm giờ gợi ý…"` only when `checkState.data.freeTime` is present and `"Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên."` otherwise; (5) tracked `intendedDurationRef` and displayed an inline `role="status"` notice whenever clamping to `closeMin` shortens the shoot below its intended package/selected duration.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: leaving out-of-hours start values hidden behind `"Chọn…"` or silently shortening a 4-hour package without notice.
 By hand: none.
 
 ### 2026-11-30 — PR #17 opened and merged, `main` pulled, the log branch deleted

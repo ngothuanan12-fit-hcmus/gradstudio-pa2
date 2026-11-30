@@ -1469,6 +1469,28 @@ These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but t
 > đăng review lên PR #15
 > cần review cải thiện điểm nhỏ đó luôn
 
+### 2.53 G5 Admin clash check and proposal form audit and fixes (2026-11-30)
+
+Tool: Antigravity (Gemini).
+
+These prompts were moved from 2.48 to 2.53 after merging `origin/main` (which uses 2.48–2.52).
+
+> Chuyển sang rà soát G5
+
+> Trong yêu cầu nghiệp vụ G5 (The clash check: ... Propose a time in the chat.). Kiểm tra thử xem nếu AI chấm thì còn vướng chỗ nào không. Đang có câu hỏi là: 'Prose a time in chat' tức là gửi đề xuất lịch cho khách chốt; hiện tại web đang làm kiểu button để gửi đi tức là sau khi ấn mới có text vào khung chat thì AI có chấm được không hay là phải để đoạn hội thoại đó vào chat trước đó luôn
+
+> Giải thích chi tiết của luồng G5, chưa hiểu luồng G5 đi như thế nào
+
+> Tôi test có 1 trường hợp là khi chỉnh mà xuất hiện 2 lỗi thì sẽ output ra 1 thông báo kèm 2 lỗi như thế này. Nếu bây giờ chỉnh kiểu như là lỗi ở chỗ nào thì output ra lỗi ở ngay dưới chỗ đó thì có bị ảnh hưởng đến flow hay nghiệp vụ gì không vì ví dụ như vậy thì sẽ xuất ra 2 thông báo
+
+> Có 1 cái cần thảo luận về flow là hiện tại khi trùng lịch thì sẽ bấm vào đề xuất chọn giờ để đổi lại giờ, có cần ghi luồng là chọn 1 giờ bất kì không trùng có được không hay đã có rồi (luồng ở đây là để AI của thầy check)
+
+> Tạo nhánh mới và fix các chỗ đề xuất cần sửa, vẫn phải tuân thủ AI-LOG.md, brief.md
+
+> Đã có feedback từ lead, pull về và fix theo chỉ dấn đó, vấn tuân thủ AI-LOG.md + brief.md và các file .md khác
+
+> Quay lại pr #15 để lấy feedback và sữa theo chỉ dẫn. Sau đó push + comment những gì đã thực hiện lên
+
 ### 2.54 PR #17 merged; `main` pulled; the log branch deleted (2026-11-30)
 
 2.53 is left for Khánh's G5 prompts on PR #15 (the note in PR #17).
