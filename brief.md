@@ -1631,3 +1631,10 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > Ở < 1280 px: đặt .nav-toggle kích thước 44×44 px (min-width: var(--control-height-sm); min-height: var(--control-height-sm);), căn giữa icon (display: inline-grid; place-items: center;), kích thước icon 22px–24px, đặt ở góc phải ngoài cùng hàng header; .page-nav khi mở chiếm flex-basis: 100%; và xếp dọc các <li> với khoảng cách thoáng (gap: var(--space-4) hoặc --space-8, padding-block: var(--space-12)).
 > Từ >= 1280 px: ẩn .nav-toggle, giữ nguyên header Grid 3 cột với menu ngang ở chính giữa.
 > Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm run build và kiểm tra thực tế ở 360 / 768 / 1280 px (cả trạng thái đóng/mở menu), W3C 0 lỗi, sau đó ghi AI-LOG.md + brief.md và commit.
+
+> Chỉnh lại style của nút .nav-toggle trong client/src/styles/base.css (chỉ sửa client/src/styles/base.css, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Bỏ khung viền và nền mặc định của .nav-toggle: border: 0; background: transparent; padding: 0; color: var(--ink); (chỉ hiện icon 3 gạch ngang hoặc dấu ×, không có vòng tròn hay ô vuông bao quanh).
+> Vẫn giữ vùng bấm min-width: var(--control-height-sm); min-height: var(--control-height-sm); (44×44 px) để đạt chuẩn tap target trên 360 px, và giữ :focus-visible rõ ràng khi Tab vào bằng bàn phím.
+> Hover (trong @media (hover: hover)): chỉ đổi màu icon nhẹ sang var(--accent) (không hiện khung viền bao quanh).
+> Chạy npm run format:check, npm run lint, npm run build, ghi AI-LOG.md + brief.md và commit.

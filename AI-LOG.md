@@ -3460,3 +3460,12 @@ Kept: the entry before says `.nav-toggle .icon { vertical-align: 0 }` was added 
 Changed: the first commit of this removal left two blank lines, and `format:check` failed; the shell line went on to commit anyway because its exit code was read through `tail`. Caught by reading the output; fixed with `prettier --write` and folded into the same commit with `--amend` (local, not pushed, cited by no entry yet), which is why its hash is `de6f417`, not `6b80a5d`.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — the Menu button without its frame: only the icon
+Commit: `b321e57` (`base.css` only), and the commit that adds this entry, on `feature/an-handin-2`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git diff -- docs/api mock` (empty), `format:check`, lint (root and client); on a `git archive` copy of `b321e57` (NEVER 15): build, a throw-away Playwright script (preview on 4203, mock on 3108, both stopped by that script, NEVER 14) reading the button's computed style at rest, on hover, open, and with keyboard focus at 360, 768 and 1280 px, with screenshots, and `check_menu.py`.
+Asked for: the request at the end of `brief.md` 2.53.
+Kept: `.nav-toggle` now has `border: 0`, `background: transparent`, `padding: 0`, `color: var(--ink)`, and keeps `min-width` and `min-height` `var(--control-height-sm)`. The open state (`aria-expanded='true'`) keeps only `color: var(--accent)`: its `--accent-soft` fill and accent border went with the frame, as the request asks for no circle round the icon. A hover rule inside `@media (hover: hover)` changes only the colour to `var(--accent)`. The keyboard ring is the shared `:focus-visible` rule (2 px `--focus` outline, 2 px offset); `border-radius: var(--radius-pill)` stays so that ring is drawn as a circle round the 44 px area. Measured at 360 and 768 px: 44 × 44 px, border 0, background transparent, padding 0; colour `--ink` at rest, accent on hover and while open; no outline on mouse use, a 2 px solid outline when focused by Tab (`:focus-visible` true); at 1280 px the button is `display: none`. `check_menu.py`: `RESULT: PASS`, 0 failed checks, the same three notes for the inline link of `/lich-chup`.
+Changed: keeping the pill radius and dropping the open state's fill were the assistant's choices; the request names neither.
+Rejected: nothing.
+By hand: none.
