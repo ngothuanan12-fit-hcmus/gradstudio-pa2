@@ -3641,3 +3641,12 @@ Kept: An may do both. Khánh opened PR #16, so An is the other member who review
 Changed: nothing.
 Rejected: posting *Request changes* with the Back point made required, and an exception to NEVER 5 for it. Both were offered; An chose to approve.
 By hand: An merges PR #16.
+
+### 2026-11-30 — PR #16 merged; `main` merged into the log branch; the Back point in `FRONTEND.md`
+Commit: the merge commit `e81f6e3` and the commit that adds this entry with `FRONTEND.md`, on `log/pr16-review-2`; pushed, and a pull request opened into `main`.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 16`, `git ls-remote`, `git merge origin/main` in a separate worktree, `git push`, `gh pr create`.
+Asked for: the last prompt of `brief.md` 2.62: PR #16 is merged; merge `main` into the log branch and push.
+Kept: An merged PR #16 as `d7115ba`. `origin/main` was merged into `log/pr16-review-2` as `e81f6e3`. `AI-LOG.md` and `brief.md` conflicted because both sides append. `main`'s lines were kept first (PR #16's 2.58–2.61 and its entries), then this branch's (2.62 and its entries). Against `main` the branch only adds lines. `FRONTEND.md` section 7 gains the Back point as a known issue left on purpose, as the entry before said.
+Changed: nothing beyond the conflict.
+Rejected: nothing.
+By hand: An merged PR #16. Khánh reviews and merges this log pull request, because An opens it.
