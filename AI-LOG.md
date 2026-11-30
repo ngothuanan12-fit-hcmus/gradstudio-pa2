@@ -3574,3 +3574,12 @@ Kept: below 1280 px one panel per state (list, chat, booking), no page scroll, o
 Changed: the first run's draft check looked for a `textarea`; the chat box is `input#admin-chat-input`, so the script was fixed and run again. The booking and invoice drafts were not tested: `c-uyen`'s booking panel has no plain text input; the draft says so.
 Rejected: posting before An reads it.
 By hand: none.
+
+### 2026-11-30 — first review of PR #16 posted (*Changes requested*)
+Commit: the commit that adds this entry, on `log/after-pr20`.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review 16 --request-changes --body-file` (English, no pronouns), on the head checked in the entry before (`a73dcb6`, unchanged).
+Asked for: the last line of `brief.md` 2.56.
+Kept: the draft of the entry before, posted as written at 2026-11-30 10:51 UTC; the pull request is now *Changes requested*.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

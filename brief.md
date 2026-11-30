@@ -1695,3 +1695,5 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > đã merge PR #20, pull về rồi push
 
 > soạn review cho pr16 của Khánh để khánh sửa
+
+> đăng review lên PR #16
