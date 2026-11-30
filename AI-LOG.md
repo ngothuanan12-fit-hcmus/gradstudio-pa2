@@ -3206,3 +3206,12 @@ Kept: unified Tablet and Mobile in `QuanLy.jsx` under `isSingleView = useMediaQu
 Changed: `.admin-header`/`.admin-footer` (`flex: none`) and `.admin-workspace-main`/`.admin-workspace` (`flex: 1 1 0`) plus `@media (max-width: 480px)` topbar/package grid rules in `admin.css`.
 Rejected: keeping the older stacked 3-card mobile layout below `768px`.
 By hand: none.
+
+### 2026-11-30 — Push `fix/ipad-single-view-nav`, open PR, and request review from An
+Commit: the commit on `fix/ipad-single-view-nav` that adds this entry with `brief.md` (`2.50`), after `fe456b5`.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `git push -u origin fix/ipad-single-view-nav`, `gh pr create --base main --reviewer ngothuanan12-fit-hcmus`, `gh pr comment`.
+Asked for: push `fix/ipad-single-view-nav`, summarize the changes, and request review from An (`ngothuanan12-fit-hcmus`).
+Kept: awaiting An's review. Appended `brief.md` section `2.50`, pushed `fix/ipad-single-view-nav`, opened a PR to `main` with full summary and verification evidence, posted a summary comment, and requested review from `ngothuanan12-fit-hcmus` (no `Co-Authored-By` or `Generated with` lines).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
