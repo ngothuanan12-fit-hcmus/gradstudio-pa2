@@ -1711,3 +1711,9 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > Căn đúng tâm dọc cho nút con mắt .password-eye:
 > Thêm display: block; cho .password-wrap .input (và đặt line-height: 1; cho .password-eye) để loại bỏ khoảng thừa inline-block dưới đáy ô <input>, giúp top: 50% của .password-eye nằm đúng chính giữa ô mật khẩu ở mọi kích thước 360 / 768 / 1280 px.
 > Kiểm tra: Chạy npm run format:check, npm run lint, npm run build và kiểm tra lại /dang-nhap (cả khi vào thẳng lẫn khi bị redirect từ trang bảo vệ) ở 360 / 768 / 1280 px, ghi AI-LOG.md + brief.md và commit.
+
+> Chỉnh lại căn chỉnh dọc cho card đăng nhập ở client/src/styles/sign-in.css (và thu gọn footer trên /dang-nhap trong CustomerLayout.jsx / base.css nếu cần; không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Trong client/src/styles/sign-in.css: đổi .sign-in từ align-self: start; sang align-self: center; (giữ nguyên align-content: start;) để card nằm cân đối giữa header và footer ở 360 px, 768 px và 1280 px, không bị dồn khoảng trống xuống dưới đáy.
+> Trên /dang-nhap, giữ thẻ <footer> landmark nhưng chỉ hiện dòng bottom bar bản quyền gọn bên dưới, ẩn phần lưới cột link để trang đăng nhập gọn gàng trong một màn hình.
+> Chạy npm run format:check, npm run lint, npm run build, kiểm tra ở 360 / 768 / 1280 px, ghi AI-LOG.md + brief.md và commit.
