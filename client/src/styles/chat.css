@@ -115,7 +115,11 @@
   display: grid;
   gap: var(--space-8);
 }
-/* /tu-van: the send button is full width on a phone, and its own width from 768 px. */
+/* /tu-van: 16 px between the form's parts (base.css gives .chat-form 8 px for the short chat boxes); the send button is
+   full width on a phone, and its own width from 768 px. */
+.conv-new form.chat-form {
+  gap: var(--space-16);
+}
 .conv-new .chat-form > .btn {
   width: 100%;
 }
