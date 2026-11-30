@@ -1353,3 +1353,20 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > đăng review lên PR #15 và check PR #13
 
 > đã merge PR #13, pull về rồi push
+
+### 2.48 G1 home page polish: hero buttons, package details, reviews, three widths (2026-11-30)
+
+Tool: Claude Code (Claude Sonnet 4.6), then Claude Code (Claude Sonnet 5.5). On branch `ui/g1-polish`.
+
+> Rà soát và hoàn thiện giao diện + responsive (`360`, `768`, `1280 px`) cho G1 (`/`) theo `PA3-rubric-react-front-end.md`, `FRONTEND.md` và `CLAUDE.md`.
+>
+> * Phạm vi file được phép sửa: Chỉ sửa `client/src/pages/Home.jsx`, `client/src/components/PackageCarousel.jsx`, `client/src/components/PackageList.jsx`, `client/src/components/ReviewSlider.jsx`, `client/src/components/StoryStage.jsx`, `client/src/components/StoryHero.jsx` và `client/src/styles/home.css`.
+> * Tuyệt đối không sửa: `docs/api/`, `mock/`, `client/dist/`, `base.css`, `ui.css`, `tokens.css`, `CustomerLayout.jsx`, `Icon.jsx`, `AI-LOG.md`, `brief.md`.
+> * Các điểm cần cập nhật:
+>    1. Hero CTA (Cách A): Trong `StoryStage.jsx`, đưa `<div className="story-actions">` vào trong `.cap-open` ngay dưới `<p>Cuộn xuống để bước vào lớp.</p>` (bỏ `.stage-links` ghim góc trên phải); trong `StoryHero.jsx` lúc `bare={true}` cũng đặt `{actions}` vào trong `.hero-text`; trong `home.css` bỏ rule ghim góc trên phải của `.stage-links` và giữ độ tương phản rõ cho nút trên nền 3D.
+>    2. Carousel gói chụp (`PackageCarousel.jsx` + `home.css`): Render sẵn đủ các `.pkg-detail` cho mọi dịch vụ với `hidden={i !== front}` để toàn bộ dữ liệu gói có mặt trong DOM ngay khi tải trang; thêm `.pkg-detail[hidden] { display: none; }` trong `home.css` để không bị `display: grid` ghi đè.
+>    3. Đánh giá (`ReviewSlider.jsx`): Khi `last === 0` (tất cả thẻ đều đang hiển thị, không cần trượt), ẩn `.review-controls` và chỉ gắn `aria-current="true"` khi `last > 0 && active`.
+>    4. Kiểm tra lại toàn bộ trang `/` ở `360 / 768 / 1280 px` không tràn ngang, tap target `>= 44 px`, không nhảy cấp heading, giữ đủ 4 mock mode.
+> * Kết thúc: Chạy `git diff -- docs/api mock` (phải rỗng), `npm run format:check`, `npm run lint`, rồi `git commit` độc lập trên nhánh `ui/g1-polish`.
+>
+> xem trước các thông tin, chưa cần sửa gì

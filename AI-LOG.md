@@ -3188,3 +3188,12 @@ Kept: `main` fast-forwarded; merged into the pushed PR #14 branch (no rebase, no
 Changed: nothing.
 Rejected: rebasing the pushed PR #14 branch.
 By hand: none.
+
+### 2026-11-30 — G1 polish: read-only review of the four points before any change
+Commit: none for the review itself (nothing was edited); logged in the commit that adds this entry, on `ui/g1-polish` (from `main` at `65392cc`).
+Tool: Claude Code (Claude Sonnet 4.6); read `FRONTEND.md`, `Home.jsx`, `StoryStage.jsx`, `StoryHero.jsx`, `PackageCarousel.jsx`, `PackageList.jsx`, `ReviewSlider.jsx`, `home.css`.
+Asked for: the G1 polish request of `brief.md` 2.48 (hero buttons, package details in the DOM, review controls, three widths), first only a look at the code: "xem trước các thông tin, chưa cần sửa gì".
+Kept: point 1 needs a change: the two buttons sit outside `.cap-open` with `.stage-links`, which `home.css` pins to the stage's top right corner, and in `StoryHero.jsx` the `bare` screen puts them after `.hero-text`. Point 3 is already done (2.47): `.review-controls` renders only when `last > 0`, and `active` is `last > 0 && i === index`. Point 2 is already done (2.40): all three `.pkg-detail` are rendered with `hidden={i !== front}` and `.pkg-detail[hidden] { display: none; }` exists; the later `.pkg-details > .pkg-detail[hidden] { display: grid; visibility: hidden; }` overrides it on purpose so the three boxes share one grid cell and the box keeps the tallest one's height. An chose to keep that rule.
+Changed: the assistant reported `PA3-rubric-react-front-end.md` as missing because it searched only for `*.md` inside the worktree; the rubric is a PDF one folder up (`pj/PA3-rubric-react-front-end.pdf`), found and read in the next step before the change was checked against criterion 6.
+Rejected: changing the shared-cell rule to `display: none` (the box would change height with each package).
+By hand: none.
