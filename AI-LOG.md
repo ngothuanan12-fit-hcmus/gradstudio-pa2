@@ -3314,3 +3314,12 @@ Kept: the draft of the entry before, with points 4 (the "bấm giờ gợi ý" h
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — PR #15 second review fixes: merge `origin/main`, log order, out-of-hours clamp, hint, and shortened-shoot notice
+Commit: the merge commit (`effdde5`) and the commit that adds this entry with `client/src/utils/schedule.js`, `client/src/components/admin/ProposalForm.jsx`, `brief.md` (2.53), and this entry on `fix/g5-audit`.
+Tool: Antigravity (Gemini); `gh api` (PR #15 review `6109366564`), `git merge origin/main`, `npx prettier --write`, `npm run format:check`, `npm run lint`, `npm test` (18/18), `npm run build` (192 modules), Node assertions on `client/src/utils/schedule.js`, `git diff origin/main -- docs/api mock`.
+Asked for: address all five points in the second review on PR #15, push, and comment on the PR.
+Kept: (1) merged `origin/main` (no rebase) into `fix/g5-audit` and renumbered the G5 `brief.md` section to `2.53` after `origin/main`'s `2.48–2.52`; (2) restored `By hand: none.` at the end of the PR #14 `AI-LOG.md` entry and kept `By hand: none.` on the first G5 entry; (3) added `clampEndTime` and `includeTimeOption` and clamped `buildEndTimeOptions` to `Math.max(toMinutes(fromTime), openMin) + stepMinutes` in `schedule.js`, and in `ProposalForm.jsx` waited for `scheduleQuery` for the current date before normalizing out-of-hours `shootFrom`/`makeupFrom` into `[openMin, lastStartMin]` and recomputing end times, replaced the fixed `'08:00'` in `initialMakeupFrom` with `parseOpeningHours(null).openMin`, and showed a `field-hint` when a requested time before opening hours is shifted; (4) showed `"Có thể bấm giờ gợi ý…"` only when `checkState.data.freeTime` is present and `"Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên."` otherwise; (5) tracked `intendedDurationRef` and displayed an inline `role="status"` notice whenever clamping to `closeMin` shortens the shoot below its intended package/selected duration.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: leaving out-of-hours start values hidden behind `"Chọn…"` or silently shortening a 4-hour package without notice.
+By hand: none.

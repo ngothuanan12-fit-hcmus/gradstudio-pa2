@@ -1488,3 +1488,5 @@ These prompts were moved from 2.48 to 2.53 after merging `origin/main` (which us
 > Tạo nhánh mới và fix các chỗ đề xuất cần sửa, vẫn phải tuân thủ AI-LOG.md, brief.md
 
 > Đã có feedback từ lead, pull về và fix theo chỉ dấn đó, vấn tuân thủ AI-LOG.md + brief.md và các file .md khác
+
+> Quay lại pr #15 để lấy feedback và sữa theo chỉ dẫn. Sau đó push + comment những gì đã thực hiện lên

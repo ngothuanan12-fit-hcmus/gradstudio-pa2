@@ -62,13 +62,25 @@ export function buildEndTimeOptions(fromTime, openingHoursOrCloseHour = 18, step
     typeof openingHoursOrCloseHour === 'number'
       ? { openMin: 8 * 60, closeMin: openingHoursOrCloseHour * 60 }
       : parseOpeningHours(openingHoursOrCloseHour);
-  const start = fromTime && HHMM_RE.test(fromTime) ? toMinutes(fromTime) + stepMinutes : openMin + stepMinutes;
+  const start =
+    fromTime && HHMM_RE.test(fromTime) ? Math.max(toMinutes(fromTime), openMin) + stepMinutes : openMin + stepMinutes;
   const options = [];
   for (let m = start; m <= closeMin; m += stepMinutes) {
     const t = fmtTime(m);
     options.push({ value: t, label: t });
   }
   return options;
+}
+
+export function clampEndTime(fromMin, durationMin, closeMin, stepMinutes = 30) {
+  const minEnd = fromMin + stepMinutes;
+  if (minEnd > closeMin) return fmtTime(closeMin);
+  return fmtTime(Math.min(fromMin + Math.max(stepMinutes, durationMin), closeMin));
+}
+
+export function includeTimeOption(options, value) {
+  if (!value || !HHMM_RE.test(value) || options.some((opt) => opt.value === value)) return options;
+  return [...options, { value, label: value }].sort((a, b) => toMinutes(a.value) - toMinutes(b.value));
 }
 
 export const SCHEDULE_KINDS = {
