@@ -15,7 +15,7 @@ import {
   parseOpeningHours,
 } from '../../utils/schedule.js';
 import { BOOKING_TONE } from '../../utils/status.js';
-import { toMinutes } from '../../utils/time.js';
+import { fmtTime, toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
 import CheckField from '../CheckField.jsx';
 import DataState from '../DataState.jsx';
@@ -394,10 +394,8 @@ function DraftBookingForm({
     };
     if (makeupStaffId) {
       const mDur = makeupFrom && makeupTo ? Math.max(60, toMinutes(makeupTo) - toMinutes(makeupFrom)) : 60;
-      if (toMinutes(nextFrom) - mDur >= openMin) {
-        patch.makeupFrom = addMinutesToTime(nextFrom, -mDur);
-        patch.makeupTo = nextFrom;
-      }
+      patch.makeupFrom = addMinutesToTime(nextFrom, -mDur);
+      patch.makeupTo = nextFrom;
     }
     patchDraft(patch);
   }
@@ -805,6 +803,12 @@ function DraftBookingForm({
           <p className="field-hint">
             {makeupStaffId ? `Makeup ${makeupFrom}–${makeupTo} · ` : ''}Chụp {shootFrom}–{shootTo}
           </p>
+          {makeupStaffId && makeupFrom && toMinutes(makeupFrom) < openMin ? (
+            <p className="field-hint" role="status">
+              Khung giờ makeup bắt đầu trước giờ mở cửa ({fmtTime(openMin)}); hãy chọn giờ chụp muộn hơn hoặc mở lịch
+              thợ và phòng để đổi giờ.
+            </p>
+          ) : null}
         </fieldset>
 
         {extrasQuery.status === 'error' ? (
