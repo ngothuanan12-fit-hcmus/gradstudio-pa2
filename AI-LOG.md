@@ -3233,3 +3233,39 @@ Kept: `.hero` (relative, 82svh with an 82vh fallback, centred), `.hero-photo` (a
 Changed: the request's `justify-content: center` for the phone buttons became `flex-direction: column` with `align-items: center`, as the two full-width buttons it allows are stacked; the rule that already sets `justify-content: center` for the row keeps doing so from 768 px.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — G2 polish on `ui/g2-polish`, part 1: reading before any change
+Commit: none yet (read only); the branch was clean at `65392cc`, the same as `main`.
+Tool: Claude Code (Claude Sonnet 5.5); read `SignIn.jsx`, `sign-in.css`, `Icon.jsx`, `TextField.jsx`, `tokens.css`, the form rules of `ui.css`, `FRONTEND.md` and the PA#3 rubric (PDF, 11 pages).
+Asked for: look at what the G2 polish needs (card, a line under the `h1`, a link back to `/`, a show-password button with `eye`/`eye-off` and a CSS tooltip, 360/768/1280 px) and change nothing yet.
+Kept: every token the request names exists (`--surface`, `--line`, `--radius-md`, `--shadow-panel`, `--space-16/24/32`), and `--control-height` is 48 px, so a 44 × 44 px button fits inside the input. Two points raised before any code: (1) `TextField` always puts the label, the input and `.field-error` in one `<p className="field">` and is outside the files allowed, so the password field has to be written by hand in `SignIn.jsx` with the same `id`, `aria-invalid` and `aria-describedby`; inside a `<p>` the wrapper has to be a `<span>`, since a `<div>` there fails the W3C checker (rubric criterion 6). (2) The request forbids `AI-LOG.md` and `brief.md`, while `CLAUDE.md` asks for a log entry after each step.
+Changed: the assistant's search for the token names went through the `rtk` wrapper, which turned it into a list of values without names ("19 matches in 19F"); caught by reading the output, rerun with `rtk proxy grep`. The first read of the rubric failed because the PDF has more than 10 pages; read again by page range.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — G2 polish, part 2: `<span>` wrapper chosen; this log written
+Commit: none yet; the entry waits for An's review before it is committed.
+Tool: Claude Code (Claude Sonnet 5.5).
+Asked for: use `<span className="password-wrap">` instead of a `<div>` inside `<p className="field">`; write the log for part 1 and part 2 in this file's format; wait while An weighs the options.
+Kept: the `<span>` wrapper (input and eye button only, `.field-error` outside it). The log is written although part 1's request listed `AI-LOG.md` as not to be edited: An's later instruction in this part replaces that line.
+Changed: nothing.
+Rejected: nothing.
+By hand: An chose the `<span>` wrapper and asked for the log.
+
+### 2026-11-30 — G2 polish, part 3: the card, the show-password button and the link home
+Commit: `3bb6507` (code); the commit that adds this entry (log only); both on `ui/g2-polish`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git diff -- docs/api mock` (empty), `format:check`, lint (root and client), `npm test` 18/18; on a `git archive` copy of `3bb6507` (NEVER 15) with its own mock on 3107 and `vite preview` on 4186: the built-in browser at 360, 768 and 1280 px, measured with a script, then both servers stopped (they were this step's own).
+Asked for: the G2 polish as planned in part 1, with the `<span>` wrapper; keep `name="password"` and `autoComplete="current-password"` on the hand-written input, since `useForm` focuses the first wrong field by `[name="…"]`; `pointer-events: none` on the tooltip, and a focus ring that is not cut.
+Kept: `Icon.jsx` gains `eye` and `eye-off`. `SignIn.jsx`: the section is the card; under the `h1` the old line when there is a `from`, otherwise one line about the GradStudio account; the password field written by hand (`<span className="password-wrap">` holds only the input and `<button type="button" className="password-eye">`, `.field-error` below it, the same `aria-invalid` and `aria-describedby` as `TextField`); `aria-label` and `data-tooltip` switch between "Hiện mật khẩu" and "Ẩn mật khẩu", no `title`, no `aria-pressed`; at the end "Muốn xem bảng giá và gói chụp trước? Về trang chủ" as a router link to `/`. `sign-in.css`: the card with `--surface`, `--line`, `--radius-md`, `--shadow-panel`; `24px 16px` padding, `32px` from 768 px; the eye 44 × 44 px, the input `padding-right: 52px`; the tooltip above the button (`right: 0`, `pointer-events: none`) on `:focus-visible` and on hover inside `@media (hover: hover)`; the button's ring drawn inside (`outline-offset: -2px`). Measured: 360 px card 328 px wide (the whole column), padding `24px 16px`; 768 and 1280 px card 448 px, centred, padding `32px`; no sideways scroll at any width; one `h1`; the form holds one e-mail input, one password input, the eye button and the submit; the eye is centred on the input with and without "Nhập mật khẩu." below; an empty submit focuses the e-mail, an e-mail with no password focuses the password; Tab reaches the eye and shows its tooltip and ring; the link home is 44 px tall; `linh` signs in and lands on `/lich-chup` with no console error.
+Changed: `npx vite preview` in the copy stopped with an npm "missing script" error (the `rtk` wrapper rewrote the command); caught by the failed background task, run again as `node node_modules/vite/bin/vite.js preview`. The worktree had no `node_modules`, so `npm ci` was run in the root and in `client/` from the lockfiles (no new dependency).
+Rejected: nothing.
+By hand: An chose the `<span>` wrapper and gave the two notes on `name` and the tooltip. Not done: `client/dist/` is not rebuilt (outside this step's files); the W3C checker was not run on the new HTML.
+
+### 2026-11-30 — `ui/g2-polish` merged into `main`: the `AI-LOG.md` conflict
+Commit: the merge commit that adds this entry, on `main` (`4bf8ed1` + `ui/g2-polish` at `0e2ddd7`), not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `sed` on the three conflict-marker lines; `git diff HEAD -- AI-LOG.md` (27 lines added, none removed); on a `git archive` copy of the staged tree (NEVER 15): `npm ci`, `format:check`, lint (root and client), `npm test` 18/18, build.
+Asked for: the request of `brief.md` 2.50.
+Kept: `AI-LOG.md` conflicted only because both sides appended after the PR #14 entry; both kept, `main`'s G1 entries first, then the branch's three G2 entries, nothing reworded. `SignIn.jsx`, `sign-in.css` and `Icon.jsx` merged without conflict.
+Changed: the first `sed` put a carriage return on the blank line between the two parts; caught by counting `\r` in the file, cleared before staging.
+Rejected: nothing.
+By hand: none. Not done: `ui/g2-polish` brought no prompts to `brief.md`; the untracked `.jpg` in `client/public/photos/` is left as it was.

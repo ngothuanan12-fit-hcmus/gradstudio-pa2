@@ -1,16 +1,109 @@
-/* Step G2. One column, never wider than a comfortable form. `width: 100%` so the form takes the column's width (up to
-   28rem) instead of shrinking to its content inside the .page-main grid, and does not jump when a message appears. */
+/* Step G2. A card in one column. At 360 px it takes the column's whole width; from 768 px it is centred and never
+   wider than a comfortable form. `width: 100%` so it does not shrink to its content inside the .page-main grid, and
+   does not jump when a message appears. */
 .sign-in {
+  display: grid;
+  gap: var(--space-16);
   width: 100%;
   max-width: 28rem;
-  margin-inline: auto;
-  padding-block: var(--space-32);
+  margin: var(--space-16) auto;
+  padding: var(--space-24) var(--space-16);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+}
+@media (min-width: 768px) {
+  .sign-in {
+    margin-block: var(--space-32);
+    padding: var(--space-32);
+  }
+}
+.sign-in .page-title {
+  margin: 0;
 }
 .sign-in-form {
   display: grid;
   gap: var(--space-16);
 }
-.sign-in-note {
+.sign-in-note,
+.sign-in-home {
   margin: 0;
   color: var(--ink-muted);
+}
+.sign-in-home {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+/* A tap target of 44 px, though the link sits inside a sentence. */
+.sign-in-home a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+/* Password with a show/hide button inside the input, on the right. Only the input and the button are in the wrapper,
+   so the field's message below does not move the button off the input's centre. */
+.password-wrap {
+  position: relative;
+  display: block;
+}
+.password-wrap .input {
+  padding-right: 52px;
+}
+.password-eye {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: 20px;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+/* The ring stays inside the input's edge instead of being drawn over it. */
+.password-eye:focus-visible {
+  outline-offset: -2px;
+}
+/* The tooltip repeats the button's name above it, right-aligned so it never runs past the card at 360 px. */
+.password-eye::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-4));
+  padding: var(--space-4) var(--space-8);
+  color: var(--surface);
+  background: var(--ink);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    visibility var(--motion-fast) var(--ease-out);
+}
+.password-eye:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  .password-eye:hover {
+    color: var(--ink);
+  }
+  .password-eye:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
 }

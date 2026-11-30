@@ -1422,3 +1422,7 @@ Tool: Claude Code (Claude Sonnet 5.5). On branch `ui/g1-polish`.
 >    * `.hero-text`: `position: relative; z-index: 2; justify-items: center; text-align: center; padding: var(--space-32) var(--space-16);`.
 >    * Trên `< 768 px`, `.hero .story-actions`: căn giữa (`justify-content: center; width: 100%;`), mỗi nút giữ `min-height: 48px` (hoặc xếp 2 nút full-width `max-width: 20rem` nếu cần gọn trên `360 px`), giữ `.btn-secondary` nền tối `var(--scrim)` để rõ chữ trên nền ảnh.
 > 2. Kiểm tra lại trên `360 / 768 / 1280 px` (cả `normal` lẫn `error` mode), chạy `git diff -- docs/api mock`, `npm run format:check`, `npm run lint`, rồi commit trên nhánh `ui/g1-polish`.
+
+### 2.50 Merging `ui/g2-polish` into `main` (2026-11-30)
+
+> Đang có merge conflict trong AI-LOG.md khi git merge ui/g2-polish vào main. Hãy xử lý giúp mình
