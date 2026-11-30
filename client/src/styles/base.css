@@ -292,9 +292,9 @@ a {
   .page-main {
     padding-inline: var(--space-48);
   }
-  /* Brand left, menu in the middle of the screen, account right: the two side columns share the free width, so the
-     menu stays put whether or not someone is signed in. The account bar keeps the third column on pages with no
-     menu. */
+  /* Brand left, menu in the middle of the screen, account right (the account bar, or the bare Đăng nhập button for a
+     visitor): the two side columns share the free width, so the menu stays put whether or not someone is signed in.
+     The account part keeps the third column on pages with no menu. */
   .page-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -305,7 +305,8 @@ a {
   .page-header .page-nav {
     justify-self: center;
   }
-  .page-header .account-bar {
+  .page-header > .account-bar,
+  .page-header > .btn {
     grid-column: 3;
     justify-self: end;
   }
