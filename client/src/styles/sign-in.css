@@ -4,9 +4,9 @@
 .sign-in {
   display: grid;
   gap: var(--space-16);
-  /* As tall as its content: the main area may be taller than the card, and a stretched grid would spread the extra
-     height between the rows instead of keeping the 16 px gap. */
-  align-self: start;
+  /* As tall as its content (align-content: start: a stretched grid would spread the main area's extra height between
+     the rows instead of keeping the 16 px gap), and centred between the header and the footer. */
+  align-self: center;
   align-content: start;
   width: 100%;
   max-width: 28rem;
