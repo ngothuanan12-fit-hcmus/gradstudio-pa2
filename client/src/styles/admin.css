@@ -78,12 +78,38 @@ body.modal-open {
 }
 
 .admin-header .account-bar {
+  flex-wrap: nowrap;
   gap: var(--space-8);
 }
 
 .admin-header .account-bar .btn {
   min-height: var(--control-height-sm);
   padding: var(--space-4) var(--space-16);
+}
+
+.account-logout-btn {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-logout-btn:hover {
+  background: var(--surface-raised);
+  border-color: var(--line-strong);
+}
+
+.account-logout-btn .panel-tooltip {
+  z-index: 40;
 }
 
 /* Workspace Main & 3-Column Grid */
@@ -114,6 +140,32 @@ body.modal-open {
 
 /* Mobile & Tablet < 1280px: Single View Navigation (100dvh, independent scroll per view) */
 @media (max-width: 1279px) {
+  .admin-header,
+  .admin-page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4) var(--space-12);
+  }
+  .admin-header-left,
+  .admin-page-header .page-brand {
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: start;
+  }
+  .admin-header > .account-bar,
+  .admin-header > .btn,
+  .admin-page-header > .account-bar,
+  .admin-page-header > .btn {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .admin-header .admin-nav,
+  .admin-page-header .page-nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
   .admin-shell {
     height: 100dvh;
   }
@@ -149,7 +201,8 @@ body.modal-open {
   .admin-nav {
     gap: var(--space-4) var(--space-12);
   }
-  .admin-header .account-who {
+  .admin-header .account-who,
+  .admin-page-header .account-who {
     display: none;
   }
 }
@@ -165,6 +218,9 @@ body.modal-open {
   }
   .admin-header {
     flex-wrap: nowrap;
+  }
+  .admin-header .admin-nav {
+    margin-left: auto;
   }
   .admin-workspace-main {
     display: flex;
@@ -452,6 +508,7 @@ body.modal-open {
 }
 
 .chat-back-link {
+  position: relative;
   flex: none;
   display: inline-grid;
   place-items: center;
@@ -514,16 +571,6 @@ body.modal-open {
   border-color: var(--line-strong);
 }
 
-.panel-toggle.is-labeled {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  width: auto;
-  padding-inline: var(--space-12);
-  border-color: var(--line-strong);
-  font: 600 16px/24px var(--font-sans);
-}
-
 .panel-tooltip {
   position: absolute;
   top: calc(100% + 6px);
@@ -532,8 +579,7 @@ body.modal-open {
   border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--surface);
-  font-size: 14px;
-  line-height: 20px;
+  font: 500 14px/20px var(--font-sans);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -542,9 +588,35 @@ body.modal-open {
   z-index: 20;
 }
 
-.panel-toggle:hover .panel-tooltip,
-.panel-toggle:focus-visible .panel-tooltip {
-  opacity: 1;
+.panel-tooltip-left {
+  left: 0;
+  right: auto;
+}
+
+.panel-tooltip-top {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform: translateY(2px);
+}
+
+@media (min-width: 1280px) {
+  .panel-toggle:focus-visible .panel-tooltip,
+  .chat-back-link:focus-visible .panel-tooltip,
+  .inspector-back-btn:focus-visible .panel-tooltip,
+  .btn.chat-send-btn:focus-visible .panel-tooltip,
+  .account-logout-btn:focus-visible .panel-tooltip {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1280px) and (hover: hover) {
+  .panel-toggle:hover .panel-tooltip,
+  .chat-back-link:hover .panel-tooltip,
+  .inspector-back-btn:hover .panel-tooltip,
+  .btn.chat-send-btn:hover .panel-tooltip,
+  .account-logout-btn:hover .panel-tooltip {
+    opacity: 1;
+  }
 }
 
 .chat-scroll {
@@ -763,11 +835,16 @@ body.modal-open {
   border: 2px solid var(--danger);
 }
 
-.chat-send-btn {
+.btn.chat-send-btn {
+  position: relative;
   flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height);
+  min-width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
   border-radius: var(--radius-pill);
-  min-height: var(--control-height);
-  padding-inline: var(--space-24);
 }
 
 /* Right Column: Inspector */
@@ -782,24 +859,24 @@ body.modal-open {
 }
 
 .inspector-back-btn {
+  position: relative;
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: var(--control-height-sm);
-  padding: var(--space-4) var(--space-12);
-  border: 1px solid var(--line-strong);
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font: 600 16px/24px var(--font-sans);
   text-decoration: none;
   cursor: pointer;
 }
 
 .inspector-back-btn:hover {
   background: var(--surface-raised);
-  border-color: var(--accent);
+  border-color: var(--line-strong);
 }
 
 .inspector-topbar-title {
@@ -1138,21 +1215,29 @@ body.modal-open {
   gap: var(--space-8);
 }
 
+.inspector-form .field {
+  margin: 0;
+  align-content: start;
+}
+
 .inspector-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: var(--space-8);
 }
 
 .inspector-grid-pkg {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-8);
 }
 
 .inspector-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: var(--space-8);
 }
 
@@ -1169,9 +1254,6 @@ body.modal-open {
   }
   .chat-bottom {
     padding: var(--space-8) var(--space-12);
-  }
-  .chat-send-btn {
-    padding-inline: var(--space-16);
   }
   .inspector-topbar {
     gap: var(--space-8);

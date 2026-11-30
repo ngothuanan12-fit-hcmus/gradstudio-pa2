@@ -58,8 +58,16 @@ function ComposerForm({ convId, initialText = '', onDraftTextChange, onConversat
             onDraftTextChange?.(event.target.value);
           }}
         />
-        <Button variant="secondary" className="chat-send-btn" {...form.submitProps}>
-          {form.busy ? 'Đang gửi…' : 'Gửi'}
+        <Button
+          variant="secondary"
+          className="chat-send-btn"
+          aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi'}
+          {...form.submitProps}
+        >
+          <Icon name="send" />
+          <span className="panel-tooltip panel-tooltip-top" aria-hidden="true">
+            {form.busy ? 'Đang gửi…' : 'Gửi'}
+          </span>
         </Button>
       </div>
       {errorText ? (
@@ -222,14 +230,16 @@ export default function AdminChatWindow({
       return (
         <Link
           ref={bookingLinkRef}
-          className="panel-toggle is-labeled"
+          className="panel-toggle"
           to={bookingTo}
           state={{ view: 'booking' }}
           replace={false}
           aria-label="Mở booking"
         >
           <Icon name="sidebar" />
-          <span className="panel-toggle-label">Booking</span>
+          <span className="panel-tooltip" aria-hidden="true">
+            Mở booking
+          </span>
         </Link>
       );
     }
@@ -256,6 +266,9 @@ export default function AdminChatWindow({
         <div className="chat-window-who">
           <Link className="chat-back-link" to="/quan-ly" aria-label="Danh sách hội thoại">
             <Icon name="arrow-left" />
+            <span className="panel-tooltip panel-tooltip-left" aria-hidden="true">
+              Danh sách hội thoại
+            </span>
           </Link>
           <div className="chat-window-meta">
             <HeadingTag
@@ -368,6 +381,9 @@ export default function AdminChatWindow({
         <div className="chat-window-who">
           <Link className="chat-back-link" to="/quan-ly" aria-label="Danh sách hội thoại">
             <Icon name="arrow-left" />
+            <span className="panel-tooltip panel-tooltip-left" aria-hidden="true">
+              Danh sách hội thoại
+            </span>
           </Link>
           <span className="conv-avatar">
             <span aria-hidden="true">{conv.customer.name.charAt(0)}</span>

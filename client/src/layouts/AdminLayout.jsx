@@ -67,8 +67,8 @@ export default function AdminLayout({
             <Link className="admin-nav-link" to="/">
               Trang khách
             </Link>
-            <AccountBar />
           </nav>
+          <AccountBar iconOnly />
         </header>
         <main className="admin-workspace-main">{children}</main>
         <footer className="admin-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>
@@ -78,7 +78,7 @@ export default function AdminLayout({
 
   return (
     <>
-      <header className="page-header">
+      <header className="page-header admin-page-header">
         <Link className="page-brand" to="/">
           GradStudio
         </Link>
@@ -119,7 +119,7 @@ export default function AdminLayout({
             </ul>
           </nav>
         ) : null}
-        <AccountBar />
+        <AccountBar iconOnly />
       </header>
       <main className="page-main admin-main">{children}</main>
       <footer className="page-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>

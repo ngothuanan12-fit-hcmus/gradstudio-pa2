@@ -1725,3 +1725,20 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Quay lại pr #16 để pull comment mới nhất của lead, phân tích kĩ kĩ các yêu cầu trong để fix theo yêu cầu. Trong comment có bảo ghi brief từ 2.57 nhưng mà khi ghi brief thì đánh số từ 2.58
+
+### 2.62 Audit and fix G6 (Admin booking creation & summary) + error field alignment (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Chuyển sang rà soát G6 (phía Admin) cho tôi
+
+> Phải làm rõ hết tất cả lỗi, tại sao chỗ đó lỗi so vớ rubric, hướng đề xuất fix và AI chấm sẽ có ảnh hưởng nào
+
+> Sửa 7 lỗi trên theo đúng nghiệp vụ đề xuất. Còn 1 lỗi nữa là khi thông báo phải sắp xếp layout lại sao cho không đẩy ô lên như trong hình
+
+### 2.63 Icon-only action buttons + desktop hover tooltips & right-aligned logout header (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> 1/ Chuyển tất cả các nút như Đăng xuất, Gửi,( Mở booking, Quay lại hộp thoại bên mobile, ipad) chuyển thành icon hết cho tôi, ở Desktop thì có hover giống nút Mở booking hiêtnj tại
+> 2/ Nút đăng xuất ở mobile, ipad chuyển sang lề bên phải cho tôi
