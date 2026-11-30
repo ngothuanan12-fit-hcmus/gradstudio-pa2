@@ -382,8 +382,9 @@ a {
   padding-inline: var(--space-16);
 }
 
-/* The Menu button: an icon (three lines, or × while open) in a 44 × 44 px circle at the row's right end; its name is
-   the aria-label, which changes with the state. */
+/* The Menu button: only the icon (three lines, or × while open), no frame or fill, in a 44 × 44 px tap area at the
+   row's right end; its name is the aria-label, which changes with the state. The keyboard ring is the shared
+   :focus-visible outline, drawn round the 44 px area (the radius shapes it). */
 .nav-toggle {
   grid-row: 1;
   grid-column: 3;
@@ -392,7 +393,7 @@ a {
   min-width: var(--control-height-sm);
   min-height: var(--control-height-sm);
   padding: 0;
-  border: 1px solid var(--line-strong);
+  border: 0;
   border-radius: var(--radius-pill);
   color: var(--ink);
   background: transparent;
@@ -402,8 +403,12 @@ a {
 
 .nav-toggle[aria-expanded='true'] {
   color: var(--accent);
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+@media (hover: hover) {
+  .nav-toggle:hover {
+    color: var(--accent);
+  }
 }
 
 .customer-header .page-nav {
