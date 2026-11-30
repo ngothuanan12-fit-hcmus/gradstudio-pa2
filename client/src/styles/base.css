@@ -312,6 +312,33 @@ a {
   }
 }
 
+/* The sign-in screen's header: the brand and a way back home, on one row at every width (flex here beats the grid
+   that .page-header takes from 1280 px). */
+.page-header.sign-in-header {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+
+.header-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .header-back:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+
 /* Customer header below 1280 px: brand, account and Menu on one row that never wraps (the account part shrinks: the
    name is cut with an ellipsis if it must, and below 768 px it is left out of view), the menu folding out under it as
    a column of full-width links. */

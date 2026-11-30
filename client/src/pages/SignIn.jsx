@@ -1,4 +1,5 @@
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { HOME } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import Button from '../components/Button.jsx';
@@ -27,6 +28,7 @@ export default function SignIn() {
   const location = useLocation();
   const navigate = useNavigate();
   const from = location.state?.from;
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm({
     initial: { email: '', password: '' },
@@ -47,11 +49,16 @@ export default function SignIn() {
         <h1 className="page-title" id="sign-in-title">
           Đăng nhập
         </h1>
+        {/* Sent here from a protected page, or come here on purpose: one line either way. */}
+        <p className="sign-in-note" id="sign-in-note">
+          {from
+            ? 'Đăng nhập để mở trang bạn vừa chọn.'
+            : 'Đăng nhập tài khoản GradStudio để xem lịch chụp, hội thoại hoặc công việc.'}
+        </p>
         {auth.status === 'checking' ? (
           <LoadingState label="Đang kiểm tra đăng nhập…" />
         ) : (
           <form className="sign-in-form" noValidate onSubmit={form.handleSubmit}>
-            {from ? <p className="sign-in-note">Đăng nhập để mở trang bạn vừa chọn.</p> : null}
             {form.formError ? (
               <p className="form-error" role="alert">
                 {form.formError}
@@ -61,13 +68,27 @@ export default function SignIn() {
             <TextField
               id="sign-in-password"
               label="Mật khẩu"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               {...form.field('password')}
+              after={
+                // A toggle: its name stays the same and aria-pressed says whether the password is shown.
+                <button
+                  type="button"
+                  className="btn btn-secondary password-toggle"
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((on) => !on)}
+                >
+                  Hiện<span className="sr-only"> mật khẩu</span>
+                </button>
+              }
             />
             <Button {...form.submitProps}>{form.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
           </form>
         )}
+        <p className="sign-in-foot">
+          Muốn xem bảng giá và gói chụp trước? <Link to="/">Về trang chủ</Link>
+        </p>
       </section>
     </CustomerLayout>
   );

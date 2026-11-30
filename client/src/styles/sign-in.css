@@ -1,10 +1,15 @@
-/* Step G2. One column, never wider than a comfortable form. `width: 100%` so the form takes the column's width (up to
-   28rem) instead of shrinking to its content inside the .page-main grid, and does not jump when a message appears. */
+/* Step G2. The form on a raised card: full width at 360 px, one centred column no wider than 28rem from 768 px.
+   `width: 100%` so the card takes the column's width inside the .page-main grid instead of shrinking to its content,
+   and does not jump when a message appears. */
 .sign-in {
+  display: grid;
+  gap: var(--space-16);
   width: 100%;
-  max-width: 28rem;
-  margin-inline: auto;
-  padding-block: var(--space-32);
+  padding: var(--space-24) var(--space-16);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
 }
 .sign-in-form {
   display: grid;
@@ -13,4 +18,43 @@
 .sign-in-note {
   margin: 0;
   color: var(--ink-muted);
+}
+
+/* The password and its Hiện button on one row; the input gives way (min-width: 0) so nothing passes the edge. */
+.field-control {
+  display: flex;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.field-control .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.password-toggle {
+  flex: none;
+  padding-inline: var(--space-16);
+}
+.password-toggle[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.sign-in-foot {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+}
+.sign-in-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+}
+
+@media (min-width: 768px) {
+  .sign-in {
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: var(--space-32);
+  }
 }

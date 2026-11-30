@@ -30,43 +30,55 @@ export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt
 
   return (
     <div className="page-shell">
-      {/* Source order brand, Menu, menu, account: the links follow the button that opens them. The stylesheet shows
-          the account part before the button, and from 1280 px puts the menu in the middle with no button. */}
-      <header className="page-header customer-header">
-        <Link className="page-brand" to="/">
-          GradStudio
-        </Link>
-        <button
-          type="button"
-          className="nav-toggle"
-          ref={toggleRef}
-          aria-expanded={open}
-          aria-controls="customer-nav"
-          onClick={() => setOpenOn(open ? null : pathname)}
-        >
-          Menu
-        </button>
-        <nav id="customer-nav" className="page-nav" aria-label="Trang khách" data-open={open ? 'true' : 'false'}>
-          <ul>
-            <li>
-              <NavLink to="/" end onClick={close}>
-                Trang chủ
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/tu-van" onClick={close}>
-                Hội thoại
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/lich-chup" onClick={close}>
-                Lịch chụp của tôi
-              </NavLink>
-            </li>
-          </ul>
-        </nav>
-        <AccountBar />
-      </header>
+      {pathname === '/dang-nhap' ? (
+        // The sign-in screen keeps only the way back: no menu (its pages all need a sign-in) and no account part.
+        <header className="page-header sign-in-header">
+          <Link className="page-brand" to="/">
+            GradStudio
+          </Link>
+          <Link className="header-back" to="/">
+            <span aria-hidden="true">‹</span> Trang chủ
+          </Link>
+        </header>
+      ) : (
+        // Source order brand, Menu, menu, account: the links follow the button that opens them. The stylesheet shows
+        // the account part before the button, and from 1280 px puts the menu in the middle with no button.
+        <header className="page-header customer-header">
+          <Link className="page-brand" to="/">
+            GradStudio
+          </Link>
+          <button
+            type="button"
+            className="nav-toggle"
+            ref={toggleRef}
+            aria-expanded={open}
+            aria-controls="customer-nav"
+            onClick={() => setOpenOn(open ? null : pathname)}
+          >
+            Menu
+          </button>
+          <nav id="customer-nav" className="page-nav" aria-label="Trang khách" data-open={open ? 'true' : 'false'}>
+            <ul>
+              <li>
+                <NavLink to="/" end onClick={close}>
+                  Trang chủ
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/tu-van" onClick={close}>
+                  Hội thoại
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/lich-chup" onClick={close}>
+                  Lịch chụp của tôi
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
+          <AccountBar />
+        </header>
+      )}
       <main className={wide ? 'page-main-wide' : 'page-main'}>{children}</main>
       <footer className="page-footer site-footer">
         <div className="site-footer-inner">

@@ -1,6 +1,7 @@
 // One labelled input (or `as="textarea"` / `as="select"`, with the options as children) with its message. The visible <label> is tied to the input; the message sits right after the input
 // and is named by aria-describedby, so a screen reader reads it with the field and Tab reaches the field it belongs to.
-export default function TextField({ id, label, error, hint, as = 'input', children, ...input }) {
+// `after` (optional) is a control on the same row as the input, such as a button that shows a password.
+export default function TextField({ id, label, error, hint, after, as = 'input', children, ...input }) {
   const Tag = as;
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
   return (
@@ -8,15 +9,30 @@ export default function TextField({ id, label, error, hint, as = 'input', childr
       <label className="field-label" htmlFor={id}>
         {label}
       </label>
-      <Tag
-        className="input"
-        id={id}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={describedBy}
-        {...input}
-      >
-        {children}
-      </Tag>
+      {after ? (
+        <span className="field-control">
+          <Tag
+            className="input"
+            id={id}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={describedBy}
+            {...input}
+          >
+            {children}
+          </Tag>
+          {after}
+        </span>
+      ) : (
+        <Tag
+          className="input"
+          id={id}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          {...input}
+        >
+          {children}
+        </Tag>
+      )}
       {hint ? (
         <span className="field-hint" id={`${id}-hint`}>
           {hint}
