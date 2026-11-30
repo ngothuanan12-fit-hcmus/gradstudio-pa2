@@ -74,7 +74,7 @@ Compared with the PA#1 screens in `docs/pa1/` (the class baseline, made by anoth
 | On `quan-ly.html` the *Booking mới* form is a card inside the chat, right after Linh agrees; open on arrival, it can fold to a line that keeps the time, the clash note and the submit | The manager fills it in where the details were agreed; folded or not, the brief's opening state and the main flow stay on screen |
 | The resource calendar has a day timeline from 768 px for the overview and a list that is the readable record at every width; below 1280 px a one-hour block shows only its icon | The brief asks every booking to be readable at every width; the authors' timeline cut its labels |
 | A conversation's status is an icon on the avatar (empty circle, clock, tick, tick in a circle) plus its name on the row's last line; the filters are tabs with the same icons, sliding sideways in the 1280 px column | Quick to scan by shape and word, never colour alone; the long name keeps its own line |
-| Status and calendar icons are small SVG drawings next to their words, not symbol characters | Symbol characters change with the system font and can turn into colour emoji |
+| Status and calendar icons, and the sign-in's eye / crossed-out eye, are small SVG drawings made for this project (`client/src/components/Icon.jsx`, no icon library, nothing copied), next to their words or named by `aria-label`, not symbol characters | Symbol characters change with the system font and can turn into colour emoji |
 | No demo switcher between screens | Pages link along the main flow instead |
 
 ## Image sources

@@ -1432,3 +1432,26 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > 768 px: 1 cột căn giữa (max-width: 28rem; margin-inline: auto; padding: var(--space-32)).
 > 1280 px: giữ card trung tâm max-width: 28rem (hoặc chia 2 cột max-width: 56rem với card Đăng nhập đặt trước trong DOM để giữ đúng thứ tự <h1> và Tab).
 > Kiểm tra: Chạy npm run format:check, npm run lint, npm run build, và kiểm tra /dang-nhap ở 360 / 768 / 1280 px không cuộn ngang, tap target >= 44 px, W3C 0 lỗi.
+
+> chọn c,
+>
+> Cập nhật nút ẩn/hiện mật khẩu trên /dang-nhap dùng icon con mắt kiểu Maven Clinic và hỗ trợ hover xem nhãn ở client/src/components/Icon.jsx, client/src/pages/SignIn.jsx, client/src/styles/sign-in.css (hoặc TextField.jsx nếu truyền suffix; không thêm thư viện ngoài, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Thêm 2 SVG nội tuyến vào PATHS trong client/src/components/Icon.jsx:
+> eye: icon con mắt mở (viewBox="0 0 24 24", nét stroke 2.2 đồng bộ với các icon có sẵn).
+> eye-off: icon con mắt có gạch chéo.
+> Giữ aria-hidden="true" focusable="false" trên <svg>.
+> Đặt nút con mắt bên trong ô mật khẩu (đạt chuẩn 360 / 768 / 1280 px):
+> Bọc riêng thẻ <input> mật khẩu và <button type="button" className="password-eye"> trong <span className="password-wrap"> (position: relative; display: block;), không bọc <span className="field-error"> vào trong .password-wrap để nút không bị lệch khi hiện lỗi validation.
+> Trên <input>, đặt padding-right: 52px để chữ mật khẩu không đè lên icon; vẫn giữ đúng 1 ô email, 1 ô password và 1 nút submit trong <form className="sign-in-form">.
+> Nút .password-eye đặt position: absolute; right: 4px; top: 50%; transform: translateY(-50%);, kích thước width: 44px; height: 44px; (đạt tap target >= 44 px trên 360 px), màu chữ var(--ink-muted), hover sang var(--ink).
+> Trạng thái, Accessibility & Hover tooltip:
+> Dùng type={show ? 'text' : 'password'}.
+> Không dùng aria-pressed khi đổi nhãn:
+> Lúc show === false: hiện <Icon name="eye" />, aria-label="Hiện mật khẩu", title="Hiện mật khẩu" (và data-tooltip="Hiện mật khẩu").
+> Lúc show === true: hiện <Icon name="eye-off" />, aria-label="Ẩn mật khẩu", title="Ẩn mật khẩu" (và data-tooltip="Ẩn mật khẩu").
+> Thêm tooltip CSS gọn phía trên nút (hiện khi :hover trong @media (hover: hover) hoặc :focus-visible, nền var(--surface-raised), viền 1px solid var(--line-strong), chữ 12px–14px var(--ink), pointer-events: none, white-space: nowrap, căn phải right: 0 để không bao giờ tràn mép phải ở 360 px).
+> Hỗ trợ @media (prefers-reduced-motion: reduce) tắt transition.
+> Kiểm tra: Chạy npm run format:check, npm run lint, npm run build và kiểm tra trực tiếp ở 360 px, 768 px, 1280 px (cả lúc bình thường và lúc hiện lỗi 400/validation trên ô mật khẩu).
+
+> icon cần trích nguồn đầy đủ không
