@@ -1802,3 +1802,9 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Đã có feedback trong #24 hãy pull về đọc kĩ hướng dẫn và fix theo đó
+
+### 2.69 Address PR #24 review #2: restore earlier `AI-LOG.md` lines and keep make-up ending before shoot (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Tiếp tục có feedback mới, fix theo chỉ dẫn
