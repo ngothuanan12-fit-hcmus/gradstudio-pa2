@@ -3596,3 +3596,12 @@ At 360, 768 and 1280 px: one panel per state below 1280 px, one `h1`, labelled i
 Changed: one small point, not blocking. **Quay lại hội thoại** links to the same path without `state`, so React Router replaces the booking entry with a second chat entry. `history.length` stays 4, and the entries become list, chat, chat, so the first Back after it changes nothing on screen. Caught by `check_pr16_r2.py`: Back #2 was still on the chat. `check_pr16_hist.py` printed `history.state` at each step and showed why. The first try to run the W3C checker used `vnu-jar` from an old scratchpad path that no longer existed; it was rerun with `quan-ly-rieng/tools/vnu/vnu.jar`.
 Rejected: nothing.
 By hand: posting the review and approving PR #16 stay with An.
+
+### 2026-11-30 — PR #16 approved; the Back point left as a known issue
+Commit: the commit that adds this entry, on `log/pr16-review-2`, after `4be659f`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 16 --approve --body-file`, in English with no pronouns.
+Asked for: the last three prompts of `brief.md` 2.62: whether An may approve and merge PR #16; whether the Back point should be fixed first; then post the approval, and An merges.
+Kept: An may do both. Khánh opened PR #16, so An is the other member who reviews it (`CLAUDE.md` How we work 3), and merging it is not merging his own (`HARNESS.md` section 6). The Back point is left for after the merge. A clean fix would have **Quay lại hội thoại** step back in history (`navigate(-1)`), which means navigating in an `onClick`, against NEVER 5. A fix with a `<Link>` either leaves the extra entry or breaks point 3 of the first review. The point does not break anything. The draft of the entry before was posted unchanged as an *Approved* review on `602ee3f` at 2026-11-30 11:37 UTC (<https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/16#pullrequestreview-6111466039>). The point is to be added to `FRONTEND.md`'s list of what is not done, in the step after the merge.
+Changed: nothing.
+Rejected: posting *Request changes* with the Back point made required, and an exception to NEVER 5 for it. Both were offered; An chose to approve.
+By hand: An merges PR #16.

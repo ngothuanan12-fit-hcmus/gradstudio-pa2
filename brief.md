@@ -1707,3 +1707,9 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > PR#21 để Khánh approve và merge đúng không
 
 > review PR16
+
+> mình approve rồi merge luôn được không
+
+> có nên sửa lại cho đúng trước không
+
+> đăng review approve rồi mình merge
