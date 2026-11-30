@@ -3650,3 +3650,15 @@ Kept: An merged PR #16 as `d7115ba`. `origin/main` was merged into `log/pr16-rev
 Changed: nothing beyond the conflict.
 Rejected: nothing.
 By hand: An merged PR #16. Khánh reviews and merges this log pull request, because An opens it.
+
+### 2026-11-30 — First run of PR #24 (G6 Admin booking form, icon buttons, header) on `6631be7`
+Commit: the commit that adds this entry, on `log/pr24-review`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24`, `git merge-tree`, gates on a `git archive` copy of `6631be7` (`format:check`, lint, `npm test` 18/18, build), Playwright scripts `check_pr24.py` and `check_pr24_form.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204; `c-anh` made *Đã chốt lịch* through that mock as in `docs/api/04`.
+Asked for: `brief.md` 2.66: check PR #24.
+Kept: the G6 form points work: errors and focus on the first wrong field, each error cleared by its own field, rows aligned with an error showing, costume quantity limited to 1–200, a failed `POST /api/schedule/check` locks **Tạo booking** until **Thử lại** recovers, a failed `GET /api/staff` shows `ErrorState` with **Thử lại**. Icon buttons have names and 44 px or more; tooltips only at 1280 px. Review draft with changes requested on three points:
+- (1) shoot start times are hard-coded 06:00–20:00 (NEVER 11). On a Tuesday (08:00–18:00), 06:00 gets the check's "Thứ Ba studio mở 08:00–18:00." while the hint under **Tạo booking** says the slot overlaps a held one;
+- (2) at 360 px on `/quan-ly/booking` the sign-out icon drops to its own row at the left with no name or role, not at the right of the first row as the PR says;
+- (3) conflict with `main` in `AI-LOG.md` and `brief.md`; `brief.md` 2.62–2.64 clash with `main`'s 2.62.
+Changed: my form script first ticked **Makeup** instead of **Trang phục** (it took the first extra), so the costume errors were empty; its own output caught it, and the rerun picks `bf-extra-trang-phuc`. The first header run used `/quan-ly/lich`, which is not a route; rerun on `/quan-ly/booking`, where point (2) showed in the screenshot.
+Rejected: nothing.
+By hand: posting the review on PR #24 stays with An.

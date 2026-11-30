@@ -1743,3 +1743,9 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 > đăng review approve rồi mình merge
 
 > đã merge PR #16, merge main vào nhánh log rồi push
+
+### 2.66 First look at PR #24 (2026-11-30)
+
+2.63–2.65 are left for PR #24, whose 2.62–2.64 clash with 2.62 above.
+
+> kiểm tra pr#24
