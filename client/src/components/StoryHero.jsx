@@ -5,7 +5,7 @@ import Button from './Button.jsx';
 // first frame, so the classroom first appears as the scene's line drawing and nothing jumps when the scene takes over.
 export default function StoryHero({ bare = false }) {
   const actions = (
-    <div className={bare ? 'story-actions stage-links' : 'story-actions'}>
+    <div className="story-actions">
       <Button href="#goi-chup">Xem gói chụp</Button>
       <Button variant="secondary" href="#chat">
         Chat với studio
@@ -17,12 +17,13 @@ export default function StoryHero({ bare = false }) {
       {!bare && (
         <img
           className="hero-photo"
-          src="/photos/lop-hoc-800.webp"
-          srcSet="/photos/lop-hoc-800.webp 800w, /photos/lop-hoc-1600.webp 1600w"
+          src="/photos/tot-nghiep-hero-800.webp"
+          srcSet="/photos/tot-nghiep-hero-800.webp 800w, /photos/tot-nghiep-hero-1600.webp 1600w"
           sizes="100vw"
           width="1600"
-          height="1067"
-          alt="Phòng học trống với bàn gỗ, tường vàng và cửa sổ xanh"
+          height="2400"
+          alt=""
+          aria-hidden="true"
         />
       )}
       <div className="hero-text">
@@ -34,9 +35,8 @@ export default function StoryHero({ bare = false }) {
         ) : (
           <p>Studio chụp kỷ yếu lớp, ảnh tốt nghiệp và chân dung CV. Hỏi giá và lịch trống ngay trên web.</p>
         )}
-        {!bare && actions}
+        {actions}
       </div>
-      {bare && actions}
     </section>
   );
 }

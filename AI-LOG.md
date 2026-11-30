@@ -3187,6 +3187,7 @@ Asked for: after An merged PR #13 (`3e87ad9`, a merge commit), pull and push.
 Kept: `main` fast-forwarded; merged into the pushed PR #14 branch (no rebase, no force-push). `AI-LOG.md` and `brief.md` conflicted only because both sides appended; each was rebuilt as the common base, then `main`'s additions, then this branch's. The branch's prompts had been added at the end of `brief.md` 2.40; after PR #13's 2.41–2.46 they would have read as part of 2.46, so they now sit under a new heading, 2.47, with a note saying why. No code conflicted.
 Changed: nothing.
 Rejected: rebasing the pushed PR #14 branch.
+By hand: none.
 
 ### 2026-11-30 — G5 clash check & proposal form fixes on `fix/g5-audit`
 Commit: the commit on `fix/g5-audit` with the G5 fixes (`ProposalForm.jsx`, `AdminResourceSchedule.jsx`, `AdminLayout.jsx`, `Select.jsx`, `DatePicker.jsx`), `brief.md` (2.47), and this entry.
@@ -3204,4 +3205,112 @@ Asked for: pull `origin/main` (containing PR #13's `97cc8cd` fix and PR #14) and
 Kept: (1) merged `origin/main` into `fix/g5-audit` (no rebase/force-push on the pushed branch), resolving append-only log conflicts in `AI-LOG.md` and `brief.md` (renumbering G5 prompts to `2.48`) while keeping `tokens.css` and `ui.css` synced with `main`; (2) added `parseOpeningHours` and `buildStartTimeOptions` and updated `buildEndTimeOptions` in `client/src/utils/schedule.js` so `ProposalForm.jsx` fetches `GET /api/schedule?date=${date}` via `useApi`, builds start/end time lists for both shoot and make-up from that date's `openingHours` (defaulting to `08:00–18:00`), clamps auto-computed end times to `closeMin`, and bounds auto-shifted make-up start to `openMin` instead of fixed `06:00–22:00` bounds.
 Changed: nothing in `docs/api/` or `mock/`.
 Rejected: rebasing `fix/g5-audit`; keeping fixed `06:00–20:00`/`22:00` options that produce `409` studio-hours refusals.
+By hand: none.
+
+### 2026-11-30 — G1 polish: read-only review of the four points before any change
+Commit: none for the review itself (nothing was edited); logged in the commit that adds this entry, on `ui/g1-polish` (from `main` at `65392cc`).
+Tool: Claude Code (Claude Sonnet 4.6); read `FRONTEND.md`, `Home.jsx`, `StoryStage.jsx`, `StoryHero.jsx`, `PackageCarousel.jsx`, `PackageList.jsx`, `ReviewSlider.jsx`, `home.css`.
+Asked for: the G1 polish request of `brief.md` 2.48 (hero buttons, package details in the DOM, review controls, three widths), first only a look at the code: "xem trước các thông tin, chưa cần sửa gì".
+Kept: point 1 needs a change: the two buttons sit outside `.cap-open` with `.stage-links`, which `home.css` pins to the stage's top right corner, and in `StoryHero.jsx` the `bare` screen puts them after `.hero-text`. Point 3 is already done (2.47): `.review-controls` renders only when `last > 0`, and `active` is `last > 0 && i === index`. Point 2 is already done (2.40): all three `.pkg-detail` are rendered with `hidden={i !== front}` and `.pkg-detail[hidden] { display: none; }` exists; the later `.pkg-details > .pkg-detail[hidden] { display: grid; visibility: hidden; }` overrides it on purpose so the three boxes share one grid cell and the box keeps the tallest one's height. An chose to keep that rule.
+Changed: the assistant reported `PA3-rubric-react-front-end.md` as missing because it searched only for `*.md` inside the worktree; the rubric is a PDF one folder up (`pj/PA3-rubric-react-front-end.pdf`), found and read in the next step before the change was checked against criterion 6.
+Rejected: changing the shared-cell rule to `display: none` (the box would change height with each package).
+By hand: none.
+
+### 2026-11-30 — G1 polish: the hero's two buttons under the opening words, checked at three widths and in four mock modes
+Commit: `f3cc33e` (client: `StoryStage.jsx`, `StoryHero.jsx`, `home.css`), the log commit `0ab8a9a` for the review before it, and the commit that adds this entry, on `ui/g1-polish`.
+Tool: Claude Code (Claude Sonnet 5.5); `git diff -- docs/api mock` (empty), `npm ci` (root and `client/`, from the lock files, no new package), `npm run format:check`, `npm run lint`; on a `git archive` copy of `f3cc33e` with its own proxy port (NEVER 15): `npm run build`, its mock on 3121 in `normal`, `empty`, `error` and `slow`, `vite preview` on 4191, a DOM script in the browser pane at 360, 768 and 1280 px; each server stopped by its PID after checking that its parent was this step's own shell (NEVER 14).
+Asked for: point 1 of `brief.md` 2.48 with the shared-cell rule of point 2 kept, the logs for this and the previous step, and the commits.
+Kept: `StoryStage.jsx` puts `.story-actions` inside `.cap-open` under "Cuộn xuống để bước vào lớp.", so the buttons fade in with the opening words and leave with them; `StoryHero.jsx` puts `{actions}` inside `.hero-text` on both screens and drops `stage-links`; `home.css` drops the corner rule and centres the row, with `text-shadow: none` and the `--scrim` backing kept for the second button (computed: `rgb(243, 238, 228)` on `rgba(8, 11, 10, 0.78)`). Results: horizontal overflow 0 and no visible control under 44 px at 360, 768 and 1280; one `<h1>`, no skipped heading level; three `.pkg-detail` in the DOM; at 1280 the three reviews all fit, so no `.review-controls` and no `aria-current`; at 360 and 768 both are there. `empty`: three empty messages; `error`: three messages with "Thử lại", and the photo hero with its buttons; `slow`: the `bare` waiting screen with the buttons inside `.hero-text` and three loading messages.
+Changed: the first `git commit -m` broke in PowerShell 5.1 at the quotation marks around the Vietnamese line (git read the words as paths and committed nothing; caught by git's `pathspec` errors and `git log` still at `65392cc`); committed from a message file with `-F`. Starting the copy's servers with `&` in one shell looked failed (curl `000` after 4 s) but the mock had started; the second start's `EADDRINUSE` on 3121 showed it, and its parent process was checked before reusing it. `npx vite preview` through the `rtk` wrapper ran `npm run vite`; started with `node node_modules/vite/bin/vite.js` instead. The first look at 1280 px came mid-animation with the buttons still at opacity 0; a later screenshot and a check of their opacity (1) and height (48 px) confirmed them.
+Rejected: changing the pasted list's "do not edit `AI-LOG.md`, `brief.md`" into a reason to skip the logs (An asked for them afterwards); rebuilding `client/dist/` (out of this step's scope).
+By hand: none. Not checked: the W3C checker on the rendered HTML.
+
+### 2026-11-30 — G1 first-screen photo: two requests stopped before any change
+Commit: none for these steps (nothing was edited); logged in the commit that adds this entry, on `ui/g1-polish`.
+Tool: Claude Code (Claude Sonnet 5.5); `Get-ChildItem` on `client/public/photos/` and a search of `E:\S1Y4`, Downloads, Desktop and Pictures.
+Asked for: the two photo requests of `brief.md` 2.49 (first the diploma photo, then the cap-throwing photo), then "Đã đặt, làm tiếp".
+Kept: neither `tot-nghiep-hero-*.webp` existed in this worktree or anywhere searched, so the assistant stopped as the second request said. It also raised that the first photo is half covered by red diploma covers with the state emblem (the lecturer's PA#1 note in `Web/CLAUDE.md`: no look of a state portal) and shows minors' faces clearly, against the team's rule in `docs/IMAGE_SOURCES.md` (people blurred in the file) and *Fix these* "photos of real people"; a CSS `blur(3px)` would leave the file sharp. An chose the second photo. After "Đã đặt", a search for images written in the last three hours found only the Pexels original as a 1.5 MB `.jpg`, unblurred, in the main checkout `pj/PA2/client/public/photos/`, not in this worktree; reported, not touched.
+Changed: nothing.
+Rejected: the first photo (state emblem, recognisable minors); adding an image package to convert or blur (NEVER 10).
+By hand: An saved the original photo.
+
+### 2026-11-30 — G1 first screen without 3D: the blurred graduation photo, exported in the browser, behind a dark layer
+Commit: `6beb09f` (the two WebP files, `docs/IMAGE_SOURCES.md`, `PROTOTYPE.md`), `39e620b` (`StoryHero.jsx`, `home.css`), and the commit that adds this entry, on `ui/g1-polish`.
+Tool: Claude Code (Claude Sonnet 5.5); the built-in browser's canvas for the export (a copy of the `.jpg` in the scratch folder, a throw-away Node built-ins server on 4199 to serve it and save the WebP files, stopped after checking its command line); the Pexels page read in the browser (author, 3808×5712, Free, 2026-01-28); `git diff -- docs/api mock` (empty), `format:check`, `lint`; on a `git archive` copy of `39e620b` (NEVER 15): `npm run build`, its mock on 3121 (`normal`, `error`), `vite preview` on 4191, DOM checks and a contrast script at 360, 768 and 1280 px, the W3C Nu checker (`validator.w3.org/nu/?out=json`) on the rendered HTML; servers stopped by PID after checking their parent (NEVER 14).
+Asked for: "Bạn xuất trong trình duyệt": make the two WebP files without a new tool, then the second request of 2.49.
+Kept: 800×1200 and 1600×2400 WebP (22 KB, 51 KB), the whole photo blurred with a canvas `blur(width/80)` as `hoc-sinh-mo` was, drawn 3× the blur past each edge so the border does not fade; checked at 800 px wide that no face and no letter of the name on the sash can be read. `StoryHero.jsx`: new `src`/`srcSet`, `width="1600" height="2400"`, `alt=""`, `aria-hidden="true"`. `home.css`: `object-position: center 30%`; from 768 px `.hero:not(.hero-bare)::before` carries the requested gradient between the photo and `.hero-text` (now `z-index: 2`) in place of `filter: brightness(0.34)`. `lop-hoc-*.webp` stays: the mock's sample preview photos (`mock/data/previews.json`) use it, and both source files now say so. Results: overflow 0, no control under 44 px, one `<h1>`, no skipped level at 360, 768 and 1280; buttons 48 px. Worst-case contrast over the brightest photo pixel under each line, with the gradient at that height: title 8.17 (768) / 7.6 (1280), "ra trường" at 64 px 4.48 / 5.31 (large text, 3:1 needed), the line under it 10.98 / 10.81, "Chat với studio" 13.93 / 9.78. W3C: 0 errors, 0 warnings on the full page at 360 px (`normal`) and on the photo fallback at 1280 px (`error`).
+Changed: the request's "Đã làm mờ khuôn mặt" became a blur of the whole photo: a face-by-face blur needs a hand-drawn mask the assistant could not check; the source line says "blur baked into the whole photo". The gradient is laid only from 768 px: below 768 px the photo sits above the words, which are on the page's own background, so a layer there would only darken the photo. A portrait photo behind a landscape screen keeps only a band of it: at 1280 px the thrown caps show in part at the top edge, not whole. The first `cat >>` of these log lines failed in the shell wrapper on a quotation mark (nothing written; checked with `git status`), so the text was written to a file first.
+Rejected: the first request's `filter: blur(3px)` with `transform: scale(1.04)` in CSS (the file would stay sharp); committing or moving the `.jpg` in the main checkout.
+By hand: none.
+
+### 2026-11-30 — G1 first screen without 3D: the words over the photo on phones too
+Commit: `69a50be` (`home.css` only), and the commit that adds this entry, on `ui/g1-polish`.
+Tool: Claude Code (Claude Sonnet 5.5); `git diff -- docs/api mock` (empty), `format:check`, `lint`; on a `git archive` copy of `69a50be` (NEVER 15): `npm run build`, its mock on 3121 in `normal` then `error`, `vite preview` on 4191, DOM checks, the contrast script of the entry before and the W3C Nu checker in the browser pane at 360, 768 and 1280 px; servers stopped by PID after checking their parent (NEVER 14).
+Asked for: the request at the end of `brief.md` 2.49: the overlay layout of the first screen without 3D as the default at every width.
+Kept: `.hero` (relative, 82svh with an 82vh fallback, centred), `.hero-photo` (absolute, cover, `center 30%`), the gradient `::before` and `.hero-text` (`z-index: 2`, centred, `--space-32 --space-16`) moved out of the 768 px block, which now keeps only `100svh` and its 24 px padding. Below 768 px the two buttons stack, `width: 100%`, `max-width: 20rem`, `min-height: 48px`; the rules that centred the buttons and gave the second one its `--scrim` backing on the `bare` screen now use `.hero`, so the photo screen has them too. Results: 360 px, `normal` and `error`: hero 640 px tall, the words over the photo, buttons 320×48, overflow 0, no control under 44 px, one `<h1>`, no skipped level, W3C 0 errors and 0 warnings; worst-case contrast title 7.4, "ra trường" (44 px) 4.31, the line under it 8.13, "Chat với studio" 13.71. 768 and 1280 px: `normal` shows the 3D story with the buttons in `.cap-open`, overflow 0; `error` shows the photo screen at 1024 and 800 px tall, the buttons side by side at 157×48 and 170×48, overflow 0, W3C 0 errors at 1280.
+Changed: the request's `justify-content: center` for the phone buttons became `flex-direction: column` with `align-items: center`, as the two full-width buttons it allows are stacked; the rule that already sets `justify-content: center` for the row keeps doing so from 768 px.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — G2 polish on `ui/g2-polish`, part 1: reading before any change
+Commit: none yet (read only); the branch was clean at `65392cc`, the same as `main`.
+Tool: Claude Code (Claude Sonnet 5.5); read `SignIn.jsx`, `sign-in.css`, `Icon.jsx`, `TextField.jsx`, `tokens.css`, the form rules of `ui.css`, `FRONTEND.md` and the PA#3 rubric (PDF, 11 pages).
+Asked for: look at what the G2 polish needs (card, a line under the `h1`, a link back to `/`, a show-password button with `eye`/`eye-off` and a CSS tooltip, 360/768/1280 px) and change nothing yet.
+Kept: every token the request names exists (`--surface`, `--line`, `--radius-md`, `--shadow-panel`, `--space-16/24/32`), and `--control-height` is 48 px, so a 44 × 44 px button fits inside the input. Two points raised before any code: (1) `TextField` always puts the label, the input and `.field-error` in one `<p className="field">` and is outside the files allowed, so the password field has to be written by hand in `SignIn.jsx` with the same `id`, `aria-invalid` and `aria-describedby`; inside a `<p>` the wrapper has to be a `<span>`, since a `<div>` there fails the W3C checker (rubric criterion 6). (2) The request forbids `AI-LOG.md` and `brief.md`, while `CLAUDE.md` asks for a log entry after each step.
+Changed: the assistant's search for the token names went through the `rtk` wrapper, which turned it into a list of values without names ("19 matches in 19F"); caught by reading the output, rerun with `rtk proxy grep`. The first read of the rubric failed because the PDF has more than 10 pages; read again by page range.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — G2 polish, part 2: `<span>` wrapper chosen; this log written
+Commit: none yet; the entry waits for An's review before it is committed.
+Tool: Claude Code (Claude Sonnet 5.5).
+Asked for: use `<span className="password-wrap">` instead of a `<div>` inside `<p className="field">`; write the log for part 1 and part 2 in this file's format; wait while An weighs the options.
+Kept: the `<span>` wrapper (input and eye button only, `.field-error` outside it). The log is written although part 1's request listed `AI-LOG.md` as not to be edited: An's later instruction in this part replaces that line.
+Changed: nothing.
+Rejected: nothing.
+By hand: An chose the `<span>` wrapper and asked for the log.
+
+### 2026-11-30 — G2 polish, part 3: the card, the show-password button and the link home
+Commit: `3bb6507` (code); the commit that adds this entry (log only); both on `ui/g2-polish`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git diff -- docs/api mock` (empty), `format:check`, lint (root and client), `npm test` 18/18; on a `git archive` copy of `3bb6507` (NEVER 15) with its own mock on 3107 and `vite preview` on 4186: the built-in browser at 360, 768 and 1280 px, measured with a script, then both servers stopped (they were this step's own).
+Asked for: the G2 polish as planned in part 1, with the `<span>` wrapper; keep `name="password"` and `autoComplete="current-password"` on the hand-written input, since `useForm` focuses the first wrong field by `[name="…"]`; `pointer-events: none` on the tooltip, and a focus ring that is not cut.
+Kept: `Icon.jsx` gains `eye` and `eye-off`. `SignIn.jsx`: the section is the card; under the `h1` the old line when there is a `from`, otherwise one line about the GradStudio account; the password field written by hand (`<span className="password-wrap">` holds only the input and `<button type="button" className="password-eye">`, `.field-error` below it, the same `aria-invalid` and `aria-describedby` as `TextField`); `aria-label` and `data-tooltip` switch between "Hiện mật khẩu" and "Ẩn mật khẩu", no `title`, no `aria-pressed`; at the end "Muốn xem bảng giá và gói chụp trước? Về trang chủ" as a router link to `/`. `sign-in.css`: the card with `--surface`, `--line`, `--radius-md`, `--shadow-panel`; `24px 16px` padding, `32px` from 768 px; the eye 44 × 44 px, the input `padding-right: 52px`; the tooltip above the button (`right: 0`, `pointer-events: none`) on `:focus-visible` and on hover inside `@media (hover: hover)`; the button's ring drawn inside (`outline-offset: -2px`). Measured: 360 px card 328 px wide (the whole column), padding `24px 16px`; 768 and 1280 px card 448 px, centred, padding `32px`; no sideways scroll at any width; one `h1`; the form holds one e-mail input, one password input, the eye button and the submit; the eye is centred on the input with and without "Nhập mật khẩu." below; an empty submit focuses the e-mail, an e-mail with no password focuses the password; Tab reaches the eye and shows its tooltip and ring; the link home is 44 px tall; `linh` signs in and lands on `/lich-chup` with no console error.
+Changed: `npx vite preview` in the copy stopped with an npm "missing script" error (the `rtk` wrapper rewrote the command); caught by the failed background task, run again as `node node_modules/vite/bin/vite.js preview`. The worktree had no `node_modules`, so `npm ci` was run in the root and in `client/` from the lockfiles (no new dependency).
+Rejected: nothing.
+By hand: An chose the `<span>` wrapper and gave the two notes on `name` and the tooltip. Not done: `client/dist/` is not rebuilt (outside this step's files); the W3C checker was not run on the new HTML.
+
+### 2026-11-30 — `ui/g2-polish` merged into `main`: the `AI-LOG.md` conflict
+Commit: the merge commit that adds this entry, on `main` (`4bf8ed1` + `ui/g2-polish` at `0e2ddd7`), not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `sed` on the three conflict-marker lines; `git diff HEAD -- AI-LOG.md` (27 lines added, none removed); on a `git archive` copy of the staged tree (NEVER 15): `npm ci`, `format:check`, lint (root and client), `npm test` 18/18, build.
+Asked for: the request of `brief.md` 2.50.
+Kept: `AI-LOG.md` conflicted only because both sides appended after the PR #14 entry; both kept, `main`'s G1 entries first, then the branch's three G2 entries, nothing reworded. `SignIn.jsx`, `sign-in.css` and `Icon.jsx` merged without conflict.
+Changed: the first `sed` put a carriage return on the blank line between the two parts; caught by counting `\r` in the file, cleared before staging.
+Rejected: nothing.
+By hand: none. Not done: `ui/g2-polish` brought no prompts to `brief.md`; the untracked `.jpg` in `client/public/photos/` is left as it was.
+
+### 2026-11-30 — the G2 prompts added to `brief.md`; the Pexels original deleted
+Commit: the commit that adds this entry, on `main`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `ls` and `git ls-files` on `client/public/photos/` before `rm`; `format:check`.
+Asked for: delete the untracked photo named in the merge entry; record the G2 prompts that An pasted.
+Kept: `brief.md` 2.51 holds the four G2 prompts as given (the first request, the `<span>` and log request, "làm đi" with the two notes) and this one, with a line saying they were added after the merge because `ui/g2-polish` had not recorded them. `pexels-h-ng-quang-official-647624701-35869274.jpg` (1.5 MB, never tracked) deleted from `client/public/photos/`; the blurred `tot-nghiep-hero-800/1600.webp` made from it are tracked and untouched, and `docs/IMAGE_SOURCES.md` still names the source.
+Changed: nothing.
+Rejected: nothing.
+By hand: An pasted the prompts.
+
+### 2026-11-30 — `main` pushed; PR #15 at `8d1a850` run on a copy and a second review drafted (not posted)
+Commit: the commit that adds this entry, on `log/pr15-review-2` (from `main` at `b237525`), not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git push origin main` (13 commits, CI green) after checking the commit messages for attribution lines; `gh pr view 15`, `git merge-tree` of `origin/main` with `origin/fix/g5-audit`; on a `git archive` copy of `8d1a850` (NEVER 15): `npm ci`, `format:check`, lint (root and client), `npm test` 18/18, build, and a Playwright script (private) with the copy's mock on 3109 and `vite preview` on 4201, both stopped by the script that started them (NEVER 14): as Thảo on `c-uyen`, the time lists with the sample hours and after `PUT /api/settings` (weekend 09:00–17:00, superadmin), `MOCK_MODE=empty`, a 500 on `GET /api/staff` and on `POST /api/schedule/check` through request interception.
+Asked for: the requests of `brief.md` 2.52.
+Kept: Khánh's two fixes are in: `origin/main` merged at `d1b4b68` and the time lists built from the date's `openingHours` (`8d1a850`). Measured: sample hours give starts 08:00–17:00 and ends up to 18:00; weekend 09:00–17:00 gives starts 09:00–16:00 and ends up to 17:00; the empty and error states show with the back button, and **Thử lại** recovers both errors; no console errors. The draft review asks for three things: merge `main` again (`brief.md` now conflicts, `main` has used 2.48 since `d1b4b68`); restore the `By hand: none.` line the G5 entries took from the PR #14 entry; and stop an out-of-hours start (the request's 08:00 on a 09:00 Saturday) from showing as "Chọn…" while the form still holds it, with **Đến giờ** listing 08:30 and 09:00. Two smaller points: the "bấm giờ gợi ý" hint shows with no suggestion button, and a 16:00 start clamps a four-hour package to one hour without a message.
+Changed: `MOCK_MODE=error` also fails the sign-in check, so the form's own error states were reached by failing single requests in `normal` mode instead. The script's first runs failed on the console's code page, on a line break written into a string, and on the route handler's second argument; fixed and run again.
+Rejected: posting the review before An reads it; asking Khánh for the number 2.52, which this entry's section takes.
+By hand: none.
+
+### 2026-11-30 — second review of PR #15 posted (*Changes requested*), the two small points made required
+Commit: the commit that adds this entry, on `log/pr15-review-2`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 15 --request-changes --body-file` (English, no pronouns).
+Asked for: the last two lines of `brief.md` 2.52: post the review, and ask for the small points as well.
+Kept: the draft of the entry before, with points 4 (the "bấm giờ gợi ý" hint shown with no suggestion button) and 5 (a 16:00 start clamping a four-hour package to one hour without a message) moved from "not blocking" into the list needed before merge, each given a bold title like points 1–3, and a closing line saying all five are needed. Posted at 2026-11-30 09:07 UTC; the pull request stays *Changes requested*.
+Changed: nothing.
+Rejected: nothing.
 By hand: none.

@@ -36,6 +36,12 @@ export default function StoryStage({ start, packages }) {
             Lưu lại ngày <em>ra trường</em>
           </h1>
           <p>Cuộn xuống để bước vào lớp.</p>
+          <div className="story-actions">
+            <Button href="#goi-chup">Xem gói chụp</Button>
+            <Button variant="secondary" href="#chat">
+              Chat với studio
+            </Button>
+          </div>
         </div>
         <div className="cap at-top">
           <h2 className="story-title">
@@ -64,12 +70,6 @@ export default function StoryStage({ start, packages }) {
           <p className="cap-note">
             Giá booking là giá gói, kỷ yếu lớp tính theo số người. Dịch vụ thêm không tính tiền.
           </p>
-        </div>
-        <div className="story-actions stage-links">
-          <Button href="#goi-chup">Xem gói chụp</Button>
-          <Button variant="secondary" href="#chat">
-            Chat với studio
-          </Button>
         </div>
         <div className="stage-bar">
           <i ref={barRef} />
