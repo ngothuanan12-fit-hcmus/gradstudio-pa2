@@ -1477,3 +1477,5 @@ These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but t
 
 > xóa nhánh log/pr15-review-2
 > nhớ ghi log và brief cho mình
+
+> push và mở PR vào main
