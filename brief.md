@@ -1853,3 +1853,9 @@ The assistant asked about the `double-check` icon (the API has no read status; t
 > Giữa khung (flex: 1 1 auto): Luồng tin nhắn (MessageList) khi đang xem /tu-van/:id; còn khi ở /tu-van (chưa mở hội thoại nào) hiện khung trống với 1 lời chào ngắn mời khách nhắn tin hoặc gửi yêu cầu đặt lịch — trông như khung chat bình thường thay vì form đứng tách biệt.
 > Đáy khung: Thanh nhập tin nhắn 1 hàng ngang (ô nhập + nút gửi icon <Icon name="send" /> máy bay giấy có aria-label + tooltip desktop, chưa nhập thì màu dịu --accent-soft/--accent, có chữ thì --accent/--on-accent, vẫn bấm được để trigger validation). Trên /tu-van, đặt checkbox "Gửi kèm yêu cầu đặt lịch" và các trường đặt lịch (khi tích chọn) gọn ngay phía trên thanh nhập bên trong đáy khung chat.
 > Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm test, npm run build, kiểm tra /tu-van (linh và customer2) và /tu-van/c-anh ở 360 / 768 / 1280 px (W3C 0 lỗi, tap target >= 44 px, không tràn ngang), ghi AI-LOG.md + brief.md và commit.
+
+### 2.74 Hand-off prompt for another assistant (2026-11-30)
+
+Numbered 2.74, the next number free on both `main` (2.64–2.69 from PR #24) and this branch, whose 2.64–2.67 become 2.70–2.73 when `main` is merged in.
+
+> viết prompt cho AI khác sửa tiếp và đúng trạng thái hiện tại, việc sửa gì mình sẽ nêu sau, nêu sao để ghi đúng commit và các file theo đúng quy định
