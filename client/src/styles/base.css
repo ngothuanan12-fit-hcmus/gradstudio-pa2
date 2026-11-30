@@ -64,7 +64,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  padding-block: var(--space-8);
+  padding-block: var(--space-12);
   border-bottom: 1px solid var(--line);
 }
 

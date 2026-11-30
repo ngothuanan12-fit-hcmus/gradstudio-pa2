@@ -514,15 +514,22 @@
   opacity: 0;
   pointer-events: none;
 }
-.stage-links {
-  position: absolute;
-  top: var(--space-16);
-  right: var(--space-24);
-  justify-content: flex-end;
-  z-index: 1;
+/* The two links under the opening words (in the scene's caption and on the waiting screen): centred, and the
+   outlined one on a dark scrim so its words stay readable over the classroom. The caption's text shadow is not
+   theirs. */
+.cap-open .story-actions,
+.hero-bare .story-actions {
+  justify-content: center;
+  margin-top: var(--space-8);
 }
-.stage-links .btn-secondary,
-.stage-links .btn-secondary:not(:disabled):hover {
+.cap-open .btn,
+.hero-bare .btn {
+  text-shadow: none;
+}
+.cap-open .btn-secondary,
+.cap-open .btn-secondary:not(:disabled):hover,
+.hero-bare .btn-secondary,
+.hero-bare .btn-secondary:not(:disabled):hover {
   background-color: var(--scrim);
 }
 .stage-bar {
@@ -626,6 +633,15 @@
   .stage-view.is-ready ~ .cap-open > * {
     opacity: 1;
     transition: opacity 1200ms var(--ease-out) 700ms;
+  }
+  /* Until the first frame the opening words are transparent; the links are also out of reach then, so Tab does
+     not land on a button no one can see. Afterwards they take the caption's own visibility ("inherit", not
+     "visible": a visible child would stay on screen when the scene hides the caption). */
+  .cap-open > .story-actions {
+    visibility: hidden;
+  }
+  .stage-view.is-ready ~ .cap-open > .story-actions {
+    visibility: inherit;
   }
   .stage-view.is-ready ~ .cap-open .story-title {
     letter-spacing: 0;

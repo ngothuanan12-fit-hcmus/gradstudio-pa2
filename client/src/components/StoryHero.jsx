@@ -5,7 +5,7 @@ import Button from './Button.jsx';
 // first frame, so the classroom first appears as the scene's line drawing and nothing jumps when the scene takes over.
 export default function StoryHero({ bare = false }) {
   const actions = (
-    <div className={bare ? 'story-actions stage-links' : 'story-actions'}>
+    <div className="story-actions">
       <Button href="#goi-chup">Xem gói chụp</Button>
       <Button variant="secondary" href="#chat">
         Chat với studio
@@ -34,9 +34,10 @@ export default function StoryHero({ bare = false }) {
         ) : (
           <p>Studio chụp kỷ yếu lớp, ảnh tốt nghiệp và chân dung CV. Hỏi giá và lịch trống ngay trên web.</p>
         )}
-        {!bare && actions}
+        {/* Under the words in both forms, where the scene's opening caption has them, so nothing jumps when the
+            scene takes over. */}
+        {actions}
       </div>
-      {bare && actions}
     </section>
   );
 }
