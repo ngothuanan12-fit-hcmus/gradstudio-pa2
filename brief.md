@@ -1412,3 +1412,13 @@ Tool: Claude Code (Claude Sonnet 5.5). On branch `ui/g1-polish`.
 > Đã đặt, làm tiếp
 
 > Bạn xuất trong trình duyệt
+
+> Cập nhật phần Hero trên màn hình nhỏ (`< 768 px`) trong `client/src/styles/home.css` để tiêu đề, mô tả và 2 nút CTA nằm đè lên ảnh nền giống ở `768 px` và `1280 px` (chỉ sửa `client/src/styles/home.css`, không sửa `docs/api/` hay `mock/`, không `!important` hay inline style):
+>
+> 1. Đưa các rule bố cục đè chữ lên ảnh của `.hero`, `.hero-photo`, `.hero:not(.hero-bare)::before` và `.hero-text` ra làm mặc định cho mọi kích thước (kể cả `360 px`):
+>    * `.hero`: `position: relative; min-height: 82svh; align-content: center; justify-items: center;` (từ `768 px` giữ `min-height: 100svh;`).
+>    * `.hero-photo`: `position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: center 30%;`.
+>    * `.hero:not(.hero-bare)::before`: giữ lớp phủ gradient tối `linear-gradient(180deg, rgba(12, 16, 15, 0.56) 0%, rgba(12, 16, 15, 0.84) 100%)` với `z-index: 1; pointer-events: none;`.
+>    * `.hero-text`: `position: relative; z-index: 2; justify-items: center; text-align: center; padding: var(--space-32) var(--space-16);`.
+>    * Trên `< 768 px`, `.hero .story-actions`: căn giữa (`justify-content: center; width: 100%;`), mỗi nút giữ `min-height: 48px` (hoặc xếp 2 nút full-width `max-width: 20rem` nếu cần gọn trên `360 px`), giữ `.btn-secondary` nền tối `var(--scrim)` để rõ chữ trên nền ảnh.
+> 2. Kiểm tra lại trên `360 / 768 / 1280 px` (cả `normal` lẫn `error` mode), chạy `git diff -- docs/api mock`, `npm run format:check`, `npm run lint`, rồi commit trên nhánh `ui/g1-polish`.
