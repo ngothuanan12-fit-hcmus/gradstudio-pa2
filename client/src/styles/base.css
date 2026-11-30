@@ -313,8 +313,8 @@ a {
 }
 
 /* Customer header below 1280 px: brand, account and Menu on one row that never wraps (the account part shrinks: the
-   name is cut with an ellipsis, the role left out of view below 768 px), the menu folding out under it as a column
-   of full-width links. */
+   name is cut with an ellipsis if it must, and below 768 px it is left out of view), the menu folding out under it as
+   a column of full-width links. */
 .customer-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -398,8 +398,9 @@ a {
 }
 
 @media (max-width: 767px) {
-  /* The role is left out of view (still read out) so the name has the room. */
-  .customer-header .account-role {
+  /* No room for the name beside Đăng xuất and Menu at 360 px (it showed as a cut-off letter): the whole line is left
+     out of view, still read out, and shown again from 768 px. */
+  .customer-header .account-who {
     position: absolute;
     width: 1px;
     height: 1px;
