@@ -101,7 +101,6 @@ export default function SignIn() {
                   type="button"
                   className="password-eye"
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   data-tooltip={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   onClick={() => setShowPassword((on) => !on)}
                 >
