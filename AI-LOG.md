@@ -3329,3 +3329,12 @@ Kept: nothing was merged into PR #18 and nothing was pushed: `origin/main` was s
 Changed: PR #15's base was `fix/g4-audit` (stacked on PR #13, already merged into `main`), so An's merge (`9ecfba1`, 09:53 UTC) put G5 into `fix/g4-audit` only. Caught when `git merge origin/main` said "Already up to date": the first fetch had not moved `origin/main`, and `git ls-remote` and `gh pr view 15 --json baseRefName` showed why. The entry before says "PR #15 merges into `main` without a conflict". That was measured against `main`, but the pull request's base was never checked, and An was not told it was `fix/g4-audit` before merging. Before reporting that a pull request is ready, check its `baseRefName`.
 Rejected: way 2 (a pull request from `fix/g5-audit`), which would leave out the merge commit of PR #15.
 By hand: An merged PR #15 and chose way 1.
+
+### 2026-11-30 — PR #17 approved after its merge; order of approvals
+Commit: the commit that adds this entry, on `log/after-pr17`, after `3773304`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view` on PRs 13–19, `gh api` for the collaborators, and the reviews and comments of PR #17.
+Asked for: the three prompts of `brief.md` 2.54 that follow PR #19: which pull requests Khánh approves and in what order, and whether An may merge them all; whether PR #17 can be approved again; then "đã có comment PR#17".
+Kept: the order given to An. Khánh approves PR #19 first. PR #18 comes after PR #19 is merged and `main` is merged into it, so that Khánh approves the final version. An reviews and merges PR #16, which Khánh opened. Two rules apply: `CLAUDE.md` How we work 3 ("the other member reviews the pull request") and `HARNESS.md` section 6 ("never your own; PR #4 was a recorded exception"). In practice, PR #14 was opened by An, approved by Khánh, and merged by An. Which reading holds from now on is An's decision; it is not decided here. PR #17 cannot be redone without a revert, so Khánh reviewed it after the merge: an *Approved* review at 2026-11-30 10:06 UTC, "Reviewed after merge: log only, no code." (<https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/17#pullrequestreview-6110179602>).
+Changed: PR #17 was opened by An and merged by An at 09:12 UTC with no approval, against both rules. It was found while comparing who opened, approved and merged PRs 13–19. The approval after the merge is recorded here; the history is not rewritten.
+Rejected: reverting PR #17 and opening it again, which would add two commits and a conflict with PR #18.
+By hand: Khánh's review of PR #17.

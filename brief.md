@@ -1485,3 +1485,9 @@ These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but t
 > đã merge PR #15, merge main vào PR #18 rồi push
 
 > làm cách 1, mở PR vào main, có cần thành viên khác approve trước khi merge thì nhớ báo mình
+
+> khánh cần approve cái nào theo thứ tự nào, mình vẫn là người merge hết được không
+
+> sửa lại 17 để approve lại được không
+
+> đã có comment PR#17
