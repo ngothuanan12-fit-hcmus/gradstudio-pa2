@@ -1426,3 +1426,34 @@ Tool: Claude Code (Claude Sonnet 5.5). On branch `ui/g1-polish`.
 ### 2.50 Merging `ui/g2-polish` into `main` (2026-11-30)
 
 > Đang có merge conflict trong AI-LOG.md khi git merge ui/g2-polish vào main. Hãy xử lý giúp mình
+
+### 2.51 G2 sign-in polish: the prompts of `ui/g2-polish` (2026-11-30)
+
+These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but that branch did not record them; they are added here after the merge, in the order they were given.
+
+> Rà soát và hoàn thiện giao diện + responsive (`360`, `768`, `1280 px`) cho G2 (`/dang-nhap`) theo `PA3-rubric-react-front-end.md`, `FRONTEND.md` và `CLAUDE.md`.
+>
+> * Phạm vi file được phép sửa: Chỉ sửa `client/src/pages/SignIn.jsx`, `client/src/styles/sign-in.css` và `client/src/components/Icon.jsx`.
+> * Tuyệt đối không sửa: `docs/api/`, `mock/`, `client/dist/`, `base.css`, `ui.css`, `tokens.css`, `CustomerLayout.jsx`, `AI-LOG.md`, `brief.md`.
+> * Các điểm cần cập nhật:
+>    1. Card & nội dung `/dang-nhap`: Bọc form trong card nổi (`background: var(--surface)`, `border: 1px solid var(--line)`, `border-radius: var(--radius-md)`, `box-shadow: var(--shadow-panel)`). Luôn hiển thị 1 dòng mô tả ngắn dưới `<h1> Đăng nhập` (khi có `from` giữ dòng cũ, khi vào trực tiếp hiện dòng mô tả ngắn về tài khoản GradStudio). Cuối card thêm 1 link thật dẫn về `/` ("Muốn xem bảng giá và gói chụp trước? Về trang chủ"). Không thêm link `#`, đăng ký, quên mật khẩu hay nút demo.
+>    2. Icon con mắt ẩn/hiện mật khẩu: Thêm `eye` và `eye-off` (SVG nội tuyến, `aria-hidden="true"`) vào `Icon.jsx`. Trong `SignIn.jsx`, bọc riêng `<input>` mật khẩu và `<button type="button" className="password-eye">` trong `.password-wrap` (không bọc `.field-error` vào trong để nút không lệch tâm khi báo lỗi); giữ đúng 1 ô email, 1 ô password, 1 nút submit trong form.
+>    3. Accessibility & Tooltip: Không dùng `aria-pressed` và không dùng thuộc tính `title`; đổi `aria-label` và `data-tooltip` qua lại giữa `"Hiện mật khẩu"` (`eye`) và `"Ẩn mật khẩu"` (`eye-off`), hiện tooltip CSS phía trên nút (`right: 0`) khi hover trong `@media (hover: hover)` hoặc `:focus-visible`. Kích thước nút `44×44 px`, input có `padding-right: 52px`.
+>    4. Responsive: `360 px` card `width: 100%`, `padding: var(--space-24) var(--space-16)`; `768 px` và `1280 px` căn giữa `max-width: 28rem; padding: var(--space-32)`, không cuộn ngang.
+> * Kết thúc: Chạy `git diff -- docs/api mock` (phải rỗng), `npm run format:check`, `npm run lint`, rồi `git commit` độc lập trên nhánh `ui/g2-polish`.
+>
+> xem trước các thông tin, chưa cần sửa gì
+
+> dùng <span className="password-wrap"> thay cho <div> bên trong <p className="field">
+> ghi lại AI_LOG đầy đủ cho mình ở cả phiên trước và phiên này, ghi theo đúng cấu trúc
+> đợi mình xem xét các phương án
+
+> làm đi,
+>
+> 2 lưu ý kỹ thuật nhỏ để tránh sót khi viết tay ô mật khẩu thay cho `TextField`:
+>
+> 1. Giữ đúng `name="password"` và `autoComplete="current-password"` trên `<input>` mật khẩu (vì `useForm.js` dùng `form.querySelector('[name="..."]')` để tự động focus khi có lỗi validation hoặc lỗi `400`).
+> 2. Tooltip `::after`: Nhớ đặt `pointer-events: none;` trên `::after` của nút con mắt để tooltip không chặn chuột, và kiểm tra `:focus-visible` trên nút không bị cắt viền focus.
+
+> xóa file ảnh đó
+> dưới đây là prompt với G2

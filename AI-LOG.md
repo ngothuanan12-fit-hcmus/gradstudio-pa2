@@ -3269,3 +3269,12 @@ Kept: `AI-LOG.md` conflicted only because both sides appended after the PR #14 e
 Changed: the first `sed` put a carriage return on the blank line between the two parts; caught by counting `\r` in the file, cleared before staging.
 Rejected: nothing.
 By hand: none. Not done: `ui/g2-polish` brought no prompts to `brief.md`; the untracked `.jpg` in `client/public/photos/` is left as it was.
+
+### 2026-11-30 — the G2 prompts added to `brief.md`; the Pexels original deleted
+Commit: the commit that adds this entry, on `main`, not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `ls` and `git ls-files` on `client/public/photos/` before `rm`; `format:check`.
+Asked for: delete the untracked photo named in the merge entry; record the G2 prompts that An pasted.
+Kept: `brief.md` 2.51 holds the four G2 prompts as given (the first request, the `<span>` and log request, "làm đi" with the two notes) and this one, with a line saying they were added after the merge because `ui/g2-polish` had not recorded them. `pexels-h-ng-quang-official-647624701-35869274.jpg` (1.5 MB, never tracked) deleted from `client/public/photos/`; the blurred `tot-nghiep-hero-800/1600.webp` made from it are tracked and untouched, and `docs/IMAGE_SOURCES.md` still names the source.
+Changed: nothing.
+Rejected: nothing.
+By hand: An pasted the prompts.
