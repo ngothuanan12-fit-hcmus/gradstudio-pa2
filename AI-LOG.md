@@ -3592,3 +3592,12 @@ Kept: PR #21 (`log/after-pr20` at `4d896ee`, log only) was opened with a note th
 Changed: this branch takes 2.57 for its prompts, so PR #16's sections now need 2.58 onwards, not the 2.57 that PR #21's description and the PR #16 review gave.
 Rejected: committing straight to `main`.
 By hand: An merged PR #21.
+
+### 2026-11-30 — sign-in: the card's height and the eye's centre
+Commit: `942d8c3` (`sign-in.css` only), and the commit that adds this entry, on `log/after-pr21` (the open log branch, from `main` at `879885e`).
+Tool: Claude Code (Claude Sonnet 5.5); `git diff -- docs/api mock` (empty), `format:check`, lint (root and client); on `git archive` copies of `fae775c` (before) and `942d8c3` (after) (NEVER 15): build, a new private script `check_signin_align.py` (preview on 4205, mock on 3108, both stopped by it, NEVER 14) at 360, 768 and 1280 px, direct and redirected from `/tu-van`, before and after an empty submit; `check_eye.py` and `check_signin_card.py`; full-page screenshots; the W3C Nu checker on the rendered pages.
+Asked for: the request at the end of `brief.md` 2.57.
+Kept: `.sign-in` gains `align-self: start; align-content: start` (the first option of the request, at every width); `.password-wrap .input` gains `display: block`; `.password-eye` gains `line-height: 1`. Measured before: the input 48 px tall inside a wrapper 50.1–57.1 px tall, and the eye's centre 1.0–4.6 px below the input's centre, depending on width and on whether messages were shown; the card 704 px tall at 360 px for a direct visit. After: the wrapper 48 px, the eye's offset 0 in all twelve cases (three widths × direct / redirect × before / after an empty submit), the card 537 px for the same direct visit (485 px redirected, 597 px with both messages), gaps 16 px. `check_signin_card.py` `RESULT: PASS`; `check_eye.py` with no error and the eye at offset 0 with a validation message and with the server's error; W3C 0 errors.
+Changed: the assistant first told An that the card was not stretched, as the new script's first measure compared the card with its children's boxes and found no extra space and 16 px gaps. That measure could not see the fault: a stretched grid makes its rows, and so the children, taller, so the gaps stay 16 px. The card's height before and after the change (704 → 537 px for the same page) and the screenshots showed the fault was real; corrected in the reply to An. The script's card check still has that blind spot; the height comparison and screenshots are what cover it.
+Rejected: nothing.
+By hand: none.

@@ -1703,3 +1703,11 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > push lên và mở PR đi
 
 > đã merge PR #21, pull về rồi push
+
+> Sửa 2 lỗi căn chỉnh trong client/src/styles/sign-in.css (chỉ sửa client/src/styles/sign-in.css, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Giữ chiều cao card .sign-in gọn theo nội dung (không bị kéo giãn khoảng trống khi có thông báo):
+> Thêm align-self: start; align-content: start; (hoặc align-self: center; align-content: start; từ 768 px trở lên) cho .sign-in để khoảng cách giữa <h1>, .sign-in-note, .sign-in-form và .sign-in-home luôn giữ đúng gap: var(--space-16), không bị .page-main kéo giãn ra.
+> Căn đúng tâm dọc cho nút con mắt .password-eye:
+> Thêm display: block; cho .password-wrap .input (và đặt line-height: 1; cho .password-eye) để loại bỏ khoảng thừa inline-block dưới đáy ô <input>, giúp top: 50% của .password-eye nằm đúng chính giữa ô mật khẩu ở mọi kích thước 360 / 768 / 1280 px.
+> Kiểm tra: Chạy npm run format:check, npm run lint, npm run build và kiểm tra lại /dang-nhap (cả khi vào thẳng lẫn khi bị redirect từ trang bảo vệ) ở 360 / 768 / 1280 px, ghi AI-LOG.md + brief.md và commit.
