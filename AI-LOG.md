@@ -3662,3 +3662,12 @@ Kept: the G6 form points work: errors and focus on the first wrong field, each e
 Changed: my form script first ticked **Makeup** instead of **Trang phục** (it took the first extra), so the costume errors were empty; its own output caught it, and the rerun picks `bf-extra-trang-phuc`. The first header run used `/quan-ly/lich`, which is not a route; rerun on `/quan-ly/booking`, where point (2) showed in the screenshot.
 Rejected: nothing.
 By hand: posting the review on PR #24 stays with An.
+
+### 2026-11-30 — Changes requested on PR #24
+Commit: the commit that adds this entry, on `log/pr24-review`, after `d55829e`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 24 --request-changes --body-file`, in English with no pronouns.
+Asked for: the last prompt of `brief.md` 2.66: post the review with changes requested.
+Kept: the draft of the previous entry, posted as An's review (`PRR_kwDOVmGl5c8AAAABbIaUPA`); the PR now shows *Changes requested* on the three points: hard-coded shoot times, the sign-out icon at 360 px outside the workspace, and the log conflict with `brief.md` renumbered to 2.63–2.65.
+Changed: "Screenshot attached." removed from point 2, because `gh pr review` cannot attach an image.
+Rejected: nothing.
+By hand: none; Khánh fixes the three points and asks for a second review.

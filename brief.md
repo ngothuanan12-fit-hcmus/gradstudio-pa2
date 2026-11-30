@@ -1749,3 +1749,5 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 2.63–2.65 are left for PR #24, whose 2.62–2.64 clash with 2.62 above.
 
 > kiểm tra pr#24
+
+> đăng review request changes lên PR #24
