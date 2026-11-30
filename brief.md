@@ -1416,3 +1416,19 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > Kiểm tra thực tế ở 360 px, 768 px, 1280 px (cả lúc chưa đăng nhập và lúc đã đăng nhập linh@gradstudio.test): không tràn ngang, tap target >= 44 px, không lỗi W3C HTML.
 
 > bấm hội thoại thì hiện màn hình đăng nhập nhưng không có thông báo gì và không có viên thuốc, có nên thêm thông báo cần phải đăng nhập trước không, xem lại yêu cầu, chưa sửa ở phiên này để xác định lỗi
+
+> đề xuất tiêu đề khác, đăng nhập để ...
+> Cập nhật header cho /dang-nhap và bố cục trang đăng nhập trong client/src/layouts/CustomerLayout.jsx, client/src/pages/SignIn.jsx, client/src/styles/sign-in.css và client/src/styles/base.css (chỉ sửa client/src/, không đụng docs/api/ hay mock/, dùng token từ tokens.css, không !important hay inline style):
+>
+> Header tối giản trên /dang-nhap (tất cả kích thước 360, 768, 1280 px):
+> Khi pathname === '/dang-nhap', ẩn .page-nav, ẩn .nav-toggle và AccountBar; chỉ giữ GradStudio (<Link to="/">) bên trái và 1 link ‹ Trang chủ (<Link to="/">, min-height: 44px) bên phải, luôn nằm gọn 1 hàng.
+> Bố cục card & nội dung trên /dang-nhap:
+> Bọc form trong card nổi (background: var(--surface), border: 1px solid var(--line), border-radius: var(--radius-md), box-shadow: var(--shadow-panel)).
+> Luôn hiện 1 dòng mô tả ngắn dưới <h1> Đăng nhập (khi bị redirect giữ dòng "Đăng nhập để mở trang bạn vừa chọn.", khi vào trực tiếp hiện "Đăng nhập tài khoản GradStudio để xem lịch chụp, hội thoại hoặc công việc.").
+> Thêm nút <button type="button"> (Hiện / Ẩn, aria-pressed, min-height: 48px) bên cạnh ô mật khẩu (dùng flex với min-width: 0 trên input để không tràn ngang ở 360 px; giữ nguyên duy nhất 1 ô email, 1 ô password và 1 nút submit trong form).
+> Cuối card thêm 1 link thật về trang chủ: "Muốn xem bảng giá và gói chụp trước? Về trang chủ". Không thêm link #, không thêm nút đăng ký/quên mật khẩu/tài khoản demo.
+> Responsive theo 3 mốc:
+> 360 px: card width: 100%, padding: var(--space-24) var(--space-16), khối phụ (nếu có) nằm dưới card.
+> 768 px: 1 cột căn giữa (max-width: 28rem; margin-inline: auto; padding: var(--space-32)).
+> 1280 px: giữ card trung tâm max-width: 28rem (hoặc chia 2 cột max-width: 56rem với card Đăng nhập đặt trước trong DOM để giữ đúng thứ tự <h1> và Tab).
+> Kiểm tra: Chạy npm run format:check, npm run lint, npm run build, và kiểm tra /dang-nhap ở 360 / 768 / 1280 px không cuộn ngang, tap target >= 44 px, W3C 0 lỗi.
