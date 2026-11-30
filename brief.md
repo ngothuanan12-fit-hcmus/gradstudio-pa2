@@ -1373,3 +1373,42 @@ Tool: Claude Code (Claude Sonnet 4.6), then Claude Code (Claude Sonnet 5.5). On 
 
 > (An switched the session's model to Claude Sonnet 5.5 with `/model claude-sonnet-5-5`) Giữ nguyên visibility: hidden (shared-cell height) ở dòng 1007–1011, không đổi sang display: none.
 > và cần ghi AI-LOG và brief và commit đầy đủ cho phiên này và cả phiên trước
+
+### 2.49 G1 first screen without 3D: a graduation photo instead of the empty classroom (2026-11-30)
+
+Tool: Claude Code (Claude Sonnet 5.5). On branch `ui/g1-polish`.
+
+> (a Pexels photo of young graduates holding red diploma covers with the state emblem, pasted) Thay ảnh nền mặc định trong `client/src/components/StoryHero.jsx` sang ảnh lễ tốt nghiệp mới đã lưu cục bộ tại `client/public/photos/tot-nghiep-hero-800.webp` và `client/public/photos/tot-nghiep-hero-1600.webp` (không xóa `lop-hoc-*.webp`; không sửa `docs/api/` hay `mock/`, không `!important` hay inline style):
+>
+> 1. Cập nhật `client/src/components/StoryHero.jsx`:
+>    * Thay `src` và `srcSet` của `.hero-photo` sang `/photos/tot-nghiep-hero-800.webp 800w, /photos/tot-nghiep-hero-1600.webp 1600w` với đúng `width` và `height` thực tế của ảnh mới để không bị giật layout.
+>    * Vì ảnh chỉ dùng để minh họa không khí buổi chụp, đặt `alt=""` và `aria-hidden="true"` (không gắn tên nhân vật).
+> 2. Cập nhật `client/src/styles/home.css` (đảm bảo chữ nổi rõ trên nền ảnh):
+>    * Vì ảnh mới có nhiều mảng đỏ và trắng sáng, áp dụng `filter: blur(3px)` nhẹ cho `.hero-photo` (kèm `transform: scale(1.04)` để không bị hở viền khi blur) và phủ lớp tối `linear-gradient(180deg, rgba(12, 16, 15, 0.58) 0%, rgba(12, 16, 15, 0.82) 100%)` lên trên ảnh để tiêu đề trắng (`var(--ink)`), chữ nhấn (`var(--accent)`) và 2 nút CTA luôn đạt độ tương phản cao ở cả `360 px` lẫn desktop fallback.
+> 3. Cập nhật nguồn ảnh trong `PROTOTYPE.md` và `docs/IMAGE_SOURCES.md`:
+>    * Ghi đầy đủ dòng mới cho `tot-nghiep-hero-800.webp`, `tot-nghiep-hero-1600.webp`:
+>       * Tác giả: `Nguyễn Tiến Thịnh`
+>       * Nguồn: `https://www.pexels.com/photo/asian-students-celebrating-graduation-ceremony-36993791/`
+>       * Giấy phép: `Pexels License`
+>       * Ghi rõ ảnh chỉ dùng minh họa nền Hero, không phải ảnh khách hàng thật của GradStudio.
+> 4. Kiểm tra: Chạy `git diff -- docs/api mock`, `npm run format:check`, `npm run lint`, `npm run build` và kiểm tra trực tiếp ở `360 / 768 / 1280 px` không tràn ngang, W3C 0 lỗi.
+
+> (a second Pexels photo: graduates in gowns throwing their caps, pasted) Thay ảnh nền mặc định trong `client/src/components/StoryHero.jsx` sang ảnh lễ tốt nghiệp đã làm mờ sẵn trong file tại `client/public/photos/tot-nghiep-hero-800.webp` và `client/public/photos/tot-nghiep-hero-1600.webp` (nếu chưa thấy 2 file này trong `client/public/photos/` thì dừng lại và báo cho mình; không cài thêm công cụ/package mới theo NEVER 10, không xóa `lop-hoc-*.webp`, không sửa `docs/api/` hay `mock/`, không `!important` hay inline style):
+>
+> 1. Cập nhật `client/src/components/StoryHero.jsx`:
+>    * Đổi `src` và `srcSet` của `.hero-photo` sang `/photos/tot-nghiep-hero-800.webp 800w, /photos/tot-nghiep-hero-1600.webp 1600w` với đúng `width` và `height` thực tế của ảnh mới.
+>    * Ảnh chỉ dùng minh họa nền Hero, đặt `alt=""` và `aria-hidden="true"` (không gắn tên nhân vật).
+> 2. Cập nhật `client/src/styles/home.css`:
+>    * Giữ `object-fit: cover; object-position: center 30%;` cho `.hero-photo` để phần mũ tung phía trên không bị cắt ở `360`, `768` và `1280 px`.
+>    * Phủ lớp gradient tối đủ đậm (`linear-gradient(180deg, rgba(12, 16, 15, 0.56) 0%, rgba(12, 16, 15, 0.84) 100%)`) lên trên ảnh để tiêu đề `var(--ink)`, chữ nhấn `var(--accent)` và 2 nút CTA luôn đạt độ tương phản cao trên cả điện thoại lẫn desktop fallback.
+> 3. Cập nhật nguồn ảnh trong `PROTOTYPE.md` và `docs/IMAGE_SOURCES.md`:
+>    * Thêm dòng mới cho `tot-nghiep-hero-800.webp`, `tot-nghiep-hero-1600.webp`:
+>       * Tác giả: `Hồng Quang Official`
+>       * Nguồn: `https://www.pexels.com/photo/graduation-ceremony-in-hanoi-with-students-celebrating-35869274/`
+>       * Giấy phép: `Pexels License`
+>       * Thay đổi của nhóm: Đã làm mờ khuôn mặt trong file gốc, cắt/resize, xuất `.webp`; chỉ dùng minh họa nền Hero, không phải ảnh khách hàng thật.
+> 4. Kiểm tra & commit: Chạy `git diff -- docs/api mock`, `npm run format:check`, `npm run lint`, `npm run build` và kiểm tra trực tiếp trên `360 / 768 / 1280 px` không tràn ngang, W3C 0 lỗi, rồi commit trên nhánh `ui/g1-polish`.
+
+> Đã đặt, làm tiếp
+
+> Bạn xuất trong trình duyệt
