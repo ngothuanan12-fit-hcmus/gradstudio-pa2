@@ -3233,3 +3233,12 @@ Kept: pushed with the three log commits and `64e4240` (item 4 of the hand-in lis
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — customer footer in columns; footer kept off the first screen of short pages
+Commit: `0a4ffde` (footer), `0a2b1b9` (fixes after the check), and the commit that adds this entry, on `feature/an-handin-2`.
+Tool: Claude Code (Claude Opus 5.5); `prettier`, `eslint`, `vite build`, `npm test`; a Playwright script on a `git archive` copy with its own mock (3108) and preview (4193) at 360, 768 and 1280 px; W3C `vnu.jar --errors-only` on the rendered `/` and `/dang-nhap`.
+Asked for: An's footer spec (brief.md, the two prompts after "đồng ý, push nhánh luôn"): brand, services, account and booking columns (1 / 2 / 4 columns), `<nav aria-label="Điều hướng chân trang">`, `<h2>` column headings, 44 px links, no dead links or newsletter form, the course line at 14 px; then "the footer takes half of the sign-in page".
+Kept: `CustomerLayout` footer with the four columns (the two link lists inside the nav), its own words; home-section links as plain links to `/#…`, account links as router links; styles from `tokens.css` only, no inline style or `!important`; `AdminLayout`'s footer unchanged. The check on `0a2b1b9`: 4 / 2 / 1 column positions at 1280 / 768 / 360 px, every footer link 44 px high, no dead link, no page scroll at any width, headings `H1 H2 H2 H2` on `/dang-nhap`, no console errors, W3C 0 errors on both pages.
+Changed: the first version (`0a4ffde`) failed the check on two counts: at 360 px the footer was 900 px high (taller than the 800 px screen) and on `/dang-nhap` at 1280 px it started at 473 px, about half the screen (An's report, same fault); and "Gói chụp" from `/dang-nhap` left the section 795 px down, off screen, because the story and packages above it load after the browser's jump. Fixed in `0a2b1b9`: the main part is at least a screen tall (footer now starts at 861–965 px on `/dang-nhap`), padding and gaps reduced, the link lists side by side below 768 px (footer 640 px at 360 px), and `Home` scrolls to the hash once the catalogue is in (section top 16 px).
+Rejected: a fixed (sticky) footer — it would cover the form on short screens; a 4-column grid at 768 px — the spec asks for 2.
+By hand: none.
