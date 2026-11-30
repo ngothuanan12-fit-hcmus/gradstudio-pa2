@@ -2,11 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import useAction from '../../forms/useAction.js';
+import useApi from '../../hooks/useApi.js';
 import { isValidIsoDate, vnWeekdayAndDate } from '../../utils/date.js';
 import { vnDate } from '../../utils/moment.js';
 import { formatVND } from '../../utils/money.js';
 import { computeDraftPricing, detectIntentFromConversation } from '../../utils/pricing.js';
-import { addMinutesToTime, buildTimeOptions, includeTimeOption } from '../../utils/schedule.js';
+import {
+  addMinutesToTime,
+  buildStartTimeOptions,
+  clampEndTime,
+  includeTimeOption,
+  parseOpeningHours,
+} from '../../utils/schedule.js';
 import { BOOKING_TONE } from '../../utils/status.js';
 import { toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
@@ -21,8 +28,6 @@ import TextField from '../TextField.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
 import PriceSummary from '../ui/PriceSummary.jsx';
 import Select from '../ui/Select.jsx';
-
-const TIME_OPTIONS = buildTimeOptions(6, 20, 30);
 
 const FIELD_ORDER = [
   'packageId',
@@ -260,6 +265,12 @@ function DraftBookingForm({
 
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
 
+  const scheduleQuery = useApi(isValidIsoDate(date) ? `/schedule?date=${date}` : null);
+  const scheduleReadyForDate = scheduleQuery.status === 'ready' && scheduleQuery.data?.date === date;
+  const openingHours = scheduleReadyForDate ? scheduleQuery.data.openingHours : null;
+  const { openMin, closeMin } = useMemo(() => parseOpeningHours(openingHours), [openingHours]);
+  const startTimeOptions = useMemo(() => buildStartTimeOptions(openingHours, 60, 30), [openingHours]);
+
   function clearFieldError(...keys) {
     setFieldErrors((prev) => {
       if (!keys.some((k) => prev[k])) return prev;
@@ -378,13 +389,15 @@ function DraftBookingForm({
         : selectedPkg?.durationMinutes || 120;
     const patch = {
       shootFrom: nextFrom,
-      shootTo: addMinutesToTime(nextFrom, duration),
+      shootTo: clampEndTime(toMinutes(nextFrom), duration, closeMin),
       proposeDone: '',
     };
     if (makeupStaffId) {
       const mDur = makeupFrom && makeupTo ? Math.max(60, toMinutes(makeupTo) - toMinutes(makeupFrom)) : 60;
-      patch.makeupFrom = addMinutesToTime(nextFrom, -mDur);
-      patch.makeupTo = nextFrom;
+      if (toMinutes(nextFrom) - mDur >= openMin) {
+        patch.makeupFrom = addMinutesToTime(nextFrom, -mDur);
+        patch.makeupTo = nextFrom;
+      }
     }
     patchDraft(patch);
   }
@@ -539,7 +552,7 @@ function DraftBookingForm({
     sub: pkg.priceUnit ? `${formatVND(pkg.price)}/${pkg.priceUnit}` : formatVND(pkg.price),
   }));
 
-  const shootTimeOptions = includeTimeOption(includeTimeOption(TIME_OPTIONS, agreedProposal.shoot.from), shootFrom);
+  const shootTimeOptions = includeTimeOption(includeTimeOption(startTimeOptions, agreedProposal.shoot.from), shootFrom);
 
   const pricing = computeDraftPricing(selectedPkg, people);
 
@@ -564,6 +577,9 @@ function DraftBookingForm({
   };
 
   const canCreate = Boolean(selectedPkg && checkState.status === 'ready' && !hasConflict && slotMatchesAgreed);
+  const conflicts = checkState.data?.conflicts || [];
+  const hasHoursConflict = conflicts.some((c) => c.kind === 'hours');
+  const hasOverlapConflict = conflicts.some((c) => c.kind === 'staff' || c.kind === 'room');
 
   return (
     <div className="inspector-body">
@@ -585,7 +601,14 @@ function DraftBookingForm({
               <Icon name="alert" /> {checkState.error}
             </p>
             <div className="avail-actions">
-              <Button variant="secondary" className="btn-compact" onClick={() => setCheckAttempt((n) => n + 1)}>
+              <Button
+                variant="secondary"
+                className="btn-compact"
+                onClick={() => {
+                  if (scheduleQuery.status === 'error') scheduleQuery.retry();
+                  setCheckAttempt((n) => n + 1);
+                }}
+              >
                 Thử lại
               </Button>
             </div>
@@ -900,7 +923,11 @@ function DraftBookingForm({
             {checkState.status === 'error'
               ? 'Chưa kiểm tra được lịch trống. Hãy nhấn Thử lại ở trên.'
               : hasConflict
-                ? 'Lịch đang chọn bị trùng với khung giờ đã giữ.'
+                ? hasHoursConflict && hasOverlapConflict
+                  ? 'Khung giờ đang chọn ngoài giờ mở cửa của studio và bị trùng với lịch đã giữ.'
+                  : hasHoursConflict
+                    ? 'Khung giờ đang chọn nằm ngoài giờ mở cửa của studio.'
+                    : 'Lịch đang chọn bị trùng với khung giờ đã giữ.'
                 : !slotMatchesAgreed
                   ? 'Hãy quay lại giờ đã chốt hoặc gửi đề xuất giờ mới trước khi tạo booking.'
                   : 'Đang kiểm tra lịch trống trước khi tạo booking.'}
