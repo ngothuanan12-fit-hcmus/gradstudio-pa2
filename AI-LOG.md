@@ -3296,3 +3296,12 @@ Kept: the draft of the entry before, with points 4 (the "bấm giờ gợi ý" h
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-11-30 — PR #17 opened and merged, `main` pulled, the log branch deleted
+Commit: the commit that adds this entry, on `log/after-pr17`, after `5be4a13`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git push`, `gh pr create`, `gh pr view 17`, `git pull --ff-only`, `git branch -d`, `git push origin --delete`.
+Asked for: before this entry, after the review of PR #15 was posted: push `log/pr15-review-2` and open a pull request into `main`. Then the requests of `brief.md` 2.54: pull `main` after An merged PR #17; delete the branch; log it.
+Kept: `log/pr15-review-2` pushed with its two log commits, `0a0b4fd` and `1cfae43` (`AI-LOG.md` and `brief.md` only, no code, no attribution lines). PR #17 opened into `main`, with a note for PR #15: once #17 is merged, Khánh numbers the G5 section 2.53. CI green on both runs of the gates. An merged it at 2026-11-30 09:12 UTC as merge commit `5be4a13`. `main` fast-forwarded to `5be4a13`, matching `origin/main`, with a clean working tree. `log/pr15-review-2` deleted locally (it was at `1cfae43`, already in `main`) and on GitHub.
+Changed: the push and the PR were not logged when they were made. They are recorded here, in the next step's entry, as the previous session said it would do, and as was done for the push of `main` (entry 2026-11-30, second look at PR #15). The first `git rev-parse` after the pull printed nothing, because the shell's `rtk` wrapper mangled it. Rerun with `rtk proxy`, it showed `main` and `origin/main` both at `5be4a13`.
+Rejected: nothing.
+By hand: merging PR #17 (An, the human gate in `HARNESS.md` section 6).

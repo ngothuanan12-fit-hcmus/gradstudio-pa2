@@ -1468,3 +1468,12 @@ These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but t
 
 > đăng review lên PR #15
 > cần review cải thiện điểm nhỏ đó luôn
+
+### 2.54 PR #17 merged; `main` pulled; the log branch deleted (2026-11-30)
+
+2.53 is left for Khánh's G5 prompts on PR #15 (the note in PR #17).
+
+> đã merge PR #17, pull về main
+
+> xóa nhánh log/pr15-review-2
+> nhớ ghi log và brief cho mình
