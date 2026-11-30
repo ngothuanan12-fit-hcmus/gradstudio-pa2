@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import useAction from '../../forms/useAction.js';
@@ -23,16 +23,31 @@ export default function ConsultationPanel({
   onConversationUpdated,
   onOpenSchedule,
   schedulePick,
+  convDraft = {},
+  onDraftSectionChange,
 }) {
   const services = servicesQuery.data || [];
   const extras = extrasQuery.data || [];
   const detected = detectIntentFromConversation(conv, services);
+  const consultDraft = convDraft.consult || {};
 
-  const [chosenPkgId, setChosenPkgId] = useState(null);
-  const [step, setStep] = useState('consult'); // 'consult' | 'propose'
-  const [dir, setDir] = useState('forward');
+  const [draft, setDraft] = useState(() => ({
+    chosenPkgId: consultDraft.chosenPkgId ?? null,
+    step: consultDraft.step ?? 'consult', // 'consult' | 'propose'
+    dir: consultDraft.dir ?? 'forward',
+    sentNote: consultDraft.sentNote ?? '',
+  }));
+  const draftRef = useRef(draft);
   const sendAction = useAction();
-  const [sentNote, setSentNote] = useState('');
+
+  function patchDraft(patch) {
+    const next = { ...draftRef.current, ...patch };
+    draftRef.current = next;
+    setDraft(next);
+    onDraftSectionChange?.(conv.id, 'consult', next);
+  }
+
+  const { chosenPkgId, step, dir, sentNote } = draft;
 
   const allPairs = services.flatMap((s) => (s.packages || []).map((p) => ({ service: s, pkg: p })));
   const selectedPair =
@@ -50,7 +65,7 @@ export default function ConsultationPanel({
 
   function handleSendPackageInfo() {
     if (!selectedService || !selectedPkg) return;
-    setSentNote('');
+    patchDraft({ sentNote: '' });
     sendAction.run(async () => {
       const text = formatPackageInfoMessage(selectedService, selectedPkg, extras);
       const updated = await api(`/conversations/${conv.id}/messages`, {
@@ -58,13 +73,13 @@ export default function ConsultationPanel({
         body: { text },
       });
       onConversationUpdated(updated);
-      setSentNote(`Đã gửi thông tin ${selectedPkg.name}.`);
+      patchDraft({ sentNote: `Đã gửi thông tin ${selectedPkg.name}.` });
     });
   }
 
   function handleSendQuote() {
     if (!selectedPkg) return;
-    setSentNote('');
+    patchDraft({ sentNote: '' });
     sendAction.run(async () => {
       const text = formatQuoteMessage(selectedPkg, detected.request?.people || 1);
       const updated = await api(`/conversations/${conv.id}/messages`, {
@@ -72,7 +87,7 @@ export default function ConsultationPanel({
         body: { text },
       });
       onConversationUpdated(updated);
-      setSentNote(`Đã gửi báo giá ${selectedPkg.name} vào hội thoại.`);
+      patchDraft({ sentNote: `Đã gửi báo giá ${selectedPkg.name} vào hội thoại.` });
     });
   }
 
@@ -93,8 +108,7 @@ export default function ConsultationPanel({
             servicesQuery={servicesQuery}
             selectedPackageId={selectedPkg?.id}
             onSelect={(_, pkg) => {
-              setChosenPkgId(pkg.id);
-              setSentNote('');
+              patchDraft({ chosenPkgId: pkg.id, sentNote: '' });
             }}
           />
         </div>
@@ -171,13 +185,12 @@ export default function ConsultationPanel({
             selectedService={selectedService}
             selectedPkg={selectedPkg}
             latestRequest={detected.request}
-            onBack={() => {
-              setDir('back');
-              setStep('consult');
-            }}
+            onBack={() => patchDraft({ dir: 'back', step: 'consult' })}
             onConversationUpdated={onConversationUpdated}
             onOpenSchedule={onOpenSchedule}
             schedulePick={schedulePick}
+            initialDraft={convDraft.proposal}
+            onDraftChange={onDraftSectionChange ? (next) => onDraftSectionChange(conv.id, 'proposal', next) : undefined}
           />
         </div>
       ) : (
@@ -223,8 +236,7 @@ export default function ConsultationPanel({
                 servicesQuery={servicesQuery}
                 selectedPackageId={selectedPkg?.id}
                 onSelect={(_, pkg) => {
-                  setChosenPkgId(pkg.id);
-                  setSentNote('');
+                  patchDraft({ chosenPkgId: pkg.id, sentNote: '' });
                 }}
               />
             </div>
@@ -280,10 +292,7 @@ export default function ConsultationPanel({
                 <Button
                   variant="primary"
                   className="btn-stacked"
-                  onClick={() => {
-                    setDir('forward');
-                    setStep('propose');
-                  }}
+                  onClick={() => patchDraft({ dir: 'forward', step: 'propose' })}
                 >
                   <span>Đề xuất lịch / Chốt lịch</span>
                   <span className="btn-sub">Chọn ngày, giờ, nhân sự &amp; phòng</span>
