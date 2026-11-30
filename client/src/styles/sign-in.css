@@ -4,6 +4,10 @@
 .sign-in {
   display: grid;
   gap: var(--space-16);
+  /* As tall as its content: the main area may be taller than the card, and a stretched grid would spread the extra
+     height between the rows instead of keeping the 16 px gap. */
+  align-self: start;
+  align-content: start;
   width: 100%;
   max-width: 28rem;
   margin: var(--space-16) auto;
@@ -50,6 +54,9 @@
   display: block;
 }
 .password-wrap .input {
+  /* A block, not the default inline-block: an inline box sits on the text baseline and leaves a few px under it, which
+     made the wrapper taller than the input and put the eye's top: 50% below the input's centre. */
+  display: block;
   padding-right: 52px;
 }
 .password-eye {
@@ -67,6 +74,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   font-size: 20px;
+  line-height: 1;
   cursor: pointer;
   transform: translateY(-50%);
 }
