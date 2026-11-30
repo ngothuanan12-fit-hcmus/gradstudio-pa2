@@ -85,6 +85,44 @@ function destinationNote(target, withRequest) {
   return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, chọn "Gửi kèm yêu cầu đặt lịch": yêu cầu sẽ mở hội thoại mới.`;
 }
 
+// The customer's conversations, newest first, as cards that open each one; shared by /tu-van and /tu-van/:id. On
+// /tu-van/:id `currentId` marks the open card (aria-current) and adds a link back to the form for a new conversation.
+export function ConversationList({ query, currentId = null }) {
+  return (
+    <section className="chat-block conv-master" aria-labelledby="my-conversations">
+      <h2 className="section-heading" id="my-conversations">
+        Danh sách hội thoại
+      </h2>
+      {currentId ? (
+        <p className="conv-new-link">
+          <Link to="/tu-van">Bắt đầu hội thoại mới</Link>
+        </p>
+      ) : null}
+      <DataState
+        query={query}
+        emptyText="Bạn chưa có hội thoại nào. Gửi tin đầu tiên ở phần Bắt đầu hội thoại mới."
+        loadingLabel="Đang tải hội thoại…"
+      >
+        {(items) => (
+          <ul className="conv-links">
+            {items.map((c) => (
+              <li key={c.id}>
+                <Link to={`/tu-van/${c.id}`} aria-current={c.id === currentId ? 'page' : undefined}>
+                  <span className="conv-link-text">{c.lastMessage.text}</span>
+                  <span className="conv-link-meta">
+                    <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
+                    <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DataState>
+    </section>
+  );
+}
+
 // Step G3, the customer's side: their conversations with the studio, and sending a message, a booking request (service,
 // package, preferred date and time, how many people, make-up, a costume by model and size), or both; the note above the
 // form says which conversation will receive it (destinationOf above).
@@ -121,6 +159,9 @@ export default function Conversations() {
   const v = form.values;
   const service = services.data?.find((s) => s.id === v['request.serviceId']);
   const target = list.status === 'ready' ? destinationOf(list.data, v.withRequest) : null;
+  // Something to send: a message, or a booking request (which may go without one). Until then the button is the soft
+  // amber one, still pressable, so an empty send shows the form's message.
+  const ready = Boolean(v.text.trim()) || v.withRequest;
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio">
@@ -128,32 +169,7 @@ export default function Conversations() {
 
       {/* From 1280 px: the conversations on the left, the form for a new message in a card on the right. */}
       <div className="conv-workspace">
-        <section className="chat-block" aria-labelledby="my-conversations">
-          <h2 className="section-heading" id="my-conversations">
-            Hội thoại của bạn
-          </h2>
-          <DataState
-            query={list}
-            emptyText="Bạn chưa có hội thoại nào. Gửi tin đầu tiên ở phần Bắt đầu hội thoại mới."
-            loadingLabel="Đang tải hội thoại…"
-          >
-            {(items) => (
-              <ul className="conv-links">
-                {items.map((c) => (
-                  <li key={c.id}>
-                    <Link to={`/tu-van/${c.id}`}>
-                      <span className="conv-link-text">{c.lastMessage.text}</span>
-                      <span className="conv-link-meta">
-                        <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
-                        <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </DataState>
-        </section>
+        <ConversationList query={list} />
 
         <section className="chat-block conv-new" aria-labelledby="new-conversation">
           <h2 className="section-heading" id="new-conversation">
@@ -287,7 +303,7 @@ export default function Conversations() {
                 </fieldset>
               </fieldset>
             ) : null}
-            <Button className="send-btn" {...form.submitProps}>
+            <Button className={ready ? 'send-btn' : 'send-btn is-idle'} {...form.submitProps}>
               <Icon name="send" />
               {form.busy ? 'Đang gửi…' : 'Gửi cho studio'}
             </Button>

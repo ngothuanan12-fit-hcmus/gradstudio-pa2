@@ -13,6 +13,7 @@ import useForm from '../forms/useForm.js';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { CONVERSATION_TONE } from '../utils/status.js';
+import { ConversationList } from './Conversations.jsx';
 import '../styles/chat.css';
 
 function validate({ text }) {
@@ -23,12 +24,29 @@ function validate({ text }) {
 
 // Steps G3 and G6 (the customer's side): one conversation with the studio, and the answer to a proposed time.
 // What was sent shows here, from the API's answer, with no page reload; the message box sits under the messages, in
-// the page's own flow. The status, the messages and the message box form one panel, split by rules.
+// the page's own flow. The status, the messages and the message box form one panel, split by rules. From 1280 px the
+// list of conversations sits on the left (the open one marked); below, only this panel and the link back to the list.
 export default function Conversation() {
   const { id } = useParams();
   const conversation = useApi(`/conversations/${id}`);
+  const list = useApi('/conversations');
   const answer = useAction();
   const statusLine = useRef(null);
+
+  // The API's answer after a send or a reply: the panel shows it, and the open card in the list takes its new last
+  // message, status and time (the list stays newest first), with no second request.
+  function show(updated) {
+    conversation.setData(updated);
+    list.setData((items) =>
+      items
+        ?.map((c) =>
+          c.id === updated.id
+            ? { ...c, status: updated.status, lastMessage: updated.lastMessage, updatedAt: updated.updatedAt }
+            : c,
+        )
+        .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)),
+    );
+  }
 
   // Agree or decline the open proposal; the screen shows the API's answer. The two buttons go away with the open
   // proposal, so the focus moves to the conversation's status line, which now reads the new status.
@@ -38,7 +56,7 @@ export default function Conversation() {
         method: 'POST',
         body: { answer: choice },
       });
-      conversation.setData(updated);
+      show(updated);
       statusLine.current?.focus();
     });
   }
@@ -68,45 +86,63 @@ export default function Conversation() {
     validate,
     onSubmit: async ({ text }) => {
       const updated = await api(`/conversations/${id}/messages`, { method: 'POST', body: { text: text.trim() } });
-      conversation.setData(updated);
+      show(updated);
       form.reset();
     },
   });
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio">
-      <p className="back-link">
+      <p className="back-link conv-back">
         <Link to="/tu-van">‹ Tất cả hội thoại</Link>
       </p>
-      <h1 className="page-title">Hội thoại với GradStudio</h1>
-      <DataState query={conversation} isEmpty={() => false} loadingLabel="Đang tải hội thoại…">
-        {(c) => (
-          <div className="conv-thread">
-            <p className="conv-status-line" ref={statusLine} tabIndex={-1}>
-              Trạng thái: <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
-            </p>
-            <section className="chat-block conv-thread-messages" aria-label="Tin nhắn">
-              {c.messages.length ? (
-                <MessageList messages={c.messages} viewer="customer" proposalActions={proposalActions} />
-              ) : (
-                <EmptyState>Chưa có tin nhắn nào.</EmptyState>
-              )}
-            </section>
-            <form className="chat-form" noValidate onSubmit={form.handleSubmit}>
-              {form.formError ? (
-                <p className="form-error" role="alert">
-                  {form.formError}
-                </p>
-              ) : null}
-              <TextField id="reply-text" as="textarea" rows={3} label="Tin nhắn cho studio" {...form.field('text')} />
-              <Button className="send-btn" {...form.submitProps}>
-                <Icon name="send" />
-                {form.busy ? 'Đang gửi…' : 'Gửi'}
-              </Button>
-            </form>
-          </div>
-        )}
-      </DataState>
+      <h1 className="page-title">Hội thoại với studio</h1>
+      <div className="conv-workspace is-detail">
+        <ConversationList query={list} currentId={id} />
+        <DataState query={conversation} isEmpty={() => false} loadingLabel="Đang tải hội thoại…">
+          {(c) => (
+            <div className="conv-thread">
+              <p className="conv-status-line" ref={statusLine} tabIndex={-1}>
+                Trạng thái: <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
+              </p>
+              <section className="chat-block conv-thread-messages" aria-label="Tin nhắn">
+                {c.messages.length ? (
+                  <MessageList messages={c.messages} viewer="customer" proposalActions={proposalActions} />
+                ) : (
+                  <EmptyState>Chưa có tin nhắn nào.</EmptyState>
+                )}
+              </section>
+              <form className="chat-form" noValidate onSubmit={form.handleSubmit}>
+                {form.formError ? (
+                  <p className="form-error" role="alert">
+                    {form.formError}
+                  </p>
+                ) : null}
+                {/* The label above, then the box and the send button on one row. */}
+                <div className="chat-composer-row">
+                  <TextField
+                    id="reply-text"
+                    as="textarea"
+                    rows={1}
+                    label="Tin nhắn cho studio"
+                    {...form.field('text')}
+                  />
+                  <Button
+                    className={form.values.text.trim() ? 'send-btn send-icon-btn' : 'send-btn send-icon-btn is-idle'}
+                    aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi'}
+                    {...form.submitProps}
+                  >
+                    <Icon name="send" />
+                    <span className="send-tip" aria-hidden="true">
+                      {form.busy ? 'Đang gửi…' : 'Gửi'}
+                    </span>
+                  </Button>
+                </div>
+              </form>
+            </div>
+          )}
+        </DataState>
+      </div>
     </CustomerLayout>
   );
 }

@@ -11,24 +11,24 @@
   padding: 0;
   list-style: none;
 }
-.conv-links {
-  /* Every card as tall as the tallest, so the list reads as even rows. */
-  grid-auto-rows: 1fr;
-}
-/* A conversation card: the last message on top, its status and time at the foot. 12 px corners, as the request asked
-   (tokens.css has 4 and 8 px only). */
+/* A conversation card: the last message on top (two lines at most), its status and time at the foot. Each card keeps
+   its own height. 16 px corners and 20 px side padding, as the request asked (tokens.css has no such values). */
 .conv-links a {
   display: grid;
   grid-template-rows: 1fr auto;
   gap: var(--space-12);
-  height: 100%;
-  min-height: 96px;
-  padding: var(--space-16);
+  min-height: 108px;
+  padding: var(--space-16) 20px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   color: var(--ink);
   background: var(--surface);
   text-decoration: none;
+}
+/* The open conversation on /tu-van/:id. */
+.conv-links a[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--surface-raised);
 }
 @media (hover: hover) {
   .conv-links a:hover {
@@ -37,7 +37,12 @@
   }
 }
 .conv-link-text {
+  display: -webkit-box;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .conv-link-meta {
   display: flex;
@@ -60,7 +65,7 @@
 }
 .msg-mine {
   justify-self: end;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent);
   background: var(--surface);
 }
 .msg p {
@@ -152,12 +157,76 @@
     width: auto;
   }
 }
+/* Nothing to send yet: a soft amber button, still pressable so an empty send shows the form's message. base.css's
+   primary button rules weigh .btn plus one class, so these carry .btn too. */
+.btn.send-btn.is-idle {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: none;
+}
+/* /tu-van/:id: the box and an icon-only send button (48 × 48) on one row; the label above, the message below the box. */
+.chat-composer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-8);
+}
+.chat-composer-row > .field {
+  display: contents;
+}
+.chat-composer-row > .field > * {
+  grid-column: 1;
+}
+.chat-composer-row .input {
+  min-height: 48px;
+}
+.btn.send-btn.send-icon-btn {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  justify-self: auto;
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  font-size: 20px;
+}
+/* Its name as a tooltip from 1280 px, on hover or keyboard focus, as the Admin's send button (AdminChatWindow). */
+.send-tip {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .send-tip {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    display: block;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
+    color: var(--surface);
+    background: var(--ink);
+    font: 500 14px/20px var(--font-sans);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms var(--ease-out);
+  }
+  .send-icon-btn:focus-visible .send-tip {
+    opacity: 1;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) {
+  .send-icon-btn:hover .send-tip {
+    opacity: 1;
+  }
+}
 /* /tu-van/:id: the status, the messages and the message box in one panel, split by rules. The messages stay in the
    page's flow (no inner scrolling box). From 1280 px the panel keeps a reading width, so the two sides stay close. */
 .conv-thread {
   display: grid;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
 }
 .conv-thread > * {
@@ -169,28 +238,39 @@
 .conv-thread > .chat-form {
   gap: var(--space-16);
 }
-@media (min-width: 1280px) {
-  .conv-thread {
-    width: 100%;
-    max-width: 56rem;
-  }
-}
 /* /tu-van: the main part is a screen tall (base.css); its rows keep their own height instead of sharing the spare
    space, so the title is not pushed away from the content on a short page. */
-.page-main:has(> .conv-workspace),
-.page-main:has(> .conv-thread) {
+.page-main:has(> .conv-workspace) {
   align-content: start;
 }
-/* /tu-van from 1280 px: two columns, the conversations on the left and the new message in a card on the right. */
+/* /tu-van and /tu-van/:id from 1280 px: two columns, the conversations on the left; on the right the form for a new
+   message (in a card) or the open conversation. Below 1280 px /tu-van/:id shows only the conversation, with the link
+   back to the list; the list and the "new conversation" link show only beside it. */
 .conv-workspace {
   display: grid;
   gap: var(--space-24);
+}
+@media (max-width: 1279px) {
+  .conv-workspace.is-detail > .conv-master {
+    display: none;
+  }
+}
+.conv-new-link {
+  margin: 0;
+}
+.conv-new-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 @media (min-width: 1280px) {
   .conv-workspace {
     gap: var(--space-32);
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;
+  }
+  .conv-back {
+    display: none;
   }
   .conv-new {
     padding: var(--space-24);
