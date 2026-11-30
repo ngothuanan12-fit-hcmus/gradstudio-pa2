@@ -1357,3 +1357,5 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > đã merge PR #14, pull về rồi push
 
 > giờ mình merge pr#15 luôn được không, các lỗi kia sẽ làm ở pr khác được không
+
+> vậy để Khánh làm đủ theo review

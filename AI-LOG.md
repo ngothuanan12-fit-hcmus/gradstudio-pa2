@@ -3206,3 +3206,12 @@ Kept: Khánh has merged `97cc8cd` into the branch (`1385167`), so the badge faul
 Changed: nothing.
 Rejected: merging over the conflict on GitHub's web editor without the renumbering.
 By hand: none.
+
+### 2026-11-30 — PR #15 stays open until Khánh completes the review; message drafted
+Commit: the commit that adds this entry (log only), on `feature/an-handin-2`.
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: An decided that PR #15 waits for all of the review's points, and asked for the message to Khánh.
+Kept: the message lists the three things to do on `fix/g5-audit` (merge today's `main` keeping both sides of the logs and renumbering the G5 `brief.md` section to 2.48; time lists within the day's opening hours; contract → mock → client order and an AI-LOG entry per step), with the deadline.
+Changed: nothing.
+Rejected: merging PR #15 now with a follow-up pull request (An's choice).
+By hand: none.
