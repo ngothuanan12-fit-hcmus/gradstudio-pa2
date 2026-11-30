@@ -11,18 +11,30 @@
   padding: 0;
   list-style: none;
 }
+.conv-links {
+  /* Every card as tall as the tallest, so the list reads as even rows. */
+  grid-auto-rows: 1fr;
+}
+/* A conversation card: the last message on top, its status and time at the foot. 12 px corners, as the request asked
+   (tokens.css has 4 and 8 px only). */
 .conv-links a {
   display: grid;
-  gap: var(--space-8);
-  min-height: 44px;
-  padding: var(--space-12) var(--space-16);
+  grid-template-rows: 1fr auto;
+  gap: var(--space-12);
+  height: 100%;
+  min-height: 96px;
+  padding: var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   color: var(--ink);
+  background: var(--surface);
   text-decoration: none;
 }
-.conv-links a:hover {
-  border-color: var(--line-strong);
+@media (hover: hover) {
+  .conv-links a:hover {
+    border-color: var(--accent);
+    background: var(--surface-raised);
+  }
 }
 .conv-link-text {
   overflow-wrap: anywhere;
@@ -34,19 +46,22 @@
   gap: var(--space-8);
   color: var(--ink-muted);
 }
+/* The studio's messages on the left, a step lighter than the panel; the viewer's own on the right, on the panel's
+   colour with an accent border. */
 .msg {
   justify-self: start;
   display: grid;
   gap: var(--space-4);
   width: min(100%, 36rem);
   padding: var(--space-12) var(--space-16);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
   background: var(--surface-raised);
 }
 .msg-mine {
   justify-self: end;
-  border-color: var(--line-strong);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  background: var(--surface);
 }
 .msg p {
   margin: 0;
@@ -58,7 +73,14 @@
   overflow-wrap: anywhere;
 }
 .msg-time {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
   color: var(--ink-muted);
+}
+.msg-time .icon {
+  color: var(--accent);
 }
 .msg-card {
   display: grid;
@@ -115,23 +137,48 @@
   display: grid;
   gap: var(--space-8);
 }
-/* /tu-van: 16 px between the form's parts (base.css gives .chat-form 8 px for the short chat boxes); the send button is
-   full width on a phone, and its own width from 768 px. */
+/* /tu-van: 16 px between the form's parts (base.css gives .chat-form 8 px for the short chat boxes). */
 .conv-new form.chat-form {
   gap: var(--space-16);
 }
-.conv-new .chat-form > .btn {
+/* The send button of /tu-van and /tu-van/:id: full width and 48 px tall on a phone, its own width from 768 px. */
+.send-btn {
   width: 100%;
+  min-height: 48px;
 }
 @media (min-width: 768px) {
-  .conv-new .chat-form > .btn {
+  .send-btn {
     justify-self: start;
     width: auto;
   }
 }
+/* /tu-van/:id: the status, the messages and the message box in one panel, split by rules. The messages stay in the
+   page's flow (no inner scrolling box). From 1280 px the panel keeps a reading width, so the two sides stay close. */
+.conv-thread {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.conv-thread > * {
+  padding: var(--space-16);
+}
+.conv-thread > * + * {
+  border-top: 1px solid var(--line);
+}
+.conv-thread > .chat-form {
+  gap: var(--space-16);
+}
+@media (min-width: 1280px) {
+  .conv-thread {
+    width: 100%;
+    max-width: 56rem;
+  }
+}
 /* /tu-van: the main part is a screen tall (base.css); its rows keep their own height instead of sharing the spare
    space, so the title is not pushed away from the content on a short page. */
-.page-main:has(> .conv-workspace) {
+.page-main:has(> .conv-workspace),
+.page-main:has(> .conv-thread) {
   align-content: start;
 }
 /* /tu-van from 1280 px: two columns, the conversations on the left and the new message in a card on the right. */

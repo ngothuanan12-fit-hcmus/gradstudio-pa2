@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx';
 import CheckField from '../components/CheckField.jsx';
 import DataState from '../components/DataState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
 import useForm from '../forms/useForm.js';
@@ -286,7 +287,10 @@ export default function Conversations() {
                 </fieldset>
               </fieldset>
             ) : null}
-            <Button {...form.submitProps}>{form.busy ? 'Đang gửi…' : 'Gửi cho studio'}</Button>
+            <Button className="send-btn" {...form.submitProps}>
+              <Icon name="send" />
+              {form.busy ? 'Đang gửi…' : 'Gửi cho studio'}
+            </Button>
           </form>
         </section>
       </div>

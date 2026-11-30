@@ -5,6 +5,7 @@ import Button from '../components/Button.jsx';
 import MessageList from '../components/chat/MessageList.jsx';
 import DataState from '../components/DataState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
 import useAction from '../forms/useAction.js';
@@ -22,7 +23,7 @@ function validate({ text }) {
 
 // Steps G3 and G6 (the customer's side): one conversation with the studio, and the answer to a proposed time.
 // What was sent shows here, from the API's answer, with no page reload; the message box sits under the messages, in
-// the page's own flow.
+// the page's own flow. The status, the messages and the message box form one panel, split by rules.
 export default function Conversation() {
   const { id } = useParams();
   const conversation = useApi(`/conversations/${id}`);
@@ -80,11 +81,11 @@ export default function Conversation() {
       <h1 className="page-title">Hội thoại với GradStudio</h1>
       <DataState query={conversation} isEmpty={() => false} loadingLabel="Đang tải hội thoại…">
         {(c) => (
-          <>
+          <div className="conv-thread">
             <p className="conv-status-line" ref={statusLine} tabIndex={-1}>
               Trạng thái: <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
             </p>
-            <section className="chat-block" aria-label="Tin nhắn">
+            <section className="chat-block conv-thread-messages" aria-label="Tin nhắn">
               {c.messages.length ? (
                 <MessageList messages={c.messages} viewer="customer" proposalActions={proposalActions} />
               ) : (
@@ -98,9 +99,12 @@ export default function Conversation() {
                 </p>
               ) : null}
               <TextField id="reply-text" as="textarea" rows={3} label="Tin nhắn cho studio" {...form.field('text')} />
-              <Button {...form.submitProps}>{form.busy ? 'Đang gửi…' : 'Gửi'}</Button>
+              <Button className="send-btn" {...form.submitProps}>
+                <Icon name="send" />
+                {form.busy ? 'Đang gửi…' : 'Gửi'}
+              </Button>
             </form>
-          </>
+          </div>
         )}
       </DataState>
     </CustomerLayout>

@@ -1,10 +1,12 @@
 import { formatMoment } from '../../utils/moment.js';
+import Icon from '../Icon.jsx';
 import ProposalCard from './ProposalCard.jsx';
 import RequestCard from './RequestCard.jsx';
 
 // The messages of one conversation, oldest first, in the page's own flow (no inner scrolling box, so nothing is cut
 // off at any width). `viewer` is 'customer' or 'studio': that side's messages sit on the right. `proposalActions`
-// renders the answer buttons under an open proposal (the customer's screen only).
+// renders the answer buttons under an open proposal (the customer's screen only). Under each bubble's right corner, its
+// time; the viewer's own messages add one tick, "sent" (the API has no read status, so no second tick).
 export default function MessageList({ messages, viewer, proposalActions }) {
   const mine = (m) => (viewer === 'customer' ? m.from === 'customer' : m.from === 'studio');
   return (
@@ -23,6 +25,7 @@ export default function MessageList({ messages, viewer, proposalActions }) {
           ) : null}
           <p className="msg-time">
             <time dateTime={m.at}>{formatMoment(m.at)}</time>
+            {mine(m) ? <Icon name="check" /> : null}
           </p>
         </li>
       ))}
