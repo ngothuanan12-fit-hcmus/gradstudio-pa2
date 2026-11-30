@@ -1369,3 +1369,5 @@ Tool: Antigravity (Gemini).
 > Có 1 cái cần thảo luận về flow là hiện tại khi trùng lịch thì sẽ bấm vào đề xuất chọn giờ để đổi lại giờ, có cần ghi luồng là chọn 1 giờ bất kì không trùng có được không hay đã có rồi (luồng ở đây là để AI của thầy check)
 
 > Tạo nhánh mới và fix các chỗ đề xuất cần sửa, vẫn phải tuân thủ AI-LOG.md, brief.md
+
+> Đã có feedback từ lead, pull về và fix theo chỉ dấn đó, vấn tuân thủ AI-LOG.md + brief.md và các file .md khác

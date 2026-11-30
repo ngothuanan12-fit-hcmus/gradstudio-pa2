@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
+import useApi from '../../hooks/useApi.js';
 import { isValidIsoDate } from '../../utils/date.js';
-import { addMinutesToTime, buildEndTimeOptions, buildTimeOptions } from '../../utils/schedule.js';
-import { toMinutes } from '../../utils/time.js';
+import {
+  addMinutesToTime,
+  buildEndTimeOptions,
+  buildStartTimeOptions,
+  parseOpeningHours,
+} from '../../utils/schedule.js';
+import { fmtTime, toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
 import EmptyState from '../EmptyState.jsx';
 import ErrorState from '../ErrorState.jsx';
@@ -12,8 +18,6 @@ import LoadingState from '../LoadingState.jsx';
 import StatusBadge from '../StatusBadge.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
 import Select from '../ui/Select.jsx';
-
-const TIME_START_OPTIONS = buildTimeOptions(6, 20, 60);
 
 const FIELD_ID = {
   date: 'prop-date',
@@ -83,6 +87,13 @@ export default function ProposalForm({
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
   const [checkAttempt, setCheckAttempt] = useState(0);
 
+  const scheduleQuery = useApi(isValidIsoDate(date) ? `/schedule?date=${date}` : null);
+  const openingHours = scheduleQuery.data?.openingHours || null;
+  const { openMin, closeMin } = useMemo(() => parseOpeningHours(openingHours), [openingHours]);
+  const startTimeOptions = useMemo(() => buildStartTimeOptions(openingHours, 60, 30), [openingHours]);
+  const shootEndOptions = useMemo(() => buildEndTimeOptions(shootFrom, openingHours, 30), [shootFrom, openingHours]);
+  const makeupEndOptions = useMemo(() => buildEndTimeOptions(makeupFrom, openingHours, 30), [makeupFrom, openingHours]);
+
   const resolvedMakeupId = makeupStaffId === 'AUTO' ? makeupArtists[0]?.id || '' : makeupStaffId;
   const resolvedShootStaffId = shootStaffId === 'AUTO' ? photographers[0]?.id || '' : shootStaffId;
   const resolvedRoomId = roomId === 'AUTO' ? rooms[rooms.length - 1]?.id || rooms[0]?.id || '' : roomId;
@@ -145,11 +156,13 @@ export default function ProposalForm({
       shootFrom && shootTo && toMinutes(shootTo) > toMinutes(shootFrom)
         ? toMinutes(shootTo) - toMinutes(shootFrom)
         : defaultDuration;
+    const rawTo = addMinutesToTime(nextFrom, duration);
+    const nextTo = toMinutes(rawTo) > closeMin && closeMin > toMinutes(nextFrom) ? fmtTime(closeMin) : rawTo;
     setShootFrom(nextFrom);
-    setShootTo(addMinutesToTime(nextFrom, duration));
+    setShootTo(nextTo);
     if (resolvedMakeupId && makeupTo === shootFrom) {
       const mDuration = Math.max(60, toMinutes(makeupTo) - toMinutes(makeupFrom));
-      if (toMinutes(nextFrom) - mDuration >= 6 * 60) {
+      if (toMinutes(nextFrom) - mDuration >= openMin) {
         setMakeupFrom(addMinutesToTime(nextFrom, -mDuration));
         setMakeupTo(nextFrom);
       }
@@ -364,7 +377,7 @@ export default function ProposalForm({
             id="prop-shoot-from"
             label="Giờ chụp từ"
             value={shootFrom}
-            options={TIME_START_OPTIONS}
+            options={startTimeOptions}
             error={fieldErrors['shoot.from']}
             onChange={handleShootFromChange}
           />
@@ -372,7 +385,7 @@ export default function ProposalForm({
             id="prop-shoot-to"
             label="Đến giờ"
             value={shootTo}
-            options={buildEndTimeOptions(shootFrom, 22, 30)}
+            options={shootEndOptions}
             error={fieldErrors['shoot.to']}
             onChange={(val) => {
               setShootTo(val);
@@ -390,10 +403,10 @@ export default function ProposalForm({
           onChange={(val) => {
             setMakeupStaffId(val);
             if (val && (!makeupFrom || !makeupTo || makeupTo <= makeupFrom)) {
-              const mFrom = toMinutes(shootFrom) >= 9 * 60 ? addMinutesToTime(shootFrom, -60) : '08:00';
+              const mFrom = toMinutes(shootFrom) - 60 >= openMin ? addMinutesToTime(shootFrom, -60) : fmtTime(openMin);
               const mTo = mFrom < shootFrom ? shootFrom : addMinutesToTime(mFrom, 60);
               setMakeupFrom(mFrom);
-              setMakeupTo(mTo);
+              setMakeupTo(toMinutes(mTo) > closeMin && closeMin > toMinutes(mFrom) ? fmtTime(closeMin) : mTo);
             }
             setFieldErrors((p) => ({
               ...p,
@@ -410,11 +423,16 @@ export default function ProposalForm({
               id="prop-makeup-from"
               label="Makeup từ"
               value={makeupFrom}
-              options={TIME_START_OPTIONS}
+              options={startTimeOptions}
               error={fieldErrors['makeup.from']}
               onChange={(val) => {
                 setMakeupFrom(val);
-                if (makeupTo <= val) setMakeupTo(addMinutesToTime(val, 60));
+                if (makeupTo <= val) {
+                  const nextMakeupTo = addMinutesToTime(val, 60);
+                  setMakeupTo(
+                    toMinutes(nextMakeupTo) > closeMin && closeMin > toMinutes(val) ? fmtTime(closeMin) : nextMakeupTo,
+                  );
+                }
                 setFieldErrors((p) => ({ ...p, 'makeup.from': undefined, 'makeup.to': undefined }));
               }}
             />
@@ -422,7 +440,7 @@ export default function ProposalForm({
               id="prop-makeup-to"
               label="Makeup đến"
               value={makeupTo}
-              options={buildEndTimeOptions(makeupFrom, 22, 30)}
+              options={makeupEndOptions}
               error={fieldErrors['makeup.to']}
               onChange={(val) => {
                 setMakeupTo(val);

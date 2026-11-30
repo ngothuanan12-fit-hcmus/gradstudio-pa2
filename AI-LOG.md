@@ -3196,3 +3196,12 @@ Kept: (1) `ProposalForm.jsx` renders `EmptyState` with back navigation when `pho
 Changed: nothing in `docs/api/` or `mock/`.
 Rejected: replacing the summary conflict banner with per-field-only errors (kept the `aria-live` summary banner + free-time button so automated checks and screen readers always see the full clash reason); staging `PA3-rubric-react-front-end.md`.
 By hand: none.
+
+### 2026-11-30 — PR #15 review fixes: merge `origin/main` and build `ProposalForm` time lists from `openingHours`
+Commit: the merge commit (`d1b4b68`) and the commit that adds this entry with `client/src/utils/schedule.js`, `client/src/components/admin/ProposalForm.jsx`, `brief.md` (2.48), and this entry on `fix/g5-audit`.
+Tool: Antigravity (Gemini); `git fetch --all`, `git merge origin/main`, `gh api` (PR #15 review), `npm run format:check`, `npm run lint`, `npm test` (18/18), `npm run build` (192 modules), `git diff origin/main -- docs/api mock`.
+Asked for: pull `origin/main` (containing PR #13's `97cc8cd` fix and PR #14) and address the two points in the lead's PR #15 review while following `AI-LOG.md`, `brief.md`, and `CLAUDE.md`.
+Kept: (1) merged `origin/main` into `fix/g5-audit` (no rebase/force-push on the pushed branch), resolving append-only log conflicts in `AI-LOG.md` and `brief.md` (renumbering G5 prompts to `2.48`) while keeping `tokens.css` and `ui.css` synced with `main`; (2) added `parseOpeningHours` and `buildStartTimeOptions` and updated `buildEndTimeOptions` in `client/src/utils/schedule.js` so `ProposalForm.jsx` fetches `GET /api/schedule?date=${date}` via `useApi`, builds start/end time lists for both shoot and make-up from that date's `openingHours` (defaulting to `08:00–18:00`), clamps auto-computed end times to `closeMin`, and bounds auto-shifted make-up start to `openMin` instead of fixed `06:00–22:00` bounds.
+Changed: nothing in `docs/api/` or `mock/`.
+Rejected: rebasing `fix/g5-audit`; keeping fixed `06:00–20:00`/`22:00` options that produce `409` studio-hours refusals.
+By hand: none.

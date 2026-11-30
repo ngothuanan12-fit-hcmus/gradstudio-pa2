@@ -26,6 +26,17 @@ export function addMinutesToTime(hhmm, deltaMinutes) {
   return fmtTime(total);
 }
 
+const HHMM_RE = /^\d{2}:\d{2}$/;
+
+export function parseOpeningHours(openingHours) {
+  const open = HHMM_RE.test(openingHours?.open || '') ? openingHours.open : '08:00';
+  const close = HHMM_RE.test(openingHours?.close || '') ? openingHours.close : '18:00';
+  const openMin = toMinutes(open);
+  const closeMin = toMinutes(close);
+  if (closeMin <= openMin) return { openMin: 8 * 60, closeMin: 18 * 60 };
+  return { openMin, closeMin };
+}
+
 export function buildTimeOptions(startHour = 8, endHour = 18, stepMinutes = 60) {
   const options = [];
   for (let m = startHour * 60; m <= endHour * 60; m += stepMinutes) {
@@ -35,11 +46,25 @@ export function buildTimeOptions(startHour = 8, endHour = 18, stepMinutes = 60) 
   return options;
 }
 
-export function buildEndTimeOptions(fromTime, closeHour = 19, stepMinutes = 30) {
-  const start = fromTime && /^\d{2}:\d{2}$/.test(fromTime) ? toMinutes(fromTime) + stepMinutes : 9 * 60;
-  const end = closeHour * 60;
+export function buildStartTimeOptions(openingHours, stepMinutes = 60, minDurationMinutes = 30) {
+  const { openMin, closeMin } = parseOpeningHours(openingHours);
+  const lastStart = closeMin - minDurationMinutes;
   const options = [];
-  for (let m = start; m <= end; m += stepMinutes) {
+  for (let m = openMin; m <= lastStart; m += stepMinutes) {
+    const t = fmtTime(m);
+    options.push({ value: t, label: t });
+  }
+  return options;
+}
+
+export function buildEndTimeOptions(fromTime, openingHoursOrCloseHour = 18, stepMinutes = 30) {
+  const { openMin, closeMin } =
+    typeof openingHoursOrCloseHour === 'number'
+      ? { openMin: 8 * 60, closeMin: openingHoursOrCloseHour * 60 }
+      : parseOpeningHours(openingHoursOrCloseHour);
+  const start = fromTime && HHMM_RE.test(fromTime) ? toMinutes(fromTime) + stepMinutes : openMin + stepMinutes;
+  const options = [];
+  for (let m = start; m <= closeMin; m += stepMinutes) {
     const t = fmtTime(m);
     options.push({ value: t, label: t });
   }
