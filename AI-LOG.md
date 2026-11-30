@@ -3188,3 +3188,21 @@ Kept: `main` fast-forwarded; merged into the pushed PR #14 branch (no rebase, no
 Changed: nothing.
 Rejected: rebasing the pushed PR #14 branch.
 By hand: none.
+
+### 2026-11-30 — G2 polish on `ui/g2-polish`, part 1: reading before any change
+Commit: none yet (read only); the branch was clean at `65392cc`, the same as `main`.
+Tool: Claude Code (Claude Sonnet 5.5); read `SignIn.jsx`, `sign-in.css`, `Icon.jsx`, `TextField.jsx`, `tokens.css`, the form rules of `ui.css`, `FRONTEND.md` and the PA#3 rubric (PDF, 11 pages).
+Asked for: look at what the G2 polish needs (card, a line under the `h1`, a link back to `/`, a show-password button with `eye`/`eye-off` and a CSS tooltip, 360/768/1280 px) and change nothing yet.
+Kept: every token the request names exists (`--surface`, `--line`, `--radius-md`, `--shadow-panel`, `--space-16/24/32`), and `--control-height` is 48 px, so a 44 × 44 px button fits inside the input. Two points raised before any code: (1) `TextField` always puts the label, the input and `.field-error` in one `<p className="field">` and is outside the files allowed, so the password field has to be written by hand in `SignIn.jsx` with the same `id`, `aria-invalid` and `aria-describedby`; inside a `<p>` the wrapper has to be a `<span>`, since a `<div>` there fails the W3C checker (rubric criterion 6). (2) The request forbids `AI-LOG.md` and `brief.md`, while `CLAUDE.md` asks for a log entry after each step.
+Changed: the assistant's search for the token names went through the `rtk` wrapper, which turned it into a list of values without names ("19 matches in 19F"); caught by reading the output, rerun with `rtk proxy grep`. The first read of the rubric failed because the PDF has more than 10 pages; read again by page range.
+Rejected: nothing.
+By hand: none.
+
+### 2026-11-30 — G2 polish, part 2: `<span>` wrapper chosen; this log written
+Commit: none yet; the entry waits for An's review before it is committed.
+Tool: Claude Code (Claude Sonnet 5.5).
+Asked for: use `<span className="password-wrap">` instead of a `<div>` inside `<p className="field">`; write the log for part 1 and part 2 in this file's format; wait while An weighs the options.
+Kept: the `<span>` wrapper (input and eye button only, `.field-error` outside it). The log is written although part 1's request listed `AI-LOG.md` as not to be edited: An's later instruction in this part replaces that line.
+Changed: nothing.
+Rejected: nothing.
+By hand: An chose the `<span>` wrapper and asked for the log.
