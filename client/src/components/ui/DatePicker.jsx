@@ -139,7 +139,7 @@ export default function DatePicker({
           className="dp-trigger"
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-controls={dialogId}
+          aria-controls={open ? dialogId : undefined}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={describedBy}
           disabled={disabled}

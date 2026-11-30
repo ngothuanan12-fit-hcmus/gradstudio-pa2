@@ -4,6 +4,8 @@ import Button from '../components/Button.jsx';
 import DataState from '../components/DataState.jsx';
 import PackageCarousel from '../components/PackageCarousel.jsx';
 import PackageList from '../components/PackageList.jsx';
+import ProcessSteps from '../components/ProcessSteps.jsx';
+import ReviewSlider from '../components/ReviewSlider.jsx';
 import Story from '../components/Story.jsx';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
@@ -46,7 +48,12 @@ function both(a, b) {
   return { status: 'ready', data: a.data && b.data ? [a.data, b.data] : null };
 }
 
-const vnDate = (iso) => iso.split('-').reverse().join('/');
+// An extra's note from the API, split at its first sentence for the card: what it is for above, the rest (the price
+// line) below, so the two cards line up. The words are the API's, unchanged.
+function splitNote(note) {
+  const end = note.indexOf('. ');
+  return end < 0 ? [note, ''] : [note.slice(0, end + 1), note.slice(end + 2)];
+}
 
 // Step G1: the studio's home and catalogue, for visitors. Every package, price, extra, photo and review comes from
 // the API (docs/api/02-catalogue.md): one request each, each part with its loading, error and empty states.
@@ -106,19 +113,30 @@ export default function Home() {
         <DataState query={extras} emptyText="Hiện chưa có dịch vụ thêm." loadingLabel="Đang tải dịch vụ thêm…">
           {(list) => (
             <ul className="extra-list">
+              {/* Each card: a backdrop drawn in CSS (no photo: none is licensed for these), the words on frosted
+                  glass over its lower part. */}
               {list.map((extra) => (
-                <li key={extra.id}>
-                  <h3 className="price-service">{extra.name}</h3>
-                  <p>{extra.note}</p>
-                  {extra.models.length ? (
-                    <ul className="model-list">
-                      {extra.models.map((model) => (
-                        <li key={model.id}>
-                          {model.name}: size {model.sizes.join(', ')}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                <li key={extra.id} className="extra-card" data-kind={extra.kind}>
+                  <span className="extra-art" aria-hidden="true" />
+                  <div className="extra-glass">
+                    <div className="extra-main">
+                      <span className="extra-dot" aria-hidden="true" />
+                      <h3 className="extra-name">{extra.name}</h3>
+                      <p>{splitNote(extra.note)[0]}</p>
+                    </div>
+                    <div className="extra-more">
+                      {extra.models.length ? (
+                        <ul className="model-list">
+                          {extra.models.map((model) => (
+                            <li key={model.id}>
+                              {model.name}: size {model.sizes.join(', ')}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {splitNote(extra.note)[1] ? <p className="extra-aside">{splitNote(extra.note)[1]}</p> : null}
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -130,37 +148,27 @@ export default function Home() {
         <h2 className="section-heading" id="quy-trinh-title">
           Từ một tin nhắn đến bộ ảnh hoàn chỉnh
         </h2>
-        <ol className="process">
-          {PROCESS.map((step) => (
-            <li key={step.id}>
-              <h3 className="process-title">{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <ProcessSteps steps={PROCESS} />
       </section>
 
-      <section className="home-section" id="danh-gia" aria-labelledby="danh-gia-title">
+      <section className="home-section review-section" id="danh-gia" aria-labelledby="danh-gia-title">
+        {/* Decoration only: students in a classroom (Pexels, named in PROTOTYPE.md), blurred in the file itself so
+            no one can be recognised or taken for a reviewer, then dimmed. */}
+        <img
+          className="review-bg"
+          src="/photos/hoc-sinh-mo-800.webp"
+          srcSet="/photos/hoc-sinh-mo-800.webp 800w, /photos/hoc-sinh-mo-1600.webp 1600w"
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+        />
         <h2 className="section-heading" id="danh-gia-title">
           Khách đã chụp nói gì
         </h2>
         <DataState query={reviews} emptyText="Chưa có đánh giá nào." loadingLabel="Đang tải đánh giá…">
           {(list) => (
-            <ul className="review-list">
-              {list.map((review) => (
-                <li key={review.id}>
-                  <p className="review-rating">
-                    <span aria-hidden="true">{'★'.repeat(review.rating)}</span>
-                    <span className="sr-only">{review.rating} trên 5 sao</span>
-                  </p>
-                  <p>{review.text}</p>
-                  <p className="review-who">
-                    {review.customerName} · {services.data?.find((s) => s.id === review.serviceId)?.name || ''} ·{' '}
-                    {vnDate(review.date)}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <ReviewSlider reviews={list} serviceName={(id) => services.data?.find((s) => s.id === id)?.name || ''} />
           )}
         </DataState>
       </section>

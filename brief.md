@@ -1304,3 +1304,189 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Đã có feedback mới từ pr #13 fix đúng theo chỉ dẫn của lead
+
+### 2.47 Home page work and reviews of PR #13 and #15 (2026-11-29 – 2026-11-30)
+
+These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were moved under their own heading when `main` with PR #13 (2.41–2.46) was merged into the branch.
+
+> pull rồi push
+
+> các việc trên nhắc mình làm sau, giờ cần phải sửa vài lỗi còn trên giao diện đã (a pasted request: responsive and motion for the home page's process steps, extras and packages sections, in the current design, W3C HTML5, semantic DOM and WCAG AA; full text kept by An)
+
+> (answers in the question dialog) Extras backdrop: "Không ảnh, nền vẽ bằng CSS". Packages: "1 lớp nền mờ dùng chung (position: absolute; inset: 0; filter: blur(48px) brightness(0.45);) lấy từ chính ảnh đang active (khi bạn bấm đổi sang 1/3, 2/3, 3/3, toàn bộ ánh sáng nền phía sau cả ảnh và chữ sẽ chuyển màu mượt theo bức ảnh đó). Carousel 3D giữ nguyên ở mọi breakpoint (375px, 768px, 1280px), thẻ ảnh dùng object-fit: contain nên ảnh dọc hay ngang đều hiện đủ 100% và phần nền kính mờ phía sau tự hòa vào khung chung. Khối mô tả nằm trong một tấm kính mờ nhẹ (backdrop-filter: blur(24px), background: rgba(12, 13, 16, 0.52)) nổi trên cùng lớp nền đó — vừa giữ trọn thông tin và độ tương phản chữ, vừa gắn kết với Carousel thành 1 khối thống nhất."
+
+> (An switched the session's model to Claude Opus 5.5 with `/model opus`; two screenshots at phone width: the steps, and the package turntable with "Gói sau" on a second line) khi bấm gói trước gói sau do kích thước ảnh khác nhau nên nút bị dịch chuyển lên dịch chuyển xuống chứ không cố định
+> các bước trên điện thoại làm dạng hover tự mở luôn chứ bấm sẽ hơi bất tiện
+> giao diện điện thoại nút bấm bị lệch, giao diện điện thoại có thể sửa thành > chứ không cần chữ chắc sẽ gọn hơn
+
+> (a pasted request: align the frosted glass, the orange dot and the title of the two "Dịch vụ thêm" cards from 640 px with `grid-template-rows: 160px auto` and `subgrid` "theo cách của Maven Clinic", the main text at the top of the glass, the size list and the secondary line below, one column without subgrid below 640 px)
+
+> (An switched the session's model to Claude Sonnet 5.5 with `/model sonnet`; a pasted request: redesign "Khách đã chụp nói gì" as a horizontal card slider over a section-wide photo, 3/2/1 cards per view at 1024/768/below, the first card in view solid and light with `aria-current`, the others frosted glass, a progress line and square previous/next buttons, stars as "5 trên 5 sao", `<figure>`/`<blockquote>`/`<figcaption>`, reduced motion, checked at 1280, 768 and 375 px)
+
+> (screenshots: the two extras cards at phone width, a green opening-quote icon, and two Pexels photos) thẻ trên điện bị lệch
+> có thể thêm icon này ở góc trên bên trái của đánh giá
+> các đánh giá chưa thể lướt ngang được
+> mình muốn lấy thêm vài ảnh trong trường khác để làm các hình nền
+> đổi nền 3D tĩnh thành ảnh dưới đây
+> Photo by 🇻🇳🇻🇳Nguyễn Tiến Thịnh 🇻🇳🇻🇳 from Pexels: https://www.pexels.com/photo/university-building-with-vietnamese-flags-displayed-31958052/
+> feedback dùng ảnh dưới đây
+> Photo by Green odette from Pexels: https://www.pexels.com/photo/group-of-students-in-graduation-robes-at-school-gate-32001519/
+
+> (An switched the session's model to Claude Opus 5.5 with `/model opus`; a third Pexels photo: students in a classroom making heart shapes) Photo by Green odette from Pexels: https://www.pexels.com/photo/group-of-students-in-classroom-making-heart-shapes-32059378/
+> hình trên được không, sao lại không được có mặt người
+> sửa thêm (a pasted request: hide `.review-controls` when nothing slides; optionally move 1024 px to 1280 px as in `CLAUDE.md`; `aria-current` only when something slides)
+
+> chọn cách 1, làm mờ ảnh nền phần đánh giá
+
+> đồng ý, push và mở PR, soạn tin nhắn cho Khánh
+
+> check pr #13 cho mình
+
+> đăng review lên PR #13, push và soạn tin nhắn cho Khánh
+
+> đã merge PR #13, pull về rồi push
+
+> đăng review lên PR #13 và soạn tin nhắn cho Khánh
+
+> review PR #15
+
+> đăng review lên PR #15 và check PR #13
+
+> đã merge PR #13, pull về rồi push
+
+### 2.48 G1 home page polish: hero buttons, package details, reviews, three widths (2026-11-30)
+
+Tool: Claude Code (Claude Sonnet 4.6), then Claude Code (Claude Sonnet 5.5). On branch `ui/g1-polish`.
+
+> Rà soát và hoàn thiện giao diện + responsive (`360`, `768`, `1280 px`) cho G1 (`/`) theo `PA3-rubric-react-front-end.md`, `FRONTEND.md` và `CLAUDE.md`.
+>
+> * Phạm vi file được phép sửa: Chỉ sửa `client/src/pages/Home.jsx`, `client/src/components/PackageCarousel.jsx`, `client/src/components/PackageList.jsx`, `client/src/components/ReviewSlider.jsx`, `client/src/components/StoryStage.jsx`, `client/src/components/StoryHero.jsx` và `client/src/styles/home.css`.
+> * Tuyệt đối không sửa: `docs/api/`, `mock/`, `client/dist/`, `base.css`, `ui.css`, `tokens.css`, `CustomerLayout.jsx`, `Icon.jsx`, `AI-LOG.md`, `brief.md`.
+> * Các điểm cần cập nhật:
+>    1. Hero CTA (Cách A): Trong `StoryStage.jsx`, đưa `<div className="story-actions">` vào trong `.cap-open` ngay dưới `<p>Cuộn xuống để bước vào lớp.</p>` (bỏ `.stage-links` ghim góc trên phải); trong `StoryHero.jsx` lúc `bare={true}` cũng đặt `{actions}` vào trong `.hero-text`; trong `home.css` bỏ rule ghim góc trên phải của `.stage-links` và giữ độ tương phản rõ cho nút trên nền 3D.
+>    2. Carousel gói chụp (`PackageCarousel.jsx` + `home.css`): Render sẵn đủ các `.pkg-detail` cho mọi dịch vụ với `hidden={i !== front}` để toàn bộ dữ liệu gói có mặt trong DOM ngay khi tải trang; thêm `.pkg-detail[hidden] { display: none; }` trong `home.css` để không bị `display: grid` ghi đè.
+>    3. Đánh giá (`ReviewSlider.jsx`): Khi `last === 0` (tất cả thẻ đều đang hiển thị, không cần trượt), ẩn `.review-controls` và chỉ gắn `aria-current="true"` khi `last > 0 && active`.
+>    4. Kiểm tra lại toàn bộ trang `/` ở `360 / 768 / 1280 px` không tràn ngang, tap target `>= 44 px`, không nhảy cấp heading, giữ đủ 4 mock mode.
+> * Kết thúc: Chạy `git diff -- docs/api mock` (phải rỗng), `npm run format:check`, `npm run lint`, rồi `git commit` độc lập trên nhánh `ui/g1-polish`.
+>
+> xem trước các thông tin, chưa cần sửa gì
+
+> (An switched the session's model to Claude Sonnet 5.5 with `/model claude-sonnet-5-5`) Giữ nguyên visibility: hidden (shared-cell height) ở dòng 1007–1011, không đổi sang display: none.
+> và cần ghi AI-LOG và brief và commit đầy đủ cho phiên này và cả phiên trước
+
+### 2.49 G1 first screen without 3D: a graduation photo instead of the empty classroom (2026-11-30)
+
+Tool: Claude Code (Claude Sonnet 5.5). On branch `ui/g1-polish`.
+
+> (a Pexels photo of young graduates holding red diploma covers with the state emblem, pasted) Thay ảnh nền mặc định trong `client/src/components/StoryHero.jsx` sang ảnh lễ tốt nghiệp mới đã lưu cục bộ tại `client/public/photos/tot-nghiep-hero-800.webp` và `client/public/photos/tot-nghiep-hero-1600.webp` (không xóa `lop-hoc-*.webp`; không sửa `docs/api/` hay `mock/`, không `!important` hay inline style):
+>
+> 1. Cập nhật `client/src/components/StoryHero.jsx`:
+>    * Thay `src` và `srcSet` của `.hero-photo` sang `/photos/tot-nghiep-hero-800.webp 800w, /photos/tot-nghiep-hero-1600.webp 1600w` với đúng `width` và `height` thực tế của ảnh mới để không bị giật layout.
+>    * Vì ảnh chỉ dùng để minh họa không khí buổi chụp, đặt `alt=""` và `aria-hidden="true"` (không gắn tên nhân vật).
+> 2. Cập nhật `client/src/styles/home.css` (đảm bảo chữ nổi rõ trên nền ảnh):
+>    * Vì ảnh mới có nhiều mảng đỏ và trắng sáng, áp dụng `filter: blur(3px)` nhẹ cho `.hero-photo` (kèm `transform: scale(1.04)` để không bị hở viền khi blur) và phủ lớp tối `linear-gradient(180deg, rgba(12, 16, 15, 0.58) 0%, rgba(12, 16, 15, 0.82) 100%)` lên trên ảnh để tiêu đề trắng (`var(--ink)`), chữ nhấn (`var(--accent)`) và 2 nút CTA luôn đạt độ tương phản cao ở cả `360 px` lẫn desktop fallback.
+> 3. Cập nhật nguồn ảnh trong `PROTOTYPE.md` và `docs/IMAGE_SOURCES.md`:
+>    * Ghi đầy đủ dòng mới cho `tot-nghiep-hero-800.webp`, `tot-nghiep-hero-1600.webp`:
+>       * Tác giả: `Nguyễn Tiến Thịnh`
+>       * Nguồn: `https://www.pexels.com/photo/asian-students-celebrating-graduation-ceremony-36993791/`
+>       * Giấy phép: `Pexels License`
+>       * Ghi rõ ảnh chỉ dùng minh họa nền Hero, không phải ảnh khách hàng thật của GradStudio.
+> 4. Kiểm tra: Chạy `git diff -- docs/api mock`, `npm run format:check`, `npm run lint`, `npm run build` và kiểm tra trực tiếp ở `360 / 768 / 1280 px` không tràn ngang, W3C 0 lỗi.
+
+> (a second Pexels photo: graduates in gowns throwing their caps, pasted) Thay ảnh nền mặc định trong `client/src/components/StoryHero.jsx` sang ảnh lễ tốt nghiệp đã làm mờ sẵn trong file tại `client/public/photos/tot-nghiep-hero-800.webp` và `client/public/photos/tot-nghiep-hero-1600.webp` (nếu chưa thấy 2 file này trong `client/public/photos/` thì dừng lại và báo cho mình; không cài thêm công cụ/package mới theo NEVER 10, không xóa `lop-hoc-*.webp`, không sửa `docs/api/` hay `mock/`, không `!important` hay inline style):
+>
+> 1. Cập nhật `client/src/components/StoryHero.jsx`:
+>    * Đổi `src` và `srcSet` của `.hero-photo` sang `/photos/tot-nghiep-hero-800.webp 800w, /photos/tot-nghiep-hero-1600.webp 1600w` với đúng `width` và `height` thực tế của ảnh mới.
+>    * Ảnh chỉ dùng minh họa nền Hero, đặt `alt=""` và `aria-hidden="true"` (không gắn tên nhân vật).
+> 2. Cập nhật `client/src/styles/home.css`:
+>    * Giữ `object-fit: cover; object-position: center 30%;` cho `.hero-photo` để phần mũ tung phía trên không bị cắt ở `360`, `768` và `1280 px`.
+>    * Phủ lớp gradient tối đủ đậm (`linear-gradient(180deg, rgba(12, 16, 15, 0.56) 0%, rgba(12, 16, 15, 0.84) 100%)`) lên trên ảnh để tiêu đề `var(--ink)`, chữ nhấn `var(--accent)` và 2 nút CTA luôn đạt độ tương phản cao trên cả điện thoại lẫn desktop fallback.
+> 3. Cập nhật nguồn ảnh trong `PROTOTYPE.md` và `docs/IMAGE_SOURCES.md`:
+>    * Thêm dòng mới cho `tot-nghiep-hero-800.webp`, `tot-nghiep-hero-1600.webp`:
+>       * Tác giả: `Hồng Quang Official`
+>       * Nguồn: `https://www.pexels.com/photo/graduation-ceremony-in-hanoi-with-students-celebrating-35869274/`
+>       * Giấy phép: `Pexels License`
+>       * Thay đổi của nhóm: Đã làm mờ khuôn mặt trong file gốc, cắt/resize, xuất `.webp`; chỉ dùng minh họa nền Hero, không phải ảnh khách hàng thật.
+> 4. Kiểm tra & commit: Chạy `git diff -- docs/api mock`, `npm run format:check`, `npm run lint`, `npm run build` và kiểm tra trực tiếp trên `360 / 768 / 1280 px` không tràn ngang, W3C 0 lỗi, rồi commit trên nhánh `ui/g1-polish`.
+
+> Đã đặt, làm tiếp
+
+> Bạn xuất trong trình duyệt
+
+> Cập nhật phần Hero trên màn hình nhỏ (`< 768 px`) trong `client/src/styles/home.css` để tiêu đề, mô tả và 2 nút CTA nằm đè lên ảnh nền giống ở `768 px` và `1280 px` (chỉ sửa `client/src/styles/home.css`, không sửa `docs/api/` hay `mock/`, không `!important` hay inline style):
+>
+> 1. Đưa các rule bố cục đè chữ lên ảnh của `.hero`, `.hero-photo`, `.hero:not(.hero-bare)::before` và `.hero-text` ra làm mặc định cho mọi kích thước (kể cả `360 px`):
+>    * `.hero`: `position: relative; min-height: 82svh; align-content: center; justify-items: center;` (từ `768 px` giữ `min-height: 100svh;`).
+>    * `.hero-photo`: `position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: center 30%;`.
+>    * `.hero:not(.hero-bare)::before`: giữ lớp phủ gradient tối `linear-gradient(180deg, rgba(12, 16, 15, 0.56) 0%, rgba(12, 16, 15, 0.84) 100%)` với `z-index: 1; pointer-events: none;`.
+>    * `.hero-text`: `position: relative; z-index: 2; justify-items: center; text-align: center; padding: var(--space-32) var(--space-16);`.
+>    * Trên `< 768 px`, `.hero .story-actions`: căn giữa (`justify-content: center; width: 100%;`), mỗi nút giữ `min-height: 48px` (hoặc xếp 2 nút full-width `max-width: 20rem` nếu cần gọn trên `360 px`), giữ `.btn-secondary` nền tối `var(--scrim)` để rõ chữ trên nền ảnh.
+> 2. Kiểm tra lại trên `360 / 768 / 1280 px` (cả `normal` lẫn `error` mode), chạy `git diff -- docs/api mock`, `npm run format:check`, `npm run lint`, rồi commit trên nhánh `ui/g1-polish`.
+
+### 2.50 Merging `ui/g2-polish` into `main` (2026-11-30)
+
+> Đang có merge conflict trong AI-LOG.md khi git merge ui/g2-polish vào main. Hãy xử lý giúp mình
+
+### 2.51 G2 sign-in polish: the prompts of `ui/g2-polish` (2026-11-30)
+
+These prompts were given on `ui/g2-polish` before 2.48–2.50 were merged, but that branch did not record them; they are added here after the merge, in the order they were given.
+
+> Rà soát và hoàn thiện giao diện + responsive (`360`, `768`, `1280 px`) cho G2 (`/dang-nhap`) theo `PA3-rubric-react-front-end.md`, `FRONTEND.md` và `CLAUDE.md`.
+>
+> * Phạm vi file được phép sửa: Chỉ sửa `client/src/pages/SignIn.jsx`, `client/src/styles/sign-in.css` và `client/src/components/Icon.jsx`.
+> * Tuyệt đối không sửa: `docs/api/`, `mock/`, `client/dist/`, `base.css`, `ui.css`, `tokens.css`, `CustomerLayout.jsx`, `AI-LOG.md`, `brief.md`.
+> * Các điểm cần cập nhật:
+>    1. Card & nội dung `/dang-nhap`: Bọc form trong card nổi (`background: var(--surface)`, `border: 1px solid var(--line)`, `border-radius: var(--radius-md)`, `box-shadow: var(--shadow-panel)`). Luôn hiển thị 1 dòng mô tả ngắn dưới `<h1> Đăng nhập` (khi có `from` giữ dòng cũ, khi vào trực tiếp hiện dòng mô tả ngắn về tài khoản GradStudio). Cuối card thêm 1 link thật dẫn về `/` ("Muốn xem bảng giá và gói chụp trước? Về trang chủ"). Không thêm link `#`, đăng ký, quên mật khẩu hay nút demo.
+>    2. Icon con mắt ẩn/hiện mật khẩu: Thêm `eye` và `eye-off` (SVG nội tuyến, `aria-hidden="true"`) vào `Icon.jsx`. Trong `SignIn.jsx`, bọc riêng `<input>` mật khẩu và `<button type="button" className="password-eye">` trong `.password-wrap` (không bọc `.field-error` vào trong để nút không lệch tâm khi báo lỗi); giữ đúng 1 ô email, 1 ô password, 1 nút submit trong form.
+>    3. Accessibility & Tooltip: Không dùng `aria-pressed` và không dùng thuộc tính `title`; đổi `aria-label` và `data-tooltip` qua lại giữa `"Hiện mật khẩu"` (`eye`) và `"Ẩn mật khẩu"` (`eye-off`), hiện tooltip CSS phía trên nút (`right: 0`) khi hover trong `@media (hover: hover)` hoặc `:focus-visible`. Kích thước nút `44×44 px`, input có `padding-right: 52px`.
+>    4. Responsive: `360 px` card `width: 100%`, `padding: var(--space-24) var(--space-16)`; `768 px` và `1280 px` căn giữa `max-width: 28rem; padding: var(--space-32)`, không cuộn ngang.
+> * Kết thúc: Chạy `git diff -- docs/api mock` (phải rỗng), `npm run format:check`, `npm run lint`, rồi `git commit` độc lập trên nhánh `ui/g2-polish`.
+>
+> xem trước các thông tin, chưa cần sửa gì
+
+> dùng <span className="password-wrap"> thay cho <div> bên trong <p className="field">
+> ghi lại AI_LOG đầy đủ cho mình ở cả phiên trước và phiên này, ghi theo đúng cấu trúc
+> đợi mình xem xét các phương án
+
+> làm đi,
+>
+> 2 lưu ý kỹ thuật nhỏ để tránh sót khi viết tay ô mật khẩu thay cho `TextField`:
+>
+> 1. Giữ đúng `name="password"` và `autoComplete="current-password"` trên `<input>` mật khẩu (vì `useForm.js` dùng `form.querySelector('[name="..."]')` để tự động focus khi có lỗi validation hoặc lỗi `400`).
+> 2. Tooltip `::after`: Nhớ đặt `pointer-events: none;` trên `::after` của nút con mắt để tooltip không chặn chuột, và kiểm tra `:focus-visible` trên nút không bị cắt viền focus.
+
+> xóa file ảnh đó
+> dưới đây là prompt với G2
+
+### 2.52 Push of `main`; second look at PR #15 (2026-11-30)
+
+> push lên đi
+
+> xem PR #15 của Khánh đã push chưa
+
+> kiểm tra chạy thật rồi soạn lại review
+
+> đăng review lên PR #15
+> cần review cải thiện điểm nhỏ đó luôn
+
+### 2.53 G5 Admin clash check and proposal form audit and fixes (2026-11-30)
+
+Tool: Antigravity (Gemini).
+
+These prompts were moved from 2.48 to 2.53 after merging `origin/main` (which uses 2.48–2.52).
+
+> Chuyển sang rà soát G5
+
+> Trong yêu cầu nghiệp vụ G5 (The clash check: ... Propose a time in the chat.). Kiểm tra thử xem nếu AI chấm thì còn vướng chỗ nào không. Đang có câu hỏi là: 'Prose a time in chat' tức là gửi đề xuất lịch cho khách chốt; hiện tại web đang làm kiểu button để gửi đi tức là sau khi ấn mới có text vào khung chat thì AI có chấm được không hay là phải để đoạn hội thoại đó vào chat trước đó luôn
+
+> Giải thích chi tiết của luồng G5, chưa hiểu luồng G5 đi như thế nào
+
+> Tôi test có 1 trường hợp là khi chỉnh mà xuất hiện 2 lỗi thì sẽ output ra 1 thông báo kèm 2 lỗi như thế này. Nếu bây giờ chỉnh kiểu như là lỗi ở chỗ nào thì output ra lỗi ở ngay dưới chỗ đó thì có bị ảnh hưởng đến flow hay nghiệp vụ gì không vì ví dụ như vậy thì sẽ xuất ra 2 thông báo
+
+> Có 1 cái cần thảo luận về flow là hiện tại khi trùng lịch thì sẽ bấm vào đề xuất chọn giờ để đổi lại giờ, có cần ghi luồng là chọn 1 giờ bất kì không trùng có được không hay đã có rồi (luồng ở đây là để AI của thầy check)
+
+> Tạo nhánh mới và fix các chỗ đề xuất cần sửa, vẫn phải tuân thủ AI-LOG.md, brief.md
+
+> Đã có feedback từ lead, pull về và fix theo chỉ dấn đó, vấn tuân thủ AI-LOG.md + brief.md và các file .md khác
+
+> Quay lại pr #15 để lấy feedback và sữa theo chỉ dẫn. Sau đó push + comment những gì đã thực hiện lên
