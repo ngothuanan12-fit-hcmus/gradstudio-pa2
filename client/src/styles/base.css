@@ -127,8 +127,8 @@ a {
   color: var(--ink-muted);
 }
 
-/* Customer pages: the main part takes the free height, so on a short page the footer sits at the foot of the screen
-   instead of halfway up it. */
+/* Customer pages: the main part is at least a screen tall, so on a short page such as /dang-nhap the first screen is
+   the page itself and the footer starts below it, instead of filling half the screen. */
 .page-shell {
   display: flex;
   flex-direction: column;
@@ -138,18 +138,20 @@ a {
 
 .page-shell > main {
   flex: 1 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-/* The customer footer: columns of short text and links over a bottom line. One column, two from 768 px, four from
-   1280 px (brand, the two link lists, booking). */
+/* The customer footer: columns of short text and links over a bottom line. One column (the link lists side by side),
+   two from 768 px, four from 1280 px (brand, the two link lists, booking). */
 .site-footer {
-  padding-block: var(--space-48) var(--space-24);
+  padding-block: var(--space-32) var(--space-24);
   background: var(--surface);
 }
 
 .site-footer-inner {
   display: grid;
-  gap: var(--space-32);
+  gap: var(--space-24);
   max-width: var(--content-max);
   margin-inline: auto;
 }
@@ -157,20 +159,21 @@ a {
 .site-footer-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-32);
+  gap: var(--space-24);
 }
 
+/* The two link lists are short, so they sit side by side even at 360 px. */
 .site-footer-nav {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-32);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
 }
 
 .site-footer-brand,
 .site-footer-col {
   display: grid;
   align-content: start;
-  gap: var(--space-8);
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -212,7 +215,7 @@ a {
 }
 
 .site-footer-bottom {
-  padding-top: var(--space-24);
+  padding-top: var(--space-16);
   border-top: 1px solid var(--line);
   font-size: 14px;
   line-height: 20px;
@@ -230,6 +233,7 @@ a {
   .site-footer-nav {
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+    gap: var(--space-24);
   }
 }
 
