@@ -1599,3 +1599,17 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > lên kế hoạch xử lý vấn đề trên
 
 > đưa lại cả hai, làm đi
+
+> Kiểm tra lại phạm vi bỏ qua trong 3 script:
+>
+> Đảm bảo 3 script chỉ bỏ qua kiểm tra thanh menu (.page-nav) / AccountBar ở /dang-nhap (vì trang này cố tình dùng header tối giản), vẫn giữ các kiểm tra chung trên /dang-nhap như: đủ landmarks (header, main, footer), 1 <h1>, không tràn ngang ở 360 / 768 / 1280 px, <label> cho input, và tap target >= 44 px.
+> Chạy lại cả 3 script đó để xác nhận pass 100%.
+>
+> Ghi thêm 1 entry mới ở cuối AI-LOG.md (không sửa entry cũ):
+>
+> Nêu rõ đính chính: entry trước ghi origin/main là 1cfae43, đúng là 5be4a13 (commit merge PR #17).
+> Nêu rõ lý do sửa 3 script kiểm tra (do /dang-nhap dùng header tối giản) và kết quả chạy lại các script + các gate (format:check, lint, test, build).
+>
+> Commit các thay đổi đó (3 script + AI-LOG.md), đảm bảo git diff -- docs/api mock trống.
+>
+> kiểm tra có conflict nào không
