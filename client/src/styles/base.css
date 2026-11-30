@@ -400,10 +400,6 @@ a {
   cursor: pointer;
 }
 
-.nav-toggle .icon {
-  vertical-align: 0;
-}
-
 .nav-toggle[aria-expanded='true'] {
   color: var(--accent);
   background: var(--accent-soft);
