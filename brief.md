@@ -1772,6 +1772,45 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 
 > đã merge PR #22, pull về rồi push
 
+### 2.64 Audit and fix G6 (Admin booking creation & summary) + error field alignment (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Chuyển sang rà soát G6 (phía Admin) cho tôi
+
+> Phải làm rõ hết tất cả lỗi, tại sao chỗ đó lỗi so vớ rubric, hướng đề xuất fix và AI chấm sẽ có ảnh hưởng nào
+
+> Sửa 7 lỗi trên theo đúng nghiệp vụ đề xuất. Còn 1 lỗi nữa là khi thông báo phải sắp xếp layout lại sao cho không đẩy ô lên như trong hình
+
+### 2.65 Icon-only action buttons + desktop hover tooltips & right-aligned logout header (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> 1/ Chuyển tất cả các nút như Đăng xuất, Gửi,( Mở booking, Quay lại hộp thoại bên mobile, ipad) chuyển thành icon hết cho tôi, ở Desktop thì có hover giống nút Mở booking hiêtnj tại
+> 2/ Nút đăng xuất ở mobile, ipad chuyển sang lề bên phải cho tôi
+
+### 2.67 Hide duplicate role label on iPad/Desktop workspace header (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+2.66 is reserved for the PR #24 review.
+
+> Tiếp theo là ở Desktop, ipad đang có 2 Quản lý studio - Thảo bỏ đi cá bên trái đi. Còn ở mobile đang có 1 cái nếu như cần phải để đó (để AI chấm thì giữ lại) không thì bỏ đi
+
+### 2.68 Address PR #24 review: merge `main`, schedule-derived shoot times, and 360 px page header (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Đã có feedback trong #24 hãy pull về đọc kĩ hướng dẫn và fix theo đó
+
+### 2.69 Address PR #24 review #2: restore earlier `AI-LOG.md` lines and keep make-up ending before shoot (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Tiếp tục có feedback mới, fix theo chỉ dẫn
+
+The sections below, up to the first one headed by date and name, come from `ui/tu-van-layout`, merged after PR #24. Their numbers 2.64–2.67 repeat numbers used above by PR #24, and 2.74 skips ahead; they keep their numbers, as old sections are not rewritten. Read them by their titles. From 2026-12-01 new sections are headed by date and name.
+
 ### 2.64 Layout of `/tu-van`: two columns, flat extras, form spacing (2026-11-30)
 
 > Cải thiện bố cục trang /tu-van trong client/src/pages/Conversations.jsx và client/src/styles/chat.css (chỉ sửa 2 file này, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không !important hay inline style):
@@ -1877,3 +1916,7 @@ First section headed by date and name instead of a number (the proposal below); 
 > Giữ nguyên toàn bộ các mục cũ đã đánh số 2.1 → 2.64 ở phía trên (không sửa lại các mục cũ để đúng nguyên tắc không viết lại lịch sử trong CLAUDE.md).
 > Từ mục mới tiếp theo trở đi, bạn chỉ cần chuyển sang ghi theo ngày + tên (ví dụ ### 2026-11-30 (An) — ... và ### 2026-11-30 (Khánh) — ...) — rubric PA#3 không chấm cách đánh số trong brief.md, chỉ cần các prompt thực tế được dán theo thứ tự là đạt chuẩn.
 > mình muốn đổi lại như trên được không
+
+### 2026-12-01 (An) — merge `main` into `ui/tu-van-layout`; the brief heading rule in CLAUDE.md; the hand-off prompt
+
+> có

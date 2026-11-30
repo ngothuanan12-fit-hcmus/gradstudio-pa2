@@ -3705,6 +3705,69 @@ Changed: the first write of this entry used an unquoted shell heredoc, so the sh
 Rejected: nothing.
 By hand: none.
 
+### 2026-11-30 — Audit and fix G6 (Admin booking creation & summary) on `fix/g6-audit`
+Commit: the commit on `fix/g6-audit` that adds this entry with `AdminBookingForm.jsx`, `admin.css`, `brief.md` (`2.67`), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm test` (18/18), `npm run build` (192 modules), and Playwright MCP inspection against the running mock/dev servers (`c-anh`).
+Asked for: audit and fix G6 (Admin side) in `AdminBookingForm.jsx` against `docs/api/05-bookings.md` and the PA#3 rubric (`normal`, `slow`, `error`, `empty` mock modes, forms & validation, domain rules, layout), plus fix the field alignment jump when an inline validation error renders below one column of `.inspector-grid-2`.
+Kept: all 7 G6 fixes in `AdminBookingForm.jsx` (`ErrorState`/`LoadingState`/`EmptyState` and synchronized retry for `servicesQuery`, `staffQuery`, `roomsQuery`, and `extrasQuery`; `checkState.status === 'error'` banner with **Thử lại** retry trigger `checkAttempt` and `canCreate` gated on `checkState.status === 'ready'`; `clearFieldError` on field edits plus `focusFirstError` on client and `400` server errors; integer `1..200` validation for `costumeQty`; `proposeAction.busy` guard in `handleProposeNewSlot`; `buildTimeOptions(6, 20, 30)` + `includeTimeOption` for shoot times; `× N` quantity display in `BookedSummaryView`), plus `align-items: start` on `.inspector-grid-2`/`.inspector-grid-pkg`/`.inspector-grid-3` and `.inspector-form .field { margin: 0; align-content: start; }` in `admin.css`. No changes to `docs/api/` or `mock/`. Verified in Playwright on `/quan-ly/hoi-thoai/c-anh`: submitting `300` focuses `Số người`, renders `"Số người từ 1 đến 200."` cleanly below the field without pushing sibling controls (`Loại buổi chụp` stays aligned), and typing `5` immediately clears the error.
+Changed: nothing after verification.
+Rejected: modifying shared `ui.css` or `tokens.css` (kept the grid/field alignment fix scoped to `.inspector-*` in `admin.css`).
+By hand: none.
+
+### 2026-11-30 — Icon-only header/chat/inspector buttons, desktop tooltips, and right-aligned mobile/iPad logout on `fix/g6-audit`
+Commit: the commit on `fix/g6-audit` that adds this entry with `Icon.jsx`, `AccountBar.jsx`, `AdminLayout.jsx`, `AdminChatWindow.jsx`, `AdminInspector.jsx`, `admin.css`, `brief.md` (`2.65`), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), `npm test` (18/18), and Playwright MCP screenshots across `1280x900`, `768x1024`, and `360x800`.
+Asked for: convert **Đăng xuất** (Admin header), **Gửi** (chat composer), and single-view **Mở booking** / **Quay lại hội thoại** (mobile/iPad) into icon-only buttons with matching desktop hover tooltips (`.panel-tooltip`), and align the **Đăng xuất** control to the right edge on mobile and iPad headers.
+Kept: `Icon.jsx` paper-plane `send` and `logout` SVGs; `AccountBar.jsx` (`iconOnly` prop used in `AdminLayout.jsx` so customer layouts stay unchanged); separated `<AccountBar iconOnly />` outside `<nav className="admin-nav">` in `AdminLayout.jsx` (`admin-header` and `admin-page-header`) using CSS Grid at `< 1280px` (`grid-template-columns: minmax(0, 1fr) auto`, pinning `.account-bar` to row 1 column 2 on mobile and iPad while placing nav links on row 2); icon-only `.btn.chat-send-btn` (with `.panel-tooltip-top`), `.panel-toggle` (`Mở booking` on single-view), `.chat-back-link`, and `.inspector-back-btn` (with `.panel-tooltip-left`), restricting `.panel-tooltip` hover/focus display to `@media (min-width: 1280px)` so touchscreens never keep tooltips open. Caught via Playwright screenshot inspection: `.btn` (`padding: 8px 24px`) originally overrode `.chat-send-btn` in the stylesheet cascade and squeezed `<svg>` width to `0px`; fixed by scoping the rule as `.btn.chat-send-btn`, re-verified circular pill send icon + crisp tooltip on `1280x900` and clean mobile/iPad layout at `768x1024` and `360x800`.
+Changed: `.btn.chat-send-btn` selector specificity and `@media (min-width: 1280px)` scope for `.panel-tooltip` in `admin.css`.
+Rejected: modifying `CustomerLayout.jsx` or shared `base.css`/`ui.css` rules (scoped strictly to `AdminLayout` + `AccountBar` `iconOnly` + `admin.css`).
+By hand: none.
+
+### 2026-11-30 — Hide duplicate left `.page-role` label on iPad/Desktop admin header (`fix/g6-audit`)
+Commit: the commit on `fix/g6-audit` that adds this entry with `admin.css`, `brief.md` (`2.64`), and this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), `npm test` (18/18), and Playwright MCP verification at `1280x800`, `768x1024`, and `360x800`.
+Asked for: remove the duplicate left-hand `Quản lý studio · Thảo` label on Desktop and iPad while keeping the single role label on mobile (`360px`) for clear signed-in identity.
+Kept: `@media (min-width: 768px) { .admin-header .page-role { display: none; } }` in `admin.css` so Desktop and iPad show only `Thảo · Quản lý studio` beside the right-aligned logout button, while `< 768px` (where `.account-who` is hidden) keeps the single `Quản lý studio · Thảo` subtitle under the brand.
+Changed: nothing.
+Rejected: deleting `.page-role` completely on mobile (keeping one visible role indicator per breakpoint supports signed-in role verification).
+By hand: none.
+
+### 2026-11-30 — Merge `origin/main` into `fix/g6-audit` and renumber new log sections (`PR #24` review point 3)
+Commit: `00f95c4` on `fix/g6-audit`.
+Tool: Antigravity (Gemini 4 Hydrogen); `git fetch origin main`, `git merge origin/main`, conflict resolution keeping `origin/main`'s lines first.
+Asked for: PR #24 review point 3 (`brief.md` 2.68): resolve the merge conflict with `origin/main` (`3b7472c`, which had appended `brief.md` 2.62–2.63 and PR #16 review #2 / PR #23 entries) cleanly.
+Kept: `origin/main`'s `AI-LOG.md` and `brief.md` lines untouched at the top, followed by `fix/g6-audit`'s new sections renumbered to `2.64`, `2.65`, and `2.67` (leaving `2.66` free for the PR #24 review log).
+Changed: updated cross-references in the new `fix/g6-audit` entries from `(2.62–2.64)` to `(2.64, 2.65, 2.67)` and noted what the two follow-up commits below fix.
+Rejected: rebasing pushed history or rewriting `origin/main` entries.
+By hand: none.
+
+### 2026-11-30 — Derive G6 booking shoot times from `GET /api/schedule` opening hours and refine conflict hint (`PR #24` review point 1)
+Commit: `a893f31` on `fix/g6-audit` (`AdminBookingForm.jsx`).
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), and Playwright MCP inspection on `/quan-ly/hoi-thoai/c-linh-2`.
+Asked for: PR #24 review point 1 (`brief.md` 2.68): remove hard-coded `TIME_OPTIONS = buildTimeOptions(6, 20, 30)`, build `#bf-shoot-start` options from `GET /api/schedule?date=...` opening hours via `buildStartTimeOptions` + `includeTimeOption`, and update `#bf-create-why` so out-of-hours conflicts (`kind === 'hours'`) show an opening-hours reason rather than only an overlap message.
+Kept: `useApi(isValidIsoDate(date) ? '/schedule?date=${date}' : null)` in `DraftBookingForm` with `parseOpeningHours(openingHours)` and `buildStartTimeOptions(openingHours, 60, 30)` plus `includeTimeOption` for `agreedProposal.shoot.from` and `shootFrom`; `clampEndTime` in `handleShootStartChange`; **Thử lại** also retries `scheduleQuery` if errored; `#bf-create-why` checks `conflicts` for `kind === 'hours'` vs `'staff' | 'room'` overlaps. Verified in Playwright on `2026-10-29`: `#bf-shoot-start` lists `08:00–17:00` only (no hard-coded `06:00` or `19:30`).
+Changed: first `prettier --check .` run tripped on Playwright's untracked `.playwright-mcp/` YAML snapshot; cleared by running `npm run format` before commit.
+Rejected: leaving a static 06:00–20:00 list regardless of weekday/weekend opening hours (`NEVER 11`).
+By hand: none.
+
+### 2026-11-30 — Fix 360 px non-workspace admin header sign-out alignment and role label (`PR #24` review point 2)
+Commit: `d80f269` on `fix/g6-audit` (`AdminLayout.jsx`, `admin.css`), and the commit on `fix/g6-audit` adding `brief.md` `2.68` and these entries.
+Tool: Antigravity (Gemini 4 Hydrogen); `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), `npm test` (18/18), and Playwright MCP measurements + screenshot at `360x800`, `768x1024`, and `1280x800` on `/quan-ly/booking`.
+Asked for: PR #24 review point 2 (`brief.md` 2.68): on admin pages outside `/quan-ly` (such as `/quan-ly/booking`) at `360 px`, the sign-out icon dropped under the nav links on the left and no name/role showed.
+Kept: imported `admin.css` and `ROLE_NAME` in `AdminLayout.jsx` and wrapped `<Link className="page-brand">` + `<span className="page-role">{roleLabel}</span>` inside `.admin-header-left` in `variant="page"` as well; increased selector specificity in `admin.css` to `.page-header.admin-page-header` at `@media (max-width: 1279px)` so `display: grid; grid-template-columns: minmax(0, 1fr) auto` beats `base.css`'s `.page-header { display: flex }` regardless of CSS chunk load order, and hid `.page-role` at `@media (min-width: 768px)` while hiding `.account-who` at `@media (max-width: 767px)` so every admin page keeps one role/name label per width. Verified on `/quan-ly/booking`: at `360x800`, `display: grid`, `Quản lý studio · Thảo` (`block`) in row 1 left, logout icon (`x: 289..333`) in row 1 right margin; at `768x1024` and `1280x800`, `.page-role` hidden and `.account-who` (`block`) shown beside logout.
+Changed: caught by Playwright `getComputedStyle` on `/quan-ly/booking` before the fix that `.page-header` (`display: flex`) overrode `.admin-page-header` at `0,1,0` specificity; fixed via `.page-header.admin-page-header`.
+Rejected: changing `base.css` or `CustomerLayout.jsx`.
+By hand: none.
+
+### 2026-11-30 — Restore earlier `AI-LOG.md` lines and keep G6 booking make-up ending before shoot (`PR #24` review #2)
+Commit: `04e9a2c` (`AdminBookingForm.jsx`) and the commit that adds this entry with `brief.md` (`2.69`) and restored original lines in the three earlier `fix/g6-audit` entries.
+Tool: Antigravity (Gemini 4 Hydrogen); `git show 6631be7:AI-LOG.md`, `npm run format:check`, `npm run lint` (root + client, `--max-warnings 0`), `npm run build` (192 modules), `npm test` (18/18), and Playwright MCP verification on `/quan-ly/hoi-thoai/c-linh-2` (`08:00` shoot start with Mai for make-up).
+Asked for: address PR #24 review #2 (`6116166824`, `brief.md` 2.69): restore the original `Commit:` and `Changed:` text of the branch's first three `AI-LOG.md` entries (keeping only the agreed `brief.md` `2.64`/`2.65`/`2.67` section-number updates), and address the non-blocking make-up note so changing shoot start cannot leave make-up after the shoot.
+Kept: restored verbatim `6631be7` lines for the first three `fix/g6-audit` entries in `AI-LOG.md` (with `brief.md` section numbers `2.64`, `2.65`, `2.67`). In `AdminBookingForm.jsx` `handleShootStartChange`, always align `makeupTo = nextFrom` and `makeupFrom = addMinutesToTime(nextFrom, -mDur)` when `makeupStaffId` is selected, and display a hint right below the time summary whenever `toMinutes(makeupFrom) < openMin` so the Admin sees why make-up falls before studio opening hours (e.g. `07:00–08:00` on `08:00–18:00`).
+Changed: first attempt to merge `origin/main` in `00f95c4` edited `Commit:` and `Changed:` on those three earlier entries when resolving the merge conflict; restored in this commit so corrections stay append-only in new entries.
+Rejected: leaving the previous make-up window (e.g. `13:00–14:00`) after a `09:00` shoot start when `09:00 - mDur < openMin`.
+By hand: none.
+
 ### 2026-11-30 — `/tu-van` layout: two columns from 1280 px, the extras without a second box, form spacing
 Commit: `8af1886`, `85f0d86`, `15b95fa` (`Conversations.jsx`, `chat.css`), and the commit that adds this entry, on `ui/tu-van-layout` (from `log/after-pr21`, PR #23 still open).
 Tool: Claude Code (Claude Sonnet 5.5); `git diff -- docs/api mock` (empty), `format:check`, lint (root and client), `npm test` 18/18; on `git archive` copies of `f647f57` (before) and of each commit (NEVER 15): build, a new private script `check_tuvan.py` (preview on 4206, mock on 3108, both stopped by it, NEVER 14) at 360, 768 and 1280 px, signed in as Linh (no conversation) and as customer2 (two), with the form closed and then with the booking request and the costume open and a model picked; full-page screenshots; the W3C Nu checker on the rendered page with the form open.
@@ -3757,4 +3820,13 @@ Asked for: the request in the `brief.md` section headed "2026-12-01 (An)".
 Kept: advice only, nothing changed in `.gitattributes`. The union merge was tried before advising: it gave no conflict, but it was not the two tails one after the other. In `AI-LOG.md` it dropped 16 characters: both sides' last entries end with the same lines (`By hand: none.` and a blank line), and Git merges an identical end of the two sides once, after both, so this branch's last entry lost its `By hand: none.` line and ran straight into PR #24's first entry. In `brief.md` it dropped the blank line between two sections. With no conflict shown, such a loss would go in unseen, and it would rewrite an old entry, against CLAUDE.md step 4. Advice: do not turn on `merge=union`; keep the append-only rebuild (base + main's tail + branch's tail, checked with `startswith`). The heading by date and name is a good change by itself: it removes the clash of numbers, the real cause of the trouble at each merge (`main` and this branch both used 2.64–2.67).
 Changed: nothing.
 Rejected: `merge=union` (recommended against; An decides).
+By hand: none.
+
+### 2026-12-01 — `main` (PR #24) merged into `ui/tu-van-layout`; brief sections headed by date and name; the hand-off prompt updated
+Commit: the merge commit that adds this entry (`AI-LOG.md`, `brief.md`, `CLAUDE.md`, and `main`'s code from PR #24), on `ui/tu-van-layout`, not pushed.
+Tool: Claude Code (Claude Opus 5.5); `git merge --no-ff --no-commit origin/main` (`fbaef52`); a Python rebuild of the two logs; `format:check`, lint (root and client), `npm test`, build; `git diff origin/main -- docs/api mock`; on a `git archive` copy of the merge (NEVER 15) the private `check_g3c.py` (mock 3108, preview 4209, stopped by it, NEVER 14) and the W3C Nu checker.
+Asked for: "có" in the `brief.md` section "2026-12-01 (An) — merge `main` …", answering the three offers of the previous step.
+Kept: (1) The merge: conflicts only in `AI-LOG.md` and `brief.md`, both append-only on each side (checked: `main` and this branch start with the merge base `f647f57`). Rebuilt as `main` + this branch's new lines (no union merge, see the previous entry). In `brief.md` one paragraph sits between `main`'s 2.69 and this branch's sections, saying that their numbers 2.64–2.67 repeat PR #24's and 2.74 skips ahead, and that they keep their numbers since old sections are not rewritten. PR #24's code (`Icon.jsx` with the paper-plane `send`, `AdminChatWindow.jsx`, `AdminInspector.jsx`, `AdminBookingForm.jsx`, `AccountBar.jsx`, `AdminLayout.jsx`, `admin.css`) came in with no conflict. (2) `CLAUDE.md`, How we work step 4: new `brief.md` sections are headed `### YYYY-MM-DD (Name) — title`, not numbered; the numbered ones stay; marked `IN 2026-12-01`. It reaches `main` only through this branch's PR. (3) The hand-off prompt in An's private folder now gives the date-and-name heading and the merged state instead of the next number and the renumbering.
+Changed: the previous step offered to add a note at the head of the new section; the note is a paragraph between the two parts instead, so it reads before the repeated numbers.
+Rejected: nothing.
 By hand: none.
