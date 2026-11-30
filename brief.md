@@ -1365,3 +1365,21 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > đồng ý, làm việc 4 luôn
 
 > đồng ý, push nhánh luôn
+
+> Chỉnh lại phần <footer> trong client/src/layouts/CustomerLayout.jsx và client/src/styles/base.css theo phong cách editorial tối giản nhiều cột giống Maven Clinic, nhưng toàn bộ nội dung, cấu trúc và style tự viết cho GradStudio (không copy code hay chữ từ trang tham khảo, không sửa docs/api/ hay mock/):
+>
+> Bố cục (dùng CSS tokens trong tokens.css, không inline style, không !important):
+> Nền var(--surface) (hoặc tối hơn var(--ground)), viền trên 1px solid var(--line), căn giữa theo max-width: var(--content-max) đồng bộ với .page-main.
+> Phần trên (lưới cột): Trên 360 px xếp 1 cột; 768 px chia 2 cột; 1280 px chia 4 cột:
+> Cột 1 (Thương hiệu): Tên GradStudio (font var(--font-display)) và 1 câu mô tả ngắn về dịch vụ chụp kỷ yếu lớp, tốt nghiệp, chân dung CV.
+> Cột 2 (Dịch vụ): Các link dẫn tới /#goi-chup, /#dich-vu-them, /#danh-gia, /#chat.
+> Cột 3 (Tài khoản): Các link router tới /tu-van, /lich-chup, /dang-nhap.
+> Cột 4 (Liên hệ & Đặt lịch): Thông tin chữ thuần ngắn gọn (ví dụ: tư vấn & chốt lịch trực tiếp trên web, giữ lịch sau khi cọc 30% thành công).
+> Phần dưới (bottom bar): Ngăn cách bằng 1px solid var(--line), giữ dòng "GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa." bằng chữ 14px (var(--ink-muted)).
+> Ràng buộc PA#3 & Semantic bắt buộc:
+> Tuyệt đối không thêm link chết (#) hay trang không tồn tại (như Terms, Privacy, Blog, Careers) và không thêm form đăng ký newsletter vì contract không có endpoint.
+> Dùng <nav aria-label="Điều hướng chân trang"> cho phần link; tiêu đề các cột dùng <p> in đậm hoặc <h2> (tuyệt đối không dùng <h3> để tránh nhảy cấp heading ở các trang chỉ có <h1> như /dang-nhap).
+> Mọi link <a> trong footer phải có min-height: 44px (inline-flex, align-items: center) để đạt chuẩn tap target ở 360 px, không gây cuộn ngang ở 360 / 768 / 1280 px.
+> Kiểm tra bằng npm run format:check, npm run lint, npm run build và test W3C không có lỗi HTML.
+
+> footer ở trang đăng nhập bị chiếm 1/2 trang

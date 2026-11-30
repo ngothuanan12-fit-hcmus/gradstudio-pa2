@@ -127,6 +127,125 @@ a {
   color: var(--ink-muted);
 }
 
+/* Customer pages: the main part takes the free height, so on a short page the footer sits at the foot of the screen
+   instead of halfway up it. */
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.page-shell > main {
+  flex: 1 0 auto;
+}
+
+/* The customer footer: columns of short text and links over a bottom line. One column, two from 768 px, four from
+   1280 px (brand, the two link lists, booking). */
+.site-footer {
+  padding-block: var(--space-48) var(--space-24);
+  background: var(--surface);
+}
+
+.site-footer-inner {
+  display: grid;
+  gap: var(--space-32);
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
+
+.site-footer-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+}
+
+.site-footer-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+}
+
+.site-footer-brand,
+.site-footer-col {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.site-footer-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+}
+
+.site-footer-heading {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.site-footer-links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.site-footer-links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.site-footer-bottom {
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (min-width: 768px) {
+  .site-footer-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Brand and booking side by side on the first row, the two link lists under them. */
+  .site-footer-booking {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .site-footer-nav {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-footer-cols {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .site-footer-booking {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .site-footer-nav {
+    grid-column: span 2;
+  }
+}
+
 @media (min-width: 768px) {
   .page-header,
   .page-footer,
