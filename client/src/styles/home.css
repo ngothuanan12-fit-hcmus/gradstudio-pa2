@@ -47,6 +47,7 @@
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+  object-position: center 30%;
 }
 .hero-text {
   display: grid;
@@ -429,10 +430,20 @@
     inset: 0;
     height: 100%;
     aspect-ratio: auto;
-    filter: brightness(0.34);
+  }
+  /* A dark layer between the photo and the words, darker towards the buttons, so the title, its accent line and
+     both buttons keep their contrast over the photo's reds and whites. */
+  .hero:not(.hero-bare)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(12, 16, 15, 0.56) 0%, rgba(12, 16, 15, 0.84) 100%);
   }
   .hero-text {
     position: relative;
+    z-index: 2;
     justify-items: center;
     text-align: center;
     padding: var(--space-24);
