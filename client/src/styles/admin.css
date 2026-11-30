@@ -16,6 +16,7 @@ body.modal-open {
   position: sticky;
   top: 0;
   z-index: 30;
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -111,25 +112,44 @@ body.modal-open {
   overflow: clip;
 }
 
-/* Tablet 768px - 1279px */
-@media (min-width: 768px) and (max-width: 1279px) {
+/* Mobile & Tablet < 1280px: Single View Navigation (100dvh, independent scroll per view) */
+@media (max-width: 1279px) {
+  .admin-shell {
+    height: 100dvh;
+  }
+  .admin-workspace-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
   .admin-workspace {
-    grid-template-columns: 320px minmax(0, 1fr);
-    gap: var(--space-12);
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
   }
-  .admin-convs {
-    max-height: 70dvh;
-  }
-  .admin-chat {
-    height: 70dvh;
-  }
+  .admin-convs,
+  .admin-chat,
   .admin-inspector {
-    grid-column: 1 / -1;
+    height: 100%;
+    max-height: none;
+  }
+  .chat-scroll {
+    min-height: 0;
   }
 }
 
-@media (max-width: 1279px) {
-  .admin-workspace[data-panel-open='false'] .admin-inspector {
+@media (max-width: 767px) {
+  .admin-header {
+    gap: var(--space-4) var(--space-12);
+    padding: var(--space-4) var(--space-12);
+  }
+  .admin-nav {
+    gap: var(--space-4) var(--space-12);
+  }
+  .admin-header .account-who {
     display: none;
   }
 }
@@ -449,15 +469,9 @@ body.modal-open {
   border-color: var(--line-strong);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1280px) {
   .chat-back-link {
     display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .admin-workspace[data-route-conv='true'] .admin-chat {
-    max-height: 75dvh;
   }
 }
 
@@ -491,12 +505,23 @@ body.modal-open {
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
+  text-decoration: none;
   cursor: pointer;
 }
 
 .panel-toggle:hover {
   background: var(--surface-raised);
   border-color: var(--line-strong);
+}
+
+.panel-toggle.is-labeled {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: auto;
+  padding-inline: var(--space-12);
+  border-color: var(--line-strong);
+  font: 600 16px/24px var(--font-sans);
 }
 
 .panel-tooltip {
@@ -746,6 +771,47 @@ body.modal-open {
 }
 
 /* Right Column: Inspector */
+.inspector-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.inspector-back-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-height-sm);
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 16px/24px var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.inspector-back-btn:hover {
+  background: var(--surface-raised);
+  border-color: var(--accent);
+}
+
+.inspector-topbar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .admin-inspector-inner {
   flex: 1 1 auto;
   min-height: 0;
@@ -1091,7 +1157,36 @@ body.modal-open {
 }
 
 @media (max-width: 480px) {
+  .chat-window-bar {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+  }
+  .chat-window-who {
+    gap: var(--space-8);
+  }
+  .chat-window-bar .conv-avatar {
+    display: none;
+  }
+  .chat-bottom {
+    padding: var(--space-8) var(--space-12);
+  }
+  .chat-send-btn {
+    padding-inline: var(--space-16);
+  }
+  .inspector-topbar {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+  }
+  .inspector-topbar-title {
+    font-size: 16px;
+    line-height: 24px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pkg-grid,
   .inspector-grid-2,
+  .inspector-grid-pkg,
   .inspector-grid-3 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2219,6 +2314,7 @@ body.modal-open {
 }
 
 .admin-footer {
+  flex: none;
   padding: var(--space-8) var(--space-16);
   border-top: 1px solid var(--line);
   background: var(--surface);

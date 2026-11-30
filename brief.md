@@ -1719,3 +1719,33 @@ These prompts were given on An's branch `feature/an-handin-2` after 2.47 and wer
 > Chạy npm run format:check, npm run lint, npm run build, kiểm tra ở 360 / 768 / 1280 px, ghi AI-LOG.md + brief.md và commit.
 
 > có nên bỏ GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa. không
+
+> push lên và mở PR đi
+
+### 2.58 iPad Single View Navigation for Admin Workspace (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+These prompts were moved from 2.48–2.50 to 2.58–2.60 after merging `origin/main` (2.48–2.56; 2.57 reserved for `log/after-pr21`).
+
+> Hãy kiểm tra và sửa lại toàn bộ Responsive của giao diện quản lý studio trên thiết bị iPad, đặc biệt tại kích thước màn hình **768x1024 (iPad Portrait)**. (Chuyển sang Single View Navigation cho 3 trạng thái Hội thoại → Khung chat → Form booking dựa trên state, không render đồng thời layout không cần thiết, tối ưu `100dvh`, cuộn độc lập, không tràn ngang, giữ nguyên dữ liệu/trạng thái khi quay lại, giữ nguyên Desktop và Mobile.)
+
+> Tạo nhánh mới và triển khai. Luôn phải tuân thủ theo các file rule, và phải cập nhật AI-LOG.md + brief.md
+
+### 2.59 Mobile (360x800) Single View Navigation for Admin Workspace (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Tiếp tục layout như vậy áp dụng với mobile (360x800)
+
+### 2.60 Push and request review from An (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Push lên + comment những gì đã làm và request review tới An
+
+### 2.61 Address PR #16 review: merge `main`, focus management, and history-backed booking view (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Quay lại pr #16 để pull comment mới nhất của lead, phân tích kĩ kĩ các yêu cầu trong để fix theo yêu cầu. Trong comment có bảo ghi brief từ 2.57 nhưng mà khi ghi brief thì đánh số từ 2.58
