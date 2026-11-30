@@ -3260,3 +3260,12 @@ Kept: `CustomerLayout.jsx`: the menu is open only for the path it was opened on 
 Changed: in `69c40f5` the role went out of view below 768 px and the name was cut with an ellipsis, as the spec offered; at 360 px the check measured the name at 5 px wide, and the screenshot showed a lone cut-off "N" beside the brand. Fixed in `fffbf14`: below 768 px the whole name line goes out of view (still read out), and `AccountBar.jsx` is back as it was (the role span was no longer needed). Also in `69c40f5`, before the commit: the first 1280 px rules sat before the new base rules with the same specificity, so the base rules would have hidden the menu and put the account part in the middle column at 1280 px; seen on reading the order, moved to a later block.
 Rejected: keeping the cut-off name; a `useEffect` on `pathname` to close the menu (derived from the path instead).
 By hand: none.
+
+### 2026-11-30 — "Hội thoại" while signed out: diagnosis only, no change
+Commit: the commit that adds this entry (log only), on `feature/an-handin-2`.
+Tool: Claude Code (Claude Opus 5.5, after An's `/model opus`); a Playwright script on the `git archive` copy of `fffbf14` (mock 3108, preview 4197), 1280 px, signed out.
+Asked for: An saw no message and no pill after clicking "Hội thoại" signed out, and asked to check the requirements and find the fault without fixing it yet.
+Kept: findings only. (1) The message exists: `RequireRole` sends a signed-out visitor to `/dang-nhap` with the path in the router's state, and `SignIn.jsx` then shows "Đăng nhập để mở trang bạn vừa chọn." under the title (seen for `/tu-van` by click and for `/lich-chup` by URL). It is muted 16 px text that does not name the page, so it is easy to miss. (2) No pill is correct: the page is `/dang-nhap`, which is not in the menu, so no link has `aria-current="page"`; the grey fill on "Hội thoại" was the hover fill under the pointer and is gone once the pointer moves away. (3) Requirements: `brief.md` G2 asks only for sign-in, the role's home and sign-out; `FRONTEND.md` section 4 says a protected route opened signed out goes to `/dang-nhap` and back after sign-in. Both are met; no rule asks for more wording.
+Changed: nothing (An asked for no fix in this session).
+Rejected: lighting the "Hội thoại" pill on `/dang-nhap` (it would mark a page that is not the current one).
+By hand: none.

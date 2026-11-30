@@ -1414,3 +1414,5 @@ These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were
 > Kiểm tra sau khi sửa:
 > Chạy npm run format:check, npm run lint, npm run build.
 > Kiểm tra thực tế ở 360 px, 768 px, 1280 px (cả lúc chưa đăng nhập và lúc đã đăng nhập linh@gradstudio.test): không tràn ngang, tap target >= 44 px, không lỗi W3C HTML.
+
+> bấm hội thoại thì hiện màn hình đăng nhập nhưng không có thông báo gì và không có viên thuốc, có nên thêm thông báo cần phải đăng nhập trước không, xem lại yêu cầu, chưa sửa ở phiên này để xác định lỗi
