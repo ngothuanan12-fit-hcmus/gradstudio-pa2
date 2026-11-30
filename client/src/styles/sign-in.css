@@ -23,24 +23,77 @@
   color: var(--ink-muted);
 }
 
-/* The password and its Hiện button on one row; the input gives way (min-width: 0) so nothing passes the edge. */
-.field-control {
-  display: flex;
-  gap: var(--space-8);
-  min-width: 0;
+/* The eye sits inside the password field, at its right end; the input leaves it room. The wrapper holds only the input
+   and the eye, so a message under the field does not move the eye. */
+.password-wrap {
+  position: relative;
+  display: block;
 }
-.field-control .input {
-  flex: 1 1 auto;
-  min-width: 0;
+.password-wrap .input {
+  padding-right: 52px;
 }
-.password-toggle {
-  flex: none;
-  padding-inline: var(--space-16);
+.password-eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: 20px;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color var(--motion-fast) var(--ease-out);
 }
-.password-toggle[aria-pressed='true'] {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+
+/* Its name above it on hover or keyboard focus, from the button's own data-tooltip; aligned to the right edge so it
+   never passes the edge of the screen at 360 px. */
+.password-eye::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-4));
+  padding: var(--space-4) var(--space-8);
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: 500 13px/18px var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    visibility var(--motion-fast) var(--ease-out);
+}
+.password-eye:focus-visible {
+  color: var(--ink);
+}
+.password-eye:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  .password-eye:hover {
+    color: var(--ink);
+  }
+  .password-eye:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .password-eye,
+  .password-eye::after {
+    transition: none;
+  }
 }
 
 .sign-in-foot {

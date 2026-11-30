@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { HOME } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import Button from '../components/Button.jsx';
+import Icon from '../components/Icon.jsx';
 import LoadingState from '../components/LoadingState.jsx';
 import TextField from '../components/TextField.jsx';
 import useForm from '../forms/useForm.js';
@@ -19,6 +20,29 @@ function validate({ email, password }) {
   if (password === '') errors.password = 'Nhập mật khẩu.';
   else if (password.length > 128) errors.password = 'Mật khẩu tối đa 128 ký tự.';
   return errors;
+}
+
+// The page a signed-out visitor was sent from, by the heading it shows, so the line under the title can say what the
+// sign-in opens. Paths not listed fall back to "the page you chose".
+const PAGES = [
+  [/^\/tu-van(\/|$)/, () => 'Hội thoại'],
+  [/^\/lich-chup\/([^/]+)\/anh$/, (id) => `Ảnh buổi chụp ${id}`],
+  [/^\/lich-chup$/, () => 'Lịch chụp của tôi'],
+  [/^\/thanh-toan\/[^/]+\/ket-qua$/, () => 'Kết quả thanh toán'],
+  [/^\/thanh-toan\/[^/]+$/, () => 'Cổng thanh toán thử nghiệm'],
+  [/^\/quan-ly\/booking\/([^/]+)$/, (id) => `Chi tiết booking ${id}`],
+  [/^\/quan-ly\/booking$/, () => 'Quản lý booking'],
+  [/^\/quan-ly(\/|$)/, () => 'Quản lý hội thoại'],
+  [/^\/cong-viec$/, () => 'Việc của tôi'],
+  [/^\/quan-tri$/, () => 'Quản trị hệ thống'],
+];
+function pageName(from) {
+  const path = from.split(/[?#]/)[0];
+  for (const [pattern, name] of PAGES) {
+    const match = path.match(pattern);
+    if (match) return name(match[1]);
+  }
+  return null;
 }
 
 // Step G2. After sign-in: back to the protected screen that sent the user here, or to their role's home.
@@ -52,7 +76,7 @@ export default function SignIn() {
         {/* Sent here from a protected page, or come here on purpose: one line either way. */}
         <p className="sign-in-note" id="sign-in-note">
           {from
-            ? 'Đăng nhập để mở trang bạn vừa chọn.'
+            ? `Đăng nhập để mở ${pageName(from) || 'trang bạn vừa chọn'}.`
             : 'Đăng nhập tài khoản GradStudio để xem lịch chụp, hội thoại hoặc công việc.'}
         </p>
         {auth.status === 'checking' ? (
@@ -72,14 +96,16 @@ export default function SignIn() {
               autoComplete="current-password"
               {...form.field('password')}
               after={
-                // A toggle: its name stays the same and aria-pressed says whether the password is shown.
+                // The eye inside the field. Its name says what a press does; no aria-pressed, as the name changes.
                 <button
                   type="button"
-                  className="btn btn-secondary password-toggle"
-                  aria-pressed={showPassword}
+                  className="password-eye"
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  data-tooltip={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   onClick={() => setShowPassword((on) => !on)}
                 >
-                  Hiện<span className="sr-only"> mật khẩu</span>
+                  <Icon name={showPassword ? 'eye-off' : 'eye'} />
                 </button>
               }
             />
