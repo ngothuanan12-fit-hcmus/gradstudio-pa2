@@ -1305,7 +1305,56 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Đã có feedback mới từ pr #13 fix đúng theo chỉ dẫn của lead
 
-### 2.47 G5 Admin clash check and proposal form audit and fixes (2026-11-30)
+### 2.47 Home page work and reviews of PR #13 and #15 (2026-11-29 – 2026-11-30)
+
+These prompts follow 2.40 on An's branch `feature/an-handin` (PR #14); they were moved under their own heading when `main` with PR #13 (2.41–2.46) was merged into the branch.
+
+> pull rồi push
+
+> các việc trên nhắc mình làm sau, giờ cần phải sửa vài lỗi còn trên giao diện đã (a pasted request: responsive and motion for the home page's process steps, extras and packages sections, in the current design, W3C HTML5, semantic DOM and WCAG AA; full text kept by An)
+
+> (answers in the question dialog) Extras backdrop: "Không ảnh, nền vẽ bằng CSS". Packages: "1 lớp nền mờ dùng chung (position: absolute; inset: 0; filter: blur(48px) brightness(0.45);) lấy từ chính ảnh đang active (khi bạn bấm đổi sang 1/3, 2/3, 3/3, toàn bộ ánh sáng nền phía sau cả ảnh và chữ sẽ chuyển màu mượt theo bức ảnh đó). Carousel 3D giữ nguyên ở mọi breakpoint (375px, 768px, 1280px), thẻ ảnh dùng object-fit: contain nên ảnh dọc hay ngang đều hiện đủ 100% và phần nền kính mờ phía sau tự hòa vào khung chung. Khối mô tả nằm trong một tấm kính mờ nhẹ (backdrop-filter: blur(24px), background: rgba(12, 13, 16, 0.52)) nổi trên cùng lớp nền đó — vừa giữ trọn thông tin và độ tương phản chữ, vừa gắn kết với Carousel thành 1 khối thống nhất."
+
+> (An switched the session's model to Claude Opus 5.5 with `/model opus`; two screenshots at phone width: the steps, and the package turntable with "Gói sau" on a second line) khi bấm gói trước gói sau do kích thước ảnh khác nhau nên nút bị dịch chuyển lên dịch chuyển xuống chứ không cố định
+> các bước trên điện thoại làm dạng hover tự mở luôn chứ bấm sẽ hơi bất tiện
+> giao diện điện thoại nút bấm bị lệch, giao diện điện thoại có thể sửa thành > chứ không cần chữ chắc sẽ gọn hơn
+
+> (a pasted request: align the frosted glass, the orange dot and the title of the two "Dịch vụ thêm" cards from 640 px with `grid-template-rows: 160px auto` and `subgrid` "theo cách của Maven Clinic", the main text at the top of the glass, the size list and the secondary line below, one column without subgrid below 640 px)
+
+> (An switched the session's model to Claude Sonnet 5.5 with `/model sonnet`; a pasted request: redesign "Khách đã chụp nói gì" as a horizontal card slider over a section-wide photo, 3/2/1 cards per view at 1024/768/below, the first card in view solid and light with `aria-current`, the others frosted glass, a progress line and square previous/next buttons, stars as "5 trên 5 sao", `<figure>`/`<blockquote>`/`<figcaption>`, reduced motion, checked at 1280, 768 and 375 px)
+
+> (screenshots: the two extras cards at phone width, a green opening-quote icon, and two Pexels photos) thẻ trên điện bị lệch
+> có thể thêm icon này ở góc trên bên trái của đánh giá
+> các đánh giá chưa thể lướt ngang được
+> mình muốn lấy thêm vài ảnh trong trường khác để làm các hình nền
+> đổi nền 3D tĩnh thành ảnh dưới đây
+> Photo by 🇻🇳🇻🇳Nguyễn Tiến Thịnh 🇻🇳🇻🇳 from Pexels: https://www.pexels.com/photo/university-building-with-vietnamese-flags-displayed-31958052/
+> feedback dùng ảnh dưới đây
+> Photo by Green odette from Pexels: https://www.pexels.com/photo/group-of-students-in-graduation-robes-at-school-gate-32001519/
+
+> (An switched the session's model to Claude Opus 5.5 with `/model opus`; a third Pexels photo: students in a classroom making heart shapes) Photo by Green odette from Pexels: https://www.pexels.com/photo/group-of-students-in-classroom-making-heart-shapes-32059378/
+> hình trên được không, sao lại không được có mặt người
+> sửa thêm (a pasted request: hide `.review-controls` when nothing slides; optionally move 1024 px to 1280 px as in `CLAUDE.md`; `aria-current` only when something slides)
+
+> chọn cách 1, làm mờ ảnh nền phần đánh giá
+
+> đồng ý, push và mở PR, soạn tin nhắn cho Khánh
+
+> check pr #13 cho mình
+
+> đăng review lên PR #13, push và soạn tin nhắn cho Khánh
+
+> đã merge PR #13, pull về rồi push
+
+> đăng review lên PR #13 và soạn tin nhắn cho Khánh
+
+> review PR #15
+
+> đăng review lên PR #15 và check PR #13
+
+> đã merge PR #13, pull về rồi push
+
+### 2.48 G5 Admin clash check and proposal form audit and fixes (2026-11-30)
 
 Tool: Antigravity (Gemini).
 

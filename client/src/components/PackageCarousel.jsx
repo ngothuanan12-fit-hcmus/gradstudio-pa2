@@ -205,6 +205,20 @@ export default function PackageCarousel({ items, extras }) {
   const item = items[front];
   return (
     <div className="pkg-show">
+      {/* One soft light behind the turntable and the words, taken from the photo in front: each photo lies here
+          blurred and dimmed, and only the front one shows, fading in when the turntable turns. Decoration only. */}
+      <div className="pkg-ambient" aria-hidden="true">
+        {items.map((pkg, i) => (
+          <img
+            key={pkg.id}
+            src={pkg.photo.srcSmall}
+            alt=""
+            width={pkg.photo.width}
+            height={pkg.photo.height}
+            data-on={i === front ? 'true' : 'false'}
+          />
+        ))}
+      </div>
       <div className="pkg-visual">
         <div
           className="pkg-stage"
@@ -230,6 +244,7 @@ export default function PackageCarousel({ items, extras }) {
               <div
                 className="pkg-slot"
                 key={pkg.id}
+                aria-current={i === front ? 'true' : undefined}
                 ref={(el) => {
                   slotRefs.current[i] = el;
                 }}
@@ -262,37 +277,47 @@ export default function PackageCarousel({ items, extras }) {
           })}
         </div>
         <div className="pkg-nav">
-          <Button variant="secondary" onClick={() => turn(-1)}>
-            ‹ Gói trước
+          {/* Below 768 px only the arrow shows; the words stay for screen readers and as the button's name. */}
+          <Button variant="secondary" className="pkg-nav-btn" onClick={() => turn(-1)}>
+            <span aria-hidden="true">‹</span>
+            <span className="pkg-nav-text">Gói trước</span>
           </Button>
           <p className="pkg-count" aria-live="polite">
             {front + 1}/{items.length}
             <span className="sr-only">: {item.name}</span>
           </p>
-          <Button variant="secondary" onClick={() => turn(1)}>
-            Gói sau ›
+          <Button variant="secondary" className="pkg-nav-btn" onClick={() => turn(1)}>
+            <span className="pkg-nav-text">Gói sau</span>
+            <span aria-hidden="true">›</span>
           </Button>
+        </div>
+        {/* How far through the packages the front one is: a thin line, decoration beside the "2/3" above. */}
+        <div className="pkg-progress" aria-hidden="true">
+          <span data-step={front + 1} data-total={items.length} />
         </div>
       </div>
       {/* Every service's details are in the page from the start; only the front one is shown, the others are
-          hidden, so all packages, prices and details are there before anyone turns the turntable. */}
-      {items.map((pkg, i) => (
-        <div className="pkg-detail" key={pkg.id} hidden={i !== front}>
-          <h3 className="package-name">{pkg.name}</h3>
-          <p>{pkg.summary}</p>
-          <p className="package-price">
-            <span>Từ</span> {formatVND(pkg.price)}
-            <wbr />
-            {pkg.unit}
-          </p>
-          <h4 className="pkg-packages-title">Các gói của {pkg.name}</h4>
-          <PackageList packages={pkg.packages} extras={extras} />
-          {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
-          <Button variant="secondary" to="/tu-van" state={{ serviceId: pkg.id }}>
-            Hỏi studio về gói này
-          </Button>
-        </div>
-      ))}
+          hidden, so all packages, prices and details are there before anyone turns the turntable. They share one
+          grid cell, so the box is as tall as the tallest and nothing around it moves when the package changes. */}
+      <div className="pkg-details">
+        {items.map((pkg, i) => (
+          <div className="pkg-detail" key={pkg.id} hidden={i !== front}>
+            <h3 className="package-name">{pkg.name}</h3>
+            <p>{pkg.summary}</p>
+            <p className="package-price">
+              <span>Từ</span> {formatVND(pkg.price)}
+              <wbr />
+              {pkg.unit}
+            </p>
+            <h4 className="pkg-packages-title">Các gói của {pkg.name}</h4>
+            <PackageList packages={pkg.packages} extras={extras} />
+            {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
+            <Button variant="secondary" to="/tu-van" state={{ serviceId: pkg.id }}>
+              Hỏi studio về gói này
+            </Button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
