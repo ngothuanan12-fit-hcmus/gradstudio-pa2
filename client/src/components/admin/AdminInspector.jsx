@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import EmptyState from '../EmptyState.jsx';
 import Icon from '../Icon.jsx';
 import LoadingState from '../LoadingState.jsx';
@@ -17,7 +18,8 @@ export default function AdminInspector({
   staffQuery,
   roomsQuery,
   panelOpen,
-  onBackToChat,
+  backToChatTo,
+  backToChatRef,
   onConversationUpdated,
   onBookingCreated,
   onOpenSchedule,
@@ -107,7 +109,7 @@ export default function AdminInspector({
     );
   }
 
-  const isVisible = onBackToChat ? true : panelOpen;
+  const isVisible = backToChatTo ? true : panelOpen;
 
   return (
     <aside
@@ -117,12 +119,12 @@ export default function AdminInspector({
       aria-hidden={!isVisible}
       inert={isVisible ? undefined : true}
     >
-      {onBackToChat ? (
+      {backToChatTo ? (
         <div className="inspector-topbar">
-          <button type="button" className="inspector-back-btn" onClick={onBackToChat} aria-label="Quay lại hội thoại">
+          <Link ref={backToChatRef} className="inspector-back-btn" to={backToChatTo} aria-label="Quay lại hội thoại">
             <Icon name="arrow-left" />
             <span>Quay lại hội thoại</span>
-          </button>
+          </Link>
           <h1 className="inspector-topbar-title">{conv?.customer?.name || 'Booking & Tư vấn'}</h1>
         </div>
       ) : null}

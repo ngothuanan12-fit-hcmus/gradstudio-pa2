@@ -1719,3 +1719,9 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Push lên + comment những gì đã làm và request review tới An
+
+### 2.61 Address PR #16 review: merge `main`, focus management, and history-backed booking view (2026-11-30)
+
+Tool: Antigravity (Gemini 4 Hydrogen).
+
+> Quay lại pr #16 để pull comment mới nhất của lead, phân tích kĩ kĩ các yêu cầu trong để fix theo yêu cầu. Trong comment có bảo ghi brief từ 2.57 nhưng mà khi ghi brief thì đánh số từ 2.58

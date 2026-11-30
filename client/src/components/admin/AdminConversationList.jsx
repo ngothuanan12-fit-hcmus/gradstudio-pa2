@@ -23,12 +23,18 @@ export default function AdminConversationList({
   statusFilter,
   onFilterChange,
   isPrimaryHeading = true,
+  headingRef,
 }) {
   const HeadingTag = isPrimaryHeading ? 'h1' : 'h2';
   return (
     <section className="admin-card admin-convs" aria-labelledby="admin-convs-title">
       <div className="convs-head">
-        <HeadingTag id="admin-convs-title" className="heading">
+        <HeadingTag
+          id="admin-convs-title"
+          ref={headingRef}
+          tabIndex={isPrimaryHeading ? -1 : undefined}
+          className="heading"
+        >
           Hội thoại
         </HeadingTag>
         <div className="conv-search-group">

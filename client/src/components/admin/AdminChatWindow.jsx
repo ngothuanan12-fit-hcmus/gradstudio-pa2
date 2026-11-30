@@ -190,6 +190,9 @@ export default function AdminChatWindow({
   bookingDate,
   panelOpen,
   singleViewMode = false,
+  bookingTo,
+  bookingLinkRef,
+  headingRef,
   onTogglePanel,
   services,
   onConversationUpdated,
@@ -215,12 +218,19 @@ export default function AdminChatWindow({
   }, [conv?.id, messages.length]);
 
   function renderPanelToggle() {
-    if (singleViewMode) {
+    if (singleViewMode && bookingTo) {
       return (
-        <button type="button" className="panel-toggle is-labeled" aria-label="Mở booking" onClick={onTogglePanel}>
+        <Link
+          ref={bookingLinkRef}
+          className="panel-toggle is-labeled"
+          to={bookingTo}
+          state={{ view: 'booking' }}
+          replace={false}
+          aria-label="Mở booking"
+        >
           <Icon name="sidebar" />
           <span className="panel-toggle-label">Booking</span>
-        </button>
+        </Link>
       );
     }
     return (
@@ -248,7 +258,12 @@ export default function AdminChatWindow({
             <Icon name="arrow-left" />
           </Link>
           <div className="chat-window-meta">
-            <HeadingTag id="chat-customer-heading" className="chat-window-name">
+            <HeadingTag
+              id="chat-customer-heading"
+              ref={headingRef}
+              tabIndex={isPrimaryHeading ? -1 : undefined}
+              className="chat-window-name"
+            >
               {headingText}
             </HeadingTag>
           </div>
@@ -362,7 +377,12 @@ export default function AdminChatWindow({
             </span>
           </span>
           <div className="chat-window-meta">
-            <HeadingTag id="chat-customer-heading" className="chat-window-name">
+            <HeadingTag
+              id="chat-customer-heading"
+              ref={headingRef}
+              tabIndex={isPrimaryHeading ? -1 : undefined}
+              className="chat-window-name"
+            >
               {conv.customer.name}
             </HeadingTag>
             {refLine ? <p className="chat-window-ref">{refLine}</p> : null}
