@@ -207,6 +207,116 @@ function SelectField({ id, label, error, hint, children, ...select }) {
   );
 }
 
+const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const WEEKDAY_NAME = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const pad2 = (n) => String(n).padStart(2, '0');
+const isoDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const dayAfter = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+// The week (0 = today and the six days after it) that holds a YYYY-MM-DD value; 0 for none or a past day.
+function weekHolding(value, today) {
+  if (!DATE.test(value)) return 0;
+  const [y, m, d] = value.split('-').map(Number);
+  const days = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+  return days < 0 ? 0 : Math.floor(days / 7);
+}
+
+// "Tháng 12, 2026", or "Tháng 12, 2026 – Tháng 1, 2027" when the week runs into the next month.
+function monthLabel(first, last) {
+  const one = (d) => `Tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
+  return first.getMonth() === last.getMonth() ? one(first) : `${one(first)} – ${one(last)}`;
+}
+
+// The preferred day, as An's SlotPicker design draws it: the month, the previous and next week, and seven days from
+// today, the chosen one filled. Only the date strip: the design's open times, "almost full" and "fully booked" days
+// need the studio's calendar, which a customer cannot read (docs/api/04-schedule.md and 10-admin.md are for the Admin
+// and the Superadmin), so no day is marked or blocked and the time stays its own box. Written for this project, not
+// copied from the design's source. The days are one tab stop: the arrow keys, Home and End move between them, Enter or
+// Space picks one. The tab stop carries the field's name, so a check that fails puts the focus on it.
+function DateStrip({ id, label, name, value, error, onPick }) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [week, setWeek] = useState(() => weekHolding(value, today));
+  const [active, setActive] = useState(null);
+  const strip = useRef(null);
+  const days = Array.from({ length: 7 }, (_, i) => dayAfter(today, week * 7 + i));
+  const picked = days.findIndex((d) => isoDate(d) === value);
+  const stop = active ?? (picked >= 0 ? picked : 0);
+  const errorId = error ? `${id}-error` : undefined;
+
+  function showWeek(next) {
+    setWeek(next);
+    setActive(null);
+    if (strip.current) strip.current.scrollLeft = 0;
+  }
+
+  function moveFocus(event) {
+    const keys = { ArrowLeft: stop - 1, ArrowRight: stop + 1, Home: 0, End: 6 };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    const next = Math.min(6, Math.max(0, keys[event.key]));
+    setActive(next);
+    strip.current?.querySelectorAll('.book-day')[next]?.focus();
+  }
+
+  return (
+    <fieldset className="field book-date">
+      <legend className="field-label">{label}</legend>
+      <div className="book-date-head">
+        <p className="book-date-month" aria-live="polite">
+          {monthLabel(days[0], days[6])}
+        </p>
+        <button
+          type="button"
+          className="book-step book-date-nav"
+          aria-label="Tuần trước"
+          aria-disabled={week === 0 ? 'true' : undefined}
+          onClick={() => week > 0 && showWeek(week - 1)}
+        >
+          <Icon name="chevron-left" />
+        </button>
+        <button
+          type="button"
+          className="book-step book-date-nav"
+          aria-label="Tuần sau"
+          onClick={() => showWeek(week + 1)}
+        >
+          <Icon name="chevron-right" />
+        </button>
+      </div>
+      <div className="book-days" id={id} ref={strip} onKeyDown={moveFocus}>
+        {days.map((d, i) => {
+          const iso = isoDate(d);
+          return (
+            <button
+              key={iso}
+              type="button"
+              className="book-day"
+              name={i === stop ? name : undefined}
+              tabIndex={i === stop ? 0 : -1}
+              aria-pressed={iso === value}
+              aria-label={`${WEEKDAY_NAME[d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`}
+              aria-describedby={errorId}
+              onClick={() => {
+                setActive(i);
+                onPick(iso);
+              }}
+            >
+              <span className="book-day-week">{WEEKDAY_SHORT[d.getDay()]}</span>
+              <span className="book-day-date">{d.getDate()}</span>
+            </button>
+          );
+        })}
+      </div>
+      {error ? (
+        <span className="field-error" id={errorId}>
+          {error}
+        </span>
+      ) : null}
+    </fieldset>
+  );
+}
+
 // The booking request's fields, in the API's names (docs/api/03-conversations.md), and the field each error focuses.
 const REQUEST_KEYS = [
   'request.serviceId',
@@ -411,49 +521,56 @@ export default function Conversations({ view = 'list' }) {
           </SelectField>
         </div>
       )}
+      <DateStrip
+        id="new-date"
+        label="Ngày muốn chụp"
+        name="request.date"
+        value={v['request.date']}
+        error={rfield('request.date').error}
+        onPick={(iso) => form.setValue('request.date', iso)}
+      />
       <div className="field-row">
-        <TextField id="new-date" type="date" label="Ngày muốn chụp" {...rfield('request.date')} />
         <TextField id="new-time" type="time" label="Giờ muốn chụp" {...rfield('request.time')} />
-      </div>
-      {/* The number of people with − and + beside it (48 px each). A text box for digits (inputMode numeric), not a
+        {/* The number of people with − and + beside it (48 px each). A text box for digits (inputMode numeric), not a
           number box: no spinner inside it and no change on a mouse wheel; validate() checks 1 to 200. */}
-      <p className="field">
-        <label className="field-label" htmlFor="new-people">
-          Số người
-        </label>
-        <span className="book-stepper">
-          <button type="button" className="book-step" aria-label="Bớt một người" onClick={() => stepPeople(-1)}>
-            −
-          </button>
-          <input
-            className="input"
-            id="new-people"
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={3}
-            autoComplete="off"
-            name={people.name}
-            value={people.value}
-            onChange={people.onChange}
-            aria-invalid={people.error ? 'true' : undefined}
-            aria-describedby={peopleDescribedBy}
-          />
-          <button type="button" className="book-step" aria-label="Thêm một người" onClick={() => stepPeople(1)}>
-            +
-          </button>
-        </span>
-        {service?.priceUnit ? (
-          <span className="field-hint" id="new-people-hint">
-            Giá tính theo {service.priceUnit}: nhập số ước lượng, studio xác nhận lại.
+        <p className="field">
+          <label className="field-label" htmlFor="new-people">
+            Số người
+          </label>
+          <span className="book-stepper">
+            <button type="button" className="book-step" aria-label="Bớt một người" onClick={() => stepPeople(-1)}>
+              −
+            </button>
+            <input
+              className="input"
+              id="new-people"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={3}
+              autoComplete="off"
+              name={people.name}
+              value={people.value}
+              onChange={people.onChange}
+              aria-invalid={people.error ? 'true' : undefined}
+              aria-describedby={peopleDescribedBy}
+            />
+            <button type="button" className="book-step" aria-label="Thêm một người" onClick={() => stepPeople(1)}>
+              +
+            </button>
           </span>
-        ) : null}
-        {people.error ? (
-          <span className="field-error" id="new-people-error">
-            {people.error}
-          </span>
-        ) : null}
-      </p>
+          {service?.priceUnit ? (
+            <span className="field-hint" id="new-people-hint">
+              Giá tính theo {service.priceUnit}: nhập số ước lượng, studio xác nhận lại.
+            </span>
+          ) : null}
+          {people.error ? (
+            <span className="field-error" id="new-people-error">
+              {people.error}
+            </span>
+          ) : null}
+        </p>
+      </div>
       <fieldset className="request-extras">
         <legend>Dịch vụ thêm</legend>
         {extras.status === 'error' ? <ErrorState error={extras.error} onRetry={extras.retry} /> : null}

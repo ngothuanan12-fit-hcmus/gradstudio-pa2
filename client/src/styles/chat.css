@@ -816,6 +816,98 @@
   font: 500 20px/1 var(--font-sans);
   cursor: pointer;
 }
+/* The preferred day as the design's date strip (DateStrip in Conversations.jsx): the month with the previous and next
+   week, then seven days. Each day is at least 48 px wide (--control-height): where seven do not fit (the sheet at
+   360 px) the strip scrolls sideways inside itself, snapping to a day; the page itself never scrolls sideways. A day is
+   60 px tall (--control-height + --space-12), the chosen one filled with the text colour as the design draws it. */
+.book-date {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: var(--space-8);
+}
+.book-date legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+}
+.book-date-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--control-height) var(--control-height);
+  align-items: center;
+  gap: var(--space-8);
+}
+.book-date-month {
+  margin: 0;
+  font-weight: 600;
+}
+.book-date-nav {
+  display: grid;
+  place-items: center;
+}
+.book-date-nav[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.book-days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max(var(--control-height), calc((100% - 6 * var(--space-8)) / 7));
+  gap: var(--space-8);
+  padding: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.book-day {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: calc(var(--control-height) + var(--space-12));
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--conv-radius-field);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+}
+.book-day:hover:not([aria-pressed='true']) {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.book-day:active {
+  transform: scale(0.96);
+}
+.book-day-week {
+  color: var(--ink-muted);
+}
+.book-day-date {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.book-day[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: none;
+}
+.book-day[aria-pressed='true'] .book-day-week {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-day {
+    transition: none;
+  }
+  .book-day:active {
+    transform: none;
+  }
+}
 /* The extras as choice cards: the tick and name, then the API's note (no price: extras cost nothing). */
 .book-choices {
   display: grid;
