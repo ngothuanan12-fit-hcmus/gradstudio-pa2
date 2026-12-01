@@ -2431,3 +2431,7 @@ Sent with a screenshot of the Booking Selector section on `/lich-chup`.
 > Chuẩn bị sang prompt làm việc, phải tuân thủ các rule. Các text như: 'Đã gửi', 'Đã đặt lịch', hay 'Đã thanh toán cọc 30% lúc 16:00, 12/10/2026.
 >
 > Thanh toán 70% chỉ mở sau khi buổi chụp hoàn thành và bạn lưu danh sách ảnh cần chỉnh.' Có phải là các text trong yêu cầu hay không, nếu không thì hãy bỏ nó đi
+
+### 2026-12-02 (Khánh) — add blurred animated bill modal sheet for mobile and iPad on /lich-chup
+
+> Bây giờ tôi muốn sửa 2 giao diện của mobile và ipad đó là thêm 1 button để hiện bill lên giống với 'Lịch chụp và phòng' kiểu animation lên còn đằng sau blur đi
