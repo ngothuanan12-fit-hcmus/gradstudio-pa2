@@ -4002,5 +4002,14 @@ Changed: nothing.
 Rejected: nothing.
 By hand: none.
 
+### 2026-12-01 — G5/G6: remove `.interest-banner` and the linked-booking banner
+Commit: `92b51be` (code), then the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `git diff -- docs/api mock` (empty); Prettier check on the three edited files and `npm run lint`; on a `git archive` copy of `92b51be` (NEVER 15): `npm ci` and `npm run build` in `client/`, mock API on port 3119 and `vite preview` on port 4219 (both stopped afterwards, NEVER 14), checked with Playwright MCP on `/quan-ly` (signed in as `thao`) at `1280 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-01 (Khánh) — remove `.interest-banner` and the linked-booking banner".
+Kept: `92b51be` (`client/src/components/admin/ConsultationPanel.jsx`, `client/src/components/admin/AdminBookingForm.jsx`, and `client/src/styles/admin.css`): (1) Removed the `.interest-banner` block (*Gói đang quan tâm …*) and its unused `vnDate` import from `ConsultationPanel.jsx`, plus the unused `.interest-banner`, `.interest-label`, `.interest-value`, and `.interest-meta` rules from `admin.css` (`detectIntentFromConversation` remains for default package/request prefill). (2) Removed the `<p className="avail-banner is-free">… Hội thoại này đã gắn với booking {booking.id}.</p>` banner from `BookedSummaryView` in `AdminBookingForm.jsx`, keeping `<h2>Booking {booking.id}</h2>`, `StatusBadge`, shoot details, pricing, and the `Quản lý booking {booking.id}` link. Verified in Chromium on `/quan-ly`: opening Phương Uyên (*Đang tư vấn*) renders *Tư vấn & Báo giá* with `hasInterestBanner: false` and `hasProposeBtn: true`; opening Trần Minh Anh (*Đã chốt lịch*, `GS-1022`) renders *Booking GS-1022* with `textIncludesLinked: false` and `hasManageLink: true`; 0 console errors or warnings.
+Changed: nothing.
+Rejected: the fallback `Hội thoại đã có booking …` banner in `ConsultationPanel.jsx` was left alone (it only shows if a `Đang tư vấn` conversation already holds a `bookingId` and provides the `Xem booking` link when `ProposalForm` is hidden).
+By hand: none.
+
 
 

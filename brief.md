@@ -2115,5 +2115,10 @@ Sent with an iPad `768×1024` screenshot showing 3 tabs with empty space on the 
 
 > Hiện tại trong UI của form booking thì đang có chỗ: 'Gói đang quan tâm Chân dung/CV', 'Gói dang quan tâm Kỷ yếu lớp ...' hay là 'Hội thoại này đã gắn với booking GS-1022.'. Hiện tại show ra đang bị thừa tôi muốn hỏi là nếu bỏ đi các UI hay dòng đó đi thì có ảnh hưởng đến flow hay quy tắc chấm của AI trong PA3-rubric không
 
+### 2026-12-01 (Khánh) — remove `.interest-banner` and the linked-booking banner
+
+> Vì không ảnh hưởng đến quy tắc, nên xử lý những cái trên khoải UI đi
+
+
 
 
