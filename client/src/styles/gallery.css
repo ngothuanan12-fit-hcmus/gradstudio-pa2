@@ -73,3 +73,331 @@
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* The jump targets of the stepper's dots keep a little room above them. */
+.gallery-step .section-heading,
+.g-card .section-heading {
+  margin: 0;
+  scroll-margin-top: var(--space-24);
+}
+
+/* G9 stepper (GalleryStepper.jsx), after the Minimal Soft UI design's FulfillmentStepper; the CSS is written here,
+   from the design's description. Written numbers: a 44 px dot (the tap target; the design's dot is 36 px, so the
+   line offsets are 22 px, half the dot), a 3 px line, the halo 6 px out; the motion values come from the design:
+   line fill .32s cubic-bezier(.5, 0, .4, 1), .26s later per step going forward and x.6 going back, dot colour .25s
+   cubic-bezier(.2, .8, .2, 1), press/hover .45s cubic-bezier(.34, 1.7, .5, 1) at .9/1.07, the check .5s
+   cubic-bezier(.3, 1.8, .5, 1) from .2 and -30deg once its line has filled, the halo 2s at 1.12 and half opacity.
+   The fill is a transform (scaleX), so only layers are composited, the layout is not computed again. */
+.g-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-step {
+  --ld: 0s;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  text-align: center;
+}
+.g-step:nth-child(3) {
+  --ld: 0.26s;
+}
+.g-steps.is-back .g-step:nth-child(2) {
+  --ld: 0.156s;
+}
+.g-steps.is-back .g-step:nth-child(3) {
+  --ld: 0s;
+}
+/* The line into a step runs from the previous dot's edge to this dot's edge: grey underneath, the accent on top. */
+.g-step + .g-step::before,
+.g-step + .g-step::after {
+  content: '';
+  position: absolute;
+  top: calc(22px - 1.5px);
+  left: calc(-50% + 22px);
+  right: calc(50% + 22px);
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+.g-step + .g-step::after {
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(0.5, 0, 0.4, 1) var(--ld);
+}
+.g-step + .g-step:not([data-state='todo'])::after {
+  transform: scaleX(1);
+}
+.g-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-muted);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+a.g-dot:hover {
+  transform: scale(1.07);
+}
+a.g-dot:active {
+  transform: scale(0.9);
+}
+.g-dot:disabled {
+  cursor: default;
+}
+/* The breathing halo behind the current dot. */
+.g-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  opacity: 0;
+}
+.g-face {
+  display: grid;
+  place-items: center;
+}
+.g-face > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.g-check,
+.g-wait {
+  opacity: 0;
+  transform: scale(0.2) rotate(-30deg);
+}
+.g-check .icon,
+.g-wait .icon {
+  width: 20px;
+  height: 20px;
+}
+.g-step[data-state='done'] .g-dot {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.g-step[data-state='done'] .g-num,
+.g-step[data-state='wait'] .g-num {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.g-step[data-state='done'] .g-check {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--ld) + 0.32s);
+}
+.g-step[data-state='current'] .g-dot,
+.g-step[data-state='wait'] .g-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.g-step[data-state='wait'] .g-dot {
+  background: var(--accent-soft);
+}
+.g-step[data-state='wait'] .g-wait {
+  opacity: 1;
+  transform: none;
+}
+.g-step[data-state='current'] .g-dot::after,
+.g-step[data-state='wait'] .g-dot::after {
+  opacity: 1;
+  animation: g-breathe 2s ease-in-out infinite;
+}
+@keyframes g-breathe {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.5;
+  }
+}
+/* The bold title's width is kept by a hidden bold copy, so the row never shifts when a step becomes current. */
+.g-title {
+  display: inline-flex;
+  flex-direction: column;
+  margin-top: var(--space-4);
+  color: var(--ink);
+  font-weight: 500;
+}
+.g-title::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+.g-step[data-state='current'] .g-title,
+.g-step[data-state='wait'] .g-title {
+  font-weight: 600;
+}
+.g-step[data-state='done'] .g-title {
+  color: var(--ink-muted);
+}
+.g-line {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The card under the stepper: what to do, or wait for, now. Waiting for the studio is a dashed accent card. */
+.g-card {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.g-card-wait {
+  border: 2px dashed var(--accent);
+}
+@media (min-width: 768px) {
+  .g-card {
+    padding: var(--space-24);
+  }
+}
+.g-summary {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+.g-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+}
+.g-summary dt {
+  color: var(--ink-muted);
+}
+.g-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.g-summary .g-due {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+.g-summary .g-due dt,
+.g-summary .g-due dd {
+  color: var(--accent);
+  font-weight: 600;
+}
+.g-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.g-track {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-track li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-muted);
+}
+.g-track [data-state='done'] {
+  color: var(--ink);
+}
+.g-track [data-state='done'] .icon {
+  color: var(--free);
+}
+.g-track [data-state='now'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.g-track [data-state='now'] .icon {
+  color: var(--accent);
+}
+.g-card .is-loading,
+.g-confirm .is-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.g-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: g-spin 0.8s linear infinite;
+}
+@keyframes g-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The confirmation before the 70% payment: a modal alert dialog over the dim backdrop. */
+.g-confirm {
+  width: min(calc(100% - 2 * var(--space-16)), 480px);
+  max-width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.g-confirm::backdrop {
+  background: var(--scrim);
+}
+.g-confirm-form {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-24);
+}
+.g-confirm-form h2,
+.g-confirm-form p {
+  margin: 0;
+}
+
+/* Without motion: no halo, no spinner turn, no transitions; every final state (fills, checks) still shows. */
+@media (prefers-reduced-motion: reduce) {
+  .g-step + .g-step::after,
+  .g-dot,
+  .g-face > span {
+    transition: none;
+  }
+  .g-step[data-state='current'] .g-dot::after,
+  .g-step[data-state='wait'] .g-dot::after,
+  .g-spinner {
+    animation: none;
+  }
+  a.g-dot:hover,
+  a.g-dot:active {
+    transform: none;
+  }
+}
