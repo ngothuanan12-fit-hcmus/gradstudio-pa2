@@ -4130,3 +4130,12 @@ Kept: no code file of this branch is touched by `main` since `94fb504` (pull req
 Changed: the request asked for no conflict. With append-only logs that cannot hold for every order: #28 and #29 also add to the end of both logs (they conflict with each other there too), so whichever of them merges after this branch's base moves will clash in the logs, never in code. Advice: merge #28 and #29 first; then `main` is merged into this branch once more (logs only, the same rebuild) just before its pull request is opened or merged.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — sign-up recheck after the merge of `main`: a mock of another session on port 3108
+Commit: `bcbaccb` (the merge of `main`, checked here), and the commit that adds this entry, on `feature/g2-register`, not pushed.
+Tool: Claude Code (Claude Opus 5.5); `netstat` and `tasklist` for port 3108; `check_register.py` on a `git archive` copy of the merged tree, then with its own mock on 3118 and a matching Vite config in the copy.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — prepare the sign-up pull request without conflicts" (checking before the pull request).
+Kept: on the merged tree `check_register.py` gives `RESULT: PASS` in all four modes at 360, 768 and 1280 px (own mock on 3118, preview 4210), as before the merge.
+Changed: (1) The first recheck after the merge failed: the sign-up got "Không tìm thấy." (404). Port 3108 was held by a mock the script had not started (PID 27752, then 33840 a moment later: another session running its own checks, with code that has no `/api/auth/register`), so the script's own mock could not listen and the preview reached the other one. The other processes were not stopped (NEVER 14). The script now takes `MOCK_PORT` (default 3108) and stops when its own mock does not print that it is listening, instead of going on against someone else's. The earlier runs of this step were not affected: their sign-ups and the 409 passed, which a mock without the endpoint cannot give. (2) The assistant committed the merge (`bcbaccb`) in the same command as that recheck, before reading its result; the merged code was right, as the rerun shows, but the order was wrong; noted here rather than amended.
+Rejected: nothing.
+By hand: none.
