@@ -947,8 +947,8 @@
   text-underline-offset: var(--space-4);
 }
 /* The hours, as the inline TimePicker of the design: the groups with their name and span, then the hours in a grid of
-   six (four when the picker is under 520 px wide, three under 300 px: container queries on the picker, the design's
-   steps). Each hour 48 px tall (--control-height; the design's 40 px is under the team's tap size). The picked one
+   at most six, each at least 72 px wide (so four in the sheet at 360 px and three under 300 px, as the design's
+   steps; an auto-fill grid: a container query on the grid itself lost the times' height after a day change). Each hour 48 px tall (--control-height; the design's 40 px is under the team's tap size). The picked one
    takes the accent fill and glow; an hour already past is off: faded and struck through. */
 .book-time {
   margin: 0;
@@ -963,7 +963,6 @@
 .book-hours {
   display: grid;
   gap: var(--space-12);
-  container-type: inline-size;
 }
 .book-hour-group {
   display: grid;
@@ -979,18 +978,8 @@
 }
 .book-hour-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(72px, calc((100% - 5 * var(--space-8)) / 6)), 1fr));
   gap: var(--space-8);
-}
-@container (max-width: 520px) {
-  .book-hour-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@container (max-width: 300px) {
-  .book-hour-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 .book-hour {
   min-height: var(--control-height);
