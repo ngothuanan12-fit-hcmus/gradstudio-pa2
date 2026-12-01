@@ -1151,33 +1151,6 @@ body.modal-open {
   font-weight: 600;
 }
 
-.interest-banner {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-12);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-md);
-  background: var(--accent-soft);
-}
-
-.interest-label {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-muted);
-}
-
-.interest-value {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.interest-meta {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Package Selector 2x2 Grid */
 .pkg-grid {
   display: grid;
