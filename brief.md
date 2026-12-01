@@ -2027,3 +2027,45 @@ Answers to the assistant's two questions (the design's TimePicker offers whole h
 > xem trong form đề xuất step time là bao nhiêu, mình nhớ phút không chia quá nhỏ, làm đúng contract, cần thì hỏi lại
 >
 > Thêm nút tháng (Recommended)
+
+### 2026-12-01 (An) — hours within opening hours; a taller chat panel; the new BookingForm design
+
+> chọn giờ theo giờ mở cửa của studio được không, hiện tại giờ đang hơi lung tung và hơi vô lý
+> tăng chiều cao của main chat được không, khi mở form lên nhìn hơi chật chội và bị che hết chat nên nhìn không được phù hợp cho lắm
+> xem form design mới
+
+Answer to the assistant's question (opening hours are readable only by the Admin and the Superadmin; add a public endpoint to the contract, write 08:00–18:00 into the screen, or keep 24 hours folded):
+
+> nếu vi phạm never 2 thì có ảnh hưởng gì
+> xem xét lại, chưa sửa
+
+### 2026-12-01 (An) — inner scrolling and the rules
+
+> scroll bên trong form và chat thì có vi phạm dom tĩnh và w3c không
+
+### 2026-12-01 (An) — the chat pages one screen; GET /api/opening-hours in order
+
+Answer to the assistant's question (the footer moved below the screen made the chat pages 53 px taller than one screen, against the team's earlier choice):
+
+> làm đúng theo trang vừa đúng một màn hình cho mình, thêm API theo đúng trình tự cho mình
+
+> bạn làm tới đâu rồi
+
+### 2026-12-01 (An) — LongChat patterns from the design
+
+> trong design đã
+>
+> áp dụng thêm Phân trang ngược (Reverse Infinite Scroll)
+> Giữ vị trí cuộn (Scroll Anchoring)
+> Ảo hóa danh sách (List Virtualization)
+> Thanh trượt nổi có chiều cao tối thiểu
+> thiết kế thanh trượt lại cho chat dài
+>
+> xem cái nào có thể thêm vào mà không vi phạm nguyên tắc
+
+### 2026-12-01 (An) — equal conversation cards; three LongChat items
+
+Sent with a screenshot of two conversation cards of different heights.
+
+> làm ba mục đề xuất và hiển thị thông tin trong conversation list sao cho các item card có kích thước bằng nhau, đề xuất thông tin nên hiển thị, trong đề có quy định hay yêu cầu không
+> Sửa xong check_g3n và chạy lại các script G3 cũ chưa
