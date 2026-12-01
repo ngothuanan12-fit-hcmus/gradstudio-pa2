@@ -2211,3 +2211,7 @@ Sent with the PA#1 proposal (`PROPOSAL.md`, another team's, the class baseline):
 After the assistant asked An to sign in to Facebook in the app's browser:
 
 > xong
+
+### 2026-12-02 (An) — pull request #27 merged; the other two branches brought up to date
+
+> Đã merge #27, cập nhật hai nhánh còn lại

@@ -4112,3 +4112,12 @@ Kept: `main` merged in, the only conflicts the appended ends of `AI-LOG.md` and 
 Changed: nothing on this branch.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — main (pull request #27) merged into the G7 and G9 branches
+Commit: `74fe064` (merge of `main` into `fix/g7-receive-status`), `eea01ed` (merge of `main` into `feature/g9-stepper`); the commit that adds this entry, on `fix/g7-receive-status`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr view 27` (merged as `a4e9b00`); `git merge` and the private script `union_logs.py` on each branch; on `git archive` copies of both merges (NEVER 15): the CI gates and the private scripts `check_blur.py`, `check_g7_receive.py`, `check_g9_stepper.py`, `check_g9_rest.py`, `check_gallery.py`; `git push`.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull request #27 merged; the other two branches brought up to date" (copied on this branch only, so `main` gets it once).
+Kept: `main` after #27 merged into both branches; the only conflicts were the appended ends of `AI-LOG.md` and `brief.md`, resolved as main's file followed by what the branch added after the merge base; no conflict marker and no heading twice in either file afterwards; against `main`, `fix/g7-receive-status` changes 4 files and `feature/g9-stepper` 5, as before. Measured: on both merges, format, lint, `npm test` 20/20 and build pass; on `74fe064` the blurred photos (45 preview sizes match) and the G7 line after the 70% pass; on `eea01ed` the blurred photos, the G9 stepper, filter, bar and viewer and the old G9 walk pass (360/768/1280 px, nothing unlabelled or under 44 px); 0 failed. Both branches pushed, so [#28](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/28) and [#29](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/29) are up to date with `main`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
