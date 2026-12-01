@@ -2137,3 +2137,7 @@ Answer to the assistant's question (fold step 1 while the 70% is due, or keep th
 Answer to the assistant's question (drop the Sửa lựa chọn button in the payment card and keep the one in step 1):
 
 > Bỏ nút trong thẻ
+
+### 2026-12-02 (An) — G9: the status filter, the selection bar and the viewer
+
+> thực hiện phần còn lại
