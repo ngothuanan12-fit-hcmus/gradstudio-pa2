@@ -2103,3 +2103,12 @@ Sent with a reference mockup image of the rounded status filter bar.
 >
 > **Lưu ý:** Giữ nguyên phong cách thiết kế của hình tham khảo, đảm bảo responsive trên mobile và animation mượt mà.
 
+### 2026-12-01 (Khánh) — plain-text inactive tabs and full 5-tab bar on iPad/wide view
+
+Sent with an iPad `768×1024` screenshot showing 3 tabs with empty space on the right and pill borders around inactive tabs.
+
+> Chỉnh tiếp cho tôi 2 lỗi nhỏ sau:
+> 1/ Là nếu chữ nào đang không được chọn thì chĩ để text, bỏ bo tròn xung quanh đi
+> 2/ Ở reponsive của ipad và dài nên để full luôn 5 cái
+
+
