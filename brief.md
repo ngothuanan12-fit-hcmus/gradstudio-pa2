@@ -2101,3 +2101,9 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 > đăng review request changes lên PR #24
 
 > khánh đã sửa xong, review lại PR #24
+
+### 2.76 First look at PR #26 (2026-12-01)
+
+> check pr#26 cho mình
+
+> làm nốt cho mình

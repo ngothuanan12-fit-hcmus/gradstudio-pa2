@@ -4026,3 +4026,15 @@ Kept: the restored entries differ from `6631be7` only in their `brief.md` number
 Changed: nothing.
 Rejected: asking for the swapped numbers to be edited in place; that would rewrite the entries a second time.
 By hand: posting the review on PR #24 stays with An.
+
+### 2026-12-01 — `main` merged into `log/pr24-review`; first run of PR #26 on `6c18784`
+Commit: the merge commit `b313936` and the commit that adds this entry, on `log/pr24-review`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24` and `26`, `git merge-base`, `git merge-tree`, `git merge origin/main` in a separate worktree, gates on a `git archive` copy of `6c18784` (`format:check`, lint, `npm test` 20/20, build), Playwright script `check_pr26.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204, W3C Nu checker.
+Asked for: `brief.md` 2.76: check PR #26, then finish the step.
+Kept:
+- PR #24 was merged as `fbaef52` by An's account. Its last reviews on record are the two *Changes requested*; the third-run approval drafted in the previous entry was not posted.
+- `origin/main` (`94fb504`) was merged into this branch. `AI-LOG.md` and `brief.md` conflicted because both sides append, and `main`'s lines were kept first. `main` now has `brief.md` 2.64, 2.65 and 2.67 twice (PR #24 and PR #25) and its own 2.66. This branch's "2.66 First look at PR #24" became 2.75 while resolving the conflict; the earlier entries of this branch that cite `brief.md` 2.66 mean that section.
+- PR #26 passes the gates, leaves `docs/api` and `mock` unchanged, and merges without a conflict. W3C finds 0 errors on `/quan-ly` at 360 px and `/quan-ly/hoi-thoai/c-uyen` at 1280 px. Review draft with changes requested on one point: at 360 px, after **Hoàn thành** is picked and the user opens a conversation and comes back, the list is still filtered but the bar shows **Tất cả** and **Chưa trả lời**, with the active tab and highlight out of view (`windowStart` starts at 0). Two points are not blocking: every package radio has `tabIndex` 0, and the per-person quote message dropped the line that the deposit is settled on the confirmed head count.
+Changed: `brief.md` and `AI-LOG.md` were first written back with CRLF line endings by the conflict script; Git's warning caught it, and the files were rewritten with LF before the merge commit.
+Rejected: nothing.
+By hand: posting the review on PR #26 stays with An.
