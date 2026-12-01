@@ -1151,53 +1151,113 @@ body.modal-open {
   font-weight: 600;
 }
 
-/* Package Selector 2x2 Grid */
-.pkg-grid {
+/* Package Selector Vertical Radio List */
+.admin-pkg-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
 }
 
-.pkg-card {
-  display: grid;
-  gap: 2px;
-  align-content: start;
-  min-height: 68px;
-  padding: var(--space-12);
+.admin-pkg-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
-.pkg-card:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-raised);
+.admin-pkg-option:active {
+  transform: scale(0.99);
 }
 
-.pkg-card.is-selected {
-  background: var(--accent-soft);
-  border: 2px solid var(--accent);
+@media (hover: hover) {
+  .admin-pkg-option:not(.is-selected):hover {
+    border-color: var(--line-strong);
+    background: var(--surface-raised);
+  }
 }
 
-.pkg-card-name {
+.admin-pkg-option.is-selected {
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface) 45%);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.admin-pkg-radio {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.admin-pkg-radio::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--on-accent);
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.admin-pkg-option.is-selected .admin-pkg-radio {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.admin-pkg-option.is-selected .admin-pkg-radio::after {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.admin-pkg-info {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-pkg-name {
+  font-size: 16px;
+  line-height: 22px;
   font-weight: 600;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
-.pkg-card-price {
+.admin-pkg-price {
   font-size: 14px;
   line-height: 20px;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.pkg-card.is-selected .pkg-card-name,
-.pkg-card.is-selected .pkg-card-price {
-  color: var(--accent);
+.admin-pkg-option.is-selected .admin-pkg-name,
+.admin-pkg-option.is-selected .admin-pkg-price {
+  color: color-mix(in srgb, var(--ink) 40%, var(--accent) 60%);
 }
 
 .pkg-preview {
@@ -1392,7 +1452,6 @@ body.modal-open {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .pkg-grid,
   .inspector-grid-2,
   .inspector-grid-pkg,
   .inspector-grid-3 {
@@ -2534,6 +2593,9 @@ body.modal-open {
 @media (prefers-reduced-motion: reduce) {
   .admin-workspace,
   .admin-inspector,
+  .admin-pkg-option,
+  .admin-pkg-radio,
+  .admin-pkg-radio::after,
   .conv-filters-arrow,
   .conv-filters-track,
   .conv-filters-indicator,

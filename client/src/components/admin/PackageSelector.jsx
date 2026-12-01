@@ -1,8 +1,11 @@
+import { useRef } from 'react';
 import { formatVND } from '../../utils/money.js';
 import DataState from '../DataState.jsx';
 
-// 2-column grid of real packages loaded from GET /api/services.
+// Vertical single-select radio cards for real packages loaded from GET /api/services.
 export default function PackageSelector({ servicesQuery, selectedPackageId, onSelect }) {
+  const optionRefs = useRef([]);
+
   return (
     <DataState
       query={servicesQuery}
@@ -15,21 +18,44 @@ export default function PackageSelector({ servicesQuery, selectedPackageId, onSe
         if (!items.length) {
           return <p className="empty">Studio chưa có gói chụp nào.</p>;
         }
+
+        function handleKeyDown(event, idx) {
+          let nextIdx = -1;
+          if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+            nextIdx = (idx + 1) % items.length;
+          } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+            nextIdx = (idx - 1 + items.length) % items.length;
+          }
+          if (nextIdx < 0) return;
+          event.preventDefault();
+          const target = items[nextIdx];
+          onSelect(target.service, target.pkg);
+          optionRefs.current[nextIdx]?.focus();
+        }
+
         return (
-          <div className="pkg-grid" role="group" aria-label="Chọn gói chụp">
-            {items.map(({ service, pkg }) => {
+          <div className="admin-pkg-list" role="radiogroup" aria-label="Chọn gói chụp">
+            {items.map(({ service, pkg }, idx) => {
               const isSelected = pkg.id === selectedPackageId;
               const priceLabel = pkg.priceUnit ? `Từ ${formatVND(pkg.price)}/${pkg.priceUnit}` : formatVND(pkg.price);
               return (
                 <button
                   key={pkg.id}
+                  ref={(el) => {
+                    optionRefs.current[idx] = el;
+                  }}
                   type="button"
-                  className={`pkg-card${isSelected ? ' is-selected' : ''}`}
-                  aria-pressed={isSelected}
+                  role="radio"
+                  className={`admin-pkg-option${isSelected ? ' is-selected' : ''}`}
+                  aria-checked={isSelected}
                   onClick={() => onSelect(service, pkg)}
+                  onKeyDown={(event) => handleKeyDown(event, idx)}
                 >
-                  <span className="pkg-card-name">{pkg.name}</span>
-                  <span className="pkg-card-price">{priceLabel}</span>
+                  <span className="admin-pkg-radio" aria-hidden="true" />
+                  <span className="admin-pkg-info">
+                    <span className="admin-pkg-name">{pkg.name}</span>
+                    <span className="admin-pkg-price">{priceLabel}</span>
+                  </span>
                 </button>
               );
             })}
