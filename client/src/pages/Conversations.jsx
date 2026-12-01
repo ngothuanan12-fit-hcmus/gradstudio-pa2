@@ -274,8 +274,8 @@ export default function Conversations({ view = 'list' }) {
   });
   const apiRequestError = v.withRequest ? Object.keys(form.errors).find((k) => k.startsWith('request.')) : null;
 
-  // Below 1280 px the form is a modal bottom sheet (<dialog>): it keeps the focus inside and Esc closes it; on close
-  // the browser puts the focus back on the note button.
+  // Below 1280 px the form is a modal bottom sheet (<dialog>): it keeps the focus inside and Esc closes it
+  // (closeBooking puts the focus back on the note button).
   useEffect(() => {
     const dialog = sheet.current;
     if (!dialog) return undefined;
@@ -297,9 +297,12 @@ export default function Conversations({ view = 'list' }) {
     setBookOpen(true);
   }
 
+  // The sheet is closed here, while it is still in the page: removed first, it would leave the focus on <body>. Then
+  // the focus goes back to the note button.
   function closeBooking() {
+    if (sheet.current?.open) sheet.current.close();
     setBookOpen(false);
-    if (wide) bookButton.current?.focus();
+    bookButton.current?.focus();
   }
 
   function cancelBooking() {
