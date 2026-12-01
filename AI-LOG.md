@@ -4175,3 +4175,12 @@ Kept: `main` merged in, the only conflicts the appended ends of the two logs, ke
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — main (pull request #28) merged into the G9 branch
+Commit: `4b5d8dc` (merge of `main` into `feature/g9-stepper`); the commit that adds this entry, on `feature/g9-stepper`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr view 28` (merged as `79372d6`); `git merge` and the private script `union_logs.py`; on a `git archive` copy of `4b5d8dc` (NEVER 15): the CI gates, `tools/contract-check.mjs --strict-values` against the copy's mock, and the private scripts `check_blur.py`, `check_g7_receive.py`, `check_g9_stepper.py`, `check_g9_rest.py`, `check_g3p.py`, `check_gallery.py`; `git push`.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull request #28 merged; the G9 branch brought up to date".
+Kept: `main` after #28 merged in; the only conflicts were the appended ends of `AI-LOG.md` and `brief.md`, resolved as main's file followed by what the branch added after the merge base; no conflict marker and no heading twice afterwards; against `main` the branch changes the same 5 files. This merge holds everything `main` will hold once #29 is merged, so the full set was run on it: format, lint, `npm test` 20/20, build pass; the contract check answers 171/171 examples, 0 FAIL; the blurred photos, the G7 line after the 70%, the G9 stepper, filter, bar and viewer, the costume walk through the Admin form and the old G9 walk (360/768/1280 px, nothing unlabelled or under 44 px) pass with 0 failed. Pushed, so [#29](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/29) is up to date with `main`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

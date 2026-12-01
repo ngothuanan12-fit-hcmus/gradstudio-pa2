@@ -2269,3 +2269,7 @@ Answer to the assistant's question (drop the Sửa lựa chọn button in the pa
 ### 2026-12-02 (An) — G9: the status filter, the selection bar and the viewer
 
 > thực hiện phần còn lại
+
+### 2026-12-02 (An) — pull request #28 merged; the G9 branch brought up to date
+
+> Đã merge #28, cập nhật nhánh G9
