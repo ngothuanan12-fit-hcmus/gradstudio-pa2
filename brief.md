@@ -2087,3 +2087,19 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 > mình muốn chuyển sang G khác, nên pr luôn không
 
 > Push và mở PR
+
+### 2026-12-01 (Khánh) — G4 sliding status filter bar
+
+Sent with a reference mockup image of the rounded status filter bar.
+
+> Thiết kế lại thanh lọc trạng thái theo hình ảnh tham khảo, giữ nguyên theme màu be – kem – nâu, phong cách tối giản và bo góc mềm mại.
+>
+> **Yêu cầu chức năng và giao diện:**
+> 1. Hiển thị tối đa 3 tab cùng lúc trong một container bo tròn. Các tab gồm: Tất cả, Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành.
+> 2. Cả 3 tab đang hiển thị đều có thể nhấn để chọn. Tab được chọn có màu nền nổi bật giống thiết kế mẫu.
+> 3. Khi chuyển tab, trạng thái active phải có animation trượt mượt mà giữa các tab, không chuyển đổi đột ngột.
+> 4. Sử dụng icon chevron trái/phải (không có vòng tròn hoặc background bao quanh) để điều hướng danh sách theo chiều ngang.
+> 5. Khi danh sách đang ở vị trí đầu tiên, ẩn mũi tên trái. Khi ở vị trí cuối cùng, ẩn mũi tên phải. Chỉ hiển thị mũi tên khi còn nội dung để trượt theo hướng đó.
+>
+> **Lưu ý:** Giữ nguyên phong cách thiết kế của hình tham khảo, đảm bảo responsive trên mobile và animation mượt mà.
+
