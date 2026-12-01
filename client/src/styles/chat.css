@@ -510,9 +510,8 @@
     flex: 1 0 auto;
   }
 }
-/* The title row: the h1, and at its end the round "new conversation" button (the design's list-column head). From
-   1280 px the row is as wide as the list, so the button sits over the list, not over the chat panel. Accent fill and
-   the glow, as the design's main action of the list screen; 48 px, the team's tap size. */
+/* The title row: the h1, and at its end the round "new conversation" button (the design's list-column head). Accent
+   fill and the glow, as the design's main action of the list screen; 48 px, the team's tap size. */
 .conv-page-head {
   display: flex;
   align-items: center;
@@ -522,10 +521,12 @@
 .conv-page-head > .page-title {
   margin: 0;
 }
+/* From 1280 px the button follows the title (a 360 px row would break the 40 px title onto two lines and take height
+   from the chat panel). */
 @media (min-width: 1280px) {
   .conv-page-head {
-    width: 360px;
-    max-width: 100%;
+    justify-content: flex-start;
+    gap: var(--space-24);
   }
 }
 .conv-new-btn {
