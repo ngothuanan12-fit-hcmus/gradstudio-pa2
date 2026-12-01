@@ -574,3 +574,14 @@
   align-items: center;
   min-height: 44px;
 }
+/* An open conversation reads like a messaging app: the messages sit at the bottom of their area, the newest right
+   above the message box, and older ones climb as more arrive. The list's auto top margin takes the spare height;
+   once the thread is taller than the area it falls to 0, so the area scrolls from the first message (from 1280 px)
+   or the page grows (below), and nothing is cut off at the top, as `justify-content: flex-end` would. */
+.conv-thread-messages.chat-block {
+  display: flex;
+  flex-direction: column;
+}
+.conv-thread-messages.chat-block > .msg-list {
+  margin-top: auto;
+}
