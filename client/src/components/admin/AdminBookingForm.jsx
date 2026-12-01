@@ -37,7 +37,7 @@ const FIELD_ORDER = [
   'shootStaffId',
   'editStaffId',
   'extras',
-  'costumeQty',
+  'costumeSizes',
 ];
 
 const FIELD_ID = {
@@ -47,7 +47,6 @@ const FIELD_ID = {
   makeupStaffId: 'bf-makeup',
   shootStaffId: 'bf-photographer',
   editStaffId: 'bf-editor',
-  costumeQty: 'bf-costume-qty',
 };
 
 function formatBookingExtra(extra) {
@@ -66,10 +65,6 @@ function BookedSummaryView({ booking, onOpenSchedule }) {
         </div>
         <StatusBadge tone={BOOKING_TONE[booking.status] || 'pending'}>{booking.status}</StatusBadge>
       </div>
-
-      <p className="avail-banner is-free" role="status">
-        <Icon name="check" /> Hội thoại này đã gắn với booking {booking.id}.
-      </p>
 
       <div className="inspector-section">
         <h3 className="inspector-label">Thông tin buổi chụp</h3>
@@ -183,7 +178,11 @@ function DraftBookingForm({
   const initialPicked = {};
   for (const x of latestRequest?.extras || []) initialPicked[x.extraId] = true;
   if (agreedProposal?.makeup) initialPicked.makeup = true;
-  const initialCostume = (latestRequest?.extras || []).find((x) => x.modelId);
+  // The customer's costume (docs/api/03-conversations.md): one model, a count per size; a request sent before counts
+  // existed has none, so its size counts 1. The Admin may change both before booking.
+  const requestCostumes = (latestRequest?.extras || []).filter((x) => x.modelId);
+  const initialCostume = requestCostumes[0];
+  const initialSizes = Object.fromEntries(requestCostumes.map((x) => [x.size, String(x.quantity ?? 1)]));
 
   const defaultSessionType =
     initialService?.id === 'tot-nghiep' && (latestRequest?.people || 1) === 1
@@ -205,8 +204,7 @@ function DraftBookingForm({
     roomId: initialDraft?.roomId ?? (agreedProposal?.shoot?.roomId || ''),
     pickedExtras: initialDraft?.pickedExtras ?? initialPicked,
     costumeModelId: initialDraft?.costumeModelId ?? (initialCostume?.modelId || ''),
-    costumeSize: initialDraft?.costumeSize ?? (initialCostume?.size || ''),
-    costumeQty: initialDraft?.costumeQty ?? '1',
+    costumeSizes: initialDraft?.costumeSizes ?? initialSizes,
     proposeDone: initialDraft?.proposeDone ?? '',
     appliedScheduleToken: initialDraft?.appliedScheduleToken ?? 0,
   }));
@@ -251,8 +249,7 @@ function DraftBookingForm({
     roomId,
     pickedExtras,
     costumeModelId,
-    costumeSize,
-    costumeQty,
+    costumeSizes,
     proposeDone,
   } = draft;
 
@@ -284,8 +281,9 @@ function DraftBookingForm({
     const firstKey = FIELD_ORDER.find((k) => errs[k]) || Object.keys(errs)[0];
     if (!firstKey) return;
     let targetId = FIELD_ID[firstKey];
-    if (firstKey === 'extras') {
-      targetId = currentModelId ? 'bf-costume-size' : 'bf-costume-model';
+    if (firstKey === 'extras' || firstKey === 'costumeSizes') {
+      const model = extras.find((e) => e.kind === 'costume')?.models?.find((m) => m.id === currentModelId);
+      targetId = model ? `bf-costume-size-${model.sizes[0]}` : 'bf-costume-model';
     }
     const el = targetId ? document.getElementById(targetId) : null;
     el?.focus();
@@ -325,25 +323,20 @@ function DraftBookingForm({
 
   const costumeExtra = extras.find((e) => e.kind === 'costume');
   const selectedCostumeModel = costumeExtra?.models?.find((m) => m.id === costumeModelId) || null;
-  const trimmedCostumeQty = String(costumeQty ?? '').trim();
-  const numCostumeQty = Number(trimmedCostumeQty);
-  const parsedCostumeQty =
-    trimmedCostumeQty && Number.isInteger(numCostumeQty) && numCostumeQty >= 1 && numCostumeQty <= 200
-      ? numCostumeQty
-      : 1;
+  // The sizes with a count above 0, in the model's order: one booking extra each, with its quantity.
+  const costumeCounts = (selectedCostumeModel?.sizes || []).map((size) => {
+    const raw = String(costumeSizes[size] ?? '').trim();
+    return { size, raw, quantity: raw === '' ? 0 : Number(raw) };
+  });
+  const costumeLines = costumeCounts.filter((x) => Number.isInteger(x.quantity) && x.quantity > 0);
 
   const extrasPayload = extras
     .filter((ex) => pickedExtras[ex.id])
-    .map((ex) => {
+    .flatMap((ex) => {
       if (ex.kind === 'costume') {
-        return {
-          extraId: ex.id,
-          modelId: costumeModelId,
-          size: costumeSize,
-          quantity: parsedCostumeQty,
-        };
+        return costumeLines.map(({ size, quantity }) => ({ extraId: ex.id, modelId: costumeModelId, size, quantity }));
       }
-      return { extraId: ex.id, quantity: 1 };
+      return [{ extraId: ex.id, quantity: 1 }];
     });
 
   const checkBody = useMemo(() => {
@@ -482,10 +475,12 @@ function DraftBookingForm({
       errs.sessionType = 'Loại buổi chụp từ 1 đến 100 ký tự.';
     }
     if (costumeExtra && pickedExtras[costumeExtra.id]) {
-      if (!costumeModelId || !costumeSize) {
-        errs.extras = 'Chọn mẫu và size trang phục.';
-      } else if (!trimmedCostumeQty || !Number.isInteger(numCostumeQty) || numCostumeQty < 1 || numCostumeQty > 200) {
-        errs.costumeQty = 'Số lượng từ 1 đến 200.';
+      if (!costumeModelId) {
+        errs.extras = 'Chọn mẫu trang phục.';
+      } else if (costumeCounts.some((x) => !Number.isInteger(x.quantity) || x.quantity < 0 || x.quantity > 200)) {
+        errs.costumeSizes = 'Số áo mỗi size từ 0 đến 200.';
+      } else if (!costumeLines.length) {
+        errs.costumeSizes = 'Chọn số áo cho ít nhất một size.';
       }
     }
     if (!resolvedShootStaffId) errs.shootStaffId = 'Chọn thợ chụp.';
@@ -837,7 +832,7 @@ function DraftBookingForm({
                         pickedExtras: { ...prev.pickedExtras, [ex.id]: nextChecked },
                       }));
                       if (ex.kind === 'costume' || !nextChecked) {
-                        clearFieldError('extras', 'costumeQty');
+                        clearFieldError('extras', 'costumeSizes');
                       }
                     }}
                   />
@@ -850,42 +845,39 @@ function DraftBookingForm({
                         placeholder="Chọn mẫu"
                         options={(ex.models || []).map((m) => ({ value: m.id, label: m.name }))}
                         onChange={(val) => {
-                          const patch = { costumeModelId: val };
-                          const m = ex.models.find((x) => x.id === val);
-                          if (m && !m.sizes.includes(costumeSize)) patch.costumeSize = m.sizes[0] || '';
-                          patchDraft(patch);
-                          clearFieldError('extras');
+                          patchDraft({ costumeModelId: val, costumeSizes: {} });
+                          clearFieldError('extras', 'costumeSizes');
                         }}
                       />
-                      <div className="inspector-grid-2">
-                        <Select
-                          id="bf-costume-size"
-                          label="Size"
-                          value={costumeSize}
-                          placeholder="Size"
-                          disabled={!selectedCostumeModel}
-                          options={(selectedCostumeModel?.sizes || []).map((sz) => ({ value: sz, label: sz }))}
-                          onChange={(val) => {
-                            patchDraft({ costumeSize: val });
-                            clearFieldError('extras');
-                          }}
-                        />
-                        <TextField
-                          id="bf-costume-qty"
-                          name="costumeQty"
-                          type="number"
-                          inputMode="numeric"
-                          min="1"
-                          max="200"
-                          label="Số lượng"
-                          value={costumeQty}
-                          error={fieldErrors.costumeQty}
-                          onChange={(e) => {
-                            patchDraft({ costumeQty: e.target.value });
-                            clearFieldError('costumeQty', 'extras');
-                          }}
-                        />
-                      </div>
+                      {selectedCostumeModel ? (
+                        <fieldset className="inspector-fieldset">
+                          <legend>Số áo theo size</legend>
+                          <div className="inspector-grid-2">
+                            {selectedCostumeModel.sizes.map((sz) => (
+                              <TextField
+                                key={sz}
+                                id={`bf-costume-size-${sz}`}
+                                name={sz === selectedCostumeModel.sizes[0] ? 'costumeSizes' : undefined}
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                maxLength={3}
+                                autoComplete="off"
+                                placeholder="0"
+                                label={`Size ${sz}`}
+                                value={costumeSizes[sz] ?? ''}
+                                error={sz === selectedCostumeModel.sizes[0] ? fieldErrors.costumeSizes : undefined}
+                                onChange={(e) => {
+                                  patchDraft((prev) => ({
+                                    costumeSizes: { ...prev.costumeSizes, [sz]: e.target.value },
+                                  }));
+                                  clearFieldError('costumeSizes', 'extras');
+                                }}
+                              />
+                            ))}
+                          </div>
+                        </fieldset>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>

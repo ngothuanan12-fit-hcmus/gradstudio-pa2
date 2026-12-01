@@ -11,21 +11,48 @@
   padding: 0;
   list-style: none;
 }
+/* A conversation card: the last message on top (two lines at most), its status and time at the foot. Each card keeps
+   its own height. 16 px corners and 20 px side padding, as the request asked (tokens.css has no such values). */
 .conv-links a {
   display: grid;
-  gap: var(--space-8);
-  min-height: 44px;
-  padding: var(--space-12) var(--space-16);
+  grid-template-rows: 1fr auto;
+  gap: var(--space-12);
+  min-height: 108px;
+  padding: var(--space-16) 20px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 16px;
   color: var(--ink);
+  background: var(--surface);
   text-decoration: none;
 }
-.conv-links a:hover {
-  border-color: var(--line-strong);
+/* The open conversation on /tu-van/:id. */
+.conv-links a[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+}
+@media (hover: hover) {
+  .conv-links a:hover {
+    border-color: var(--accent);
+    background: var(--surface-raised);
+  }
 }
 .conv-link-text {
+  display: -webkit-box;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  /* Always two lines tall, so every card has the same height whether its last message takes one line or two. */
+  min-height: 2lh;
+}
+/* The status row as tall as the tallest badge (36 px: a badge with its icon, --space-32 + --space-4), so a card with a
+   shorter badge is not 2 px shorter than the others. */
+.conv-link-meta {
+  min-height: calc(var(--space-32) + var(--space-4));
+}
+.conv-link-from {
+  color: var(--ink-muted);
 }
 .conv-link-meta {
   display: flex;
@@ -34,19 +61,31 @@
   gap: var(--space-8);
   color: var(--ink-muted);
 }
+/* Status colours on /tu-van follow the Minimal Soft UI design: success for a settled state (Đã chốt lịch, --free),
+   accent for one in progress (Đang tư vấn), muted for one that waits (Chưa trả lời) or is over (Hoàn thành). To the
+   customer, Chưa trả lời means the studio has not replied yet, not an error, so it drops the Admin's red (ui.css,
+   where it asks for an action) for muted text on a dotted edge, apart from Hoàn thành (filled, solid edge, own icon). */
+.conv-workspace .status-badge-new {
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px dotted var(--line-strong);
+}
+/* The studio's messages on the left, a step lighter than the panel; the viewer's own on the right, on the panel's
+   colour with an accent border. */
 .msg {
   justify-self: start;
   display: grid;
   gap: var(--space-4);
   width: min(100%, 36rem);
   padding: var(--space-12) var(--space-16);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
   background: var(--surface-raised);
 }
 .msg-mine {
   justify-self: end;
-  border-color: var(--line-strong);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  background: var(--surface);
 }
 .msg p {
   margin: 0;
@@ -58,7 +97,14 @@
   overflow-wrap: anywhere;
 }
 .msg-time {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
   color: var(--ink-muted);
+}
+.msg-time .icon {
+  color: var(--accent);
 }
 .msg-card {
   display: grid;
@@ -88,8 +134,7 @@
   display: grid;
   gap: var(--space-16);
 }
-.request-fields,
-.request-extras {
+.request-fields {
   margin: 0;
   padding: var(--space-16);
   border: 1px solid var(--line);
@@ -99,6 +144,243 @@
 .request-extras legend {
   padding-inline: var(--space-4);
   font-weight: 600;
+}
+/* The extras sit inside the request's box, so they get a rule above, not a second box. */
+.request-extras {
+  margin: 0;
+  padding: var(--space-16) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.request-extras legend {
+  padding-inline: 0;
+}
+/* One extra: its checkbox, and for the costume, the model and size below it. */
+.extra-option {
+  display: grid;
+  gap: var(--space-8);
+}
+/* /tu-van: 16 px between the form's parts (base.css gives .chat-form 8 px for the short chat boxes). */
+.conv-new form.chat-form {
+  gap: var(--space-16);
+}
+/* The send button of /tu-van and /tu-van/:id: full width and 48 px tall on a phone, its own width from 768 px. */
+.send-btn {
+  width: 100%;
+  min-height: 48px;
+}
+@media (min-width: 768px) {
+  .send-btn {
+    justify-self: start;
+    width: auto;
+  }
+}
+/* Nothing to send yet: a soft amber button, still pressable so an empty send shows the form's message. base.css's
+   primary button rules weigh .btn plus one class, so these carry .btn too. */
+.btn.send-btn.is-idle {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: none;
+}
+/* /tu-van and /tu-van/:id: the box and an icon-only send button (48 × 48) on one row; the label above, the message
+   below the box.
+   Scoped to .conv-thread: admin.css gives .chat-composer-row (the Admin's chat) a flex row, and the build puts all
+   stylesheets in one file. */
+.conv-thread .chat-composer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-8);
+}
+.conv-thread .chat-composer-row > .field {
+  display: contents;
+}
+.conv-thread .chat-composer-row > .field > * {
+  grid-column: 1;
+}
+.conv-thread .chat-composer-row .input {
+  min-height: 48px;
+}
+.btn.send-btn.send-icon-btn {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  justify-self: auto;
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  font-size: 20px;
+}
+/* Its name as a tooltip from 1280 px, on hover or keyboard focus, as the Admin's send button (AdminChatWindow). */
+.send-tip {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .send-tip {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    display: block;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
+    color: var(--surface);
+    background: var(--ink);
+    font: 500 14px/20px var(--font-sans);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms var(--ease-out);
+  }
+  .send-icon-btn:focus-visible .send-tip {
+    opacity: 1;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) {
+  .send-icon-btn:hover .send-tip {
+    opacity: 1;
+  }
+}
+/* The chat panel of /tu-van and /tu-van/:id: a head (title and status, or where a new message will go), the messages
+   (or a greeting on /tu-van), and the foot where the customer writes, split by rules. Below 1280 px it flows in the
+   page; from 1280 px it fills the workspace's height and only the messages (and a tall foot) scroll inside it. */
+.conv-thread {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.conv-thread > * {
+  padding: var(--space-16);
+}
+.conv-thread > * + * {
+  border-top: 1px solid var(--line);
+}
+.conv-thread > .chat-form {
+  gap: var(--space-16);
+}
+.conv-thread-head {
+  display: grid;
+  gap: var(--space-8);
+}
+.conv-thread-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+.conv-destination {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.conv-greeting {
+  display: grid;
+  align-content: center;
+  min-height: 160px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.conv-greeting p {
+  max-width: 32rem;
+  margin: 0 auto;
+}
+/* /tu-van: the main part is a screen tall (base.css); its rows keep their own height instead of sharing the spare
+   space, so the title is not pushed away from the content on a short page. */
+.page-main:has(> .conv-workspace) {
+  align-content: start;
+}
+/* From 1280 px the workspace spans the page between the header's own margins, as the design's chat fills its screen,
+   instead of stopping at --content-max (1200 px); the bubbles keep their 600 px cap. */
+@media (min-width: 1280px) {
+  .page-main:has(> .conv-workspace) {
+    max-width: none;
+  }
+}
+/* /tu-van and /tu-van/:id from 1280 px: two columns, the conversations on the left; on the right the form for a new
+   message (in a card) or the open conversation. Below 1280 px /tu-van/:id shows only the conversation, with the link
+   back to the list; the list and the "new conversation" link show only beside it. */
+.conv-workspace {
+  display: grid;
+  gap: var(--space-24);
+}
+@media (max-width: 1279px) {
+  .conv-workspace.is-detail > .conv-master {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  /* The workspace takes the main part's remaining height (base.css, .customer-shell); each column keeps to it. The
+     list is 360 px wide, as the design's list column (no token for it); the chat panel takes all the rest. */
+  .conv-workspace {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: var(--space-32);
+    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .conv-back {
+    display: none;
+  }
+  /* A long list scrolls in its column; the small inset keeps the cards' focus ring inside the scrolling box. */
+  .conv-master {
+    align-content: start;
+    min-height: 0;
+    margin: calc(-1 * var(--space-4));
+    padding: var(--space-4);
+    overflow-y: auto;
+  }
+  .conv-thread {
+    min-height: 0;
+  }
+  .conv-thread > .conv-thread-head {
+    flex: none;
+  }
+  /* The messages take what is left and scroll. In the foot the message row stays put at the bottom; the booking
+     request above it scrolls on its own when it is taller than the room left. */
+  .conv-thread > .conv-thread-messages {
+    flex: 1 1 0;
+    min-height: 96px;
+    overflow-y: auto;
+  }
+  .conv-thread > .conv-compose {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .conv-compose > * {
+    flex: none;
+  }
+  /* The booking tray as the design's BookingForm (desktop): centred in the panel, at most 560 px wide (the design's
+     --layout-form-width; the team has no token for it) and at most 68 % of the panel's height (container units on the
+     panel), shrinking on a short screen. The greeting or messages stay in view above it (at least 96 px), the message
+     row below; the fields scroll inside the tray, its head and the estimate's foot stay put. */
+  .conv-thread.conv-new {
+    container-type: size;
+  }
+  .conv-compose > .book-tray {
+    flex: 0 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 68cqh;
+    align-self: center;
+  }
+  /* On a short screen (the panel under 640 px tall) the greeting gives way while the tray is open, so the fields keep
+     some room; it comes back when the tray closes. */
+  @container (max-height: 640px) {
+    .conv-new:has(.book-tray) > .conv-greeting {
+      display: none;
+    }
+  }
+  /* More height for the panel: the page's top and bottom space and the gap under the title go from 32/24 px to 16 px
+     on this screen. The page stays exactly one screen (base.css), footer included. */
+  .page-main:has(> .conv-workspace) {
+    padding-block: var(--space-16);
+    gap: var(--space-16);
+  }
 }
 .field-row {
   display: grid;
@@ -125,4 +407,873 @@
 }
 .proposal-actions .form-error {
   flex-basis: 100%;
+}
+/* Minimal Soft UI on /tu-van and /tu-van/:id (An's design, 2026-12-01): round corners and one warm glow, on the
+   send button only. tokens.css has no corner above 8 px and no glow, so the design's values are set here for G3
+   alone; the glows mix --accent, so they follow the theme. */
+.conv-workspace {
+  --conv-radius-panel: 28px;
+  --conv-radius-card: 28px;
+  --conv-radius-bubble: 20px;
+  --conv-radius-tail: 6px;
+  --conv-radius-field: 16px;
+  --conv-glow: 0 6px 20px color-mix(in srgb, var(--accent) 32%, transparent);
+  --conv-glow-strong: 0 8px 28px color-mix(in srgb, var(--accent) 48%, transparent);
+  --conv-halo: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+@media (min-width: 1280px) {
+  .conv-workspace {
+    --conv-radius-panel: 32px;
+  }
+}
+.conv-workspace .conv-thread {
+  border-radius: var(--conv-radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+/* The cards: the open one gets the design's 4 px warm ring, inside the list's 4 px inset so it is never cut. */
+.conv-workspace .conv-links a {
+  border-radius: var(--conv-radius-card);
+}
+.conv-workspace .conv-links a[aria-current='page'] {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+/* Bubbles: 20 px corners, the corner by the sender's side small (the tail); the customer's own with a faint halo. */
+.conv-thread .msg {
+  border-radius: var(--conv-radius-bubble);
+  border-bottom-left-radius: var(--conv-radius-tail);
+}
+.conv-thread .msg-mine {
+  border-bottom-left-radius: var(--conv-radius-bubble);
+  border-bottom-right-radius: var(--conv-radius-tail);
+  box-shadow: var(--conv-halo);
+}
+.conv-thread .input {
+  border-radius: var(--conv-radius-field);
+}
+/* The send button is a circle; it glows once there is something to send (never while idle, as the design's
+   disabled send), more on hover. */
+.conv-thread .btn.send-btn.send-icon-btn {
+  border-radius: 50%;
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+.conv-thread .btn.send-btn.send-icon-btn:not(.is-idle) {
+  box-shadow: var(--conv-glow);
+}
+@media (hover: hover) {
+  .conv-thread .btn.send-btn.send-icon-btn:not(.is-idle):hover {
+    box-shadow: var(--conv-glow-strong);
+  }
+}
+/* While the booking tray is open, "Xong" is the one main action: the send button loses its glow (the design). */
+.conv-compose:has(> .book-tray) .btn.send-btn.send-icon-btn:not(.is-idle),
+.conv-compose:has(> .book-tray) .btn.send-btn.send-icon-btn:not(.is-idle):hover {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .conv-thread .btn.send-btn.send-icon-btn {
+    transition: none;
+  }
+}
+/* Messages apart, as in the design: 24 px between bubbles, each as wide as its text up to 78 % of the panel (85 %
+   below 768 px, 92 % at 360 px), so the studio's sit on the left and the customer's on the right, with room between.
+   Rows keep their own height: in the panel's middle area (a fixed height from 1280 px) a short thread no longer
+   stretches its bubbles to fill it. */
+.conv-thread-messages,
+.conv-thread .msg-list {
+  align-content: start;
+}
+.conv-thread .msg-list {
+  gap: var(--space-24);
+}
+.conv-thread .msg {
+  width: auto;
+  max-width: 85%;
+}
+@media (max-width: 360px) {
+  .conv-thread .msg {
+    max-width: 92%;
+  }
+}
+@media (min-width: 768px) {
+  .conv-thread .msg {
+    max-width: min(78%, 600px);
+    padding: var(--space-16) var(--space-24);
+  }
+}
+/* The cards in the design's proportions: 20 px above and below, 24 px at the sides, 16 px between text and status. */
+.conv-workspace .conv-links a {
+  gap: var(--space-16);
+  padding: 20px var(--space-24);
+}
+/* Each message a row: the bubble, then 8 px under it its time (and the "sent" tick), outside the bubble on the
+   sender's side, as the design's meta line. 14 px, the size the team keeps for message times (design-system
+   README, meta). */
+.msg-row {
+  display: grid;
+  gap: var(--space-8);
+}
+.msg-row > .msg-time {
+  justify-self: start;
+  padding-inline: var(--space-4);
+  font-size: 14px;
+  line-height: 20px;
+}
+.msg-row-mine > .msg-time {
+  justify-self: end;
+}
+/* Below 1280 px, a screen with one panel (an open conversation, or a new one) reaches the foot of the screen like a
+   phone's messaging app: the main part (a screen tall less the header and the one-line footer, base.css) lays out as
+   a column, the workspace takes what the title leaves, and in the panel the messages take the spare height, so the
+   message row sits at the bottom. The page still scrolls as usual when the thread is longer than the screen. */
+@media (max-width: 1279px) {
+  .page-main:has(> .conv-workspace.is-detail) {
+    display: flex;
+    flex-direction: column;
+  }
+  .conv-workspace.is-detail {
+    flex: 1 0 auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .conv-workspace.is-detail .conv-thread > .conv-thread-messages {
+    flex: 1 0 auto;
+  }
+}
+/* The list's head, as the design's list header: the segmented filter, and beside it the round "new conversation"
+   link. The filter: a pill track (--surface-raised, a --line edge, 4 px inside), each option as wide as its word;
+   the chosen one in the accent fill with the glow, as the design's segmented control. Options 44 px tall (the team's
+   tap size; the design's are 32 px), words at 16 px. */
+.conv-list-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.conv-filter {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+}
+.conv-filter button {
+  flex: 1 1 auto;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  background: transparent;
+  font: 500 16px/20px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+.conv-filter button[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: var(--conv-glow);
+}
+@media (hover: hover) {
+  .conv-filter button[aria-pressed='false']:hover {
+    color: var(--ink);
+  }
+}
+/* The "new conversation" link: neutral, as the design's list header has no glowing control besides the filter's
+   chosen option; a --line-strong edge so its only edge reaches 3:1. 48 px, the team's control height. Its tooltip
+   (from 1280 px) opens below it, inside the list's scrolling column. */
+.conv-new-btn {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface-raised);
+  font-size: 20px;
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+.conv-new-btn[aria-current='page'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+@media (hover: hover) {
+  .conv-new-btn:hover {
+    border-color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conv-filter button,
+  .conv-new-btn {
+    transition: none;
+  }
+}
+@media (min-width: 1280px) {
+  .conv-new-btn .send-tip {
+    top: calc(100% + 6px);
+    bottom: auto;
+    z-index: 1;
+  }
+  .conv-new-btn:focus-visible .send-tip {
+    opacity: 1;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) {
+  .conv-new-btn:hover .send-tip {
+    opacity: 1;
+  }
+}
+/* At 360 px a card keeps 16 px all round, as the design's cards on a phone, so its status and time stay on one line. */
+@media (max-width: 360px) {
+  .conv-workspace .conv-links a {
+    padding: var(--space-16);
+  }
+}
+.conv-empty-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* An open conversation reads like a messaging app: the messages sit at the bottom of their area, the newest right
+   above the message box, and older ones climb as more arrive. The list's auto top margin takes the spare height;
+   once the thread is taller than the area it falls to 0, so the area scrolls from the first message (from 1280 px)
+   or the page grows (below), and nothing is cut off at the top, as `justify-content: flex-end` would. */
+.conv-thread-messages.chat-block {
+  display: flex;
+  flex-direction: column;
+}
+.conv-thread-messages.chat-block > .msg-list {
+  margin-top: auto;
+}
+/* A booking request's card on the customer's screen: a head with its name and the conversation's status (the
+   request has none of its own in the contract), then the list. */
+.request-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: 0;
+}
+.request-card-title {
+  font-weight: 600;
+}
+/* The booking request, attached to the message (the Minimal Soft UI design's BookingForm, without its photo and file
+   items: the contract has no attachment endpoint). The composer row of /tu-van and /tu-van/moi: the box, the note
+   button that opens the booking form, and the send button. */
+.chat-composer-row:has(> .book-btn) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.chat-composer-row:has(> .book-btn) > .btn.send-btn.send-icon-btn {
+  grid-column: 3;
+}
+.book-btn {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface-raised);
+  font-size: 20px;
+  cursor: pointer;
+}
+.book-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+@media (hover: hover) {
+  .book-btn:hover {
+    border-color: var(--ink);
+  }
+}
+@media (min-width: 1280px) {
+  .book-btn:focus-visible .send-tip {
+    opacity: 1;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) {
+  .book-btn:hover .send-tip {
+    opacity: 1;
+  }
+}
+/* The form's three parts, in the tray and in the sheet: a head (title and a close button), the fields (they scroll),
+   and a foot (the estimate, then Huỷ and Xong). */
+.book-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border-bottom: 1px solid var(--line);
+}
+.book-form-title {
+  margin: 0;
+  font: 600 18px/28px var(--font-sans);
+}
+.book-close,
+.book-chip-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--ink);
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .book-close:hover,
+  .book-chip-btn:hover {
+    border-color: var(--line-strong);
+  }
+}
+.book-form-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-16);
+  min-height: 0;
+  padding: var(--space-16);
+  overflow-y: auto;
+}
+.book-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-16);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--line);
+}
+.book-estimate {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+.book-estimate span {
+  color: var(--ink-muted);
+}
+.book-actions {
+  display: flex;
+  gap: var(--space-12);
+}
+/* From 1280 px: a tray in the panel's foot, above the message row. */
+.book-tray {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--conv-radius-bubble);
+  background: var(--surface-raised);
+}
+/* In the tray the foot stays one row: the estimate wraps beside Huỷ and Xong instead of pushing them to a second row. */
+.book-tray .book-form-foot {
+  flex-wrap: nowrap;
+}
+.book-tray .book-estimate {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.book-tray .book-actions {
+  flex: none;
+}
+/* The fields keep their own height up to what the tray allows, then scroll (a zero basis would leave the tray only its
+   head and foot). */
+.book-tray > .book-form-body {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+/* Below 1280 px: a bottom sheet (a modal <dialog>) over a dim backdrop, a grab bar on top (a mark only, nothing to
+   drag), at most 90 % of the screen's height; Huỷ and Xong share its foot. */
+.book-sheet {
+  width: 100%;
+  max-width: min(100%, 640px);
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: var(--conv-radius-card) var(--conv-radius-card) 0 0;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.book-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.book-sheet::backdrop {
+  background: var(--scrim);
+}
+.book-grab {
+  flex: none;
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-top: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+.book-sheet > .book-form-body {
+  flex: 1 1 auto;
+}
+.book-sheet .book-form-foot {
+  display: grid;
+}
+.book-sheet .book-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+/* The number of people between a − and a + button, 48 px each. */
+.book-stepper {
+  display: grid;
+  grid-template-columns: var(--control-height) minmax(0, 1fr) var(--control-height);
+  gap: var(--space-8);
+}
+.book-stepper .input {
+  text-align: center;
+}
+.book-step {
+  min-height: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface-raised);
+  font: 500 20px/1 var(--font-sans);
+  cursor: pointer;
+}
+/* The preferred day as the design's date strip (DateStrip in Conversations.jsx): the month with the previous and next
+   week, then seven days. Each day is at least 48 px wide (--control-height): where seven do not fit (the sheet at
+   360 px) the strip scrolls sideways inside itself, snapping to a day; the page itself never scrolls sideways. A day is
+   60 px tall (--control-height + --space-12), the chosen one filled with the text colour as the design draws it. */
+.book-date {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: var(--space-8);
+}
+.book-date legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+}
+/* The month between its two buttons, then the seven days between the two week buttons. */
+.book-date-head,
+.book-date-row {
+  display: grid;
+  grid-template-columns: var(--control-height) minmax(0, 1fr) var(--control-height);
+  align-items: center;
+  gap: var(--space-8);
+}
+.book-date-month {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+.book-date-nav {
+  display: grid;
+  place-items: center;
+}
+.book-date-nav[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.book-days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max(var(--control-height), calc((100% - 6 * var(--space-8)) / 7));
+  gap: var(--space-8);
+  padding: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.book-day {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: calc(var(--control-height) + var(--space-12));
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--conv-radius-field);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+}
+.book-day:hover:not([aria-pressed='true']) {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.book-day:active {
+  transform: scale(0.96);
+}
+.book-day-week {
+  color: var(--ink-muted);
+}
+.book-day-date {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.book-day[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: none;
+}
+.book-day[aria-pressed='true'] .book-day-week {
+  color: inherit;
+}
+/* Today: its date underlined in the accent colour, as the design marks it. */
+.book-day.is-today .book-day-date {
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: var(--space-4);
+}
+/* The hours, as the inline TimePicker of the design: the groups with their name and span, then the hours in a grid of
+   at most six, each at least 72 px wide (so four in the sheet at 360 px and three under 300 px, as the design's
+   steps; an auto-fill grid: a container query on the grid itself lost the times' height after a day change). Each hour 48 px tall (--control-height; the design's 40 px is under the team's tap size). The picked one
+   takes the accent fill and glow; an hour already past is off: faded and struck through. */
+.book-time {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: var(--space-8);
+}
+.book-time legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+}
+.book-hours {
+  display: grid;
+  gap: var(--space-12);
+}
+.book-hour-group {
+  display: grid;
+  gap: var(--space-8);
+}
+.book-hour-title {
+  margin: 0;
+  font-weight: 600;
+}
+.book-hour-title span {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.book-hour-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(72px, calc((100% - 5 * var(--space-8)) / 6)), 1fr));
+  gap: var(--space-8);
+}
+.book-hour {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--conv-radius-field);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+}
+.book-hour:hover:not(:disabled):not([aria-checked='true']) {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.book-hour:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.book-hour[aria-checked='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--conv-glow);
+  font-weight: 600;
+}
+.book-hour:disabled {
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-day,
+  .book-hour {
+    transition: none;
+  }
+  .book-day:active,
+  .book-hour:active:not(:disabled) {
+    transform: none;
+  }
+}
+/* The extras as choice cards: the tick and name, then the API's note (no price: extras cost nothing). */
+.book-choices {
+  display: grid;
+  gap: var(--space-12);
+}
+@media (min-width: 768px) {
+  .book-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.book-choice {
+  align-content: start;
+  padding: var(--space-8) var(--space-16) var(--space-12);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--conv-radius-field);
+  background: var(--surface);
+}
+.book-choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* The attached request as a chip above the message row: a calendar tile, the one-line summary, edit and remove. */
+.book-chip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
+  border: 1px solid var(--accent);
+  border-radius: var(--conv-radius-bubble);
+  background: var(--accent-soft);
+}
+.book-chip-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--conv-radius-field);
+  color: var(--accent);
+  background: var(--surface);
+  font-size: 20px;
+}
+.book-chip-text {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Below 768 px the chip drops its calendar tile, so the summary keeps the room (at 360 px the tile left it five lines). */
+@media (max-width: 767px) {
+  .book-chip {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .book-chip-icon {
+    display: none;
+  }
+}
+/* The form's boxes as the design's Field: 16 px corners (--conv-radius-field), and on focus an accent edge with a
+   4 px soft ring around it, on top of the site's focus outline. */
+.conv-thread .input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+/* The selects as the design's Select: the box with its own chevron at the end. */
+.book-select {
+  position: relative;
+  display: block;
+}
+.book-select > select {
+  padding-right: var(--space-48);
+  appearance: none;
+  cursor: pointer;
+}
+.book-select > .icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-16);
+  color: var(--ink-muted);
+  font-size: 20px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* Where the browser lets a native select be styled (appearance: base-select), its open list follows the design: a
+   raised panel 8 px under the box, 16 px corners, rows 44 px tall, the hovered row a step lighter, the chosen one in
+   the accent colour with its tick. Elsewhere the system's list shows, still a native select. */
+@supports (appearance: base-select) {
+  .book-select > select,
+  .book-select > select::picker(select) {
+    appearance: base-select;
+  }
+  .book-select > select::picker-icon {
+    display: none;
+  }
+  .book-select > select::picker(select) {
+    margin-top: var(--space-8);
+    padding: var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--conv-radius-field);
+    color: var(--ink);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-panel);
+  }
+  .book-select option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--control-height-sm);
+    padding: var(--space-8) var(--space-12);
+    border-radius: calc(var(--conv-radius-field) - var(--space-4));
+  }
+  .book-select option:hover,
+  .book-select option:focus-visible {
+    background: var(--busy);
+  }
+  .book-select option:checked {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .book-select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--accent);
+  }
+}
+/* In an open conversation the note button opens this notice: why the request goes from "Hội thoại mới", which
+   conversation will receive it, and the link that opens the form there. */
+.book-info {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid var(--accent);
+  border-radius: var(--conv-radius-bubble);
+  background: var(--accent-soft);
+}
+.book-info-title {
+  margin: 0;
+  font: 600 18px/28px var(--font-sans);
+}
+.book-info p {
+  margin: 0;
+}
+.book-info .btn {
+  justify-self: start;
+}
+/* The day line before the first message of each day (MessageList): the date in a soft pill, centred, rules either
+   side, as the design's LongChat day separator. */
+.msg-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink-muted);
+}
+.msg-day::before,
+.msg-day::after {
+  content: '';
+  border-top: 1px solid var(--line);
+}
+.msg-day time {
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+}
+/* "Về tin mới nhất": shown only when the messages area (a scrolling box from 1280 px) is scrolled up from its foot;
+   it stays at the area's bottom right while the messages move (sticky), 48 px tall, as the design's jump button. */
+.conv-jump {
+  position: sticky;
+  bottom: var(--space-12);
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-height);
+  margin-top: var(--space-12);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-panel);
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .conv-jump:hover {
+    border-color: var(--accent);
+  }
+}
+/* The scrollbars of the long parts (the messages, the list, the booking form): the browser's own scrollbar, styled
+   as the design's floating bar where the browser allows it: no track, a 6 px pill (inside a 10 px gutter), the muted
+   text colour, lighter on hover, and at least 40 px long so it stays easy to grab in a long conversation. Firefox,
+   which has no such styling, gets its thin bar in the same colours. Still the browser's bar: the mouse, the keyboard
+   and screen readers use it as before. */
+.conv-thread-messages::-webkit-scrollbar,
+.conv-master::-webkit-scrollbar,
+.book-form-body::-webkit-scrollbar {
+  width: 10px;
+}
+.conv-thread-messages::-webkit-scrollbar-track,
+.conv-master::-webkit-scrollbar-track,
+.book-form-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.conv-thread-messages::-webkit-scrollbar-thumb,
+.conv-master::-webkit-scrollbar-thumb,
+.book-form-body::-webkit-scrollbar-thumb {
+  min-height: 40px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink-muted) 55%, transparent) padding-box;
+}
+.conv-thread-messages::-webkit-scrollbar-thumb:hover,
+.conv-master::-webkit-scrollbar-thumb:hover,
+.book-form-body::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .conv-thread-messages,
+  .conv-master,
+  .book-form-body {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink-muted) 55%, transparent) transparent;
+  }
+}
+/* The costume's count per size (03-conversations.md): a box between − and + for each of the model's sizes, at least
+   176 px wide each (two 48 px buttons and room for three digits), so one column at 360 px and two from 768 px. */
+.book-sizes {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.book-sizes legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+}
+.book-sizes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: var(--space-12);
 }

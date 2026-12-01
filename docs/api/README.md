@@ -63,7 +63,7 @@ Sent in this order to a freshly started mock: this file, then the others alphabe
 | File | Resource | Written by |
 |---|---|---|
 | `01-auth.md` | Sign-in, the signed-in user | An |
-| `02-catalogue.md` | Services and packages, extras, sample photos, reviews | An |
+| `02-catalogue.md` | Services and packages, extras, sample photos, reviews, opening hours | An |
 | `03-conversations.md` | Conversations, messages, booking requests, proposed times and the customer's answer | An (Khánh reviews) |
 | `04-schedule.md` | Staff, rooms, the clash check | Khánh |
 | `05-bookings.md` | Bookings: create, read, change, cancel, file link | Khánh |
@@ -85,6 +85,7 @@ Every endpoint the client calls **and that has an example** in its file. contrac
 | `GET` | `/api/extras` | visitor | `02-catalogue.md` |
 | `GET` | `/api/photos` | visitor | `02-catalogue.md` |
 | `GET` | `/api/reviews` | visitor | `02-catalogue.md` |
+| `GET` | `/api/opening-hours` | visitor | `02-catalogue.md` |
 | `GET` | `/api/conversations` | customer (own), admin | `03-conversations.md` |
 | `POST` | `/api/conversations` | customer | `03-conversations.md` |
 | `GET` | `/api/conversations/:id` | customer (own), admin | `03-conversations.md` |
@@ -141,3 +142,4 @@ Once client code calls an endpoint, every change to it gets a line here or in it
 - 2026-11-22 — Add `GET /api/previews/:id` to the endpoint table (`08-jobs.md`, agreed item 6). No client code calls it yet.
 - 2026-11-22 — *Đã hủy* is now the product owners' decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)), no longer a team assumption. No change to any endpoint.
 - 2026-11-22 — The three endpoints of `09-gallery.md` move from *Planned* to the table, with their examples. No client code calls them yet.
+- 2026-12-01 — Add `GET /api/opening-hours` (`02-catalogue.md`) to the table. No client code calls it yet.

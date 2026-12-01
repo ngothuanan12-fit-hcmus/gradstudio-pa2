@@ -43,7 +43,7 @@ Moves: a new conversation starts as *Chưa trả lời*; a studio message or pro
 | `request` | object or `null` | With `kind` `request`: the booking request (below); otherwise `null` |
 | `proposal` | object or `null` | With `kind` `proposal` or `answer`: the proposal (below), with its current status; otherwise `null` |
 
-**Booking request**: `serviceId`, `serviceName`, `packageId` (or `null`), `packageName` (or `null`), `date` (`YYYY-MM-DD`), `time` (`HH:MM`), `people` (integer), `extras` (a list of `{ "extraId", "name", "modelId", "modelName", "size" }`; `modelId`, `modelName` and `size` are `null` except for a costume).
+**Booking request**: `serviceId`, `serviceName`, `packageId` (or `null`), `packageName` (or `null`), `date` (`YYYY-MM-DD`), `time` (`HH:MM`), `people` (integer), `extras` (a list of `{ "extraId", "name", "modelId", "modelName", "size", "quantity" }`; `modelId`, `modelName` and `size` are `null` except for a costume; `quantity` is how many of that size the customer wants for a costume, `1` for any other extra). A costume may appear once per size, all with the same model, so a class can ask for "Áo cử nhân M × 20, L × 12"; its quantities add up to at most `people` (fewer costumes than people is fine). These are the team's rules (2026-12-01), not a product-owner answer. They are a wish: the Admin's booking sets the costumes and counts it holds, and may change them (`05-bookings.md`).
 
 **Proposal**: `id` (`pr-…`), `date`, `makeup` (`{ "from", "to", "staffId", "staffName" }` or `null`), `shoot` (`{ "from", "to", "staffId", "staffName", "roomId", "roomName" }`), `status` (`open`, `agreed`, `declined`, or `replaced` when a newer proposal is made on the same conversation).
 
@@ -170,7 +170,7 @@ Body:
 | `request.date` | string | yes | `YYYY-MM-DD`, a real date |
 | `request.time` | string | yes | `HH:MM` |
 | `request.people` | integer | yes | 1 to 200; for a class yearbook the representative's estimate, confirmed later by the Admin |
-| `request.extras` | list | no | each `{ "extraId" }`; for a costume also `modelId` and `size`, from that extra's models |
+| `request.extras` | list | no | each `{ "extraId" }`, every extra other than a costume at most once; for a costume also `modelId` and `size`, from that extra's models, and `quantity` (integer 1 to 200, `1` when left out); a costume once per size, all with the same model, its quantities adding up to at most `request.people` |
 
 Success: `201` when a new conversation is opened, or `200` when the message is added to a conversation; both return the conversation object with its `messages`. Examples for each branch sit at the end of this file, after Anh's proposals, and at the end of `09-gallery.md`, after Linh's conversation has its booking.
 
@@ -178,7 +178,7 @@ Errors:
 
 | Status | `code` | When | `fields` |
 |---|---|---|---|
-| `400` | `VALIDATION_ERROR` | nothing to send, or a field outside its limits | `text`: "Nhập tin nhắn hoặc gửi yêu cầu đặt lịch." or "Tin nhắn tối đa 1000 ký tự."; `request.serviceId`: "Không có dịch vụ này."; `request.packageId`: "Gói không thuộc dịch vụ này."; `request.date`: "Ngày theo dạng YYYY-MM-DD."; `request.time`: "Giờ theo dạng HH:MM."; `request.people`: "Số người từ 1 đến 200."; `request.extras`: "Dịch vụ thêm không hợp lệ." |
+| `400` | `VALIDATION_ERROR` | nothing to send, or a field outside its limits | `text`: "Nhập tin nhắn hoặc gửi yêu cầu đặt lịch." or "Tin nhắn tối đa 1000 ký tự."; `request.serviceId`: "Không có dịch vụ này."; `request.packageId`: "Gói không thuộc dịch vụ này."; `request.date`: "Ngày theo dạng YYYY-MM-DD."; `request.time`: "Giờ theo dạng HH:MM."; `request.people`: "Số người từ 1 đến 200."; `request.extras`: "Dịch vụ thêm không hợp lệ.", "Chỉ chọn một mẫu trang phục.", "Mỗi size chỉ chọn một lần.", "Số lượng từ 1 đến 200." or "Tổng số áo không quá số người." |
 | `401` | `UNAUTHENTICATED` | no token | — |
 | `403` | `FORBIDDEN` | not a customer | — |
 
@@ -196,7 +196,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Chưa trả lời", "lastMessage": {"from": "customer", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00"}, "updatedAt": "2026-10-20T09:40:00+07:00", "bookingId": null, "messages": [{"id": "m-1", "from": "customer", "authorName": "Nguyễn Thùy Linh", "kind": "request", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00", "request": {"serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "time": "09:00", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null}]}, "proposal": null}]}
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Chưa trả lời", "lastMessage": {"from": "customer", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00"}, "updatedAt": "2026-10-20T09:40:00+07:00", "bookingId": null, "messages": [{"id": "m-1", "from": "customer", "authorName": "Nguyễn Thùy Linh", "kind": "request", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00", "request": {"serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "time": "09:00", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}]}, "proposal": null}]}
 ```
 
 Nothing to send:
@@ -233,6 +233,23 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION_ERROR", "message": "Thông tin chưa hợp lệ.", "fields": {"request.serviceId": "Không có dịch vụ này.", "request.date": "Ngày theo dạng YYYY-MM-DD.", "request.time": "Giờ theo dạng HH:MM.", "request.people": "Số người từ 1 đến 200."}}}
 ```
 
+A class of 30 asking for 32 costumes (20 in M, 12 in L) is refused:
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"request": {"serviceId": "ky-yeu", "packageId": "ky-yeu-lop", "date": "2026-12-20", "time": "08:00", "people": 30, "extras": [{"extraId": "trang-phuc", "modelId": "ao-cu-nhan", "size": "M", "quantity": 20}, {"extraId": "trang-phuc", "modelId": "ao-cu-nhan", "size": "L", "quantity": 12}]}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Thông tin chưa hợp lệ.", "fields": {"request.extras": "Tổng số áo không quá số người."}}}
+```
+
 ## GET /api/conversations/:id
 
 Who: the conversation's customer, or the Admin. Another customer's conversation answers `404`, as if it did not exist.
@@ -250,7 +267,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Chưa trả lời", "lastMessage": {"from": "customer", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00"}, "updatedAt": "2026-10-20T09:40:00+07:00", "bookingId": null, "messages": [{"id": "m-1", "from": "customer", "authorName": "Nguyễn Thùy Linh", "kind": "request", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00", "request": {"serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "time": "09:00", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null}]}, "proposal": null}]}
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Chưa trả lời", "lastMessage": {"from": "customer", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00"}, "updatedAt": "2026-10-20T09:40:00+07:00", "bookingId": null, "messages": [{"id": "m-1", "from": "customer", "authorName": "Nguyễn Thùy Linh", "kind": "request", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": "2026-10-20T09:40:00+07:00", "request": {"serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "time": "09:00", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}]}, "proposal": null}]}
 ```
 
 Another customer's conversation:
@@ -756,3 +773,4 @@ Content-Type: application/json
 - 2026-11-28 — `POST /api/conversations` states which conversation counts as the latest when two have their newest message at the same moment: the one listed first by `GET /api/conversations`, as screen G3 already reads it (PR #8 review). No example changes: no two seed conversations tie.
 - 2026-11-28 — `POST /api/conversations` follows the product owners' later answer ([part II, answer 6](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)), which replaces the rule of 2026-11-27 for a message sent without choosing a conversation: it goes to the customer's conversation that has no booking and is not *Hoàn thành*, even a booking request; only when there is none does a request open a new conversation and plain text join the newest conversation that is not *Hoàn thành*. Two examples now answer `c-anh` (`200`) where they answered `c-customer2` and a new `c-customer2-2`. `POST /api/conversations/:id/proposals` also replaces an agreed proposal while the conversation has no booking, and the conversation goes back to *Đang tư vấn* ([part II, answer 5](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)); four new examples on `c-anh`. Message times after the new examples are written as `…`. Client G3 (`/tu-van`) follows the mock.
 - 2026-11-28 — A proposal outside opening hours is refused with the day's hours ("Chủ nhật studio mở 08:00–18:00."); the hours are per day of the week (`10-admin.md`) and binding by the product owners' decision ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)), no longer a team rule.
+- 2026-12-01 — A booking request's costume carries `quantity` per size (1 to 200, `1` when left out): a costume may appear once per size, all with the same model, its quantities adding up to at most `people`; every other extra appears at most once and answers `quantity: 1`. New `request.extras` messages and a `400` example. The team's decision (An), not a product-owner answer; the Admin's booking still sets and may change the costumes it holds. Client code (G3, and the Admin's booking form) reads it from the commits after the mock's.
