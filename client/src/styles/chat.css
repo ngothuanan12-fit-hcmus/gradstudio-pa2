@@ -306,12 +306,13 @@
   min-height: 44px;
 }
 @media (min-width: 1280px) {
-  /* The workspace takes the main part's remaining height (base.css, .customer-shell); each column keeps to it. */
+  /* The workspace takes the main part's remaining height (base.css, .customer-shell); each column keeps to it. The
+     list is 360 px wide, as the design's list column (no token for it); the chat panel takes all the rest. */
   .conv-workspace {
     flex: 1 1 0;
     min-height: 0;
     gap: var(--space-32);
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: 360px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
   .conv-back {
@@ -470,4 +471,9 @@
     max-width: min(78%, 600px);
     padding: var(--space-16) var(--space-24);
   }
+}
+/* The cards in the design's proportions: 20 px above and below, 24 px at the sides, 16 px between text and status. */
+.conv-workspace .conv-links a {
+  gap: var(--space-16);
+  padding: 20px var(--space-24);
 }
