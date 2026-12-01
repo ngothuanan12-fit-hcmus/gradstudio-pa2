@@ -2435,3 +2435,7 @@ Sent with a screenshot of the Booking Selector section on `/lich-chup`.
 ### 2026-12-02 (Khánh) — add blurred animated bill modal sheet for mobile and iPad on /lich-chup
 
 > Bây giờ tôi muốn sửa 2 giao diện của mobile và ipad đó là thêm 1 button để hiện bill lên giống với 'Lịch chụp và phòng' kiểu animation lên còn đằng sau blur đi
+
+### 2026-12-02 (Khánh) — switch /lich-chup to dark theme, admin-style logout icon, and top-right bill button
+
+> Đầu tiên là sửa lại nút 'Đăng xuất' cho 3 responsively làm giống component bên 'admin'. Tiếp theo là button hoá đơn ở mobile và app chỉcần đẻ button và để lên góc trên bên phải trong ô block lịch chụp thôi. Và chỉnh lại theme là tối
