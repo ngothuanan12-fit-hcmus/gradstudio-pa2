@@ -51,6 +51,15 @@
   gap: var(--space-8);
   color: var(--ink-muted);
 }
+/* Status colours on /tu-van follow the Minimal Soft UI design: success for a settled state (Đã chốt lịch, --free),
+   accent for one in progress (Đang tư vấn), muted for one that waits (Chưa trả lời) or is over (Hoàn thành). To the
+   customer, Chưa trả lời means the studio has not replied yet, not an error, so it drops the Admin's red (ui.css,
+   where it asks for an action) for muted text on a dotted edge, apart from Hoàn thành (filled, solid edge, own icon). */
+.conv-workspace .status-badge-new {
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px dotted var(--line-strong);
+}
 /* The studio's messages on the left, a step lighter than the panel; the viewer's own on the right, on the panel's
    colour with an accent border. */
 .msg {
