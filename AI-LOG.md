@@ -4085,3 +4085,12 @@ Kept: (1) G9 against the proposal: previews by staff, a choice up to the package
 Changed: (1) Facebook first showed only the post and three comments without a sign-in, and each answer's own link led to the sign-in page; the assistant entered no password and asked An to sign in in the app's browser. (2) Opening every reply took two passes: the first looked for "phản hồi", but the page says "câu trả lời".
 Rejected: showing the file link before Nhận ảnh (still An's decision, not part of this fix); a notice when previews arrive (not in the brief).
 By hand: An signed in to Facebook in the app's browser.
+
+### 2026-12-02 — main (pull request #26) merged into the G7 branch; pull request #28
+Commit: `6d7408b` (merge of `main` into `fix/g7-receive-status`); the commit that adds this entry, on `fix/g7-receive-status`.
+Tool: Claude Code (Claude Opus 5.5); see the entry "main (pull request #26) checked against three branches; pushed; pull requests #27, #28, #29" on `fix/blur-faces` for the tools and the full checks.
+Asked for: An's requests in the `brief.md` section "2026-12-02 (An) — main after pull request #26; push and open three pull requests" (on `fix/blur-faces`; copied there only, so `main` gets them once).
+Kept: `main` merged in, the only conflicts the appended ends of `AI-LOG.md` and `brief.md`, kept both (main first); the tree equals the tested trial merge `e2b1599`: format, lint, `npm test` 20/20, build pass; with all three branches on `main`, `check_g7_receive.py` passes. Pushed; [pull request #28](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/28), Khánh asked to review; second in the merge order.
+Changed: nothing on this branch.
+Rejected: nothing.
+By hand: none.
