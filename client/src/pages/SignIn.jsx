@@ -95,14 +95,12 @@ export default function SignIn() {
             <Button {...form.submitProps}>{form.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
           </form>
         )}
+        {/* The card's foot: the other form. The way home is the header's "‹ Trang chủ", so the page fits one screen. */}
         <p className="sign-in-switch">
           Chưa có tài khoản?{' '}
           <Link to="/dang-ky" state={location.state}>
             Đăng ký
           </Link>
-        </p>
-        <p className="sign-in-home">
-          Muốn xem bảng giá và gói chụp trước? <Link to="/">Về trang chủ</Link>
         </p>
       </section>
     </CustomerLayout>

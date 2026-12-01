@@ -79,14 +79,12 @@ export default function SignUp() {
             <Button {...form.submitProps}>{form.busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}</Button>
           </form>
         )}
+        {/* The card's foot: the other form. The way home is the header's "‹ Trang chủ", so the page fits one screen. */}
         <p className="sign-in-switch">
           Đã có tài khoản?{' '}
           <Link to="/dang-nhap" state={location.state}>
             Đăng nhập
           </Link>
-        </p>
-        <p className="sign-in-home">
-          Muốn xem bảng giá và gói chụp trước? <Link to="/">Về trang chủ</Link>
         </p>
       </section>
     </CustomerLayout>
