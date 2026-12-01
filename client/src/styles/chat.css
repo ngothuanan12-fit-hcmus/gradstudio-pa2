@@ -381,3 +381,67 @@
 .proposal-actions .form-error {
   flex-basis: 100%;
 }
+/* Minimal Soft UI on /tu-van and /tu-van/:id (An's design, 2026-12-01): round corners and one warm glow, on the
+   send button only. tokens.css has no corner above 8 px and no glow, so the design's values are set here for G3
+   alone; the glows mix --accent, so they follow the theme. */
+.conv-workspace {
+  --conv-radius-panel: 28px;
+  --conv-radius-card: 28px;
+  --conv-radius-bubble: 20px;
+  --conv-radius-tail: 6px;
+  --conv-radius-field: 12px;
+  --conv-glow: 0 6px 20px color-mix(in srgb, var(--accent) 32%, transparent);
+  --conv-glow-strong: 0 8px 28px color-mix(in srgb, var(--accent) 48%, transparent);
+  --conv-halo: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+@media (min-width: 1280px) {
+  .conv-workspace {
+    --conv-radius-panel: 32px;
+  }
+}
+.conv-workspace .conv-thread {
+  border-radius: var(--conv-radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+/* The cards: the open one gets the design's 4 px warm ring, inside the list's 4 px inset so it is never cut. */
+.conv-workspace .conv-links a {
+  border-radius: var(--conv-radius-card);
+}
+.conv-workspace .conv-links a[aria-current='page'] {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+/* Bubbles: 20 px corners, the corner by the sender's side small (the tail); the customer's own with a faint halo. */
+.conv-thread .msg {
+  border-radius: var(--conv-radius-bubble);
+  border-bottom-left-radius: var(--conv-radius-tail);
+}
+.conv-thread .msg-mine {
+  border-bottom-left-radius: var(--conv-radius-bubble);
+  border-bottom-right-radius: var(--conv-radius-tail);
+  box-shadow: var(--conv-halo);
+}
+.conv-thread .input {
+  border-radius: var(--conv-radius-field);
+}
+/* The send button is a circle; it glows once there is something to send (never while idle, as the design's
+   disabled send), more on hover. */
+.conv-thread .btn.send-btn.send-icon-btn {
+  border-radius: 50%;
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+.conv-thread .btn.send-btn.send-icon-btn:not(.is-idle) {
+  box-shadow: var(--conv-glow);
+}
+@media (hover: hover) {
+  .conv-thread .btn.send-btn.send-icon-btn:not(.is-idle):hover {
+    box-shadow: var(--conv-glow-strong);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conv-thread .btn.send-btn.send-icon-btn {
+    transition: none;
+  }
+}
