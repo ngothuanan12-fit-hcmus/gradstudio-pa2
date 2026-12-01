@@ -385,6 +385,11 @@ a {
   column-gap: var(--space-8);
 }
 
+[data-theme='studio'] .customer-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
 .customer-header .page-brand {
   grid-row: 1;
   grid-column: 1;
