@@ -415,7 +415,8 @@ export default function Conversations({ view = 'list' }) {
         <TextField id="new-date" type="date" label="Ngày muốn chụp" {...rfield('request.date')} />
         <TextField id="new-time" type="time" label="Giờ muốn chụp" {...rfield('request.time')} />
       </div>
-      {/* The number of people with − and + beside it (44 px each); the box still takes typing. */}
+      {/* The number of people with − and + beside it (48 px each). A text box for digits (inputMode numeric), not a
+          number box: no spinner inside it and no change on a mouse wheel; validate() checks 1 to 200. */}
       <p className="field">
         <label className="field-label" htmlFor="new-people">
           Số người
@@ -427,10 +428,11 @@ export default function Conversations({ view = 'list' }) {
           <input
             className="input"
             id="new-people"
-            type="number"
+            type="text"
             inputMode="numeric"
-            min="1"
-            max="200"
+            pattern="[0-9]*"
+            maxLength={3}
+            autoComplete="off"
             name={people.name}
             value={people.value}
             onChange={people.onChange}

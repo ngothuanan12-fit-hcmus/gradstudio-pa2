@@ -872,16 +872,6 @@
     display: none;
   }
 }
-/* The number of people: no spinner of its own inside the box (the − and + buttons do that job), so nothing in the
-   box scrolls or steps by itself. */
-.book-stepper input[type='number'] {
-  appearance: textfield;
-}
-.book-stepper input[type='number']::-webkit-inner-spin-button,
-.book-stepper input[type='number']::-webkit-outer-spin-button {
-  margin: 0;
-  appearance: none;
-}
 /* The form's boxes as the design's Field: 16 px corners (--conv-radius-field), and on focus an accent edge with a
    4 px soft ring around it, on top of the site's focus outline. */
 .conv-thread .input:focus-visible {
