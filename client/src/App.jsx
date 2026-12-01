@@ -14,6 +14,7 @@ import QuanLyBookingDetail from './pages/QuanLyBookingDetail.jsx';
 import QuanLyBookings from './pages/QuanLyBookings.jsx';
 import QuanTri from './pages/QuanTri.jsx';
 import SignIn from './pages/SignIn.jsx';
+import SignUp from './pages/SignUp.jsx';
 
 // Every screen has its own path, opened directly or after a reload. The paths are listed in FRONTEND.md, section 4.
 // A protected screen sits inside RequireRole with the roles that may open it.
@@ -22,6 +23,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/dang-nhap" element={<SignIn />} />
+      <Route path="/dang-ky" element={<SignUp />} />
       <Route
         path="/tu-van"
         element={
