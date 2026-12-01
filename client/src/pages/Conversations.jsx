@@ -213,39 +213,45 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const isoDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const dayAfter = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-// The week (0 = today and the six days after it) that holds a YYYY-MM-DD value; 0 for none or a past day.
-function weekHolding(value, today) {
-  if (!DATE.test(value)) return 0;
+const firstOfMonth = (d, delta) => new Date(d.getFullYear(), d.getMonth() + delta, 1);
+
+// The first day the strip shows for a saved YYYY-MM-DD value: today, or the start of the seven days from today that
+// hold it.
+function startHolding(value, today) {
+  if (!DATE.test(value)) return today;
   const [y, m, d] = value.split('-').map(Number);
   const days = Math.round((new Date(y, m - 1, d) - today) / 86400000);
-  return days < 0 ? 0 : Math.floor(days / 7);
+  return days < 0 ? today : dayAfter(today, Math.floor(days / 7) * 7);
 }
 
-// "Tháng 12, 2026", or "Tháng 12, 2026 – Tháng 1, 2027" when the week runs into the next month.
+// "Tháng 12, 2026", or "Tháng 12, 2026 – Tháng 1, 2027" when the seven days run into the next month.
 function monthLabel(first, last) {
   const one = (d) => `Tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
   return first.getMonth() === last.getMonth() ? one(first) : `${one(first)} – ${one(last)}`;
 }
 
-// The preferred day, as An's SlotPicker design draws it: the month, the previous and next week, and seven days from
-// today, the chosen one filled. Only the date strip: the design's open times, "almost full" and "fully booked" days
+// The preferred day, as the plain date strip of An's design (SlotPicker without availability, used with TimePicker):
+// the month between "Tháng trước" and "Tháng sau" (to the 1st of that month), then seven days between "Tuần trước"
+// and "Tuần sau", never before today; today underlined, the chosen day filled. No day is marked or blocked: free times
 // need the studio's calendar, which a customer cannot read (docs/api/04-schedule.md and 10-admin.md are for the Admin
-// and the Superadmin), so no day is marked or blocked and the time stays its own box. Written for this project, not
-// copied from the design's source. The days are one tab stop: the arrow keys, Home and End move between them, Enter or
-// Space picks one. The tab stop carries the field's name, so a check that fails puts the focus on it.
+// and the Superadmin). Written for this project, not copied from the design's source. The days are one tab stop: the
+// arrow keys, Home and End move between them, Enter or Space picks one. The tab stop carries the field's name, so a
+// check that fails puts the focus on it.
 function DateStrip({ id, label, name, value, error, onPick }) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const [week, setWeek] = useState(() => weekHolding(value, today));
+  const [start, setStart] = useState(() => startHolding(value, today));
   const [active, setActive] = useState(null);
   const strip = useRef(null);
-  const days = Array.from({ length: 7 }, (_, i) => dayAfter(today, week * 7 + i));
+  const atToday = start <= today;
+  const days = Array.from({ length: 7 }, (_, i) => dayAfter(start, i));
+  const todayIso = isoDate(today);
   const picked = days.findIndex((d) => isoDate(d) === value);
   const stop = active ?? (picked >= 0 ? picked : 0);
   const errorId = error ? `${id}-error` : undefined;
 
-  function showWeek(next) {
-    setWeek(next);
+  function show(next) {
+    setStart(next < today ? today : next);
     setActive(null);
     if (strip.current) strip.current.scrollLeft = 0;
   }
@@ -259,57 +265,149 @@ function DateStrip({ id, label, name, value, error, onPick }) {
     strip.current?.querySelectorAll('.book-day')[next]?.focus();
   }
 
+  // A button that cannot go further back stays focusable (aria-disabled), so the focus is not lost when it turns off.
+  const nav = (labelText, icon, disabled, onPress) => (
+    <button
+      type="button"
+      className="book-step book-date-nav"
+      aria-label={labelText}
+      aria-disabled={disabled ? 'true' : undefined}
+      onClick={() => !disabled && onPress()}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+
   return (
     <fieldset className="field book-date">
       <legend className="field-label">{label}</legend>
       <div className="book-date-head">
+        {nav('Tháng trước', 'chevron-left', atToday, () => show(firstOfMonth(start, -1)))}
         <p className="book-date-month" aria-live="polite">
           {monthLabel(days[0], days[6])}
         </p>
-        <button
-          type="button"
-          className="book-step book-date-nav"
-          aria-label="Tuần trước"
-          aria-disabled={week === 0 ? 'true' : undefined}
-          onClick={() => week > 0 && showWeek(week - 1)}
-        >
-          <Icon name="chevron-left" />
-        </button>
-        <button
-          type="button"
-          className="book-step book-date-nav"
-          aria-label="Tuần sau"
-          onClick={() => showWeek(week + 1)}
-        >
-          <Icon name="chevron-right" />
-        </button>
+        {nav('Tháng sau', 'chevron-right', false, () => show(firstOfMonth(start, 1)))}
       </div>
-      <div className="book-days" id={id} ref={strip} onKeyDown={moveFocus}>
-        {days.map((d, i) => {
-          const iso = isoDate(d);
-          return (
-            <button
-              key={iso}
-              type="button"
-              className="book-day"
-              name={i === stop ? name : undefined}
-              tabIndex={i === stop ? 0 : -1}
-              aria-pressed={iso === value}
-              aria-label={`${WEEKDAY_NAME[d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`}
-              aria-describedby={errorId}
-              onClick={() => {
-                setActive(i);
-                onPick(iso);
-              }}
-            >
-              <span className="book-day-week">{WEEKDAY_SHORT[d.getDay()]}</span>
-              <span className="book-day-date">{d.getDate()}</span>
-            </button>
-          );
-        })}
+      <div className="book-date-row">
+        {nav('Tuần trước', 'chevron-left', atToday, () => show(dayAfter(start, -7)))}
+        <div className="book-days" id={id} ref={strip} onKeyDown={moveFocus}>
+          {days.map((d, i) => {
+            const iso = isoDate(d);
+            const date = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+            return (
+              <button
+                key={iso}
+                type="button"
+                className={iso === todayIso ? 'book-day is-today' : 'book-day'}
+                name={i === stop ? name : undefined}
+                tabIndex={i === stop ? 0 : -1}
+                aria-pressed={iso === value}
+                aria-label={`${WEEKDAY_NAME[d.getDay()]}, ${date}${iso === todayIso ? ', hôm nay' : ''}`}
+                aria-describedby={errorId}
+                onClick={() => {
+                  setActive(i);
+                  onPick(iso);
+                }}
+              >
+                <span className="book-day-week">{WEEKDAY_SHORT[d.getDay()]}</span>
+                <span className="book-day-date">{d.getDate()}</span>
+              </button>
+            );
+          })}
+        </div>
+        {nav('Tuần sau', 'chevron-right', false, () => show(dayAfter(start, 7)))}
       </div>
       {error ? (
         <span className="field-error" id={errorId}>
+          {error}
+        </span>
+      ) : null}
+    </fieldset>
+  );
+}
+
+// The hours of the day in the design's groups. All 24 are offered: the studio's opening hours are set by the
+// Superadmin and a customer cannot read them, and the contract takes any HH:MM; the Admin's proposal form already
+// says when the wished time falls outside the opening hours. Whole hours, the step of the proposal form's start times
+// (ProposalForm.jsx, buildStartTimeOptions(openingHours, 60, …)).
+const HOUR_GROUPS = [
+  { label: 'Sáng', from: 6, to: 11 },
+  { label: 'Chiều', from: 12, to: 17 },
+  { label: 'Tối', from: 18, to: 23 },
+  { label: 'Đêm', from: 0, to: 5 },
+];
+const hoursOf = (g) => Array.from({ length: g.to - g.from + 1 }, (_, i) => g.from + i);
+const HOURS = HOUR_GROUPS.flatMap(hoursOf);
+
+// The preferred time, as the inline variant of An's design's TimePicker: the hours in groups, one picked (the accent
+// fill). When the day is today, the hours already past are off. One tab stop (the picked hour, else the first one
+// open); the arrow keys move to the next open hour and pick it, wrapping at the ends, as radio buttons do. The design's
+// "any time" box is left out: the contract needs a time (HH:MM).
+function HourPicker({ id, label, name, value, date, error, onPick }) {
+  const now = new Date();
+  const isToday = date === isoDate(now);
+  const past = (h) => isToday && h <= now.getHours();
+  const grid = useRef(null);
+  const picked = HOURS.findIndex((h) => `${pad2(h)}:00` === value);
+  const firstOpen = HOURS.findIndex((h) => !past(h));
+  const stop = picked >= 0 && !past(HOURS[picked]) ? picked : firstOpen;
+  const describedBy = [`${id}-hint`, error ? `${id}-error` : null].filter(Boolean).join(' ');
+
+  function move(event) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step || stop < 0) return;
+    event.preventDefault();
+    let next = stop;
+    for (let n = 0; n < HOURS.length; n += 1) {
+      next = (next + step + HOURS.length) % HOURS.length;
+      if (!past(HOURS[next])) break;
+    }
+    onPick(`${pad2(HOURS[next])}:00`);
+    grid.current?.querySelectorAll('.book-hour')[next]?.focus();
+  }
+
+  return (
+    <fieldset className="field book-time">
+      <legend className="field-label">{label}</legend>
+      <div className="book-hours" id={id} ref={grid} onKeyDown={move}>
+        {HOUR_GROUPS.map((g) => (
+          <div key={g.label} className="book-hour-group" role="radiogroup" aria-labelledby={`${id}-g${g.from}`}>
+            <p className="book-hour-title" id={`${id}-g${g.from}`}>
+              {g.label} <span>{`${pad2(g.from)}:00–${pad2(g.to)}:00`}</span>
+            </p>
+            <div className="book-hour-grid">
+              {hoursOf(g).map((h) => {
+                const time = `${pad2(h)}:00`;
+                const i = HOURS.indexOf(h);
+                return (
+                  <button
+                    key={time}
+                    type="button"
+                    role="radio"
+                    className="book-hour"
+                    aria-checked={time === value}
+                    aria-label={past(h) ? `${time}, đã qua` : undefined}
+                    aria-describedby={describedBy}
+                    disabled={past(h)}
+                    name={i === stop ? name : undefined}
+                    tabIndex={i === stop ? 0 : -1}
+                    onClick={() => onPick(time)}
+                  >
+                    {time}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <span className="field-hint" id={`${id}-hint`}>
+        {firstOpen < 0
+          ? 'Hôm nay đã qua hết các giờ: chọn ngày khác.'
+          : 'Chọn giờ tròn bạn muốn bắt đầu. Studio đề xuất giờ chụp cụ thể khi trả lời.'}
+      </span>
+      {error ? (
+        <span className="field-error" id={`${id}-error`}>
           {error}
         </span>
       ) : null}
@@ -477,6 +575,17 @@ export default function Conversations({ view = 'list' }) {
     bookButton.current?.focus();
   }
 
+  // A day picked on the strip; if it is today and the hour picked has passed, that hour no longer stands (the hour grid
+  // turns it off), so it is cleared and the field asks again.
+  function pickDate(iso) {
+    form.setValue('request.date', iso);
+    const now = new Date();
+    const time = v['request.time'];
+    if (iso === isoDate(now) && TIME.test(time) && Number(time.slice(0, 2)) <= now.getHours()) {
+      form.setValue('request.time', '');
+    }
+  }
+
   function stepPeople(delta) {
     const now = Number.parseInt(v['request.people'], 10) || 1;
     form.setValue('request.people', String(Math.min(200, Math.max(1, now + delta))));
@@ -527,10 +636,18 @@ export default function Conversations({ view = 'list' }) {
         name="request.date"
         value={v['request.date']}
         error={rfield('request.date').error}
-        onPick={(iso) => form.setValue('request.date', iso)}
+        onPick={pickDate}
+      />
+      <HourPicker
+        id="new-time"
+        label="Giờ muốn chụp"
+        name="request.time"
+        value={v['request.time']}
+        date={v['request.date']}
+        error={rfield('request.time').error}
+        onPick={(time) => form.setValue('request.time', time)}
       />
       <div className="field-row">
-        <TextField id="new-time" type="time" label="Giờ muốn chụp" {...rfield('request.time')} />
         {/* The number of people with − and + beside it (48 px each). A text box for digits (inputMode numeric), not a
           number box: no spinner inside it and no change on a mouse wheel; validate() checks 1 to 200. */}
         <p className="field">
