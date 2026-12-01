@@ -2111,4 +2111,9 @@ Sent with an iPad `768×1024` screenshot showing 3 tabs with empty space on the 
 > 1/ Là nếu chữ nào đang không được chọn thì chĩ để text, bỏ bo tròn xung quanh đi
 > 2/ Ở reponsive của ipad và dài nên để full luôn 5 cái
 
+### 2026-12-01 (Khánh) — question: removing `.interest-banner` and the linked-booking banner under PA#3 rubric
+
+> Hiện tại trong UI của form booking thì đang có chỗ: 'Gói đang quan tâm Chân dung/CV', 'Gói dang quan tâm Kỷ yếu lớp ...' hay là 'Hội thoại này đã gắn với booking GS-1022.'. Hiện tại show ra đang bị thừa tôi muốn hỏi là nếu bỏ đi các UI hay dòng đó đi thì có ảnh hưởng đến flow hay quy tắc chấm của AI trong PA3-rubric không
+
+
 

@@ -3993,4 +3993,14 @@ Changed: nothing failed in this check; noted from the `360 × 800` resize screen
 Rejected: showing 5 tabs at `>= 1280 px`, where the left column is `468 px` wide and keeps the 3-tab slider.
 By hand: none.
 
+### 2026-12-01 — whether removing `.interest-banner` and the linked-booking banner affects PA#3 rubric (answer only)
+Commit: none for code; the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `PA3-rubric-react-front-end.md` (read only), `client/src/components/admin/ConsultationPanel.jsx` and `client/src/components/admin/AdminBookingForm.jsx` (read only).
+Asked for: the question in the `brief.md` section "2026-12-01 (Khánh) — question: removing `.interest-banner` and the linked-booking banner under PA#3 rubric".
+Kept: the answer: removing both UI blocks does not affect the G4–G6 flow or any criterion in `PA3-rubric-react-front-end.md`. The rubric states that the team chooses the screens, layout and content as long as steps G1–G11 work and none of the *Fix these* issues appear. `.interest-banner` (*Gói đang quan tâm …*, `ConsultationPanel.jsx`) only repeats summary info already shown in the chat thread (`RequestCard`), while `detectIntentFromConversation` can stay for form/quote prefill. The banner `Hội thoại này đã gắn với booking {booking.id}.` (`BookedSummaryView` in `AdminBookingForm.jsx`) sits right beneath `<h2>Booking {booking.id}</h2>` and above the `Quản lý booking {booking.id}` link; keeping the heading, status badge, shoot details and management link satisfies G6 ("linked to the conversation").
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+
 
