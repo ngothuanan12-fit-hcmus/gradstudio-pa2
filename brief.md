@@ -1986,3 +1986,14 @@ Answers to the six points of the previous step's booking-form review (1 photo an
 > 4 đồng ý
 > 5 chưa hiểu
 > 6 trái thì không thực hiện
+
+### 2026-12-01 (An) — booking form controls as in the design; the note button in an open conversation
+
+Sent with three screenshots of the booking form at 1280 px: the people box with its own spinner, the tray's fields scrolling, the service list open in the system's style.
+
+> trong form có số người nhưng lại có srcoll riêng
+> select chưa giống trong design
+> bị scroll riêng trong form có sai quy định không
+> select list đang dùng fomat mặc định chứ chưa dùng trong design
+> ghi chú dẫn sang "Hội thoại mới" (có câu nói rõ yêu cầu sẽ vào hội thoại nào) nên có thông báo giải thích cho trường hợp này để khách không hiểu lầm
+> việc mỗi hội thoại chỉ có 1 form là do đâu
