@@ -2069,3 +2069,15 @@ Sent with a screenshot of two conversation cards of different heights.
 
 > làm ba mục đề xuất và hiển thị thông tin trong conversation list sao cho các item card có kích thước bằng nhau, đề xuất thông tin nên hiển thị, trong đề có quy định hay yêu cầu không
 > Sửa xong check_g3n và chạy lại các script G3 cũ chưa
+
+### 2026-12-01 (An) — costume counts per size in the booking request
+
+> Bạn xem có nên thêm cho khách chọn số lượng size trang phục không, có thể mình sẽ thêm API
+
+> Mình muốn thêm số lượng vào yêu cầu đặt lịch, admin có thể thay đổi sau, lúc gửi yêu cầu khách có thể biết số lượng size luôn, có thể thuê ít áo hơn số người, không nên trộn nhiều mẫu áo, mình nghĩ nhóm có thể tự quyết định việc này không cần qua product owner
+
+Answers to the assistant's two questions (may the Admin's booking form, G6, and booking detail, G10, written by Khánh, change to take several sizes; may a request ask for more costumes than people):
+
+> Sửa cả hai (Recommended)
+>
+> Không quá số người (Recommended)
