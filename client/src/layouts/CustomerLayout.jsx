@@ -5,11 +5,24 @@ import Icon from '../components/Icon.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 
 // Customer screens, dark theme. Includes the header, menu and footer landmarks. The main part grows, so the footer
-// stays at the foot of the screen on a short page such as /dang-nhap.
+// stays at the foot of the screen. /dang-nhap is kept to one screen: a short header, the card, and only the footer's
+// bottom line.
 // `wide` lets a page run edge to edge and set its own section widths.
-export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt nghiệp', wide = false, children }) {
+// `variant="workspace"` (/tu-van, /tu-van/:id): the footer is only its bottom line, and from 1280 px the page is one
+// screen tall, like /quan-ly: the main part takes what the header and footer leave, and the page's own parts scroll.
+export default function CustomerLayout({
+  title = 'GradStudio: chụp ảnh tốt nghiệp',
+  wide = false,
+  variant = 'page',
+  children,
+}) {
   usePageMeta(title, 'cinema');
   const { pathname } = useLocation();
+  const signIn = pathname === '/dang-nhap';
+  const workspace = variant === 'workspace';
+  let shellClass = 'page-shell';
+  if (signIn) shellClass = 'page-shell page-shell-short';
+  else if (workspace) shellClass = 'page-shell customer-shell';
   // Below 1280 px the menu folds under a Menu button. It is open only for the page it was opened on, so moving to
   // another page closes it without an effect; a link click and Escape close it too.
   const [openOn, setOpenOn] = useState(null);
@@ -29,9 +42,11 @@ export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const bottomLine = <p className="site-footer-bottom">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</p>;
+
   return (
-    <div className="page-shell">
-      {pathname === '/dang-nhap' ? (
+    <div className={shellClass}>
+      {signIn ? (
         // The sign-in screen keeps only the way back: no menu (its pages all need a sign-in) and no account part.
         <header className="page-header sign-in-header">
           <Link className="page-brand" to="/">
@@ -82,58 +97,65 @@ export default function CustomerLayout({ title = 'GradStudio: chụp ảnh tốt
         </header>
       )}
       <main className={wide ? 'page-main-wide' : 'page-main'}>{children}</main>
-      <footer className="page-footer site-footer">
-        <div className="site-footer-inner">
-          <div className="site-footer-cols">
-            <div className="site-footer-brand">
-              <p className="site-footer-name">GradStudio</p>
-              <p>
-                Studio chụp kỷ yếu lớp, ảnh tốt nghiệp và chân dung CV. Hỏi gói, chọn giờ và nhận ảnh ngay trên web.
-              </p>
-            </div>
-            <nav className="site-footer-nav" aria-label="Điều hướng chân trang">
-              <div className="site-footer-col">
-                <h2 className="site-footer-heading">Dịch vụ</h2>
-                <ul className="site-footer-links">
-                  {/* Plain links: they lead to the sections of the home page, from any page. */}
-                  <li>
-                    <a href="/#goi-chup">Gói chụp</a>
-                  </li>
-                  <li>
-                    <a href="/#dich-vu-them">Dịch vụ thêm</a>
-                  </li>
-                  <li>
-                    <a href="/#danh-gia">Đánh giá của khách</a>
-                  </li>
-                  <li>
-                    <a href="/#chat">Nhắn cho studio</a>
-                  </li>
-                </ul>
+      {signIn || workspace ? (
+        // The sign-in screen and the chat workspace: the footer landmark with only its bottom line.
+        <footer className="page-footer site-footer site-footer-short">
+          <div className="site-footer-inner">{bottomLine}</div>
+        </footer>
+      ) : (
+        <footer className="page-footer site-footer">
+          <div className="site-footer-inner">
+            <div className="site-footer-cols">
+              <div className="site-footer-brand">
+                <p className="site-footer-name">GradStudio</p>
+                <p>
+                  Studio chụp kỷ yếu lớp, ảnh tốt nghiệp và chân dung CV. Hỏi gói, chọn giờ và nhận ảnh ngay trên web.
+                </p>
               </div>
-              <div className="site-footer-col">
-                <h2 className="site-footer-heading">Tài khoản</h2>
-                <ul className="site-footer-links">
-                  <li>
-                    <Link to="/tu-van">Hội thoại</Link>
-                  </li>
-                  <li>
-                    <Link to="/lich-chup">Lịch chụp của tôi</Link>
-                  </li>
-                  <li>
-                    <Link to="/dang-nhap">Đăng nhập</Link>
-                  </li>
-                </ul>
+              <nav className="site-footer-nav" aria-label="Điều hướng chân trang">
+                <div className="site-footer-col">
+                  <h2 className="site-footer-heading">Dịch vụ</h2>
+                  <ul className="site-footer-links">
+                    {/* Plain links: they lead to the sections of the home page, from any page. */}
+                    <li>
+                      <a href="/#goi-chup">Gói chụp</a>
+                    </li>
+                    <li>
+                      <a href="/#dich-vu-them">Dịch vụ thêm</a>
+                    </li>
+                    <li>
+                      <a href="/#danh-gia">Đánh giá của khách</a>
+                    </li>
+                    <li>
+                      <a href="/#chat">Nhắn cho studio</a>
+                    </li>
+                  </ul>
+                </div>
+                <div className="site-footer-col">
+                  <h2 className="site-footer-heading">Tài khoản</h2>
+                  <ul className="site-footer-links">
+                    <li>
+                      <Link to="/tu-van">Hội thoại</Link>
+                    </li>
+                    <li>
+                      <Link to="/lich-chup">Lịch chụp của tôi</Link>
+                    </li>
+                    <li>
+                      <Link to="/dang-nhap">Đăng nhập</Link>
+                    </li>
+                  </ul>
+                </div>
+              </nav>
+              <div className="site-footer-col site-footer-booking">
+                <h2 className="site-footer-heading">Đặt lịch</h2>
+                <p>Tư vấn và thống nhất giờ chụp trong chat với studio.</p>
+                <p>Lịch được giữ khi bạn cọc 30% thành công.</p>
               </div>
-            </nav>
-            <div className="site-footer-col site-footer-booking">
-              <h2 className="site-footer-heading">Đặt lịch</h2>
-              <p>Tư vấn và thống nhất giờ chụp trong chat với studio.</p>
-              <p>Lịch được giữ khi bạn cọc 30% thành công.</p>
             </div>
+            {bottomLine}
           </div>
-          <p className="site-footer-bottom">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</p>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }

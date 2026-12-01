@@ -55,6 +55,23 @@ const PATHS = {
       <path d="M8.5 11.5h5" />
     </>
   ),
+  // A new conversation: a square with a pen (the Minimal Soft UI design's "compose").
+  compose: (
+    <>
+      <path d="M11 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13" />
+      <path d="M17.5 3.5l3 3-8 8H9.5v-3l8-8z" />
+    </>
+  ),
+  // The booking request attached to a message: a note with lines (opens the booking form).
+  note: (
+    <>
+      <path d="M6.5 3.5h8l4 4v11a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" />
+      <path d="M14.5 3.5v4h4" />
+      <path d="M8.5 12h7M8.5 15.5h5" />
+    </>
+  ),
+  // Edit: a pen.
+  edit: <path d="M15.5 4.5l4 4L9 19H5v-4L15.5 4.5z" />,
   'alert-bubble': (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -73,7 +90,14 @@ const PATHS = {
   'arrow-left': <path d="M19 12H5.5M11 6.5L5.5 12 11 17.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   menu: <path d="M4 6.5h16M4 12h16M4 17.5h16" />,
-  send: <path d="M4.5 12h14.5M13.5 6.5L19 12l-5.5 5.5" />,
+  send: <path d="M21 3.5L10.5 14M21 3.5l-6.5 17.5-4-7-7-4L21 3.5z" />,
+  logout: (
+    <>
+      <path d="M10 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4" />
+      <path d="M15.5 16.5L20 12l-4.5-4.5" />
+      <path d="M20 12H9.5" />
+    </>
+  ),
   eye: (
     <>
       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />

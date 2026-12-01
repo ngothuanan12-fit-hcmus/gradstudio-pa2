@@ -26,7 +26,7 @@ CI runs the same commands on every push.
 1. Contract first: an endpoint is committed in `docs/api/` before code calls it; later changes get a dated line in `## Changes`.
 2. Commit before each request to the assistant; afterwards read `git diff -- docs/api mock` and reject what was not asked.
 3. One commit per part, under your own name, on a branch; the other member reviews the pull request.
-4. After each step, an `AI-LOG.md` entry (commit, what went wrong, which check caught it); prompts into `brief.md` as given. Old entries are never rewritten.
+4. After each step, an `AI-LOG.md` entry (commit, what went wrong, which check caught it); prompts into `brief.md` as given. Old entries are never rewritten. New `brief.md` sections are headed `### YYYY-MM-DD (Name) — title`, not numbered, so two branches never take the same number; the numbered sections stay. `IN 2026-12-01`
 5. Facts follow the brief's example (Linh, GS-1024). Where it is silent, ask the product owners and cite the post.
 
 ## NEVER

@@ -166,6 +166,32 @@ a {
   min-height: 100dvh;
 }
 
+/* /dang-nhap fits one screen: the main part only fills what the short header and footer leave. */
+.page-shell-short > main {
+  min-height: 0;
+}
+
+/* The chat workspace (/tu-van, /tu-van/:id; CustomerLayout variant="workspace"): the main part fills what the header
+   and the one-line footer leave. From 1280 px the page is exactly one screen, like /quan-ly, and the page's own parts
+   scroll inside it; below 1280 px the page scrolls as usual, so nothing is cut off. */
+.customer-shell > main {
+  min-height: 0;
+}
+
+@media (min-width: 1280px) {
+  .customer-shell {
+    height: 100svh;
+    min-height: 0;
+  }
+
+  .customer-shell > main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+
 /* The customer footer: columns of short text and links over a bottom line. One column (the link lists side by side),
    two from 768 px, four from 1280 px (brand, the two link lists, booking). */
 .site-footer {
@@ -243,6 +269,16 @@ a {
   border-top: 1px solid var(--line);
   font-size: 14px;
   line-height: 20px;
+}
+
+/* The sign-in screen's footer: the bottom line alone, with no rule above it. */
+.site-footer-short {
+  padding-block: var(--space-16);
+}
+
+.site-footer-short .site-footer-bottom {
+  padding-top: 0;
+  border-top: 0;
 }
 
 @media (min-width: 768px) {

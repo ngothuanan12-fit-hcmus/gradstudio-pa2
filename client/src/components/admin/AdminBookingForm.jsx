@@ -2,25 +2,57 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import useAction from '../../forms/useAction.js';
+import useApi from '../../hooks/useApi.js';
 import { isValidIsoDate, vnWeekdayAndDate } from '../../utils/date.js';
 import { vnDate } from '../../utils/moment.js';
 import { formatVND } from '../../utils/money.js';
 import { computeDraftPricing, detectIntentFromConversation } from '../../utils/pricing.js';
-import { addMinutesToTime, buildTimeOptions } from '../../utils/schedule.js';
+import {
+  addMinutesToTime,
+  buildStartTimeOptions,
+  clampEndTime,
+  includeTimeOption,
+  parseOpeningHours,
+} from '../../utils/schedule.js';
 import { BOOKING_TONE } from '../../utils/status.js';
-import { toMinutes } from '../../utils/time.js';
+import { fmtTime, toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
 import CheckField from '../CheckField.jsx';
 import DataState from '../DataState.jsx';
 import EmptyState from '../EmptyState.jsx';
+import ErrorState from '../ErrorState.jsx';
 import Icon from '../Icon.jsx';
+import LoadingState from '../LoadingState.jsx';
 import StatusBadge from '../StatusBadge.jsx';
 import TextField from '../TextField.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
 import PriceSummary from '../ui/PriceSummary.jsx';
 import Select from '../ui/Select.jsx';
 
-const TIME_OPTIONS = buildTimeOptions(8, 17, 60);
+const FIELD_ORDER = [
+  'packageId',
+  'sessionType',
+  'people',
+  'makeupStaffId',
+  'shootStaffId',
+  'editStaffId',
+  'extras',
+  'costumeSizes',
+];
+
+const FIELD_ID = {
+  packageId: 'bf-package',
+  sessionType: 'bf-session-type',
+  people: 'bf-people',
+  makeupStaffId: 'bf-makeup',
+  shootStaffId: 'bf-photographer',
+  editStaffId: 'bf-editor',
+};
+
+function formatBookingExtra(extra) {
+  const base = extra.modelName ? `${extra.name}: ${extra.modelName} (${extra.size})` : extra.name;
+  return extra.quantity > 1 ? `${base} × ${extra.quantity}` : base;
+}
 
 function BookedSummaryView({ booking, onOpenSchedule }) {
   const schedBtnRef = useRef(null);
@@ -79,11 +111,7 @@ function BookedSummaryView({ booking, onOpenSchedule }) {
           </div>
           <div>
             <dt>Dịch vụ thêm</dt>
-            <dd>
-              {booking.extras?.length
-                ? booking.extras.map((x) => (x.modelName ? `${x.name}: ${x.modelName} (${x.size})` : x.name)).join(', ')
-                : 'Không'}
-            </dd>
+            <dd>{booking.extras?.length ? booking.extras.map(formatBookingExtra).join(', ') : 'Không'}</dd>
           </div>
           <div>
             <dt>Thanh toán</dt>
@@ -154,7 +182,11 @@ function DraftBookingForm({
   const initialPicked = {};
   for (const x of latestRequest?.extras || []) initialPicked[x.extraId] = true;
   if (agreedProposal?.makeup) initialPicked.makeup = true;
-  const initialCostume = (latestRequest?.extras || []).find((x) => x.modelId);
+  // The customer's costume (docs/api/03-conversations.md): one model, a count per size; a request sent before counts
+  // existed has none, so its size counts 1. The Admin may change both before booking.
+  const requestCostumes = (latestRequest?.extras || []).filter((x) => x.modelId);
+  const initialCostume = requestCostumes[0];
+  const initialSizes = Object.fromEntries(requestCostumes.map((x) => [x.size, String(x.quantity ?? 1)]));
 
   const defaultSessionType =
     initialService?.id === 'tot-nghiep' && (latestRequest?.people || 1) === 1
@@ -176,8 +208,7 @@ function DraftBookingForm({
     roomId: initialDraft?.roomId ?? (agreedProposal?.shoot?.roomId || ''),
     pickedExtras: initialDraft?.pickedExtras ?? initialPicked,
     costumeModelId: initialDraft?.costumeModelId ?? (initialCostume?.modelId || ''),
-    costumeSize: initialDraft?.costumeSize ?? (initialCostume?.size || ''),
-    costumeQty: initialDraft?.costumeQty ?? '1',
+    costumeSizes: initialDraft?.costumeSizes ?? initialSizes,
     proposeDone: initialDraft?.proposeDone ?? '',
     appliedScheduleToken: initialDraft?.appliedScheduleToken ?? 0,
   }));
@@ -222,18 +253,45 @@ function DraftBookingForm({
     roomId,
     pickedExtras,
     costumeModelId,
-    costumeSize,
-    costumeQty,
+    costumeSizes,
     proposeDone,
   } = draft;
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
+  const [checkAttempt, setCheckAttempt] = useState(0);
   const createAction = useAction();
   const proposeAction = useAction();
   const schedBtnRef = useRef(null);
 
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
+
+  const scheduleQuery = useApi(isValidIsoDate(date) ? `/schedule?date=${date}` : null);
+  const scheduleReadyForDate = scheduleQuery.status === 'ready' && scheduleQuery.data?.date === date;
+  const openingHours = scheduleReadyForDate ? scheduleQuery.data.openingHours : null;
+  const { openMin, closeMin } = useMemo(() => parseOpeningHours(openingHours), [openingHours]);
+  const startTimeOptions = useMemo(() => buildStartTimeOptions(openingHours, 60, 30), [openingHours]);
+
+  function clearFieldError(...keys) {
+    setFieldErrors((prev) => {
+      if (!keys.some((k) => prev[k])) return prev;
+      const next = { ...prev };
+      for (const k of keys) delete next[k];
+      return next;
+    });
+  }
+
+  function focusFirstError(errs, currentModelId) {
+    const firstKey = FIELD_ORDER.find((k) => errs[k]) || Object.keys(errs)[0];
+    if (!firstKey) return;
+    let targetId = FIELD_ID[firstKey];
+    if (firstKey === 'extras' || firstKey === 'costumeSizes') {
+      const model = extras.find((e) => e.kind === 'costume')?.models?.find((m) => m.id === currentModelId);
+      targetId = model ? `bf-costume-size-${model.sizes[0]}` : 'bf-costume-model';
+    }
+    const el = targetId ? document.getElementById(targetId) : null;
+    el?.focus();
+  }
 
   const resolvedPair = allPairs.find((x) => x.pkg.id === packageId) || allPairs[0] || null;
   const selectedService = resolvedPair?.service || null;
@@ -269,20 +327,20 @@ function DraftBookingForm({
 
   const costumeExtra = extras.find((e) => e.kind === 'costume');
   const selectedCostumeModel = costumeExtra?.models?.find((m) => m.id === costumeModelId) || null;
-  const parsedCostumeQty = Number.parseInt(costumeQty, 10) || 1;
+  // The sizes with a count above 0, in the model's order: one booking extra each, with its quantity.
+  const costumeCounts = (selectedCostumeModel?.sizes || []).map((size) => {
+    const raw = String(costumeSizes[size] ?? '').trim();
+    return { size, raw, quantity: raw === '' ? 0 : Number(raw) };
+  });
+  const costumeLines = costumeCounts.filter((x) => Number.isInteger(x.quantity) && x.quantity > 0);
 
   const extrasPayload = extras
     .filter((ex) => pickedExtras[ex.id])
-    .map((ex) => {
+    .flatMap((ex) => {
       if (ex.kind === 'costume') {
-        return {
-          extraId: ex.id,
-          modelId: costumeModelId,
-          size: costumeSize,
-          quantity: parsedCostumeQty,
-        };
+        return costumeLines.map(({ size, quantity }) => ({ extraId: ex.id, modelId: costumeModelId, size, quantity }));
       }
-      return { extraId: ex.id, quantity: 1 };
+      return [{ extraId: ex.id, quantity: 1 }];
     });
 
   const checkBody = useMemo(() => {
@@ -319,7 +377,7 @@ function DraftBookingForm({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [checkBody]);
+  }, [checkBody, checkAttempt]);
 
   function handleShootStartChange(nextFrom) {
     const duration =
@@ -328,7 +386,7 @@ function DraftBookingForm({
         : selectedPkg?.durationMinutes || 120;
     const patch = {
       shootFrom: nextFrom,
-      shootTo: addMinutesToTime(nextFrom, duration),
+      shootTo: clampEndTime(toMinutes(nextFrom), duration, closeMin),
       proposeDone: '',
     };
     if (makeupStaffId) {
@@ -388,6 +446,7 @@ function DraftBookingForm({
   const hasConflict = checkState.data ? !checkState.data.available : false;
 
   async function handleProposeNewSlot() {
+    if (proposeAction.busy) return;
     patchDraft({ proposeDone: '' });
     setSubmitError(null);
     await proposeAction.run(async () => {
@@ -411,20 +470,28 @@ function DraftBookingForm({
     patchDraft({ proposeDone: '' });
     const errs = {};
     if (!selectedService || !selectedPkg) errs.packageId = 'Chọn gói chụp.';
-    const numPeople = Number(people);
-    if (!Number.isInteger(numPeople) || numPeople < 1 || numPeople > 200) {
+    const rawPeople = String(people ?? '').trim();
+    const numPeople = Number(rawPeople);
+    if (!rawPeople || !Number.isInteger(numPeople) || numPeople < 1 || numPeople > 200) {
       errs.people = 'Số người từ 1 đến 200.';
     }
     if (!sessionType.trim() || sessionType.trim().length > 100) {
       errs.sessionType = 'Loại buổi chụp từ 1 đến 100 ký tự.';
     }
-    if (costumeExtra && pickedExtras[costumeExtra.id] && (!costumeModelId || !costumeSize)) {
-      errs.extras = 'Chọn mẫu và size trang phục.';
+    if (costumeExtra && pickedExtras[costumeExtra.id]) {
+      if (!costumeModelId) {
+        errs.extras = 'Chọn mẫu trang phục.';
+      } else if (costumeCounts.some((x) => !Number.isInteger(x.quantity) || x.quantity < 0 || x.quantity > 200)) {
+        errs.costumeSizes = 'Số áo mỗi size từ 0 đến 200.';
+      } else if (!costumeLines.length) {
+        errs.costumeSizes = 'Chọn số áo cho ít nhất một size.';
+      }
     }
     if (!resolvedShootStaffId) errs.shootStaffId = 'Chọn thợ chụp.';
     if (!resolvedEditStaffId) errs.editStaffId = 'Chọn thợ chỉnh ảnh.';
     if (Object.keys(errs).length) {
       setFieldErrors(errs);
+      focusFirstError(errs, costumeModelId);
       return;
     }
     setFieldErrors({});
@@ -452,6 +519,7 @@ function DraftBookingForm({
       } catch (err) {
         if (Object.keys(err.fields || {}).length) {
           setFieldErrors(err.fields);
+          focusFirstError(err.fields, costumeModelId);
         } else {
           setSubmitError(err.message);
         }
@@ -481,9 +549,7 @@ function DraftBookingForm({
     sub: pkg.priceUnit ? `${formatVND(pkg.price)}/${pkg.priceUnit}` : formatVND(pkg.price),
   }));
 
-  const shootTimeOptions = TIME_OPTIONS.some((o) => o.value === agreedProposal.shoot.from)
-    ? TIME_OPTIONS
-    : [{ value: agreedProposal.shoot.from, label: agreedProposal.shoot.from }, ...TIME_OPTIONS];
+  const shootTimeOptions = includeTimeOption(includeTimeOption(startTimeOptions, agreedProposal.shoot.from), shootFrom);
 
   const pricing = computeDraftPricing(selectedPkg, people);
 
@@ -507,7 +573,10 @@ function DraftBookingForm({
     },
   };
 
-  const canCreate = Boolean(selectedPkg && !hasConflict && slotMatchesAgreed && checkState.status !== 'loading');
+  const canCreate = Boolean(selectedPkg && checkState.status === 'ready' && !hasConflict && slotMatchesAgreed);
+  const conflicts = checkState.data?.conflicts || [];
+  const hasHoursConflict = conflicts.some((c) => c.kind === 'hours');
+  const hasOverlapConflict = conflicts.some((c) => c.kind === 'staff' || c.kind === 'room');
 
   return (
     <div className="inspector-body">
@@ -523,6 +592,24 @@ function DraftBookingForm({
       <div aria-live="polite">
         {checkState.status === 'loading' ? (
           <p className="avail-banner is-checking">Đang kiểm tra lịch trống…</p>
+        ) : checkState.status === 'error' ? (
+          <div className="avail-banner is-conflict" role="alert">
+            <p>
+              <Icon name="alert" /> {checkState.error}
+            </p>
+            <div className="avail-actions">
+              <Button
+                variant="secondary"
+                className="btn-compact"
+                onClick={() => {
+                  if (scheduleQuery.status === 'error') scheduleQuery.retry();
+                  setCheckAttempt((n) => n + 1);
+                }}
+              >
+                Thử lại
+              </Button>
+            </div>
+          </div>
         ) : hasConflict ? (
           <div className="avail-banner is-conflict" role="status">
             <p>
@@ -613,6 +700,7 @@ function DraftBookingForm({
                     pair.service.id === 'tot-nghiep' && Number(people) === 1 ? 'Tốt nghiệp cá nhân' : pair.service.name;
                 }
                 patchDraft(patch);
+                clearFieldError('packageId', 'sessionType');
               }}
             />
             <Select
@@ -631,7 +719,10 @@ function DraftBookingForm({
               label="Loại buổi chụp"
               value={sessionType}
               error={fieldErrors.sessionType}
-              onChange={(e) => patchDraft({ sessionType: e.target.value })}
+              onChange={(e) => {
+                patchDraft({ sessionType: e.target.value });
+                clearFieldError('sessionType');
+              }}
             />
             <TextField
               id="bf-people"
@@ -643,7 +734,10 @@ function DraftBookingForm({
               label="Số người"
               value={people}
               error={fieldErrors.people}
-              onChange={(e) => patchDraft({ people: e.target.value })}
+              onChange={(e) => {
+                patchDraft({ people: e.target.value });
+                clearFieldError('people');
+              }}
             />
           </div>
         </fieldset>
@@ -660,7 +754,10 @@ function DraftBookingForm({
                 ...makeupArtists.map((s) => ({ value: s.id, label: s.name })),
               ]}
               error={fieldErrors.makeupStaffId}
-              onChange={(val) => patchDraft({ makeupStaffId: val })}
+              onChange={(val) => {
+                patchDraft({ makeupStaffId: val });
+                clearFieldError('makeupStaffId');
+              }}
             />
             <Select
               id="bf-photographer"
@@ -672,7 +769,10 @@ function DraftBookingForm({
                 sub: s.specialty === 'makeup' ? 'Thợ makeup' : 'Thợ chụp',
               }))}
               error={fieldErrors.shootStaffId}
-              onChange={(val) => patchDraft({ shootStaffId: val })}
+              onChange={(val) => {
+                patchDraft({ shootStaffId: val });
+                clearFieldError('shootStaffId');
+              }}
             />
           </div>
           <div className="inspector-grid-2">
@@ -686,7 +786,10 @@ function DraftBookingForm({
                 sub: s.specialty === 'makeup' ? 'Thợ makeup' : 'Thợ chụp',
               }))}
               error={fieldErrors.editStaffId}
-              onChange={(val) => patchDraft({ editStaffId: val })}
+              onChange={(val) => {
+                patchDraft({ editStaffId: val });
+                clearFieldError('editStaffId');
+              }}
             />
             <Select
               id="bf-room"
@@ -699,9 +802,25 @@ function DraftBookingForm({
           <p className="field-hint">
             {makeupStaffId ? `Makeup ${makeupFrom}–${makeupTo} · ` : ''}Chụp {shootFrom}–{shootTo}
           </p>
+          {makeupStaffId && makeupFrom && toMinutes(makeupFrom) < openMin ? (
+            <p className="field-hint" role="status">
+              Khung giờ makeup bắt đầu trước giờ mở cửa ({fmtTime(openMin)}); hãy chọn giờ chụp muộn hơn hoặc mở lịch
+              thợ và phòng để đổi giờ.
+            </p>
+          ) : null}
         </fieldset>
 
-        {extras.length ? (
+        {extrasQuery.status === 'error' ? (
+          <fieldset className="inspector-fieldset">
+            <legend>Dịch vụ thêm (chuẩn bị, không tính tiền)</legend>
+            <ErrorState error={extrasQuery.error} onRetry={extrasQuery.retry} />
+          </fieldset>
+        ) : !extrasQuery.data ? (
+          <fieldset className="inspector-fieldset">
+            <legend>Dịch vụ thêm (chuẩn bị, không tính tiền)</legend>
+            <LoadingState label="Đang tải dịch vụ thêm…" />
+          </fieldset>
+        ) : extras.length ? (
           <fieldset className="inspector-fieldset">
             <legend>Dịch vụ thêm (chuẩn bị, không tính tiền)</legend>
             <div className="inspector-checks">
@@ -711,11 +830,15 @@ function DraftBookingForm({
                     id={`bf-extra-${ex.id}`}
                     label={ex.name}
                     checked={Boolean(pickedExtras[ex.id])}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const nextChecked = e.target.checked;
                       patchDraft((prev) => ({
-                        pickedExtras: { ...prev.pickedExtras, [ex.id]: e.target.checked },
-                      }))
-                    }
+                        pickedExtras: { ...prev.pickedExtras, [ex.id]: nextChecked },
+                      }));
+                      if (ex.kind === 'costume' || !nextChecked) {
+                        clearFieldError('extras', 'costumeSizes');
+                      }
+                    }}
                   />
                   {ex.kind === 'costume' && pickedExtras[ex.id] ? (
                     <div className="inspector-costume-fields">
@@ -726,34 +849,39 @@ function DraftBookingForm({
                         placeholder="Chọn mẫu"
                         options={(ex.models || []).map((m) => ({ value: m.id, label: m.name }))}
                         onChange={(val) => {
-                          const patch = { costumeModelId: val };
-                          const m = ex.models.find((x) => x.id === val);
-                          if (m && !m.sizes.includes(costumeSize)) patch.costumeSize = m.sizes[0] || '';
-                          patchDraft(patch);
+                          patchDraft({ costumeModelId: val, costumeSizes: {} });
+                          clearFieldError('extras', 'costumeSizes');
                         }}
                       />
-                      <div className="inspector-grid-2">
-                        <Select
-                          id="bf-costume-size"
-                          label="Size"
-                          value={costumeSize}
-                          placeholder="Size"
-                          disabled={!selectedCostumeModel}
-                          options={(selectedCostumeModel?.sizes || []).map((sz) => ({ value: sz, label: sz }))}
-                          onChange={(val) => patchDraft({ costumeSize: val })}
-                        />
-                        <TextField
-                          id="bf-costume-qty"
-                          name="costumeQty"
-                          type="number"
-                          inputMode="numeric"
-                          min="1"
-                          max="200"
-                          label="Số lượng"
-                          value={costumeQty}
-                          onChange={(e) => patchDraft({ costumeQty: e.target.value })}
-                        />
-                      </div>
+                      {selectedCostumeModel ? (
+                        <fieldset className="inspector-fieldset">
+                          <legend>Số áo theo size</legend>
+                          <div className="inspector-grid-2">
+                            {selectedCostumeModel.sizes.map((sz) => (
+                              <TextField
+                                key={sz}
+                                id={`bf-costume-size-${sz}`}
+                                name={sz === selectedCostumeModel.sizes[0] ? 'costumeSizes' : undefined}
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                maxLength={3}
+                                autoComplete="off"
+                                placeholder="0"
+                                label={`Size ${sz}`}
+                                value={costumeSizes[sz] ?? ''}
+                                error={sz === selectedCostumeModel.sizes[0] ? fieldErrors.costumeSizes : undefined}
+                                onChange={(e) => {
+                                  patchDraft((prev) => ({
+                                    costumeSizes: { ...prev.costumeSizes, [sz]: e.target.value },
+                                  }));
+                                  clearFieldError('costumeSizes', 'extras');
+                                }}
+                              />
+                            ))}
+                          </div>
+                        </fieldset>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
@@ -792,11 +920,17 @@ function DraftBookingForm({
         </Button>
         {!canCreate ? (
           <p id="bf-create-why" className="field-hint">
-            {hasConflict
-              ? 'Lịch đang chọn bị trùng với khung giờ đã giữ.'
-              : !slotMatchesAgreed
-                ? 'Hãy quay lại giờ đã chốt hoặc gửi đề xuất giờ mới trước khi tạo booking.'
-                : 'Đang kiểm tra lịch trống trước khi tạo booking.'}
+            {checkState.status === 'error'
+              ? 'Chưa kiểm tra được lịch trống. Hãy nhấn Thử lại ở trên.'
+              : hasConflict
+                ? hasHoursConflict && hasOverlapConflict
+                  ? 'Khung giờ đang chọn ngoài giờ mở cửa của studio và bị trùng với lịch đã giữ.'
+                  : hasHoursConflict
+                    ? 'Khung giờ đang chọn nằm ngoài giờ mở cửa của studio.'
+                    : 'Lịch đang chọn bị trùng với khung giờ đã giữ.'
+                : !slotMatchesAgreed
+                  ? 'Hãy quay lại giờ đã chốt hoặc gửi đề xuất giờ mới trước khi tạo booking.'
+                  : 'Đang kiểm tra lịch trống trước khi tạo booking.'}
           </p>
         ) : null}
       </form>
@@ -834,28 +968,68 @@ export default function AdminBookingForm({
     );
   }
 
+  function retryWorkspaceQueries() {
+    for (const q of [servicesQuery, staffQuery, roomsQuery, extrasQuery]) {
+      if (q.status === 'error') q.retry();
+    }
+  }
+
+  const failedQuery = [servicesQuery, staffQuery, roomsQuery].find((q) => q.status === 'error');
+  if (failedQuery) {
+    return (
+      <div className="inspector-body">
+        <div className="inspector-head">
+          <div>
+            <h2>Booking mới</h2>
+            <p className="inspector-sub">{conv.customer.name}</p>
+          </div>
+          <StatusBadge tone="confirmed">Đã chốt lịch</StatusBadge>
+        </div>
+        <ErrorState error={failedQuery.error} onRetry={retryWorkspaceQueries} />
+      </div>
+    );
+  }
+
+  if (!servicesQuery.data || !staffQuery.data || !roomsQuery.data) {
+    return <LoadingState label="Đang tải gói chụp, nhân sự và phòng…" />;
+  }
+
+  const services = servicesQuery.data;
+  const photographers = staffQuery.data.filter((s) => s.specialty === 'photographer');
+  const rooms = roomsQuery.data;
+
+  if (!services.length || !photographers.length || !rooms.length) {
+    return (
+      <div className="inspector-body">
+        <div className="inspector-head">
+          <div>
+            <h2>Booking mới</h2>
+            <p className="inspector-sub">{conv.customer.name}</p>
+          </div>
+          <StatusBadge tone="confirmed">Đã chốt lịch</StatusBadge>
+        </div>
+        <EmptyState>
+          {!services.length
+            ? 'Studio chưa có gói chụp nào để tạo booking.'
+            : 'Chưa có dữ liệu nhân sự hoặc phòng chụp để tạo booking.'}
+        </EmptyState>
+      </div>
+    );
+  }
+
   return (
-    <DataState
-      query={servicesQuery}
-      isEmpty={(s) => !s || s.length === 0}
-      emptyText="Studio chưa có gói chụp nào để tạo booking."
-      loadingLabel="Đang tải gói chụp và nhân sự…"
-    >
-      {() => (
-        <DraftBookingForm
-          conv={conv}
-          servicesQuery={servicesQuery}
-          extrasQuery={extrasQuery}
-          staffQuery={staffQuery}
-          roomsQuery={roomsQuery}
-          onBookingCreated={onBookingCreated}
-          onConversationUpdated={onConversationUpdated}
-          onOpenSchedule={onOpenSchedule}
-          schedulePick={schedulePick}
-          initialDraft={initialDraft}
-          onDraftChange={onDraftChange}
-        />
-      )}
-    </DataState>
+    <DraftBookingForm
+      conv={conv}
+      servicesQuery={servicesQuery}
+      extrasQuery={extrasQuery}
+      staffQuery={staffQuery}
+      roomsQuery={roomsQuery}
+      onBookingCreated={onBookingCreated}
+      onConversationUpdated={onConversationUpdated}
+      onOpenSchedule={onOpenSchedule}
+      schedulePick={schedulePick}
+      initialDraft={initialDraft}
+      onDraftChange={onDraftChange}
+    />
   );
 }

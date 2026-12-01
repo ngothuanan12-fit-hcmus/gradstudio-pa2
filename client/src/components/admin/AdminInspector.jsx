@@ -123,7 +123,9 @@ export default function AdminInspector({
         <div className="inspector-topbar">
           <Link ref={backToChatRef} className="inspector-back-btn" to={backToChatTo} aria-label="Quay lại hội thoại">
             <Icon name="arrow-left" />
-            <span>Quay lại hội thoại</span>
+            <span className="panel-tooltip panel-tooltip-left" aria-hidden="true">
+              Quay lại hội thoại
+            </span>
           </Link>
           <h1 className="inspector-topbar-title">{conv?.customer?.name || 'Booking & Tư vấn'}</h1>
         </div>

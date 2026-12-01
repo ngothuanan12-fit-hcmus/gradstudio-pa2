@@ -31,6 +31,14 @@ export default function App() {
         }
       />
       <Route
+        path="/tu-van/moi"
+        element={
+          <RequireRole roles={['customer']}>
+            <Conversations view="new" />
+          </RequireRole>
+        }
+      />
+      <Route
         path="/tu-van/:id"
         element={
           <RequireRole roles={['customer']}>
