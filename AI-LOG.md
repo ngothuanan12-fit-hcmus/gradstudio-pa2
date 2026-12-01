@@ -3983,3 +3983,12 @@ Kept: findings. G2 today is sign-in with the seven demo accounts and sign-out; t
 Changed: the first answer said no sign-up was needed; after An pointed to the diagram, the finding stands (the brief and the rubric do not require it) but An's decision to add it is followed.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-01 — sign-up: signed in on success; what `MOCK_MODE=error` should do with it
+Commit: the commit that adds this entry (log only), on `log/register-question`.
+Tool: Claude Code (Claude Opus 5.5); `docs/api/01-auth.md` ("Works in every mock mode, `error` included"), `mock/server.mjs` (`route.signIn` skips the forced 500), `client/src/auth/AuthContext.jsx` (the check of `/api/auth/me` after a sign-in).
+Asked for: the last request in the `brief.md` section "2026-12-01 (An) — customer sign-up".
+Kept: An's decision: a successful sign-up signs the customer in (the answer carries `token` and `user`, as `POST /api/auth/login`). Advice on `error` mode: sign-up answers `500 SERVER_ERROR` like every other endpoint; only sign-in stays exempt. Reasons: the exemption exists so a tester can sign in with a demo account and then see how each screen shows a server error; sign-up is not needed to get in (the demo accounts are there), and its own server-error message is one of the states the mode is meant to show; in `error` mode `GET /api/auth/me` and every protected screen fail anyway, so a sign-up that went through would land on the app's error page ("Chưa kiểm tra được đăng nhập"), which says nothing true about sign-up. The contract would say: "Who: anyone; no token needed. In the mock's `error` mode it answers 500 like the other endpoints; only `POST /api/auth/login` is exempt."
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

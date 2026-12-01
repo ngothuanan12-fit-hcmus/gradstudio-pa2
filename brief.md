@@ -2098,3 +2098,5 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 
 > một nhánh log riêng
 > mình nghĩ nên làm đăng ký luôn, nêu rõ quy trìn làm cho mình
+
+> đăng ký xong tự đăng nhập luôn, theo bạn MOCK_MODE=error thì đăng ký vẫn chạy như đăng nhập hay báo lỗi thì diễn đạt đúng ý nghĩa hơn
