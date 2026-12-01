@@ -43,7 +43,6 @@ export default function PriceSummary({
               <dd className="price-accent">{formatVND(remainder)}</dd>
             </div>
           </dl>
-          <p className="price-summary-note">Tính theo số người chốt khi tạo booking. Dịch vụ thêm không tính tiền.</p>
         </div>
       );
     }
@@ -60,10 +59,6 @@ export default function PriceSummary({
               {unitSuffix}
             </dd>
           </div>
-          <div className="price-summary-row">
-            <dt>Cách tính</dt>
-            <dd>{formatVND(unitPrice)} × số người</dd>
-          </div>
           <div className="price-summary-row is-sep">
             <dt>Cọc 30%</dt>
             <dd>
@@ -79,9 +74,6 @@ export default function PriceSummary({
             </dd>
           </div>
         </dl>
-        <p className="price-summary-note">
-          Tổng tiền nhân theo số người chốt khi tạo booking. Dịch vụ thêm không tính tiền.
-        </p>
       </div>
     );
   }

@@ -31,11 +31,11 @@ export function formatQuoteMessage(pkg, people = 1) {
       const total = pkg.price * count;
       const deposit = Math.round(total * 0.3);
       const remainder = total - deposit;
-      return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit} (ước tính ${count} người: ${formatVND(total)}). Cọc 30%: ${formatVND(deposit)}, còn lại: ${formatVND(remainder)} (tính theo số người chốt).`;
+      return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit} (ước tính ${count} người: ${formatVND(total)}). Cọc 30%: ${formatVND(deposit)}, còn lại: ${formatVND(remainder)}.`;
     }
     const unitDeposit = Math.round(pkg.price * 0.3);
     const unitRemainder = pkg.price - unitDeposit;
-    return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit}. Cọc 30%: ${formatVND(unitDeposit)}/${pkg.priceUnit}, còn lại: ${formatVND(unitRemainder)}/${pkg.priceUnit} (nhân theo số người chốt).`;
+    return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit}. Cọc 30%: ${formatVND(unitDeposit)}/${pkg.priceUnit}, còn lại: ${formatVND(unitRemainder)}/${pkg.priceUnit}.`;
   }
   const deposit = Math.round(pkg.price * 0.3);
   const remainder = pkg.price - deposit;
@@ -45,9 +45,9 @@ export function formatQuoteMessage(pkg, people = 1) {
 // Parses structured studio quote messages into card rows when present.
 const QUOTE_RE = /^Báo giá ([^:]+): ([\d.]+đ)\. Cọc(?: 30%)?: ([\d.]+đ), còn lại:? ([\d.]+đ)\.?$/;
 const QUOTE_PER_PERSON_EST_RE =
-  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s(]+) \(ước tính (\d+) người: ([\d.]+đ)\)\. Cọc(?: 30%)?: ([\d.]+đ), còn lại:? ([\d.]+đ) \(([^)]+)\)\.?$/;
+  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s(]+) \(ước tính (\d+) người: ([\d.]+đ)\)\. Cọc(?: 30%)?: ([\d.]+đ), còn lại:? ([\d.]+đ)\.?$/;
 const QUOTE_PER_PERSON_UNIT_RE =
-  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s.]+)\. Cọc(?: 30%)?: ([\d.]+đ\/[^\s,]+), còn lại:? ([\d.]+đ\/[^\s(]+) \(([^)]+)\)\.?$/;
+  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s.]+)\. Cọc(?: 30%)?: ([\d.]+đ\/[^\s,]+), còn lại:? ([\d.]+đ\/[^\s.]+)\.?$/;
 
 export function parseQuoteMessage(text) {
   if (typeof text !== 'string') return null;
@@ -60,7 +60,6 @@ export function parseQuoteMessage(text) {
       [`Tạm tính (${estMatch[3]} người)`, estMatch[4]],
       ['Cọc 30%', estMatch[5]],
       ['Còn lại', estMatch[6]],
-      ['Lưu ý', estMatch[7]],
     ];
   }
   const unitMatch = trimmed.match(QUOTE_PER_PERSON_UNIT_RE);
@@ -70,7 +69,6 @@ export function parseQuoteMessage(text) {
       ['Đơn giá', unitMatch[2]],
       ['Cọc 30%', unitMatch[3]],
       ['Còn lại', unitMatch[4]],
-      ['Lưu ý', unitMatch[5]],
     ];
   }
   const match = trimmed.match(QUOTE_RE);

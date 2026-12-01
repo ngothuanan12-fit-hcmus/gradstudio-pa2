@@ -1359,10 +1359,6 @@ body.modal-open {
   color: var(--free);
 }
 
-.price-summary-note {
-  color: var(--ink-muted);
-}
-
 /* Inspector Slide Stage */
 .panel-stage {
   overflow: clip;
