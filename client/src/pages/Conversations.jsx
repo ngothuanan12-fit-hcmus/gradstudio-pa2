@@ -74,14 +74,14 @@ function newestConversation(items) {
   return items.reduce((best, cur) => (Date.parse(cur.updatedAt) > Date.parse(best.updatedAt) ? cur : best));
 }
 
-function destinationOf(items, withRequest) {
+export function destinationOf(items, withRequest) {
   const open = (items || []).filter((c) => c.status !== 'Hoàn thành');
   const unbooked = newestConversation(open.filter((c) => c.bookingId === null));
   if (unbooked) return unbooked;
   return withRequest ? null : newestConversation(open);
 }
 
-function destinationNote(target, withRequest) {
+export function destinationNote(target, withRequest) {
   if (!target) {
     return withRequest
       ? 'Yêu cầu đặt lịch sẽ mở một hội thoại mới với studio.'
@@ -171,6 +171,42 @@ export function ConversationList({ query, currentId = null, isNew = false }) {
   );
 }
 
+// A select of the booking form, as the design's Select: the TextField markup (visible label, message tied by
+// aria-describedby) with the select in a box that adds the design's chevron. The open list is styled in chat.css where
+// the browser allows it (appearance: base-select); elsewhere it is the system's list. Still a native <select>.
+function SelectField({ id, label, error, hint, children, ...select }) {
+  const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
+  return (
+    <p className="field">
+      <label className="field-label" htmlFor={id}>
+        {label}
+      </label>
+      <span className="book-select">
+        <select
+          className="input"
+          id={id}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          {...select}
+        >
+          {children}
+        </select>
+        <Icon name="chevron-down" />
+      </span>
+      {hint ? (
+        <span className="field-hint" id={`${id}-hint`}>
+          {hint}
+        </span>
+      ) : null}
+      {error ? (
+        <span className="field-error" id={`${id}-error`}>
+          {error}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
 // The booking request's fields, in the API's names (docs/api/03-conversations.md), and the field each error focuses.
 const REQUEST_KEYS = [
   'request.serviceId',
@@ -231,8 +267,9 @@ export default function Conversations({ view = 'list' }) {
   const services = useApi('/services');
   const extras = useApi('/extras');
   // The booking form: open or not, whether "Xong" was pressed once (its messages show from then), and the values it
-  // had when opened, so "Huỷ" puts them back. A package from the home page opens it at once.
-  const [bookOpen, setBookOpen] = useState(Boolean(chosen.serviceId));
+  // had when opened, so "Huỷ" puts them back. A package from the home page opens it at once, and so does the note
+  // button of an open conversation (router state `openBooking`, a flag only, never booking data).
+  const [bookOpen, setBookOpen] = useState(Boolean(chosen.serviceId || chosen.openBooking));
   const [bookTried, setBookTried] = useState(false);
   const snapshot = useRef(null);
   const bookButton = useRef(null);
@@ -346,10 +383,9 @@ export default function Conversations({ view = 'list' }) {
       {services.status === 'error' ? (
         <ErrorState error={services.error} onRetry={services.retry} />
       ) : (
-        <>
-          <TextField
+        <div className="field-row">
+          <SelectField
             id="new-service"
-            as="select"
             label="Dịch vụ"
             {...rfield('request.serviceId')}
             onChange={(e) => {
@@ -363,8 +399,8 @@ export default function Conversations({ view = 'list' }) {
                 {s.name}
               </option>
             ))}
-          </TextField>
-          <TextField id="new-package" as="select" label="Gói (không bắt buộc)" {...rfield('request.packageId')}>
+          </SelectField>
+          <SelectField id="new-package" label="Gói (không bắt buộc)" {...rfield('request.packageId')}>
             <option value="">Chưa chọn gói</option>
             {(service?.packages || []).map((p) => (
               <option key={p.id} value={p.id}>
@@ -372,8 +408,8 @@ export default function Conversations({ view = 'list' }) {
                 {p.priceUnit ? `/${p.priceUnit}` : ''}
               </option>
             ))}
-          </TextField>
-        </>
+          </SelectField>
+        </div>
       )}
       <div className="field-row">
         <TextField id="new-date" type="date" label="Ngày muốn chụp" {...rfield('request.date')} />
@@ -441,22 +477,22 @@ export default function Conversations({ view = 'list' }) {
               </span>
               {extra.kind === 'costume' && v.picked[extra.id] ? (
                 <div className="field-row">
-                  <TextField id="new-model" as="select" label="Mẫu trang phục" {...rfield('request.extras')}>
+                  <SelectField id="new-model" label="Mẫu trang phục" {...rfield('request.extras')}>
                     <option value="">Chọn mẫu</option>
                     {extra.models.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name}
                       </option>
                     ))}
-                  </TextField>
-                  <TextField id="new-size" as="select" label="Size" {...rfield('costumeSize')}>
+                  </SelectField>
+                  <SelectField id="new-size" label="Size" {...rfield('costumeSize')}>
                     <option value="">Chọn size</option>
                     {(extra.models.find((m) => m.id === v['request.extras'])?.sizes || []).map((size) => (
                       <option key={size} value={size}>
                         {size}
                       </option>
                     ))}
-                  </TextField>
+                  </SelectField>
                 </div>
               ) : null}
             </div>

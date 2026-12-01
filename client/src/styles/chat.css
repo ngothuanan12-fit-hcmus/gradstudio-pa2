@@ -387,7 +387,7 @@
   --conv-radius-card: 28px;
   --conv-radius-bubble: 20px;
   --conv-radius-tail: 6px;
-  --conv-radius-field: 12px;
+  --conv-radius-field: 16px;
   --conv-glow: 0 6px 20px color-mix(in srgb, var(--accent) 32%, transparent);
   --conv-glow-strong: 0 8px 28px color-mix(in srgb, var(--accent) 48%, transparent);
   --conv-halo: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
@@ -870,5 +870,82 @@
   }
   .book-chip-icon {
     display: none;
+  }
+}
+/* The number of people: no spinner of its own inside the box (the − and + buttons do that job), so nothing in the
+   box scrolls or steps by itself. */
+.book-stepper input[type='number'] {
+  appearance: textfield;
+}
+.book-stepper input[type='number']::-webkit-inner-spin-button,
+.book-stepper input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+/* The form's boxes as the design's Field: 16 px corners (--conv-radius-field), and on focus an accent edge with a
+   4 px soft ring around it, on top of the site's focus outline. */
+.conv-thread .input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+/* The selects as the design's Select: the box with its own chevron at the end. */
+.book-select {
+  position: relative;
+  display: block;
+}
+.book-select > select {
+  padding-right: var(--space-48);
+  appearance: none;
+  cursor: pointer;
+}
+.book-select > .icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-16);
+  color: var(--ink-muted);
+  font-size: 20px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* Where the browser lets a native select be styled (appearance: base-select), its open list follows the design: a
+   raised panel 8 px under the box, 16 px corners, rows 44 px tall, the hovered row a step lighter, the chosen one in
+   the accent colour with its tick. Elsewhere the system's list shows, still a native select. */
+@supports (appearance: base-select) {
+  .book-select > select,
+  .book-select > select::picker(select) {
+    appearance: base-select;
+  }
+  .book-select > select::picker-icon {
+    display: none;
+  }
+  .book-select > select::picker(select) {
+    margin-top: var(--space-8);
+    padding: var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--conv-radius-field);
+    color: var(--ink);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-panel);
+  }
+  .book-select option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--control-height-sm);
+    padding: var(--space-8) var(--space-12);
+    border-radius: calc(var(--conv-radius-field) - var(--space-4));
+  }
+  .book-select option:hover,
+  .book-select option:focus-visible {
+    background: var(--busy);
+  }
+  .book-select option:checked {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .book-select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--accent);
   }
 }
