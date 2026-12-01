@@ -2199,3 +2199,19 @@ Answer to the assistant's question (the blurred files changed size, and `mock/da
 Answer to the assistant's proposal (merge the new `main` into each branch, push the three, open three pull requests in the order `fix/blur-faces`, `fix/g7-receive-status`, `feature/g9-stepper`):
 
 > Làm theo ba bước, push và mở PR, khi nào cần Khánh approve và merge ở bước nào thì dừng nào báo mình để merge từng bước và xử lý AI-LOG.md và brief.md cho chính xác
+
+### 2026-12-01 (An) — G9 against the PA#1 proposal; the product owners' answers re-read; the G7 line after the 70%
+
+Sent with the PA#1 proposal (`PROPOSAL.md`, another team's, the class baseline):
+
+> bạn xem lại luồng chính và sơ đồ để kiểm tra lại G9
+
+> đã merge pr của mình, bạn xem có cần pull luôn không rồi mới sửa, xem lại link các câu hỏi và các câu trả lời có khác không thì mới sửa, các câu trả lời mới là cập nhật mới nhất
+
+After the assistant asked An to sign in to Facebook in the app's browser:
+
+> xong
+
+### 2026-12-02 (An) — pull request #27 merged; the other two branches brought up to date
+
+> Đã merge #27, cập nhật hai nhánh còn lại
