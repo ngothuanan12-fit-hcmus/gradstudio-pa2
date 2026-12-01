@@ -2118,3 +2118,16 @@ Sent while the stepper was being written:
 > * Reduced motion: tắt vòng sáng nhịp thở và mọi transition, trạng thái cuối vẫn hiện đầy đủ.
 >
 > áp dụng thêm kỹ thuật front-end trên, cái nào không áp dụng được thì báo mình
+
+### 2026-12-01 (An) — G9 steps in order; step 1 folded to the chosen photos
+
+Quoting two open points from the assistant's report:
+
+> * Sau khi trả 70%, trang vẫn hiện cả 5 ảnh, chưa lọc còn các ảnh đã chọn.
+> * Thẻ "2." hoặc "3." nằm trên phần "1. Chọn ảnh". Số bước vẫn khớp stepper, nhưng thứ tự trên trang bị ngược.
+>
+> nên sửa thế nào
+
+Answer to the assistant's question (fold step 1 while the 70% is due, or keep the whole grid open above the payment card):
+
+> Thu gọn bước 1
