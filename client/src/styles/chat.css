@@ -445,3 +445,29 @@
     transition: none;
   }
 }
+/* Messages apart, as in the design: 24 px between bubbles, each as wide as its text up to 78 % of the panel (85 %
+   below 768 px, 92 % at 360 px), so the studio's sit on the left and the customer's on the right, with room between.
+   Rows keep their own height: in the panel's middle area (a fixed height from 1280 px) a short thread no longer
+   stretches its bubbles to fill it. */
+.conv-thread-messages,
+.conv-thread .msg-list {
+  align-content: start;
+}
+.conv-thread .msg-list {
+  gap: var(--space-24);
+}
+.conv-thread .msg {
+  width: auto;
+  max-width: 85%;
+}
+@media (max-width: 360px) {
+  .conv-thread .msg {
+    max-width: 92%;
+  }
+}
+@media (min-width: 768px) {
+  .conv-thread .msg {
+    max-width: min(78%, 600px);
+    padding: var(--space-16) var(--space-24);
+  }
+}
