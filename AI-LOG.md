@@ -4184,3 +4184,12 @@ Kept: `main` after #28 merged in; the only conflicts were the appended ends of `
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — main after pull requests #27, #28 and #29
+Commit: none for code (`main` at `6c21371`, the merge of #29); the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr view 29`, `gh run list --branch main`; on a `git archive` copy of `6c21371` (NEVER 15): the CI gates and the private scripts `check_g7_receive.py` and `check_g9_stepper.py`.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull request #29 merged; main checked".
+Kept: `main`'s tree equals `feature/g9-stepper` at `978afb9`, whose merge with `main` (`4b5d8dc`, the same files but for its own log entry) passed the full set the step before (gates, contract check 171/171, the blur, G7, G9, costume and old G9 scripts). Neither log has a conflict marker or a heading twice. On `6c21371`: format, lint, `npm test` 20/20 and build pass; the G7 line after the 70% and the G9 stepper pass, 0 failed. GitHub's CI on `main` passed after each of the three merges (#27, #28, #29).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
