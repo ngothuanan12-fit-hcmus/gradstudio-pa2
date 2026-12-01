@@ -358,10 +358,6 @@
     max-height: 68cqh;
     align-self: center;
   }
-  .book-tray > .book-form-body {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
   /* More height for the panel: the page's top and bottom space and the gap under the title go from 32/24 px to 16 px
      on this screen. */
   .page-main:has(> .conv-workspace) {
@@ -774,8 +770,11 @@
   border-radius: var(--conv-radius-bubble);
   background: var(--surface-raised);
 }
+/* The fields keep their own height up to what the tray allows, then scroll (a zero basis would leave the tray only its
+   head and foot). */
 .book-tray > .book-form-body {
-  flex: 1 1 0;
+  flex: 0 1 auto;
+  min-height: 0;
 }
 /* Below 1280 px: a bottom sheet (a modal <dialog>) over a dim backdrop, a grab bar on top (a mark only, nothing to
    drag), at most 90 % of the screen's height; Huỷ and Xong share its foot. */
