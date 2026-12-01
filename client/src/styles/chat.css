@@ -484,3 +484,19 @@
   gap: var(--space-16);
   padding: 20px var(--space-24);
 }
+/* Each message a row: the bubble, then 8 px under it its time (and the "sent" tick), outside the bubble on the
+   sender's side, as the design's meta line. 14 px, the size the team keeps for message times (design-system
+   README, meta). */
+.msg-row {
+  display: grid;
+  gap: var(--space-8);
+}
+.msg-row > .msg-time {
+  justify-self: start;
+  padding-inline: var(--space-4);
+  font-size: 14px;
+  line-height: 20px;
+}
+.msg-row-mine > .msg-time {
+  justify-self: end;
+}
