@@ -2179,3 +2179,23 @@ Sent with a screenshot of `InvoicePanel` for `GS-1021` showing a right-aligned w
 Review `PRR_kwDOVmGl5c8AAAABbaS9Bw` (*Changes requested* on `6c18784`): active filter tab out of view after returning from chat at `360 px` / resizing, plus two non-blocking notes (roving `tabIndex` in `PackageSelector` and `"tạm tính"` on per-person estimate deposit).
 
 > Đã có review mới nhất trong pull request, phân tích feedbnack để sửa cho đúng như chỉ dẫn của reviwe
+
+### 2026-12-01 (An) — faces in the package photos; how Nhận ảnh works; blur the three photos
+
+> hình minh họa dùng các gói chụp ở landing page đang để mặt người thật, trong G9 minh họa cũng như vậy, kiểm tra có nên làm mờ không,
+
+> phần nhận ảnh quy trình đang thực hiện thế nào
+
+> làm mờ 3 file cho mình và xem lại fix these kêu không dùng ảnh người thật nên mình vẫn sợ landing page bị vi phạm, xem kỹ lại quy định
+
+Answer to the assistant's question (the blurred files changed size, and `mock/data/previews.json` and two examples in `09-gallery.md` hold the old sizes):
+
+> Cập nhật contract và mock (Recommended)
+
+### 2026-12-02 (An) — main after pull request #26; push and open three pull requests
+
+> Mình vừa merge trên main pr của Khánh, bạn kiểm tra lại trước khi push
+
+Answer to the assistant's proposal (merge the new `main` into each branch, push the three, open three pull requests in the order `fix/blur-faces`, `fix/g7-receive-status`, `feature/g9-stepper`):
+
+> Làm theo ba bước, push và mở PR, khi nào cần Khánh approve và merge ở bước nào thì dừng nào báo mình để merge từng bước và xử lý AI-LOG.md và brief.md cho chính xác
