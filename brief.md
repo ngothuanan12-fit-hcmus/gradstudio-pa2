@@ -2443,3 +2443,23 @@ Sent with a screenshot of the Booking Selector section on `/lich-chup`.
 ### 2026-12-02 (Khánh) — make bill trigger icon-only on mobile and iPad
 
 > Button 'Hoá đơn' chỉ đề button thôi không cần chữ 'Hoá đơn' luôn cho cả mobile ipad
+
+### 2026-12-02 (Khánh) — redesign Booking Bill / Payment Details in Payment Record layout (dark theme)
+
+Sent with the Payment Record reference image.
+
+> Hãy redesign giao diện Bill/Payment Details hiện tại theo mẫu Payment Record đính kèm.
+>
+> **Yêu cầu:**
+>
+> - Học theo phong cách tối giản của mẫu: card trắng, nền sáng, bo góc mềm, shadow nhẹ, typography rõ ràng.
+> - Sắp xếp lại bố cục gồm 3 phần chính: **Thông tin booking → Tổng quan thanh toán → Lịch sử giao dịch**.
+> - Làm nổi bật số tiền còn lại 1.260.000đ, tiến độ thanh toán 30% và trạng thái thanh toán.
+> - Giữ nguyên toàn bộ nội dung, dữ liệu và chức năng hiện có, đặc biệt là nút "Chọn ảnh & thanh toán 70%".
+> - Responsive tốt cho Galaxy S21 (360px) và iPad (768px).
+> - Không thay đổi logic nghiệp vụ, API, cách tính tiền hoặc các thành phần không liên quan.
+>
+> Hãy kiểm tra code hiện tại trước khi sửa, tái sử dụng component và design token sẵn có. Sau khi hoàn thành, chạy thử trên cả hai kích thước màn hình và báo cáo những file đã thay đổi.
+>
+> **Lưu ý:** Ưu tiên bám sát phong cách và cách phân cấp thông tin của ảnh tham khảo, không cần sao chép nguyên xi.
+> Giữ theme tối

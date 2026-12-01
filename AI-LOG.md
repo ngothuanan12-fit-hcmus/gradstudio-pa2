@@ -4120,3 +4120,12 @@ Kept: `6a131cc` (`client/src/pages/LichChup.jsx`, `client/src/styles/schedule.cs
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — G7: redesign Booking Bill (`BookingSummary` & `DepositCard`) in Payment Record layout (dark `cinema` theme)
+Commit: `6baa44e` (code), then the commit that adds this entry, on `fix/g7-audit`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `npm run format:check`, `npm run lint`, `npm run build`, `npm test` (20/20 pass); Playwright MCP on `vite preview` (port 4173, signed in as `customer2`) at `1280 × 900`, `768 × 1024`, and `360 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-02 (Khánh) — redesign Booking Bill / Payment Details in Payment Record layout (dark theme)".
+Kept: `6baa44e` (`client/src/components/BookingSummary.jsx`, `client/src/components/DepositCard.jsx`, `client/src/styles/schedule.css`), preserving the dark `cinema` theme and all booking/payment logic: (1) `BookingSummary.jsx` (`Thông tin booking`) adopts the Payment Record layout with a `booking.id` code chip, compact 2-column metadata grid (`Buổi chụp`, `Gói chụp` + duration/edited photo count), status/date pill row (`StatusBadge` + shoot date), and a rounded inner container (`.bill-inner-card`) listing `Makeup`, `Chụp ảnh`, `Dịch vụ thêm`, and `Tổng giá trị gói`. (2) `DepositCard.jsx` (`Tổng quan thanh toán` → `Lịch sử giao dịch`) pairs the progress pill & `<progress>` bar with clean `.pay-ledger` rows, highlights the final/remaining amount in a right-aligned `.bill-hero-amount` callout (`Còn lại cần thanh toán (70%)` `1.260.000đ` when booked & unpaid, `540.000đ` when deposit pending, `1.800.000đ` when 100% paid), keeps the primary `Chọn ảnh & thanh toán 70%` CTA and all payment state branches, and renders the compact transaction history accordion below. (3) Guarded `.bill-line-row dd` with `overflow-wrap: anywhere` (and `white-space: nowrap` only on `.gs-tnum` times) so long extras wrap without overflow on `360 px`. Verified in Chromium across `1280 × 900`, `768 × 1024` (`BillSheet` modal open), and `360 × 800` (`BillSheet` bottom sheet `360 × 720`, `overflowX: false`).
+Changed: nothing.
+Rejected: switching `/lich-chup` back to a light theme or altering payment logic/API calls.
+By hand: none.
