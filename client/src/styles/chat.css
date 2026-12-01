@@ -285,6 +285,13 @@
 .page-main:has(> .conv-workspace) {
   align-content: start;
 }
+/* From 1280 px the workspace spans the page between the header's own margins, as the design's chat fills its screen,
+   instead of stopping at --content-max (1200 px); the bubbles keep their 600 px cap. */
+@media (min-width: 1280px) {
+  .page-main:has(> .conv-workspace) {
+    max-width: none;
+  }
+}
 /* /tu-van and /tu-van/:id from 1280 px: two columns, the conversations on the left; on the right the form for a new
    message (in a card) or the open conversation. Below 1280 px /tu-van/:id shows only the conversation, with the link
    back to the list; the list and the "new conversation" link show only beside it. */
