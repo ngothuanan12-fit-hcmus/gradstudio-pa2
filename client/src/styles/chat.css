@@ -1258,3 +1258,22 @@
     scrollbar-color: color-mix(in srgb, var(--ink-muted) 55%, transparent) transparent;
   }
 }
+/* The costume's count per size (03-conversations.md): a box between − and + for each of the model's sizes, at least
+   176 px wide each (two 48 px buttons and room for three digits), so one column at 360 px and two from 768 px. */
+.book-sizes {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.book-sizes legend {
+  padding: 0;
+  margin-bottom: var(--space-4);
+}
+.book-sizes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: var(--space-12);
+}

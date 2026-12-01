@@ -7,7 +7,16 @@ import StatusBadge from '../StatusBadge.jsx';
 // request has no status of its own in the contract, so the card shows the one it has. Without it (the Admin's chat),
 // just the list.
 export default function RequestCard({ request, status }) {
-  const extras = request.extras.map((x) => (x.modelName ? `${x.name}: ${x.modelName}, size ${x.size}` : x.name));
+  // A costume's sizes on one line with their counts ("Trang phục: Áo cử nhân, M × 20, L × 12"); a request sent before
+  // counts existed has none, so its size counts 1.
+  const extras = [];
+  for (const x of request.extras) {
+    if (!x.modelName) extras.push(x.name);
+    else if (!request.extras.some((y, i) => y.extraId === x.extraId && i < request.extras.indexOf(x))) {
+      const sizes = request.extras.filter((y) => y.extraId === x.extraId).map((y) => `${y.size} × ${y.quantity ?? 1}`);
+      extras.push(`${x.name}: ${x.modelName}, ${sizes.join(', ')}`);
+    }
+  }
   const list = (
     <dl className={status ? null : 'msg-card'}>
       <div>

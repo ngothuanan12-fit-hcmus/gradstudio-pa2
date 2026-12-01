@@ -32,10 +32,26 @@ function validateRequest(v) {
   if (!TIME.test(v['request.time'])) errors['request.time'] = 'Chọn giờ muốn chụp.';
   const people = Number(v['request.people']);
   if (!Number.isInteger(people) || people < 1 || people > 200) errors['request.people'] = 'Số người từ 1 đến 200.';
-  if (v.costumeId && v.picked[v.costumeId] && (!v['request.extras'] || !v.costumeSize)) {
-    errors['request.extras'] = 'Chọn mẫu và size trang phục.';
+  if (v.costumeId && v.picked[v.costumeId]) {
+    // The costume (docs/api/03-conversations.md): one model; how many of each size, 0 to 200 here (0 = none), at
+    // least one costume, and no more costumes than people (the team's rule; fewer is fine).
+    const counts = Object.values(v.costumeSizes).map((n) => (n === '' ? 0 : Number(n)));
+    const total = counts.reduce((a, b) => a + b, 0);
+    if (!v['request.extras']) errors['request.extras'] = 'Chọn mẫu trang phục.';
+    else if (counts.some((n) => !Number.isInteger(n) || n < 0 || n > 200))
+      errors.costumeSizes = 'Số áo mỗi size từ 0 đến 200.';
+    else if (total < 1) errors.costumeSizes = 'Chọn số áo cho ít nhất một size.';
+    else if (Number.isInteger(people) && total > people) errors.costumeSizes = 'Tổng số áo không quá số người.';
   }
   return errors;
+}
+
+// The costume's sizes with a count above 0, in the model's size order, as the API takes them.
+function costumeLines(v, extra) {
+  const model = extra?.models.find((m) => m.id === v['request.extras']);
+  return (model?.sizes || [])
+    .map((size) => ({ size, quantity: Number(v.costumeSizes[size] || 0) }))
+    .filter((x) => Number.isInteger(x.quantity) && x.quantity > 0);
 }
 
 function validate(v) {
@@ -45,15 +61,20 @@ function validate(v) {
   return v.withRequest ? { ...errors, ...validateRequest(v) } : errors;
 }
 
-// The extras picked, from the list the API gave: a costume also sends its model and size.
-function bodyOf(v) {
+// The extras picked, from the list the API gave: a costume sends one entry per size, with its model and count.
+function bodyOf(v, extrasList) {
   const body = {};
   if (v.text.trim()) body.text = v.text.trim();
   if (v.withRequest) {
     const extras = Object.keys(v.picked)
       .filter((id) => v.picked[id])
-      .map((id) =>
-        id === v.costumeId ? { extraId: id, modelId: v['request.extras'], size: v.costumeSize } : { extraId: id },
+      .flatMap((id) =>
+        id === v.costumeId
+          ? costumeLines(
+              v,
+              extrasList?.find((e) => e.id === id),
+            ).map(({ size, quantity }) => ({ extraId: id, modelId: v['request.extras'], size, quantity }))
+          : [{ extraId: id }],
       );
     body.request = {
       serviceId: v['request.serviceId'],
@@ -451,18 +472,21 @@ const REQUEST_KEYS = [
   'picked',
   'costumeId',
   'request.extras',
-  'costumeSize',
+  'costumeSizes',
 ];
 
-// One line for the attached request's chip: service · day/month time · people · how many extras.
-function requestSummary(v, service) {
+// One line for the attached request's chip: service · day/month time · people · how many extras · how many costumes.
+function requestSummary(v, service, extrasList) {
   const [, month, day] = v['request.date'].split('-');
   const count = Object.values(v.picked).filter(Boolean).length;
+  const costume = v.costumeId && v.picked[v.costumeId] ? extrasList?.find((e) => e.id === v.costumeId) : null;
+  const costumes = costumeLines(v, costume).reduce((a, x) => a + x.quantity, 0);
   return [
     service?.name,
     `${day}/${month} ${v['request.time']}`,
     `${v['request.people']} người`,
     count ? `+${count} dịch vụ` : null,
+    costumes ? `${costumes} áo` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -523,11 +547,11 @@ export default function Conversations({ view = 'list' }) {
       picked: {},
       costumeId: '',
       'request.extras': '',
-      costumeSize: '',
+      costumeSizes: {},
     },
     validate,
     onSubmit: async (values) => {
-      const conversation = await api('/conversations', { method: 'POST', body: bodyOf(values) });
+      const conversation = await api('/conversations', { method: 'POST', body: bodyOf(values, extras.data) });
       navigate(`/tu-van/${conversation.id}`);
     },
   });
@@ -613,12 +637,20 @@ export default function Conversations({ view = 'list' }) {
     if (time && (!next || !next.times.includes(time) || gone)) form.setValue('request.time', '');
   }
 
+  // A costume size's count, 0 to 200, from its − and + buttons.
+  function stepSize(size, delta) {
+    const now = Number.parseInt(v.costumeSizes[size], 10) || 0;
+    form.setValue('costumeSizes', { ...v.costumeSizes, [size]: String(Math.min(200, Math.max(0, now + delta))) });
+  }
+
   function stepPeople(delta) {
     const now = Number.parseInt(v['request.people'], 10) || 1;
     form.setValue('request.people', String(Math.min(200, Math.max(1, now + delta))));
   }
 
   const people = rfield('request.people');
+  const sizeError = rfield('costumeSizes').error;
+  const totalCostumes = Object.values(v.costumeSizes).reduce((a, n) => a + (Number.parseInt(n, 10) || 0), 0);
   const peopleDescribedBy =
     [service?.priceUnit ? 'new-people-hint' : null, people.error ? 'new-people-error' : null]
       .filter(Boolean)
@@ -740,8 +772,16 @@ export default function Conversations({ view = 'list' }) {
                 {extra.note}
               </span>
               {extra.kind === 'costume' && v.picked[extra.id] ? (
-                <div className="field-row">
-                  <SelectField id="new-model" label="Mẫu trang phục" {...rfield('request.extras')}>
+                <>
+                  <SelectField
+                    id="new-model"
+                    label="Mẫu trang phục"
+                    {...rfield('request.extras')}
+                    onChange={(e) => {
+                      form.setValue('request.extras', e.target.value);
+                      form.setValue('costumeSizes', {});
+                    }}
+                  >
                     <option value="">Chọn mẫu</option>
                     {extra.models.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -749,15 +789,71 @@ export default function Conversations({ view = 'list' }) {
                       </option>
                     ))}
                   </SelectField>
-                  <SelectField id="new-size" label="Size" {...rfield('costumeSize')}>
-                    <option value="">Chọn size</option>
-                    {(extra.models.find((m) => m.id === v['request.extras'])?.sizes || []).map((size) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </SelectField>
-                </div>
+                  {/* How many of each size, as the API takes them (03-conversations.md): one model, 0 to 200 a size,
+                      no more costumes than people. Each size a labelled box between − and + (48 px). */}
+                  {extra.models.find((m) => m.id === v['request.extras']) ? (
+                    <fieldset
+                      className="book-sizes"
+                      aria-describedby={sizeError ? 'new-sizes-hint new-sizes-error' : 'new-sizes-hint'}
+                    >
+                      <legend className="field-label">Số áo theo size</legend>
+                      <div className="book-sizes-grid">
+                        {extra.models
+                          .find((m) => m.id === v['request.extras'])
+                          .sizes.map((size, i) => (
+                            <p className="field" key={size}>
+                              <label className="field-label" htmlFor={`new-size-${size}`}>
+                                Size {size}
+                              </label>
+                              <span className="book-stepper">
+                                <button
+                                  type="button"
+                                  className="book-step"
+                                  aria-label={`Bớt một áo size ${size}`}
+                                  onClick={() => stepSize(size, -1)}
+                                >
+                                  −
+                                </button>
+                                <input
+                                  className="input"
+                                  id={`new-size-${size}`}
+                                  type="text"
+                                  inputMode="numeric"
+                                  pattern="[0-9]*"
+                                  maxLength={3}
+                                  autoComplete="off"
+                                  name={i === 0 ? 'costumeSizes' : undefined}
+                                  value={v.costumeSizes[size] ?? ''}
+                                  placeholder="0"
+                                  aria-invalid={sizeError ? 'true' : undefined}
+                                  onChange={(e) =>
+                                    form.setValue('costumeSizes', { ...v.costumeSizes, [size]: e.target.value })
+                                  }
+                                />
+                                <button
+                                  type="button"
+                                  className="book-step"
+                                  aria-label={`Thêm một áo size ${size}`}
+                                  onClick={() => stepSize(size, 1)}
+                                >
+                                  +
+                                </button>
+                              </span>
+                            </p>
+                          ))}
+                      </div>
+                      <span className="field-hint" id="new-sizes-hint">
+                        Tổng {totalCostumes} áo cho {v['request.people'] || 0} người; có thể ít hơn số người. Studio xác
+                        nhận lại khi tư vấn.
+                      </span>
+                      {sizeError ? (
+                        <span className="field-error" id="new-sizes-error">
+                          {sizeError}
+                        </span>
+                      ) : null}
+                    </fieldset>
+                  ) : null}
+                </>
               ) : null}
             </div>
           ))}
@@ -873,7 +969,7 @@ export default function Conversations({ view = 'list' }) {
                   </span>
                   <span className="book-chip-text">
                     <strong>Yêu cầu đặt lịch</strong>
-                    <span>{requestSummary(v, service)}</span>
+                    <span>{requestSummary(v, service, extras.data)}</span>
                     {apiRequestError ? <span className="field-error">{form.errors[apiRequestError]}</span> : null}
                   </span>
                   <button
