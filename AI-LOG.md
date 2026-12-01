@@ -4138,3 +4138,12 @@ Kept: `88175c4` (`client/src/components/BillSheet.jsx`, `client/src/components/B
 Changed: nothing.
 Rejected: removing required rubric G7 fields (`id`, `status`, `sessionType`, `packageName`, duration/photo count, `extras` when present, agreed times, `total`, `30%` deposit, `70%` remainder, failure/conflict messages, and transaction history).
 By hand: none.
+
+### 2026-12-02 — G7: stack payment status badges and round lower bill cards
+Commit: `06bdc38` (code), then the commit that adds this entry, on `fix/g7-audit`.
+Tool: Gemini CLI (Antigravity) + Playwright visual check across 1280×900, 768×1024, and 360×800 (`vite preview` port 4173, `customer2` / `GS-1022`).
+Asked for: the request in the `brief.md` section "2026-12-02 (Khánh) — Stack payment status badges cleanly inside rounded lower bill cards".
+Kept: dark `cinema` theme tokens (`--surface`, `--surface-raised`, `--line`), all booking/payment business logic, API calls, and `"Chọn ảnh & thanh toán 70%"` action untouched; zero edits to `docs/api/` or `mock/`.
+Changed: wrapped `Tổng quan thanh toán` (`<dl className="pay-ledger">`) and `Lịch sử giao dịch` (`<ul className="schedule-pay-list">`) inside matching rounded `.bill-inner-card` containers (`border-radius: 10px`) in `client/src/components/DepositCard.jsx` and `client/src/styles/schedule.css`; added `overflow: clip;` on `.schedule-container` so bottom corners clip cleanly; stacked `.pay-ledger-row dt` vertically (`flex-direction: column; align-items: flex-start; gap: 6px;`) with hairline row dividers (`1px solid var(--line)`) and compact `.pay-inline-status` padding so `'Đã thanh toán'` and `'Chưa thanh toán'` never crowd or overlap; set `.bill-hero-amount` to `--surface-raised` and removed the `--surface-raised` fill from `.payment-summary-section` so inner cards stand out cleanly against `--surface`. Verified `npm run format:check`, `npm run lint`, `npm run build`, and `npm test` (20/20 pass).
+Rejected: horizontal side-by-side status pills inside narrow ledger rows that risk wrapping/overlapping on `360px` viewports.
+By hand: none.

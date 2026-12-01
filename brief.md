@@ -2467,3 +2467,7 @@ Sent with the Payment Record reference image.
 ### 2026-12-02 (Khánh) — boost bill total contrast and trim duplicate non-rubric copy
 
 > Ở trên thanh hoá đơn chỉnh lại độ tương phản của màu của giá tổng giá trị nó đang bị hơi chìm, Trên thanh đó thông tin nào cần thì hiện thị, không cần cũng không yêu cầu trong rubric thì bỏ đi thừa nhiều text quá
+
+### 2026-12-02 (Khánh) — Stack payment status badges cleanly inside rounded lower bill cards
+
+Sắp xếp lại layout cho 2 cụm text là: 'Đã thanh toán', 'Chưa thanh toán'. vì để bên dưới như hiện tại nó đang bị chồng layout. Vè Layout ở khung bên dưới phải được bo tròn giống ở trên
