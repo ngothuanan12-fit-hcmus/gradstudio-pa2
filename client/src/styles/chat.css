@@ -343,14 +343,30 @@
   .conv-compose > * {
     flex: none;
   }
-  /* With the booking tray open (the greeting gives way), the foot takes the whole panel below its head: the tray
-     grows and its fields scroll inside it, and the message row stays at the panel's foot. */
-  .conv-thread > .conv-compose:has(> .book-tray) {
-    flex: 1 1 0;
+  /* The booking tray as the design's BookingForm (desktop): centred in the panel, at most 560 px wide (the design's
+     --layout-form-width; the team has no token for it) and at most 68 % of the panel's height (container units on the
+     panel), shrinking on a short screen. The greeting or messages stay in view above it (at least 96 px), the message
+     row below; the fields scroll inside the tray, its head and the estimate's foot stay put. */
+  .conv-thread.conv-new {
+    container-type: size;
   }
   .conv-compose > .book-tray {
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-height: 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 68cqh;
+    align-self: center;
+  }
+  .book-tray > .book-form-body {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  /* More height for the panel: the page's top and bottom space and the gap under the title go from 32/24 px to 16 px
+     on this screen. */
+  .page-main:has(> .conv-workspace) {
+    padding-block: var(--space-16);
+    gap: var(--space-16);
   }
 }
 .field-row {
@@ -437,6 +453,11 @@
   .conv-thread .btn.send-btn.send-icon-btn:not(.is-idle):hover {
     box-shadow: var(--conv-glow-strong);
   }
+}
+/* While the booking tray is open, "Xong" is the one main action: the send button loses its glow (the design). */
+.conv-compose:has(> .book-tray) .btn.send-btn.send-icon-btn:not(.is-idle),
+.conv-compose:has(> .book-tray) .btn.send-btn.send-icon-btn:not(.is-idle):hover {
+  box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .conv-thread .btn.send-btn.send-icon-btn {

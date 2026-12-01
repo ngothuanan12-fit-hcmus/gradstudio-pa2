@@ -790,14 +790,13 @@ export default function Conversations({ view = 'list' }) {
                 </p>
               ) : null}
             </div>
-            {bookOpen && wide ? null : (
-              <div className="conv-thread-messages conv-greeting">
-                <p>
-                  Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc bấm nút ghi chú cạnh ô nhập để gửi kèm
-                  yêu cầu đặt lịch: dịch vụ, ngày và giờ bạn muốn chụp.
-                </p>
-              </div>
-            )}
+            {/* The greeting stays in view while the tray is open (the tray takes at most 68 % of the panel). */}
+            <div className="conv-thread-messages conv-greeting">
+              <p>
+                Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc bấm nút ghi chú cạnh ô nhập để gửi kèm
+                yêu cầu đặt lịch: dịch vụ, ngày và giờ bạn muốn chụp.
+              </p>
+            </div>
             <form className="chat-form conv-compose" noValidate onSubmit={form.handleSubmit}>
               {form.formError ? (
                 <p className="form-error" role="alert">
