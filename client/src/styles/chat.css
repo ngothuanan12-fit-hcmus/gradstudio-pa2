@@ -863,3 +863,12 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Below 768 px the chip drops its calendar tile, so the summary keeps the room (at 360 px the tile left it five lines). */
+@media (max-width: 767px) {
+  .book-chip {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .book-chip-icon {
+    display: none;
+  }
+}
