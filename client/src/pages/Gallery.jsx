@@ -344,18 +344,13 @@ export default function Gallery() {
                         </div>
                       </dl>
                       <form className="step-form" noValidate onSubmit={openConfirm}>
-                        <div className="g-actions">
-                          <Button
-                            type="submit"
-                            aria-disabled={payWhy || paying ? 'true' : undefined}
-                            aria-describedby={payWhy ? 'pay-why' : undefined}
-                          >
-                            Thanh toán 70%
-                          </Button>
-                          <Button variant="secondary" disabled={paying} onClick={openChoice}>
-                            Sửa lựa chọn
-                          </Button>
-                        </div>
+                        <Button
+                          type="submit"
+                          aria-disabled={payWhy || paying ? 'true' : undefined}
+                          aria-describedby={payWhy ? 'pay-why' : undefined}
+                        >
+                          Thanh toán 70%
+                        </Button>
                         {payWhy ? (
                           <span className="field-hint" id="pay-why">
                             {payWhy}
