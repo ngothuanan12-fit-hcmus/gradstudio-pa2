@@ -2007,3 +2007,12 @@ Sent with a screenshot of the time box's end on the dark theme, and a pasted UI 
 > áp dụng cho calendar và clock
 >
 > mình muốn hỏi thêm là trang phục chọn size như vậy là bao nhiêu người là cùng 1 size hết à
+
+### 2026-12-01 (An) — the preferred day as the design's date strip
+
+> lưu ý lại phần khách chọn size cho các PA sau
+> mình đã tự thiết kế lại slotpicker trong design, bạn xem và áp dụng
+
+Answer to the assistant's question (the full SlotPicker needs the studio's free times, which a customer cannot read, and its README says it is adapted from a reference site):
+
+> Chỉ dải ngày (Recommended)
