@@ -2016,3 +2016,14 @@ Sent with a screenshot of the time box's end on the dark theme, and a pasted UI 
 Answer to the assistant's question (the full SlotPicker needs the studio's free times, which a customer cannot read, and its README says it is adapted from a reference site):
 
 > Chỉ dải ngày (Recommended)
+
+### 2026-12-01 (An) — month buttons on the date strip; the time as the design's TimePicker
+
+> không chọn theo tháng khác được à, nếu muốn chọn sang tháng sau thì sao
+> chính lại clock picker theo component TimePicker cơ bản trong design
+
+Answers to the assistant's two questions (the design's TimePicker offers whole hours 07:00–20:00 and an "any time" box that sends no time; a faster way to reach another month):
+
+> xem trong form đề xuất step time là bao nhiêu, mình nhớ phút không chia quá nhỏ, làm đúng contract, cần thì hỏi lại
+>
+> Thêm nút tháng (Recommended)
