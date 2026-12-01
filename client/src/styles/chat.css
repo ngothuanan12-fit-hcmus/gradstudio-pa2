@@ -304,14 +304,6 @@
     display: none;
   }
 }
-.conv-new-link {
-  margin: 0;
-}
-.conv-new-link a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
 @media (min-width: 1280px) {
   /* The workspace takes the main part's remaining height (base.css, .customer-shell); each column keeps to it. The
      list is 360 px wide, as the design's list column (no token for it); the chat panel takes all the rest. */
@@ -392,6 +384,7 @@
 /* Minimal Soft UI on /tu-van and /tu-van/:id (An's design, 2026-12-01): round corners and one warm glow, on the
    send button only. tokens.css has no corner above 8 px and no glow, so the design's values are set here for G3
    alone; the glows mix --accent, so they follow the theme. */
+.conv-page-head,
 .conv-workspace {
   --conv-radius-panel: 28px;
   --conv-radius-card: 28px;
@@ -516,4 +509,73 @@
   .conv-workspace.is-detail .conv-thread > .conv-thread-messages {
     flex: 1 0 auto;
   }
+}
+/* The title row: the h1, and at its end the round "new conversation" button (the design's list-column head). From
+   1280 px the row is as wide as the list, so the button sits over the list, not over the chat panel. Accent fill and
+   the glow, as the design's main action of the list screen; 48 px, the team's tap size. */
+.conv-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.conv-page-head > .page-title {
+  margin: 0;
+}
+@media (min-width: 1280px) {
+  .conv-page-head {
+    width: 360px;
+    max-width: 100%;
+  }
+}
+.conv-new-btn {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: var(--conv-glow);
+  font-size: 20px;
+  text-decoration: none;
+  transition: box-shadow var(--motion-fast) var(--ease-out);
+}
+.conv-new-btn[aria-current='page'] {
+  box-shadow:
+    var(--conv-glow),
+    0 0 0 4px var(--accent-soft);
+}
+@media (hover: hover) {
+  .conv-new-btn:hover {
+    box-shadow: var(--conv-glow-strong);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conv-new-btn {
+    transition: none;
+  }
+}
+@media (min-width: 1280px) {
+  .conv-new-btn:focus-visible .send-tip {
+    opacity: 1;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) {
+  .conv-new-btn:hover .send-tip {
+    opacity: 1;
+  }
+}
+/* Below 1280 px /tu-van is the list screen: the panel for a new message waits on /tu-van/moi. */
+@media (max-width: 1279px) {
+  .conv-workspace.is-list > .conv-new {
+    display: none;
+  }
+}
+.conv-empty-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

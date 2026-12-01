@@ -55,6 +55,13 @@ const PATHS = {
       <path d="M8.5 11.5h5" />
     </>
   ),
+  // A new conversation: a speech bubble with a plus (the Minimal Soft UI design's "new conversation").
+  'chat-plus': (
+    <>
+      <path d="M4.5 5.5h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4.5 3.5v-3.5h-1a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" />
+      <path d="M11 8.5v5M8.5 11h5" />
+    </>
+  ),
   'alert-bubble': (
     <>
       <circle cx="12" cy="12" r="8.5" />

@@ -85,8 +85,30 @@ function destinationNote(target, withRequest) {
   return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, chọn "Gửi kèm yêu cầu đặt lịch": yêu cầu sẽ mở hội thoại mới.`;
 }
 
-// The customer's conversations, newest first, as cards that open each one; shared by /tu-van and /tu-van/:id. On
-// /tu-van/:id `currentId` marks the open card (aria-current) and adds a link back to the form for a new conversation.
+// The page's title with, beside it, the round "new conversation" button of the Minimal Soft UI design (the list
+// column's head); shared by /tu-van, /tu-van/moi and /tu-van/:id. A router link to /tu-van/moi, named for screen
+// readers and, from 1280 px, by a tooltip; on /tu-van/moi it is the current page.
+export function ConversationsHead({ isNew = false }) {
+  return (
+    <div className="conv-page-head">
+      <h1 className="page-title">Hội thoại với studio</h1>
+      <Link
+        className="conv-new-btn"
+        to="/tu-van/moi"
+        aria-label="Bắt đầu hội thoại mới"
+        aria-current={isNew ? 'page' : undefined}
+      >
+        <Icon name="chat-plus" />
+        <span className="send-tip" aria-hidden="true">
+          Hội thoại mới
+        </span>
+      </Link>
+    </div>
+  );
+}
+
+// The customer's conversations, newest first, as cards that open each one; shared by /tu-van, /tu-van/moi and
+// /tu-van/:id. On /tu-van/:id `currentId` marks the open card (aria-current).
 export function ConversationList({ query, currentId = null }) {
   return (
     <section className="chat-block conv-master" aria-labelledby="my-conversations">
@@ -94,14 +116,16 @@ export function ConversationList({ query, currentId = null }) {
       <h2 className="sr-only" id="my-conversations">
         Danh sách hội thoại
       </h2>
-      {currentId ? (
-        <p className="conv-new-link">
-          <Link to="/tu-van">Bắt đầu hội thoại mới</Link>
-        </p>
-      ) : null}
       <DataState
         query={query}
-        emptyText="Bạn chưa có hội thoại nào. Gửi tin đầu tiên trong khung chat với GradStudio."
+        emptyText={
+          <>
+            Bạn chưa có hội thoại nào.{' '}
+            <Link className="conv-empty-link" to="/tu-van/moi">
+              Bắt đầu hội thoại mới
+            </Link>
+          </>
+        }
         loadingLabel="Đang tải hội thoại…"
       >
         {(items) => (
@@ -128,10 +152,15 @@ export function ConversationList({ query, currentId = null }) {
 // package, preferred date and time, how many people, make-up, a costume by model and size), or both; the note above the
 // form says which conversation will receive it (destinationOf above).
 // A package chosen on the home page arrives in the router's state, never in the URL.
-export default function Conversations() {
+// Two views, as the design's list and chat screens: /tu-van (`view` "list") and /tu-van/moi (`view` "new"). From
+// 1280 px both show the list on the left and the panel for a new message on the right. Below 1280 px /tu-van shows
+// only the list (the new message is one tap away, on the round button by the title), and /tu-van/moi only the panel,
+// with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
+export default function Conversations({ view = 'list' }) {
   const location = useLocation();
   const navigate = useNavigate();
   const chosen = location.state || {};
+  const isNew = view === 'new' || Boolean(chosen.serviceId);
   const list = useApi('/conversations');
   const services = useApi('/services');
   const extras = useApi('/extras');
@@ -166,11 +195,16 @@ export default function Conversations() {
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
-      <h1 className="page-title">Hội thoại với studio</h1>
+      {isNew ? (
+        <p className="back-link conv-back">
+          <Link to="/tu-van">‹ Tất cả hội thoại</Link>
+        </p>
+      ) : null}
+      <ConversationsHead isNew={isNew} />
 
       {/* From 1280 px: the conversations on the left, a chat panel on the right. With no conversation open, the panel
           greets the customer, and its foot holds the booking request (when ticked) above the message row. */}
-      <div className="conv-workspace">
+      <div className={isNew ? 'conv-workspace is-detail' : 'conv-workspace is-list'}>
         <ConversationList query={list} />
 
         <section className="conv-thread conv-new" aria-labelledby="new-conversation">
