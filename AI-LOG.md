@@ -4047,5 +4047,14 @@ Changed: nothing.
 Rejected: nothing.
 By hand: none.
 
+### 2026-12-01 — G4/InvoicePanel: align `File ảnh` link and equalize `Gửi hóa đơn` button
+Commit: `f603583` (code), then the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `git diff -- docs/api mock` (empty); Prettier check on `InvoicePanel.jsx` and `admin.css` and `npm run lint`; on a `git archive` copy of `f603583` (NEVER 15): `npm ci` and `npm run build` in `client/`, mock API on port 3119 and `vite preview` on port 4219 (both stopped afterwards, NEVER 14), checked with Playwright MCP on `/quan-ly` (signed in as `thao`, conversation `c-bao` / `GS-1021`) at `1280 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-01 (Khánh) — align `File ảnh` link and `Gửi hóa đơn` button in `InvoicePanel`" (with the screenshot of `GS-1021`).
+Kept: `f603583` (`client/src/components/admin/InvoicePanel.jsx` and `client/src/styles/admin.css`): (1) Marked the `File ảnh` row in `.detail-kv` as `.is-stacked` (`display: grid; justify-content: stretch; gap: var(--space-4)`) with `min-width: 0; text-align: left; overflow-wrap: anywhere` on `dd` and `a` so the URL aligns flush left with `File ảnh` and wraps inside the box. (2) Shortened `"Gửi hóa đơn cho khách"` to `"Gửi hóa đơn"` (in both active and empty-state views) and added `.inspector-grid-2.is-actions` (`align-items: stretch; .btn { width: 100%; height: 100%; }`) so both action buttons share the exact same width and height. Verified in Chromium on `c-bao` (`GS-1021`) at `1280 × 800`: `dtLeft = ddLeft = linkLeft = 909 px`, `linkRight: 1216.9 < kvRight: 1240`, `textAlign: "left"`; *Xem hóa đơn* and *Gửi hóa đơn* both `167.5 × 48 px` at `y = 634 px`; 0 console errors or warnings.
+Changed: a follow-up `browser_evaluate` after resizing to `360 × 800` failed because single-view navigation switches back to the chat column until the booking panel link is opened, so `.detail-kv` was not mounted in that view; the `1280 × 800` check already verified the DOM and layout.
+Rejected: nothing.
+By hand: none.
+
 
 

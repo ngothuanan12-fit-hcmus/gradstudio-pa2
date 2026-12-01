@@ -2158,6 +2158,19 @@ Sent with a screenshot of the plain-text *Báo giá tham khảo Gói Kỷ yếu 
 
 > Bỏ các thông tin sau: Cách tính 350.000đ × số người, Lưu ýnhân theo số người chốt, Tổng tiền nhân theo số người chốt khi tạo booking. Dịch vụ thêm không tính tiền.
 
+### 2026-12-01 (Khánh) — align `File ảnh` link and `Gửi hóa đơn` button in `InvoicePanel`
+
+Sent with a screenshot of `InvoicePanel` for `GS-1021` showing a right-aligned wrapped URL under `File ảnh` and a 2-line `"Gửi hóa đơn cho khách"` button taller than `"Xem hóa đơn"`.
+
+> Sửa 2 lỗi UI sau, giữ nguyên theme và bố cục hiện tại:
+>
+> 1. **Link File ảnh:** Căn link thẳng hàng với nội dung bên trái, không bị thụt vào hoặc lệch khi xuống dòng. Đảm bảo URL tự động wrap trong phạm vi container, không tràn hoặc làm vỡ layout.
+>
+> 2. **Nút gửi hóa đơn:** Đổi text từ "Gửi hóa đơn cho khách" thành "Gửi hóa đơn". Đảm bảo nút có chiều cao bằng nút "Xem hóa đơn" bên cạnh, hai nút cân đối và nằm thẳng hàng.
+>
+> Chỉ sửa 2 vấn đề trên, không thay đổi logic nghiệp vụ hoặc các thành phần UI khác.
+
+
 
 
 
