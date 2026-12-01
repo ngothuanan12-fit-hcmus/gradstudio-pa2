@@ -604,6 +604,8 @@ export default function Gallery() {
                       </div>
                       <div
                         className={chosen.includes(view.id) ? 'g-viewer-stage is-picked' : 'g-viewer-stage'}
+                        // A mouse drag would start dragging the image away and the pointer would never come up here.
+                        onDragStart={(event) => event.preventDefault()}
                         onPointerDown={(event) => {
                           swipe.current = event.clientX;
                         }}
