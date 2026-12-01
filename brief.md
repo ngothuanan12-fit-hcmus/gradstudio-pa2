@@ -2439,3 +2439,7 @@ Sent with a screenshot of the Booking Selector section on `/lich-chup`.
 ### 2026-12-02 (Khánh) — switch /lich-chup to dark theme, admin-style logout icon, and top-right bill button
 
 > Đầu tiên là sửa lại nút 'Đăng xuất' cho 3 responsively làm giống component bên 'admin'. Tiếp theo là button hoá đơn ở mobile và app chỉcần đẻ button và để lên góc trên bên phải trong ô block lịch chụp thôi. Và chỉnh lại theme là tối
+
+### 2026-12-02 (Khánh) — make bill trigger icon-only on mobile and iPad
+
+> Button 'Hoá đơn' chỉ đề button thôi không cần chữ 'Hoá đơn' luôn cho cả mobile ipad

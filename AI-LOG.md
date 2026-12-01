@@ -4111,3 +4111,12 @@ Kept: `6120229` (`client/src/layouts/CustomerLayout.jsx`, `client/src/pages/Lich
 Changed: nothing.
 Rejected: keeping duplicate `.account-logout-btn` and `.panel-tooltip` base blocks in `admin.css`.
 By hand: none.
+
+### 2026-12-02 — G7: icon-only `44 × 44 px` bill trigger button on mobile & iPad
+Commit: `6a131cc` (code), then the commit that adds this entry, on `fix/g7-audit`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `npm run format:check`, `npm run lint`, `npm run build`, `npm test` (20/20 pass); Playwright MCP on `vite preview` (port 4173, signed in as `customer2`) at `360 × 800` and `768 × 1024`.
+Asked for: the request in the `brief.md` section "2026-12-02 (Khánh) — make bill trigger icon-only on mobile and iPad".
+Kept: `6a131cc` (`client/src/pages/LichChup.jsx`, `client/src/styles/schedule.css`), removing the visible `"Hóa đơn"` text inside `.bill-trigger-btn` and turning it into a `44 × 44 px` icon-only receipt button (`aria-label="Xem hóa đơn và thanh toán"` with `.panel-tooltip` `Hóa đơn`) at the top-right corner of the `Lịch chụp của tôi` block on `< 1280 px`, restoring `.schedule-page-title` to `28 px / 36 px` at `< 768 px`. Verified in Chromium: at `360 × 800` (`titleRect: 207 × 36`, `btnRect: 44 × 44`, single-line top row, `overflowX: false`) and at `768 × 1024` (`overflowX: false`).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
