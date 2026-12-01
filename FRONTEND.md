@@ -47,7 +47,8 @@ One row per route, as the browser shows it (`BrowserRouter`). A route that exist
 |---|---|---|---|
 | `/` | visitor (anyone) | G1 | `GET /api/services`, `GET /api/extras`, `GET /api/photos`, `GET /api/reviews` |
 | `/dang-nhap` | anyone; a signed-in user is sent to their home | G2 | `POST /api/auth/login` |
-| `/tu-van` | customer (protected) | G3 | `GET /api/conversations`, `GET /api/services`, `GET /api/extras`, `POST /api/conversations` |
+| `/tu-van` | customer (protected) | G3 | `GET /api/conversations`, `GET /api/services`, `GET /api/extras`, `GET /api/opening-hours`, `POST /api/conversations` |
+| `/tu-van/moi` (a new message, with the booking form) | customer (protected) | G3 | `GET /api/conversations`, `GET /api/services`, `GET /api/extras`, `GET /api/opening-hours`, `POST /api/conversations` |
 | `/tu-van/:id` (e.g. `/tu-van/c-anh` as `customer2`; `/tu-van/c-linh` after G3) | customer (protected) | G3, G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals/:proposalId/answer` |
 | `/lich-chup` | customer (protected) | G7 | `GET /api/bookings`, `GET /api/reminders`, `GET /api/payments`, `POST /api/payments` |
 | `/lich-chup/:id/anh` (e.g. `/lich-chup/GS-1022/anh` as `customer2`; `/lich-chup/GS-1024/anh` after G7) | customer (protected) | G9 | `GET /api/bookings/:id`, `GET /api/bookings/:id/previews`, `GET /api/previews/:id` (each photo), `PUT /api/bookings/:id/selection`, `POST /api/payments`, `POST /api/bookings/:id/receive` |
