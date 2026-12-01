@@ -878,6 +878,15 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
+/* The date and time boxes: the browser draws their calendar and clock icons (and the picker they open) for a light
+   page unless told otherwise, so on the dark theme the icon was dark grey on a dark box. Tell the browser which
+   scheme each theme uses, so the icon and the picker follow it. */
+.conv-thread .input:is([type='date'], [type='time']) {
+  color-scheme: dark;
+}
+[data-theme='studio'] .conv-thread .input:is([type='date'], [type='time']) {
+  color-scheme: light;
+}
 /* The selects as the design's Select: the box with its own chevron at the end. */
 .book-select {
   position: relative;
