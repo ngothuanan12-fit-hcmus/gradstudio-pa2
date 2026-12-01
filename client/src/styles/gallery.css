@@ -602,6 +602,7 @@ html:has(.g-viewer[open]) {
   border: 0;
   color: var(--on-photo);
   background: var(--scrim);
+  backdrop-filter: blur(12px);
 }
 .g-viewer[open] {
   display: grid;
@@ -645,16 +646,19 @@ html:has(.g-viewer[open]) {
   opacity: 0.4;
   cursor: default;
 }
+/* The stage takes the height the rows leave; the photo fits inside it (max sizes, so a percentage has a definite
+   height to refer to: the stage is a flex container stretched to its grid row). */
 .g-viewer-stage {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 0;
   touch-action: pan-y;
 }
 .g-viewer-stage .preview-frame {
   width: auto;
   max-width: 100%;
-  height: 100%;
+  height: auto;
   max-height: 100%;
   aspect-ratio: auto;
   object-fit: contain;
@@ -671,14 +675,31 @@ html:has(.g-viewer[open]) {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+/* Below 768 px the box on its own row, Ảnh trước and Ảnh sau under it; from 768 px all three on one row. */
 .g-viewer-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'pick pick'
+    'prev next';
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-8);
 }
+.g-viewer-prev {
+  grid-area: prev;
+}
+.g-viewer-next {
+  grid-area: next;
+}
+@media (min-width: 768px) {
+  .g-viewer-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'prev pick next';
+  }
+}
 .g-viewer-pick {
+  grid-area: pick;
   display: grid;
   justify-items: center;
 }
@@ -732,4 +753,10 @@ html:has(.g-viewer[open]) {
   margin: 0;
   font-size: 14px;
   text-align: center;
+}
+/* The key hints only where there is likely a keyboard. */
+@media (max-width: 767px), (hover: none) {
+  .g-viewer-keys {
+    display: none;
+  }
 }

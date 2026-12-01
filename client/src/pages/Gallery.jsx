@@ -620,7 +620,7 @@ export default function Gallery() {
                       <div className="g-viewer-bar">
                         <button
                           type="button"
-                          className="btn g-viewer-btn"
+                          className="btn g-viewer-btn g-viewer-prev"
                           aria-disabled={at === 0 ? 'true' : undefined}
                           onClick={() => move(-1)}
                         >
@@ -647,7 +647,7 @@ export default function Gallery() {
                         </div>
                         <button
                           type="button"
-                          className="btn g-viewer-btn"
+                          className="btn g-viewer-btn g-viewer-next"
                           aria-disabled={at === shown.length - 1 ? 'true' : undefined}
                           onClick={() => move(1)}
                         >
