@@ -2081,3 +2081,9 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 > Sửa cả hai (Recommended)
 >
 > Không quá số người (Recommended)
+
+### 2026-12-01 (An) — push and open the G3 pull request
+
+> mình muốn chuyển sang G khác, nên pr luôn không
+
+> Push và mở PR

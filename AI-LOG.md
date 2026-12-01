@@ -3965,3 +3965,12 @@ Kept: (1) In order, contract → mock → screens. `162ed2d` contract 03: a requ
 Changed: (1) `check_g3p.py` first failed seven checks, all the script's own: it read the legend "Số áo theo size" as a size label, expected "28 áo" for 20 + 10, and wrote the extra's name as "Trang phục" (the data says "Thuê trang phục"); corrected, passed. (2) The old private script `check_pr24_form.py` tests the G6 form's single size box, now gone; not run.
 Rejected: a rule against more costumes than people on the Admin's booking (the Admin may change the counts; the booking contract is unchanged); several models in one request (An).
 By hand: none.
+
+### 2026-12-01 — G3 pushed, pull request #25 opened
+Commit: none for code (the branch's last code commit is `2913e9a`, its last log commit `389c1c0`); the commit that adds this entry, on `ui/tu-van-layout`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch` (the branch 0 behind `origin/main`, a trial merge without conflicts); on a `git archive` copy of `389c1c0` (NEVER 15) the CI gates of `.github/workflows`: `format:check`, `npm run lint` (root and client), `npm test` 20/20, `npm run build`; `git log` (every commit under An's name, no `Co-Authored-By` or "Generated with" line, NEVER 13); `gh pr list` (Khánh's GitHub account from earlier reviews); `git push -u origin ui/tu-van-layout`; `gh pr create`.
+Asked for: the requests in the `brief.md` section "2026-12-01 (An) — push and open the G3 pull request".
+Kept: the advice to open the pull request before moving to another step (Khánh's review of contracts 02 and 03 and of the two Admin files before the 2 Dec deadline; a new step on its own branch from `main`). After An's go-ahead: the branch pushed; [pull request #25](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/25) into `main`, Khánh (`JamesHenso`) asked to review, its description in English listing the two contract additions as team decisions, the screens, the checks and the known items (1280 × 720 tray room, `appearance: base-select`, no confirmation on Huỷ, no paged messages).
+Changed: the first run of the gates on the copy reported a module error from `npm run lint`: the command ran the root lint before the client's packages were installed in the copy (the root lint calls the client's); run again after the install, exit 0. The order was the assistant's, not the project's.
+Rejected: nothing.
+By hand: none.
