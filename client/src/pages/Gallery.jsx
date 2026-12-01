@@ -14,7 +14,7 @@ import useAction from '../forms/useAction.js';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { formatVND } from '../utils/money.js';
-import { vnDate } from '../utils/moment.js';
+import { formatMoment, vnDate } from '../utils/moment.js';
 import { BOOKING_TONE } from '../utils/status.js';
 import '../styles/gallery.css';
 
@@ -37,6 +37,12 @@ const EVENTS = {
   received: [],
 };
 const allowed = (phase, event) => EVENTS[phase].includes(event);
+
+const FILTERS = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'chosen', label: 'Đã chọn' },
+  { id: 'rest', label: 'Chưa chọn' },
+];
 
 function phaseOf(b, g, dirty, pending) {
   if (pending) return pending;
@@ -93,6 +99,10 @@ export default function Gallery() {
   const [ack, setAck] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [chooseOpen, setChooseOpen] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [pinned, setPinned] = useState(() => new Set()); // ticked since the filter changed: they stay in view
+  const [viewing, setViewing] = useState(null); // the photo open in the viewer
+  const swipe = useRef(null);
   const confirm = useRef(null);
   const grid = useRef(null);
   const focusNext = useRef(null);
@@ -134,10 +144,45 @@ export default function Gallery() {
               const paying = phase === 'paying';
               const receiving = phase === 'receiving';
               const current = () => pendingNow.current ?? phase;
+              // Counts per filter, and the photos in view: open, those the filter keeps (plus any ticked since it
+              // changed, so a box never vanishes under the pointer); folded, the chosen ones.
+              const counts = { all: g.previews.length, chosen: g.previews.filter((p) => chosen.includes(p.id)).length };
+              counts.rest = counts.all - counts.chosen;
+              const shown = g.previews
+                .map((p, i) => ({ ...p, n: i + 1 }))
+                .filter((p) =>
+                  open
+                    ? filter === 'all' || pinned.has(p.id) || (filter === 'chosen') === chosen.includes(p.id)
+                    : chosen.includes(p.id),
+                );
+              const at = viewing ? shown.findIndex((p) => p.id === viewing) : -1;
+              const view = at >= 0 ? shown[at] : null;
+
+              // The viewer moves within the photos in view (the filter, or the chosen ones when folded).
+              function move(step) {
+                const next = shown[at + step];
+                if (next) setViewing(next.id);
+              }
+
+              function viewerKey(event) {
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                  event.preventDefault();
+                  move(event.key === 'ArrowLeft' ? -1 : 1);
+                } else if (event.key === ' ' && !event.target.closest('button, input') && view) {
+                  event.preventDefault();
+                  toggle(view.id);
+                }
+              }
+
+              function changeFilter(next) {
+                setFilter(next);
+                setPinned(new Set());
+              }
 
               function toggle(previewId) {
                 if (!canToggle) return;
                 setDone('');
+                setPinned((prev) => new Set(prev).add(previewId));
                 setPicked(chosen.includes(previewId) ? chosen.filter((x) => x !== previewId) : [...chosen, previewId]);
               }
 
@@ -239,13 +284,29 @@ export default function Gallery() {
                       <EmptyState>Studio chưa tải ảnh xem trước lên.</EmptyState>
                     ) : (
                       <form className="choice-form" noValidate onSubmit={saveChoice}>
+                        {/* The status filter (design: GalleryFilterBar, without the album tabs: a preview has no
+                            album). Native radios, so ←/→ move between them; the choice stays in the page, not in
+                            the URL (NEVER 4). */}
                         {open ? (
-                          <p className={tooMany ? 'choice-count choice-over' : 'choice-count'} aria-live="polite">
-                            Đã chọn {chosen.length}
-                            {g.limit !== null ? `/${g.limit}` : ''} ảnh
-                            {tooMany ? `: bỏ bớt ${chosen.length - g.limit} ảnh` : ''}
-                            {dirty ? ' (chưa lưu)' : ''}
-                          </p>
+                          <fieldset className="g-filter">
+                            <legend className="g-filter-label">Lọc ảnh</legend>
+                            <div className="g-seg">
+                              {FILTERS.map((f) => (
+                                <label key={f.id} className="g-seg-part">
+                                  <input
+                                    type="radio"
+                                    name="photo-filter"
+                                    value={f.id}
+                                    checked={filter === f.id}
+                                    onChange={() => changeFilter(f.id)}
+                                  />
+                                  <span>
+                                    {f.label} <span className="g-seg-count">· {counts[f.id]}</span>
+                                  </span>
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
                         ) : null}
                         {save.error ? (
                           <p className="form-error" role="alert">
@@ -255,37 +316,93 @@ export default function Gallery() {
                         {/* Folded, the same list keeps only the chosen photos, smaller and without boxes: those stay
                             mounted (no photo loaded twice); the others are loaded when the step opens. */}
                         <ul className={open ? 'preview-grid' : 'preview-grid is-folded'} id="choice-grid" ref={grid}>
-                          {g.previews.map((p, i) =>
-                            !open && !chosen.includes(p.id) ? null : (
-                              <li key={p.id}>
-                                <label className="preview-pick" htmlFor={`pick-${p.id}`}>
-                                  <PreviewImage url={p.url} alt={`Ảnh xem trước ${i + 1}`} />
-                                  <span className="preview-check">
-                                    <input
-                                      id={`pick-${p.id}`}
-                                      type="checkbox"
-                                      checked={chosen.includes(p.id)}
-                                      disabled={!canToggle}
-                                      hidden={!open}
-                                      onChange={() => toggle(p.id)}
-                                    />
-                                    Ảnh {i + 1}
-                                  </span>
-                                </label>
-                              </li>
-                            ),
-                          )}
+                          {shown.map((p) => (
+                            <li key={p.id} className="preview-tile">
+                              <label className="preview-pick" htmlFor={`pick-${p.id}`}>
+                                <PreviewImage url={p.url} alt={`Ảnh xem trước ${p.n}`} />
+                                <span className="preview-check">
+                                  <input
+                                    id={`pick-${p.id}`}
+                                    type="checkbox"
+                                    checked={chosen.includes(p.id)}
+                                    disabled={!canToggle}
+                                    hidden={!open}
+                                    onChange={() => toggle(p.id)}
+                                  />
+                                  Ảnh {p.n}
+                                </span>
+                              </label>
+                              <button type="button" className="g-zoom" onClick={() => setViewing(p.id)}>
+                                <Icon name="eye" />
+                                Xem lớn<span className="sr-only"> ảnh {p.n}</span>
+                              </button>
+                            </li>
+                          ))}
                         </ul>
-                        <div className="g-actions">
-                          {canToggle ? (
-                            <Button
-                              type="submit"
-                              aria-disabled={!dirty || tooMany || chosen.length === 0 || save.busy ? 'true' : undefined}
-                            >
-                              {save.busy ? 'Đang lưu…' : `Lưu lựa chọn (${chosen.length} ảnh)`}
+                        {shown.length === 0 ? (
+                          <div className="g-empty">
+                            <p className="step-note">
+                              {filter === 'chosen' ? 'Bạn chưa chọn ảnh nào.' : 'Bạn đã chọn hết các ảnh.'}
+                            </p>
+                            <Button variant="secondary" onClick={() => changeFilter('all')}>
+                              Xem tất cả ảnh
                             </Button>
-                          ) : null}
-                          {foldable ? (
+                          </div>
+                        ) : null}
+                        {canToggle ? (
+                          // The selection bar (design: ProofingGallery's), stuck to the bottom of the screen while
+                          // the photos are in view: the count, whether it is saved, how full the package is.
+                          <div className="g-selbar">
+                            <div className="g-selbar-text">
+                              <p
+                                className={tooMany ? 'choice-count choice-over' : 'choice-count'}
+                                id="choice-count"
+                                aria-live="polite"
+                              >
+                                Đã chọn {chosen.length}
+                                {g.limit !== null ? `/${g.limit}` : ''} ảnh
+                                {tooMany ? `: bỏ bớt ${chosen.length - g.limit} ảnh` : ''}
+                              </p>
+                              <span className="g-save-state">
+                                {dirty
+                                  ? 'Có thay đổi chưa lưu'
+                                  : g.savedAt
+                                    ? `Đã lưu lúc ${formatMoment(g.savedAt)}`
+                                    : 'Chưa lưu lựa chọn nào'}
+                              </span>
+                            </div>
+                            {g.limit !== null ? (
+                              <meter
+                                className={chosen.length === g.limit ? 'g-meter is-full' : 'g-meter'}
+                                min={0}
+                                max={g.limit}
+                                value={Math.min(chosen.length, g.limit)}
+                                aria-labelledby="choice-count"
+                              />
+                            ) : null}
+                            <div className="g-actions">
+                              <Button
+                                type="submit"
+                                aria-disabled={
+                                  !dirty || tooMany || chosen.length === 0 || save.busy ? 'true' : undefined
+                                }
+                              >
+                                {save.busy ? 'Đang lưu…' : `Lưu lựa chọn (${chosen.length} ảnh)`}
+                              </Button>
+                              {foldable ? (
+                                <Button
+                                  variant="secondary"
+                                  aria-expanded="true"
+                                  aria-controls="choice-grid"
+                                  onClick={() => setChooseOpen(false)}
+                                >
+                                  Thu gọn
+                                </Button>
+                              ) : null}
+                            </div>
+                          </div>
+                        ) : foldable ? (
+                          <div className="g-actions">
                             <Button
                               variant="secondary"
                               aria-expanded={open}
@@ -297,12 +414,10 @@ export default function Gallery() {
                                 ? open
                                   ? 'Chỉ xem ảnh đã chọn'
                                   : `Xem cả ${g.previews.length} ảnh xem trước`
-                                : open
-                                  ? 'Thu gọn'
-                                  : 'Sửa lựa chọn'}
+                                : 'Sửa lựa chọn'}
                             </Button>
-                          ) : null}
-                        </div>
+                          </div>
+                        ) : null}
                       </form>
                     )}
                   </section>
@@ -453,6 +568,107 @@ export default function Gallery() {
                         </a>
                       ) : null}
                     </section>
+                  ) : null}
+
+                  {/* The viewer (design: PhotoLightbox): a modal dialog, so the focus stays inside, Esc closes it and
+                      the focus goes back to the Xem lớn pressed. ←/→ or a swipe change photo; Space ticks it while the
+                      choice can change. No notes and no #anh-12 link (no field for a note; nothing in the URL). */}
+                  {view ? (
+                    <dialog
+                      ref={(el) => {
+                        if (el && !el.open) el.showModal();
+                      }}
+                      className="g-viewer"
+                      aria-labelledby="viewer-title"
+                      onClose={() => setViewing(null)}
+                      onKeyDown={viewerKey}
+                    >
+                      <div className="g-viewer-top">
+                        <h2 className="g-viewer-title" id="viewer-title">
+                          Ảnh {view.n}{' '}
+                          <span className="g-viewer-count">
+                            · {at + 1} / {shown.length}
+                          </span>
+                        </h2>
+                        <span className="g-viewer-name">{view.filename}</span>
+                        <form method="dialog">
+                          <button type="submit" className="btn g-viewer-btn">
+                            <Icon name="close" />
+                            Đóng
+                          </button>
+                        </form>
+                      </div>
+                      <div
+                        className={chosen.includes(view.id) ? 'g-viewer-stage is-picked' : 'g-viewer-stage'}
+                        onPointerDown={(event) => {
+                          swipe.current = event.clientX;
+                        }}
+                        onPointerUp={(event) => {
+                          const dx = swipe.current === null ? 0 : event.clientX - swipe.current;
+                          swipe.current = null;
+                          if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+                        }}
+                      >
+                        <PreviewImage key={view.id} url={view.url} alt={`Ảnh xem trước ${view.n}`} />
+                      </div>
+                      <div className="g-viewer-bar">
+                        <button
+                          type="button"
+                          className="btn g-viewer-btn"
+                          aria-disabled={at === 0 ? 'true' : undefined}
+                          onClick={() => move(-1)}
+                        >
+                          <Icon name="chevron-left" />
+                          Ảnh trước
+                        </button>
+                        <div className="g-viewer-pick">
+                          {canToggle ? (
+                            <CheckField
+                              id="viewer-pick"
+                              label={chosen.includes(view.id) ? 'Đã chọn ảnh này' : 'Chọn ảnh này'}
+                              checked={chosen.includes(view.id)}
+                              onChange={() => toggle(view.id)}
+                            />
+                          ) : (
+                            <p className="g-viewer-state">
+                              {chosen.includes(view.id) ? 'Ảnh đã chọn' : 'Ảnh không chọn'}
+                            </p>
+                          )}
+                          <p className={tooMany ? 'g-viewer-state choice-over' : 'g-viewer-state'}>
+                            Đã chọn {chosen.length}
+                            {g.limit !== null ? `/${g.limit}` : ''}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn g-viewer-btn"
+                          aria-disabled={at === shown.length - 1 ? 'true' : undefined}
+                          onClick={() => move(1)}
+                        >
+                          Ảnh sau
+                          <Icon name="chevron-right" />
+                        </button>
+                      </div>
+                      {/* The neighbours, five on each side: they also load the next photos before an arrow asks. */}
+                      <ul className="g-strip">
+                        {shown.slice(Math.max(0, at - 5), at + 6).map((p) => (
+                          <li key={p.id}>
+                            <button
+                              type="button"
+                              className={chosen.includes(p.id) ? 'g-strip-btn is-picked' : 'g-strip-btn'}
+                              aria-current={p.id === view.id ? 'true' : undefined}
+                              aria-label={`Ảnh ${p.n}${chosen.includes(p.id) ? ', đã chọn' : ''}`}
+                              onClick={() => setViewing(p.id)}
+                            >
+                              <PreviewImage url={p.url} alt="" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="g-viewer-keys">
+                        ← → đổi ảnh{canToggle ? ' · Phím cách: chọn hoặc bỏ' : ''} · Esc: đóng
+                      </p>
+                    </dialog>
                   ) : null}
 
                   {/* The step that cannot be undone: an alert dialog whose payment button stays off until the box

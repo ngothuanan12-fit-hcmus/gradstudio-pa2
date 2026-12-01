@@ -422,3 +422,313 @@ a.g-dot:active {
     transform: none;
   }
 }
+
+/* A photo tile: the photo across, then its box and name, and Xem lớn beside them (or under, when narrow). The label
+   lays its photo and row out in the tile itself, so the button can sit next to the row without being inside the
+   label (a button in a label is not valid HTML). */
+.preview-tile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-8);
+}
+.preview-tile > .preview-pick {
+  display: contents;
+}
+.preview-tile .preview-frame {
+  flex: 1 0 100%;
+  margin-bottom: var(--space-4);
+}
+.preview-tile .preview-check {
+  flex: 1 1 auto;
+}
+.g-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.g-zoom:hover {
+  border-color: var(--accent);
+}
+.preview-grid.is-folded {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+/* The status filter: three equal parts in one track, the chosen one a step lighter; no accent (design). The radio
+   covers its part, so the part is the tap target (44 px). Counts in tabular figures, so ticking never shifts it. */
+.g-filter {
+  display: grid;
+  gap: var(--space-4);
+  justify-self: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.g-filter-label {
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.g-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 480px;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.g-seg-part {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.g-seg-part input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.g-seg-part:has(input:checked) {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 600;
+}
+.g-seg-part:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.g-seg-count {
+  font-variant-numeric: tabular-nums;
+}
+.g-empty {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: start;
+}
+
+/* The selection bar, stuck to the bottom of the screen while the photos are in view. */
+.g-selbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-8);
+  justify-self: stretch;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.g-selbar-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+}
+.g-save-state {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.g-meter {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.g-meter::-webkit-meter-bar {
+  height: 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.g-meter::-webkit-meter-optimum-value {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.g-meter.is-full::-webkit-meter-optimum-value {
+  background: var(--free);
+}
+.g-meter::-moz-meter-bar {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.g-meter.is-full::-moz-meter-bar {
+  background: var(--free);
+}
+@media (min-width: 768px) {
+  .g-selbar {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 200px) auto;
+    align-items: center;
+  }
+}
+
+/* The viewer: the whole screen, near black in both themes (the scrim over the backdrop's scrim), photo as large as
+   fits, light text and outlined buttons. The page under it does not scroll while it is open. */
+html:has(.g-viewer[open]) {
+  overflow: hidden;
+}
+.g-viewer {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: var(--space-16);
+  border: 0;
+  color: var(--on-photo);
+  background: var(--scrim);
+}
+.g-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  gap: var(--space-12);
+}
+.g-viewer::backdrop {
+  background: var(--scrim);
+}
+.g-viewer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+}
+.g-viewer-top form {
+  margin-left: auto;
+}
+.g-viewer-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.g-viewer-count,
+.g-viewer-name,
+.g-viewer-keys {
+  opacity: 0.8;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.g-viewer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  border-color: var(--on-photo);
+  color: var(--on-photo);
+  background: transparent;
+}
+.g-viewer-btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+.g-viewer-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  touch-action: pan-y;
+}
+.g-viewer-stage .preview-frame {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+.g-viewer-stage .preview-loading,
+.g-viewer-stage .preview-missing {
+  width: min(100%, 480px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.g-viewer-stage.is-picked .preview-frame {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.g-viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.g-viewer-pick {
+  display: grid;
+  justify-items: center;
+}
+.g-viewer-pick p {
+  margin: 0;
+}
+.g-viewer-state {
+  font-variant-numeric: tabular-nums;
+}
+.g-strip {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  overflow-x: auto;
+}
+.g-strip-btn {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.g-strip-btn .preview-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 2px;
+}
+.g-strip-btn[aria-current='true'] {
+  border-color: var(--on-photo);
+}
+.g-strip-btn.is-picked::after {
+  content: '';
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--on-photo);
+}
+.g-viewer-keys {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+}
