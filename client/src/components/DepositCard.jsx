@@ -98,26 +98,28 @@ export default function DepositCard({ booking, paymentsQuery }) {
           aria-label={`Đã thanh toán ${paidPercent}% tổng giá trị gói`}
         />
 
-        <dl className="pay-ledger">
-          <div className="pay-ledger-row">
-            <dt>
-              <span>Đặt cọc 30%</span>
-              <span className={depositPaid ? 'pay-inline-status is-paid' : 'pay-inline-status'}>
-                {depositStatusText}
-              </span>
-            </dt>
-            <dd className="gs-tnum">{formatVND(depositAmount)}</dd>
-          </div>
-          <div className="pay-ledger-row">
-            <dt>
-              <span>Còn lại 70%</span>
-              <span className={remainderPaid ? 'pay-inline-status is-paid' : 'pay-inline-status'}>
-                {remainderStatusText}
-              </span>
-            </dt>
-            <dd className="gs-tnum">{formatVND(remainderAmount)}</dd>
-          </div>
-        </dl>
+        <div className="bill-inner-card">
+          <dl className="pay-ledger">
+            <div className="pay-ledger-row">
+              <dt>
+                <span className="bill-line-title">Đặt cọc 30%</span>
+                <span className={depositPaid ? 'pay-inline-status is-paid' : 'pay-inline-status'}>
+                  {depositStatusText}
+                </span>
+              </dt>
+              <dd className="gs-tnum">{formatVND(depositAmount)}</dd>
+            </div>
+            <div className="pay-ledger-row">
+              <dt>
+                <span className="bill-line-title">Còn lại 70%</span>
+                <span className={remainderPaid ? 'pay-inline-status is-paid' : 'pay-inline-status'}>
+                  {remainderStatusText}
+                </span>
+              </dt>
+              <dd className="gs-tnum">{formatVND(remainderAmount)}</dd>
+            </div>
+          </dl>
+        </div>
 
         <div className={`bill-hero-amount is-${heroTone}`}>
           <span className="bill-hero-label">{heroLabel}</span>
@@ -280,31 +282,33 @@ export default function DepositCard({ booking, paymentsQuery }) {
               );
             }
             return (
-              <ul className="schedule-pay-list" id={`tx-list-${booking.id}`}>
-                {items.map((p) => {
-                  const showNote =
-                    p.message &&
-                    (p.status === 'failed' || (isRaceClash && p.kind === 'deposit' && p.status === 'succeeded'));
-                  return (
-                    <li key={p.id} className="schedule-pay-item">
-                      <div className="schedule-pay-top">
-                        <strong>{p.kind === 'deposit' ? 'Cọc 30%' : 'Phần còn lại 70%'}</strong>
-                        <span className="gs-tnum schedule-pay-amount">{formatVND(p.amount)}</span>
-                      </div>
-                      <div className="schedule-pay-meta">
-                        <span className={`tx-status tx-status-${p.status}`}>
-                          {PAY_STATUS_LABEL[p.status] || p.status}
-                          {p.status === 'pending' && p.expiresAt ? ` · Hạn ${formatTime(p.expiresAt)}` : ''}
-                        </span>
-                        <time className="gs-tnum" dateTime={p.completedAt || p.createdAt}>
-                          {formatMoment(p.completedAt || p.createdAt)}
-                        </time>
-                      </div>
-                      {showNote ? <p className="schedule-pay-note">{p.message}</p> : null}
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="bill-inner-card">
+                <ul className="schedule-pay-list" id={`tx-list-${booking.id}`}>
+                  {items.map((p) => {
+                    const showNote =
+                      p.message &&
+                      (p.status === 'failed' || (isRaceClash && p.kind === 'deposit' && p.status === 'succeeded'));
+                    return (
+                      <li key={p.id} className="schedule-pay-item">
+                        <div className="schedule-pay-top">
+                          <strong>{p.kind === 'deposit' ? 'Cọc 30%' : 'Phần còn lại 70%'}</strong>
+                          <span className="gs-tnum schedule-pay-amount">{formatVND(p.amount)}</span>
+                        </div>
+                        <div className="schedule-pay-meta">
+                          <span className={`tx-status tx-status-${p.status}`}>
+                            {PAY_STATUS_LABEL[p.status] || p.status}
+                            {p.status === 'pending' && p.expiresAt ? ` · Hạn ${formatTime(p.expiresAt)}` : ''}
+                          </span>
+                          <time className="gs-tnum" dateTime={p.completedAt || p.createdAt}>
+                            {formatMoment(p.completedAt || p.createdAt)}
+                          </time>
+                        </div>
+                        {showNote ? <p className="schedule-pay-note">{p.message}</p> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             );
           }}
         </DataState>

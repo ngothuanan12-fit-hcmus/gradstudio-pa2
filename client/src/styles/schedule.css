@@ -26,6 +26,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-panel);
+  overflow: clip;
   min-width: 0;
 }
 
@@ -777,10 +778,6 @@
    Right Column / Bill Sheet Section 2: Tổng quan thanh toán
    ========================================================================== */
 
-.payment-summary-section {
-  background: var(--surface-raised);
-}
-
 .pay-pct-pill {
   display: inline-flex;
   align-items: center;
@@ -838,23 +835,30 @@
 
 .pay-ledger {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-12);
   margin: 0;
 }
 
 .pay-ledger-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   gap: var(--space-4) var(--space-12);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-ledger-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .pay-ledger-row dt {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-8);
-  color: var(--ink-muted);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
 }
 
 .pay-ledger-row dd {
@@ -867,7 +871,7 @@
 .pay-inline-status {
   display: inline-flex;
   align-items: center;
-  padding: 1px var(--space-8);
+  padding: 2px var(--space-8);
   border-radius: var(--radius-sm);
   background: var(--busy);
   color: var(--ink);
@@ -888,7 +892,7 @@
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--surface-raised);
 }
 
 .bill-hero-label {
