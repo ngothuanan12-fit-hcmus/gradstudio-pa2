@@ -1942,3 +1942,18 @@ First section headed by date and name instead of a number (the proposal below); 
 > bản design có thêm cập nhật
 > giữa message outgoing và message comming chưa có khoảng cách, ở trên bản desktop và điện thoại đang dính nhau liên tiếp, chưa có phân chia như bản design
 > chiều cao của conversation list cũng chưa khớp bản gốc và main chat ở bản desktop quá nhỏ, có thể lấp đầy như bản design không
+
+### 2026-12-01 (An) — /tu-van: panel to the foot at 768 and 360 px, times outside the bubbles, a new-conversation screen, newest message at the bottom
+
+Sent with two screenshots of `/tu-van/c-anh` at 360 and 768 px (the panel ending mid-screen).
+
+> ở kích thước 768 và 360 chưa nằm ở cuối như bản mẫu, thời gian nằm ngoài message chứ không nằm bên trong message luôn
+> main message khi bắt đầu cuộc hội thoại mới không nằm trong conversaton list, sẽ có icon new conversation trong design, bạn xem thêm thử
+
+Answer to the assistant's question whether `App.jsx` (a `/tu-van/moi` route) and `Icon.jsx` (a new icon), outside the G3 files, may change:
+
+> Cho sửa cả hai (Recommended)
+
+Sent while the work was running:
+
+> khi gửi tin nhắn mới nhất thì message outgoing phải nằm dưới cùng, ngay trên input rồi dần dần tràn lên
