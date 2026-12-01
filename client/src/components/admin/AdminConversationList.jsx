@@ -16,6 +16,14 @@ const FILTERS = [
   { id: 'Hoàn thành', label: 'Hoàn thành' },
 ];
 
+function startHoldingIndex(index, visibleCount, total, preferredStart = 0) {
+  const maxStart = Math.max(0, total - visibleCount);
+  let next = Math.max(0, Math.min(preferredStart, maxStart));
+  if (index < next) next = index;
+  else if (index >= next + visibleCount) next = index - visibleCount + 1;
+  return Math.max(0, Math.min(next, maxStart));
+}
+
 // Left column of the Admin workspace: instant search, sliding status filter bar, and router-linked rows.
 export default function AdminConversationList({
   conversationsQuery,
@@ -32,8 +40,21 @@ export default function AdminConversationList({
   const isWideSingleView = useMediaQuery('(min-width: 640px) and (max-width: 1279px)');
   const visibleCount = isNarrow ? 2 : isWideSingleView ? FILTERS.length : 3;
   const maxStart = FILTERS.length - visibleCount;
+  const activeIndex = Math.max(
+    0,
+    FILTERS.findIndex((item) => item.id === statusFilter),
+  );
 
-  const [windowStart, setWindowStart] = useState(0);
+  const [windowStart, setWindowStart] = useState(() => startHoldingIndex(activeIndex, visibleCount, FILTERS.length, 0));
+  const [prevSync, setPrevSync] = useState({ activeIndex, visibleCount });
+  if (prevSync.activeIndex !== activeIndex || prevSync.visibleCount !== visibleCount) {
+    setPrevSync({ activeIndex, visibleCount });
+    const adjusted = startHoldingIndex(activeIndex, visibleCount, FILTERS.length, windowStart);
+    if (adjusted !== windowStart) {
+      setWindowStart(adjusted);
+    }
+  }
+
   const [motionReady, setMotionReady] = useState(false);
   const prevBtnRef = useRef(null);
   const nextBtnRef = useRef(null);
@@ -45,10 +66,6 @@ export default function AdminConversationList({
   }, []);
 
   const safeStart = Math.max(0, Math.min(windowStart, maxStart));
-  const activeIndex = Math.max(
-    0,
-    FILTERS.findIndex((item) => item.id === statusFilter),
-  );
   const canPrev = safeStart > 0;
   const canNext = safeStart + visibleCount < FILTERS.length;
 

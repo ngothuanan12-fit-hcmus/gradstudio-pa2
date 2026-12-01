@@ -35,7 +35,7 @@ export default function PriceSummary({
               <dd>{formatVND(total)}</dd>
             </div>
             <div className="price-summary-row">
-              <dt>Cọc 30%</dt>
+              <dt>Cọc 30% (tạm tính)</dt>
               <dd>{formatVND(deposit)}</dd>
             </div>
             <div className="price-summary-row is-remainder">

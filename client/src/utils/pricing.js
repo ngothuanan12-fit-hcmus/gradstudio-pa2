@@ -31,7 +31,7 @@ export function formatQuoteMessage(pkg, people = 1) {
       const total = pkg.price * count;
       const deposit = Math.round(total * 0.3);
       const remainder = total - deposit;
-      return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit} (ước tính ${count} người: ${formatVND(total)}). Cọc 30%: ${formatVND(deposit)}, còn lại: ${formatVND(remainder)}.`;
+      return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit} (ước tính ${count} người: ${formatVND(total)}). Cọc 30% (tạm tính): ${formatVND(deposit)}, còn lại: ${formatVND(remainder)}.`;
     }
     const unitDeposit = Math.round(pkg.price * 0.3);
     const unitRemainder = pkg.price - unitDeposit;
@@ -45,7 +45,7 @@ export function formatQuoteMessage(pkg, people = 1) {
 // Parses structured studio quote messages into card rows when present.
 const QUOTE_RE = /^Báo giá ([^:]+): ([\d.]+đ)\. Cọc(?: 30%)?: ([\d.]+đ), còn lại:? ([\d.]+đ)\.?$/;
 const QUOTE_PER_PERSON_EST_RE =
-  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s(]+) \(ước tính (\d+) người: ([\d.]+đ)\)\. Cọc(?: 30%)?: ([\d.]+đ), còn lại:? ([\d.]+đ)\.?$/;
+  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s(]+) \(ước tính (\d+) người: ([\d.]+đ)\)\. Cọc(?: 30%)?(?: \(tạm tính\))?: ([\d.]+đ), còn lại:? ([\d.]+đ)\.?$/;
 const QUOTE_PER_PERSON_UNIT_RE =
   /^Báo giá ([^:]+): ([\d.]+đ\/[^\s.]+)\. Cọc(?: 30%)?: ([\d.]+đ\/[^\s,]+), còn lại:? ([\d.]+đ\/[^\s.]+)\.?$/;
 
@@ -58,7 +58,7 @@ export function parseQuoteMessage(text) {
       ['Gói', estMatch[1].replace(/^Gói\s+/i, '').trim()],
       ['Đơn giá', estMatch[2]],
       [`Tạm tính (${estMatch[3]} người)`, estMatch[4]],
-      ['Cọc 30%', estMatch[5]],
+      ['Cọc 30% (tạm tính)', estMatch[5]],
       ['Còn lại', estMatch[6]],
     ];
   }

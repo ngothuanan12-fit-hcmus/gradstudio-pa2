@@ -33,6 +33,8 @@ export default function PackageSelector({ servicesQuery, selectedPackageId, onSe
           optionRefs.current[nextIdx]?.focus();
         }
 
+        const hasChecked = items.some(({ pkg }) => pkg.id === selectedPackageId);
+
         return (
           <div className="admin-pkg-list" role="radiogroup" aria-label="Chọn gói chụp">
             {items.map(({ service, pkg }, idx) => {
@@ -48,6 +50,7 @@ export default function PackageSelector({ servicesQuery, selectedPackageId, onSe
                   role="radio"
                   className={`admin-pkg-option${isSelected ? ' is-selected' : ''}`}
                   aria-checked={isSelected}
+                  tabIndex={isSelected || (!hasChecked && idx === 0) ? 0 : -1}
                   onClick={() => onSelect(service, pkg)}
                   onKeyDown={(event) => handleKeyDown(event, idx)}
                 >
