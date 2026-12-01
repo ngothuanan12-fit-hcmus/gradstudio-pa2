@@ -1934,3 +1934,11 @@ First section headed by date and name instead of a number (the proposal below); 
 > 5 không bịa nhưng có thể áp dụng màu các status cho các trạng thái đang có của hệ thống
 > 6 đối chiếu lại rồi báo cho mình
 > nhớ ghi brief.md và AI-LOG.md đầy đủ và đúng fomat
+
+### 2026-12-01 (An) — Minimal Soft UI on /tu-van: corners, glow, space between messages, a wider chat panel
+
+> áp dụng góc bo thêm được không
+> thêm để có bóng "phát sáng" (glow) được không
+> bản design có thêm cập nhật
+> giữa message outgoing và message comming chưa có khoảng cách, ở trên bản desktop và điện thoại đang dính nhau liên tiếp, chưa có phân chia như bản design
+> chiều cao của conversation list cũng chưa khớp bản gốc và main chat ở bản desktop quá nhỏ, có thể lấp đầy như bản design không
