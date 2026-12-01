@@ -91,13 +91,17 @@
   font-weight: 500;
 }
 
-@media (min-width: 768px) {
-  .schedule-layout {
-    grid-template-columns: minmax(0, 1.65fr) minmax(248px, 1fr);
-    gap: var(--space-16);
-    align-items: start;
-  }
+.schedule-top-head {
+  align-items: flex-start;
+}
 
+.bill-trigger-btn {
+  width: 100%;
+  flex: none;
+  padding-inline: var(--space-16);
+}
+
+@media (min-width: 768px) {
   .schedule-section {
     padding: var(--space-24);
   }
@@ -105,6 +109,10 @@
   .schedule-page-title {
     font-size: 32px;
     line-height: 40px;
+  }
+
+  .bill-trigger-btn {
+    width: auto;
   }
 }
 
@@ -674,13 +682,6 @@
   font-weight: 400;
 }
 
-@media (min-width: 768px) and (max-width: 1279px) {
-  .details-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
-}
-
 /* ==========================================================================
    Right Column Section 2: Payment Summary (Visual Priority)
    ========================================================================== */
@@ -1055,4 +1056,133 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
+}
+
+/* ==========================================================================
+   Mobile & iPad (<1280px) Bill Modal Sheet with Backdrop Blur & Slide-Up
+   ========================================================================== */
+
+body.modal-open {
+  overflow: hidden;
+}
+
+@keyframes bill-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bill-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bill-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0;
+  background: rgba(26, 30, 28, 0.36);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: bill-backdrop-in var(--motion-fast) var(--ease-out);
+}
+
+.bill-dialog {
+  width: 100%;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--shadow-panel);
+  overflow: clip;
+  animation: bill-slide-up 240ms var(--ease-out);
+}
+
+.bill-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.bill-sheet-title {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-sheet-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .bill-sheet-close:hover {
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
+  }
+}
+
+.bill-sheet-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 768px) {
+  .bill-backdrop {
+    place-items: center;
+    padding: var(--space-24);
+  }
+
+  .bill-dialog {
+    width: min(100%, 540px);
+    max-height: calc(100dvh - 48px);
+    border-radius: 12px;
+  }
+
+  .bill-sheet-header {
+    padding: var(--space-16) var(--space-24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bill-backdrop,
+  .bill-dialog,
+  .bill-sheet-close {
+    animation: none;
+    transition: none;
+  }
 }

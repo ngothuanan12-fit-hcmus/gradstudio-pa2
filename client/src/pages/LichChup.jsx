@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import BillSheet from '../components/BillSheet.jsx';
 import BookingSummary from '../components/BookingSummary.jsx';
 import DataState from '../components/DataState.jsx';
 import DepositCard from '../components/DepositCard.jsx';
+import Icon from '../components/Icon.jsx';
 import ReminderList from '../components/ReminderList.jsx';
+import useMediaQuery from '../components/useMediaQuery.js';
 import WeekCalendar from '../components/WeekCalendar.jsx';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
@@ -16,6 +19,9 @@ export default function LichChup() {
   const remindersQuery = useApi('/reminders');
   const paymentsQuery = useApi('/payments');
   const [selectedId, setSelectedId] = useState(null);
+  const [billOpen, setBillOpen] = useState(false);
+  const isCompact = useMediaQuery('(max-width: 1279px)');
+  const billTriggerRef = useRef(null);
 
   const hasBookings =
     bookingsQuery.status === 'ready' && Array.isArray(bookingsQuery.data) && bookingsQuery.data.length > 0;
@@ -50,60 +56,89 @@ export default function LichChup() {
           {(list) => {
             const booking = list.find((b) => b.id === selectedId) || list[0];
             return (
-              <div className="schedule-layout">
-                {/* .schedule-main sits first in DOM and left at >=768px so Tab order matches visual order at 360, 768, 1280px. */}
-                <div className="schedule-main">
-                  <div className="schedule-container">
-                    <section
-                      className="schedule-section schedule-selector-section"
-                      aria-labelledby="schedule-page-title"
-                    >
-                      <div className="schedule-section-head">
-                        <div>
-                          <h1 className="schedule-page-title" id="schedule-page-title">
-                            Lịch chụp của tôi
-                          </h1>
-                          {list.length > 1 ? (
-                            <p className="schedule-subtitle">
-                              Bạn có {list.length} lịch chụp. Chọn một mã để xem lịch trình và thanh toán.
-                            </p>
+              <>
+                <div className="schedule-layout">
+                  {/* .schedule-main sits first in DOM and left at >=1280px so Tab order matches visual order. */}
+                  <div className="schedule-main">
+                    <div className="schedule-container">
+                      <section
+                        className="schedule-section schedule-selector-section"
+                        aria-labelledby="schedule-page-title"
+                      >
+                        <div className="schedule-section-head schedule-top-head">
+                          <div>
+                            <h1 className="schedule-page-title" id="schedule-page-title">
+                              Lịch chụp của tôi
+                            </h1>
+                            {list.length > 1 ? (
+                              <p className="schedule-subtitle">
+                                Bạn có {list.length} lịch chụp. Chọn một mã để xem lịch trình và thanh toán.
+                              </p>
+                            ) : null}
+                          </div>
+
+                          {isCompact ? (
+                            <button
+                              ref={billTriggerRef}
+                              type="button"
+                              className="btn btn-primary bill-trigger-btn"
+                              aria-haspopup="dialog"
+                              aria-expanded={billOpen}
+                              aria-controls={billOpen ? 'bill-sheet' : undefined}
+                              onClick={() => setBillOpen(true)}
+                            >
+                              <Icon name="receipt" />
+                              <span>Hóa đơn &amp; thanh toán</span>
+                            </button>
                           ) : null}
                         </div>
-                      </div>
 
-                      <div className="booking-switcher" role="group" aria-label="Chọn buổi chụp của bạn">
-                        {list.map((item) => {
-                          const active = item.id === booking.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              className="booking-switch-btn"
-                              aria-pressed={active}
-                              onClick={() => setSelectedId(item.id)}
-                            >
-                              <span className="booking-switch-id">{item.id}</span>
-                              <span className="booking-switch-meta gs-tnum">
-                                {vnDateLong(item.date)} · {item.shoot.from}–{item.shoot.to}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </section>
+                        <div className="booking-switcher" role="group" aria-label="Chọn buổi chụp của bạn">
+                          {list.map((item) => {
+                            const active = item.id === booking.id;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className="booking-switch-btn"
+                                aria-pressed={active}
+                                onClick={() => setSelectedId(item.id)}
+                              >
+                                <span className="booking-switch-id">{item.id}</span>
+                                <span className="booking-switch-meta gs-tnum">
+                                  {vnDateLong(item.date)} · {item.shoot.from}–{item.shoot.to}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
 
-                    <WeekCalendar booking={booking} allBookings={list} onSelectBooking={setSelectedId} />
-                    <ReminderList booking={booking} remindersQuery={remindersQuery} />
+                      <WeekCalendar booking={booking} allBookings={list} onSelectBooking={setSelectedId} />
+                      <ReminderList booking={booking} remindersQuery={remindersQuery} />
+                    </div>
                   </div>
+
+                  {!isCompact ? (
+                    <aside className="schedule-side" aria-label="Chi tiết booking và thanh toán">
+                      <div className="schedule-container schedule-side-container">
+                        <BookingSummary booking={booking} />
+                        <DepositCard key={booking.id} booking={booking} paymentsQuery={paymentsQuery} />
+                      </div>
+                    </aside>
+                  ) : null}
                 </div>
 
-                <aside className="schedule-side" aria-label="Chi tiết booking và thanh toán">
-                  <div className="schedule-container schedule-side-container">
-                    <BookingSummary booking={booking} />
-                    <DepositCard key={booking.id} booking={booking} paymentsQuery={paymentsQuery} />
-                  </div>
-                </aside>
-              </div>
+                {isCompact ? (
+                  <BillSheet
+                    open={billOpen}
+                    onClose={() => setBillOpen(false)}
+                    triggerRef={billTriggerRef}
+                    booking={booking}
+                    paymentsQuery={paymentsQuery}
+                  />
+                ) : null}
+              </>
             );
           }}
         </DataState>
