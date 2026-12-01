@@ -13,7 +13,7 @@ import useForm from '../forms/useForm.js';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { CONVERSATION_TONE } from '../utils/status.js';
-import { ConversationList, ConversationsHead } from './Conversations.jsx';
+import { ConversationList } from './Conversations.jsx';
 import '../styles/chat.css';
 
 function validate({ text }) {
@@ -109,7 +109,7 @@ export default function Conversation() {
       <p className="back-link conv-back">
         <Link to="/tu-van">‹ Tất cả hội thoại</Link>
       </p>
-      <ConversationsHead />
+      <h1 className="page-title">Hội thoại với studio</h1>
       <div className="conv-workspace is-detail">
         <ConversationList query={list} currentId={id} />
         <DataState query={conversation} isEmpty={() => false} loadingLabel="Đang tải hội thoại…">

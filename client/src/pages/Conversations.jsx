@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
 import CheckField from '../components/CheckField.jsx';
 import DataState from '../components/DataState.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
@@ -86,37 +88,48 @@ function destinationNote(target, withRequest) {
   return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, chọn "Gửi kèm yêu cầu đặt lịch": yêu cầu sẽ mở hội thoại mới.`;
 }
 
-// The page's title with, beside it, the round "new conversation" button of the Minimal Soft UI design (the list
-// column's head); shared by /tu-van, /tu-van/moi and /tu-van/:id. A router link to /tu-van/moi, named for screen
-// readers and, from 1280 px, by a tooltip; on /tu-van/moi it is the current page.
-export function ConversationsHead({ isNew = false }) {
-  return (
-    <div className="conv-page-head">
-      <h1 className="page-title">Hội thoại với studio</h1>
-      <Link
-        className="conv-new-btn"
-        to="/tu-van/moi"
-        aria-label="Bắt đầu hội thoại mới"
-        aria-current={isNew ? 'page' : undefined}
-      >
-        <Icon name="chat-plus" />
-        <span className="send-tip" aria-hidden="true">
-          Hội thoại mới
-        </span>
-      </Link>
-    </div>
-  );
-}
+// The list's filter, as the design's segmented control: the four statuses of the contract in three groups the
+// customer reads at a glance. "Đang mở" is every conversation that is not Hoàn thành, the same "open" as
+// destinationOf above. Filtered on screen from GET /api/conversations, with no request of its own.
+const FILTERS = [
+  { id: 'all', label: 'Tất cả', test: () => true },
+  { id: 'open', label: 'Đang mở', test: (c) => c.status !== 'Hoàn thành' },
+  { id: 'done', label: 'Hoàn thành', test: (c) => c.status === 'Hoàn thành' },
+];
 
 // The customer's conversations, newest first, as cards that open each one; shared by /tu-van, /tu-van/moi and
-// /tu-van/:id. On /tu-van/:id `currentId` marks the open card (aria-current).
-export function ConversationList({ query, currentId = null }) {
+// /tu-van/:id. On /tu-van/:id `currentId` marks the open card (aria-current). Its head, as the design's list header:
+// the segmented filter, and beside it the round "new conversation" link (compose icon, neutral), named for screen
+// readers and, from 1280 px, by a tooltip; on /tu-van/moi (`isNew`) it is the current page.
+export function ConversationList({ query, currentId = null, isNew = false }) {
+  const [filter, setFilter] = useState('all');
+  const active = FILTERS.find((f) => f.id === filter);
   return (
     <section className="chat-block conv-master" aria-labelledby="my-conversations">
       {/* Read by screen readers only: the page's h1 already says what the list is. */}
       <h2 className="sr-only" id="my-conversations">
         Danh sách hội thoại
       </h2>
+      <div className="conv-list-head">
+        <div className="conv-filter" role="group" aria-label="Lọc hội thoại theo trạng thái">
+          {FILTERS.map((f) => (
+            <button key={f.id} type="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <Link
+          className="conv-new-btn"
+          to="/tu-van/moi"
+          aria-label="Bắt đầu hội thoại mới"
+          aria-current={isNew ? 'page' : undefined}
+        >
+          <Icon name="compose" />
+          <span className="send-tip" aria-hidden="true">
+            Hội thoại mới
+          </span>
+        </Link>
+      </div>
       <DataState
         query={query}
         emptyText={
@@ -129,21 +142,25 @@ export function ConversationList({ query, currentId = null }) {
         }
         loadingLabel="Đang tải hội thoại…"
       >
-        {(items) => (
-          <ul className="conv-links">
-            {items.map((c) => (
-              <li key={c.id}>
-                <Link to={`/tu-van/${c.id}`} aria-current={c.id === currentId ? 'page' : undefined}>
-                  <span className="conv-link-text">{c.lastMessage.text}</span>
-                  <span className="conv-link-meta">
-                    <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
-                    <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        {(items) => {
+          const shown = items.filter(active.test);
+          if (!shown.length) return <EmptyState>Không có hội thoại nào ở mục “{active.label}”.</EmptyState>;
+          return (
+            <ul className="conv-links">
+              {shown.map((c) => (
+                <li key={c.id}>
+                  <Link to={`/tu-van/${c.id}`} aria-current={c.id === currentId ? 'page' : undefined}>
+                    <span className="conv-link-text">{c.lastMessage.text}</span>
+                    <span className="conv-link-meta">
+                      <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
+                      <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          );
+        }}
       </DataState>
     </section>
   );
@@ -203,12 +220,12 @@ export default function Conversations({ view = 'list' }) {
           <Link to="/tu-van">‹ Tất cả hội thoại</Link>
         </p>
       ) : null}
-      <ConversationsHead isNew={isNew} />
+      <h1 className="page-title">Hội thoại với studio</h1>
 
       {/* From 1280 px: the conversations on the left, a chat panel on the right. With no conversation open, the panel
           greets the customer, and its foot holds the booking request (when ticked) above the message row. */}
       <div className={isNew ? 'conv-workspace is-detail' : 'conv-workspace is-list'}>
-        <ConversationList query={list} />
+        <ConversationList query={list} isNew={isNew} />
 
         {isNew || wide ? (
           <section className="conv-thread conv-new" aria-labelledby="new-conversation">

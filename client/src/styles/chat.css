@@ -384,7 +384,6 @@
 /* Minimal Soft UI on /tu-van and /tu-van/:id (An's design, 2026-12-01): round corners and one warm glow, on the
    send button only. tokens.css has no corner above 8 px and no glow, so the design's values are set here for G3
    alone; the glows mix --accent, so they follow the theme. */
-.conv-page-head,
 .conv-workspace {
   --conv-radius-panel: 28px;
   --conv-radius-card: 28px;
@@ -510,56 +509,90 @@
     flex: 1 0 auto;
   }
 }
-/* The title row: the h1, and at its end the round "new conversation" button (the design's list-column head). Accent
-   fill and the glow, as the design's main action of the list screen; 48 px, the team's tap size. */
-.conv-page-head {
+/* The list's head, as the design's list header: the segmented filter, and beside it the round "new conversation"
+   link. The filter: a pill track (--surface-raised, a --line edge, 4 px inside), each option as wide as its word;
+   the chosen one in the accent fill with the glow, as the design's segmented control. Options 44 px tall (the team's
+   tap size; the design's are 32 px), words at 16 px. */
+.conv-list-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-16);
+  gap: var(--space-8);
 }
-.conv-page-head > .page-title {
-  margin: 0;
+.conv-filter {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
 }
-/* From 1280 px the button follows the title (a 360 px row would break the 40 px title onto two lines and take height
-   from the chat panel). */
-@media (min-width: 1280px) {
-  .conv-page-head {
-    justify-content: flex-start;
-    gap: var(--space-24);
+.conv-filter button {
+  flex: 1 1 auto;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  background: transparent;
+  font: 500 16px/20px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+.conv-filter button[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: var(--conv-glow);
+}
+@media (hover: hover) {
+  .conv-filter button[aria-pressed='false']:hover {
+    color: var(--ink);
   }
 }
+/* The "new conversation" link: neutral, as the design's list header has no glowing control besides the filter's
+   chosen option; a --line-strong edge so its only edge reaches 3:1. 48 px, the team's control height. Its tooltip
+   (from 1280 px) opens below it, inside the list's scrolling column. */
 .conv-new-btn {
   position: relative;
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
-  color: var(--on-accent);
-  background: var(--accent);
-  box-shadow: var(--conv-glow);
+  color: var(--ink);
+  background: var(--surface-raised);
   font-size: 20px;
   text-decoration: none;
-  transition: box-shadow var(--motion-fast) var(--ease-out);
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 .conv-new-btn[aria-current='page'] {
-  box-shadow:
-    var(--conv-glow),
-    0 0 0 4px var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 @media (hover: hover) {
   .conv-new-btn:hover {
-    box-shadow: var(--conv-glow-strong);
+    border-color: var(--ink);
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .conv-filter button,
   .conv-new-btn {
     transition: none;
   }
 }
 @media (min-width: 1280px) {
+  .conv-new-btn .send-tip {
+    top: calc(100% + 6px);
+    bottom: auto;
+    z-index: 1;
+  }
   .conv-new-btn:focus-visible .send-tip {
     opacity: 1;
   }
