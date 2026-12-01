@@ -2131,3 +2131,9 @@ Quoting two open points from the assistant's report:
 Answer to the assistant's question (fold step 1 while the 70% is due, or keep the whole grid open above the payment card):
 
 > Thu gọn bước 1
+
+### 2026-12-01 (An) — G9: one Sửa lựa chọn button
+
+Answer to the assistant's question (drop the Sửa lựa chọn button in the payment card and keep the one in step 1):
+
+> Bỏ nút trong thẻ

@@ -3992,3 +3992,12 @@ Kept: (1) The advice before code: the page always in the stepper's order, the cu
 Changed: (1) On `8db93f0` the stepper script failed seven checks. Six were real: the unchosen photos were only hidden while folded, and their boxes counted as inputs without a visible label (the shared general check counts hidden inputs on purpose; not loosened); `58d3115` leaves them out of the list while folded. One was real: Xem lại ảnh moved the focus before the modal dialog had closed, so it went nowhere; it now opens step 1 from the dialog's close event. (2) `check_gallery.py` read the choice count after saving (folded now) and `.choice-form > button` (the buttons now sit in a row); selectors corrected in the script.
 Rejected: `<details>`/`<summary>` for the fold (see Kept 3).
 By hand: none.
+
+### 2026-12-01 — G9: one Sửa lựa chọn button
+Commit: `b62a0d1`, on `feature/g9-stepper`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); private scripts `check_g9_stepper.py` and `check_gallery.py` on a `git archive` copy of `b62a0d1` (NEVER 15, mock 3108, previews 4194/4228); the W3C checker.
+Asked for: the request in the `brief.md` section "2026-12-01 (An) — G9: one Sửa lựa chọn button".
+Kept: the payment card no longer has its own Sửa lựa chọn; the one in step 1, right above the card, stays (two buttons of the same name doing the same thing, found in the assistant's last report). Measured by `check_g9_stepper.py`: one button named Sửa lựa chọn on the page, none in the card; it opens step 1 with the focus on its first box; every earlier check passes, 0 failed. `check_gallery.py`: the payment card's only step button is Thanh toán 70%; 360/768/1280 px with no unlabelled input and nothing under 44 px. W3C: 0 errors (payment and confirmation phases). Format, lint, `npm test` 20/20, build pass.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
