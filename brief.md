@@ -1975,3 +1975,14 @@ Sent while the work was running:
 > 4. Bấm gửi thì trong khung chat hiện thẻ đặt lịch, có badge trạng thái Chờ xác nhận. Còn hai badge khác để dùng sau: Đã xác nhận và Đã huỷ.
 >
 > xem cập nhật trong design
+
+### 2026-12-01 (An) — the booking form as an attachment, without the parts that break a rule
+
+Answers to the six points of the previous step's booking-form review (1 photo and file items, 2 the card's status badges, 3 the note field, 4 the extras' prices, 5 attaching inside an open conversation, 6 the disabled send button, small text and 36 px controls).
+
+> 1 đồng ý
+> 2 dùng trạng thái hội thoại đang có
+> 3 icon ghi chú mặc định mở form được không
+> 4 đồng ý
+> 5 chưa hiểu
+> 6 trái thì không thực hiện
