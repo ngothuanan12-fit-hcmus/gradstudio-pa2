@@ -4139,3 +4139,12 @@ Kept: `main` merged in, the only conflicts the appended ends of `AI-LOG.md` and 
 Changed: nothing on this branch.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — main (pull request #27) merged into the G9 branch
+Commit: `eea01ed` (merge of `main` into `feature/g9-stepper`); the commit that adds this entry, on `feature/g9-stepper`.
+Tool: Claude Code (Claude Opus 5.5); see the entry "main (pull request #27) merged into the G7 and G9 branches" on `fix/g7-receive-status` for the tools and checks.
+Asked for: An's request in the `brief.md` section "2026-12-02 (An) — pull request #27 merged; the other two branches brought up to date" (on `fix/g7-receive-status`).
+Kept: `main` merged in, the only conflicts the appended ends of the two logs, kept both (main first); format, lint, `npm test` 20/20, build, the blurred photos and the G9 scripts pass on an archive copy; pushed, #29 up to date.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
