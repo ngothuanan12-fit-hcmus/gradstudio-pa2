@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
@@ -13,7 +13,9 @@ import useMediaQuery from '../components/useMediaQuery.js';
 import useForm from '../forms/useForm.js';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
+import { formatVND } from '../utils/money.js';
 import { formatMoment } from '../utils/moment.js';
+import { computeDraftPricing } from '../utils/pricing.js';
 import { CONVERSATION_TONE } from '../utils/status.js';
 import '../styles/chat.css';
 
@@ -21,22 +23,25 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // The checks of POST /api/conversations (docs/api/03-conversations.md), made before sending. Field names are the
-// API's, so a 400 from the API lands on the same fields.
+// API's, so a 400 from the API lands on the same fields. The booking request's own checks run on "Xong" too.
+function validateRequest(v) {
+  const errors = {};
+  if (!v['request.serviceId']) errors['request.serviceId'] = 'Chọn dịch vụ.';
+  if (!DATE.test(v['request.date'])) errors['request.date'] = 'Chọn ngày muốn chụp.';
+  if (!TIME.test(v['request.time'])) errors['request.time'] = 'Chọn giờ muốn chụp.';
+  const people = Number(v['request.people']);
+  if (!Number.isInteger(people) || people < 1 || people > 200) errors['request.people'] = 'Số người từ 1 đến 200.';
+  if (v.costumeId && v.picked[v.costumeId] && (!v['request.extras'] || !v.costumeSize)) {
+    errors['request.extras'] = 'Chọn mẫu và size trang phục.';
+  }
+  return errors;
+}
+
 function validate(v) {
   const errors = {};
   if (!v.text.trim() && !v.withRequest) errors.text = 'Nhập tin nhắn hoặc gửi yêu cầu đặt lịch.';
   else if (v.text.length > 1000) errors.text = 'Tin nhắn tối đa 1000 ký tự.';
-  if (v.withRequest) {
-    if (!v['request.serviceId']) errors['request.serviceId'] = 'Chọn dịch vụ.';
-    if (!DATE.test(v['request.date'])) errors['request.date'] = 'Chọn ngày muốn chụp.';
-    if (!TIME.test(v['request.time'])) errors['request.time'] = 'Chọn giờ muốn chụp.';
-    const people = Number(v['request.people']);
-    if (!Number.isInteger(people) || people < 1 || people > 200) errors['request.people'] = 'Số người từ 1 đến 200.';
-    if (v.costumeId && v.picked[v.costumeId] && (!v['request.extras'] || !v.costumeSize)) {
-      errors['request.extras'] = 'Chọn mẫu và size trang phục.';
-    }
-  }
-  return errors;
+  return v.withRequest ? { ...errors, ...validateRequest(v) } : errors;
 }
 
 // The extras picked, from the list the API gave: a costume also sends its model and size.
@@ -85,7 +90,7 @@ function destinationNote(target, withRequest) {
   if (target.bookingId === null) {
     return `Tin nhắn và yêu cầu đặt lịch sẽ được thêm vào hội thoại chưa có booking của bạn (${target.status}, cập nhật ${formatMoment(target.updatedAt)}).`;
   }
-  return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, chọn "Gửi kèm yêu cầu đặt lịch": yêu cầu sẽ mở hội thoại mới.`;
+  return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, thêm yêu cầu đặt lịch bằng nút ghi chú cạnh ô nhập: yêu cầu sẽ mở hội thoại mới.`;
 }
 
 // The list's filter, as the design's segmented control: the four statuses of the contract in three groups the
@@ -166,14 +171,55 @@ export function ConversationList({ query, currentId = null, isNew = false }) {
   );
 }
 
+// The booking request's fields, in the API's names (docs/api/03-conversations.md), and the field each error focuses.
+const REQUEST_KEYS = [
+  'request.serviceId',
+  'request.packageId',
+  'request.date',
+  'request.time',
+  'request.people',
+  'picked',
+  'costumeId',
+  'request.extras',
+  'costumeSize',
+];
+
+// One line for the attached request's chip: service · day/month time · people · how many extras.
+function requestSummary(v, service) {
+  const [, month, day] = v['request.date'].split('-');
+  const count = Object.values(v.picked).filter(Boolean).length;
+  return [
+    service?.name,
+    `${day}/${month} ${v['request.time']}`,
+    `${v['request.people']} người`,
+    count ? `+${count} dịch vụ` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+// The estimate at the foot of the booking form, from GET /api/services only: the package's price, times the people
+// for a per-person package (computeDraftPricing, the rule of docs/api/05-bookings.md); extras cost nothing (product
+// owners, 02-catalogue.md). With no package yet, the service's "from" price.
+function estimateOf(service, packageId, people) {
+  if (!service) return 'Chọn dịch vụ để xem giá tham khảo.';
+  const pkg = service.packages.find((p) => p.id === packageId);
+  const pricing = computeDraftPricing(pkg, people);
+  if (pricing) return `Tạm tính: ${formatVND(pricing.total)}`;
+  return `Từ ${formatVND(service.priceFrom)}${service.priceUnit ? `/${service.priceUnit}` : ''}: chọn gói để xem tạm tính.`;
+}
+
 // Step G3, the customer's side: their conversations with the studio, and sending a message, a booking request (service,
 // package, preferred date and time, how many people, make-up, a costume by model and size), or both; the note above the
 // form says which conversation will receive it (destinationOf above).
 // A package chosen on the home page arrives in the router's state, never in the URL.
 // Two views, as the design's list and chat screens: /tu-van (`view` "list") and /tu-van/moi (`view` "new"). From
 // 1280 px both show the list on the left and the panel for a new message on the right. Below 1280 px /tu-van shows
-// only the list (the new message is one tap away, on the round button by the title), and /tu-van/moi only the panel,
-// with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
+// only the list (the new message is one tap away, on the round button in the list's head), and /tu-van/moi only the
+// panel, with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
+// The booking request is attached to the message, as the Minimal Soft UI design's BookingForm: the note button by the
+// message box opens the form (a tray above the message row from 1280 px, a bottom sheet below); "Xong" checks it and
+// folds it into a chip in the composer, with edit and remove; the send button sends the text and the request together.
 export default function Conversations({ view = 'list' }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -184,11 +230,19 @@ export default function Conversations({ view = 'list' }) {
   const list = useApi('/conversations');
   const services = useApi('/services');
   const extras = useApi('/extras');
+  // The booking form: open or not, whether "Xong" was pressed once (its messages show from then), and the values it
+  // had when opened, so "Huỷ" puts them back. A package from the home page opens it at once.
+  const [bookOpen, setBookOpen] = useState(Boolean(chosen.serviceId));
+  const [bookTried, setBookTried] = useState(false);
+  const snapshot = useRef(null);
+  const bookButton = useRef(null);
+  const formArea = useRef(null);
+  const sheet = useRef(null);
 
   const form = useForm({
     initial: {
       text: '',
-      withRequest: Boolean(chosen.serviceId),
+      withRequest: false,
       'request.serviceId': chosen.serviceId || '',
       'request.packageId': '',
       'request.date': '',
@@ -209,9 +263,231 @@ export default function Conversations({ view = 'list' }) {
   const v = form.values;
   const service = services.data?.find((s) => s.id === v['request.serviceId']);
   const target = list.status === 'ready' ? destinationOf(list.data, v.withRequest) : null;
-  // Something to send: a message, or a booking request (which may go without one). Until then the button is the soft
-  // amber one, still pressable, so an empty send shows the form's message.
+  // Something to send: a message, or an attached booking request (which may go without one). Until then the button is
+  // the soft amber one, still pressable, so an empty send shows the form's message.
   const ready = Boolean(v.text.trim()) || v.withRequest;
+  const requestErrors = validateRequest(v);
+  // A field's props in the booking form: its message shows once "Xong" or the send was pressed, or when the API gave one.
+  const rfield = (name) => ({
+    ...form.field(name),
+    error: form.errors[name] || (bookTried ? requestErrors[name] : undefined),
+  });
+  const apiRequestError = v.withRequest ? Object.keys(form.errors).find((k) => k.startsWith('request.')) : null;
+
+  // Below 1280 px the form is a modal bottom sheet (<dialog>): it keeps the focus inside and Esc closes it; on close
+  // the browser puts the focus back on the note button.
+  useEffect(() => {
+    const dialog = sheet.current;
+    if (!dialog) return undefined;
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, [bookOpen, wide]);
+
+  // From 1280 px the form is a tray in the panel: on opening, the focus goes to its first field.
+  useEffect(() => {
+    if (!bookOpen || !wide) return undefined;
+    const frame = requestAnimationFrame(() => formArea.current?.querySelector('select, input')?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [bookOpen, wide]);
+
+  function openBooking() {
+    snapshot.current = Object.fromEntries(['withRequest', ...REQUEST_KEYS].map((k) => [k, v[k]]));
+    setBookOpen(true);
+  }
+
+  function closeBooking() {
+    setBookOpen(false);
+    if (wide) bookButton.current?.focus();
+  }
+
+  function cancelBooking() {
+    const saved = snapshot.current;
+    if (saved) Object.entries(saved).forEach(([k, value]) => form.setValue(k, value));
+    setBookTried(false);
+    closeBooking();
+  }
+
+  // "Xong": the request's checks; on an error the form stays open with the focus on the first wrong field.
+  function finishBooking() {
+    setBookTried(true);
+    const first = Object.keys(requestErrors)[0];
+    if (first) {
+      formArea.current?.querySelector(`[name="${first}"]`)?.focus();
+      return;
+    }
+    form.setValue('withRequest', true);
+    closeBooking();
+  }
+
+  function removeBooking() {
+    form.setValue('withRequest', false);
+    setBookTried(false);
+    bookButton.current?.focus();
+  }
+
+  function stepPeople(delta) {
+    const now = Number.parseInt(v['request.people'], 10) || 1;
+    form.setValue('request.people', String(Math.min(200, Math.max(1, now + delta))));
+  }
+
+  const people = rfield('request.people');
+  const peopleDescribedBy =
+    [service?.priceUnit ? 'new-people-hint' : null, people.error ? 'new-people-error' : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
+
+  const bookingFields = (
+    <div className="book-form-body">
+      {services.status === 'error' ? (
+        <ErrorState error={services.error} onRetry={services.retry} />
+      ) : (
+        <>
+          <TextField
+            id="new-service"
+            as="select"
+            label="Dịch vụ"
+            {...rfield('request.serviceId')}
+            onChange={(e) => {
+              form.setValue('request.serviceId', e.target.value);
+              form.setValue('request.packageId', '');
+            }}
+          >
+            <option value="">Chọn dịch vụ</option>
+            {(services.data || []).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </TextField>
+          <TextField id="new-package" as="select" label="Gói (không bắt buộc)" {...rfield('request.packageId')}>
+            <option value="">Chưa chọn gói</option>
+            {(service?.packages || []).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}: {formatVND(p.price)}
+                {p.priceUnit ? `/${p.priceUnit}` : ''}
+              </option>
+            ))}
+          </TextField>
+        </>
+      )}
+      <div className="field-row">
+        <TextField id="new-date" type="date" label="Ngày muốn chụp" {...rfield('request.date')} />
+        <TextField id="new-time" type="time" label="Giờ muốn chụp" {...rfield('request.time')} />
+      </div>
+      {/* The number of people with − and + beside it (44 px each); the box still takes typing. */}
+      <p className="field">
+        <label className="field-label" htmlFor="new-people">
+          Số người
+        </label>
+        <span className="book-stepper">
+          <button type="button" className="book-step" aria-label="Bớt một người" onClick={() => stepPeople(-1)}>
+            −
+          </button>
+          <input
+            className="input"
+            id="new-people"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            max="200"
+            name={people.name}
+            value={people.value}
+            onChange={people.onChange}
+            aria-invalid={people.error ? 'true' : undefined}
+            aria-describedby={peopleDescribedBy}
+          />
+          <button type="button" className="book-step" aria-label="Thêm một người" onClick={() => stepPeople(1)}>
+            +
+          </button>
+        </span>
+        {service?.priceUnit ? (
+          <span className="field-hint" id="new-people-hint">
+            Giá tính theo {service.priceUnit}: nhập số ước lượng, studio xác nhận lại.
+          </span>
+        ) : null}
+        {people.error ? (
+          <span className="field-error" id="new-people-error">
+            {people.error}
+          </span>
+        ) : null}
+      </p>
+      <fieldset className="request-extras">
+        <legend>Dịch vụ thêm</legend>
+        {extras.status === 'error' ? <ErrorState error={extras.error} onRetry={extras.retry} /> : null}
+        <div className="book-choices">
+          {(extras.data || []).map((extra) => (
+            <div
+              key={extra.id}
+              className={v.picked[extra.id] ? 'extra-option book-choice is-picked' : 'extra-option book-choice'}
+            >
+              <CheckField
+                id={`new-extra-${extra.id}`}
+                label={extra.name}
+                name={`extra-${extra.id}`}
+                checked={Boolean(v.picked[extra.id])}
+                aria-describedby={`new-extra-${extra.id}-note`}
+                onChange={(e) => {
+                  form.setValue('picked', { ...v.picked, [extra.id]: e.target.checked });
+                  if (extra.kind === 'costume') form.setValue('costumeId', extra.id);
+                }}
+              />
+              <span className="field-hint" id={`new-extra-${extra.id}-note`}>
+                {extra.note}
+              </span>
+              {extra.kind === 'costume' && v.picked[extra.id] ? (
+                <div className="field-row">
+                  <TextField id="new-model" as="select" label="Mẫu trang phục" {...rfield('request.extras')}>
+                    <option value="">Chọn mẫu</option>
+                    {extra.models.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </TextField>
+                  <TextField id="new-size" as="select" label="Size" {...rfield('costumeSize')}>
+                    <option value="">Chọn size</option>
+                    {(extra.models.find((m) => m.id === v['request.extras'])?.sizes || []).map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </TextField>
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  );
+
+  const bookingHead = (
+    <div className="book-form-head">
+      <h3 className="book-form-title" id="book-form-title">
+        Yêu cầu đặt lịch
+      </h3>
+      <button type="button" className="book-close" aria-label="Đóng, không lưu thay đổi" onClick={cancelBooking}>
+        <Icon name="close" />
+      </button>
+    </div>
+  );
+
+  const bookingFoot = (
+    <div className="book-form-foot">
+      <p className="book-estimate">
+        <strong>{estimateOf(service, v['request.packageId'], v['request.people'])}</strong>
+        <span>Giá tham khảo: giá chốt được ghi trên booking sau khi tư vấn.</span>
+      </p>
+      <div className="book-actions">
+        <Button variant="secondary" onClick={cancelBooking}>
+          Huỷ
+        </Button>
+        <Button onClick={finishBooking}>Xong</Button>
+      </div>
+    </div>
+  );
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
@@ -223,7 +499,7 @@ export default function Conversations({ view = 'list' }) {
       <h1 className="page-title">Hội thoại với studio</h1>
 
       {/* From 1280 px: the conversations on the left, a chat panel on the right. With no conversation open, the panel
-          greets the customer, and its foot holds the booking request (when ticked) above the message row. */}
+          greets the customer; the booking form opens above the message row. */}
       <div className={isNew ? 'conv-workspace is-detail' : 'conv-workspace is-list'}>
         <ConversationList query={list} isNew={isNew} />
 
@@ -239,132 +515,84 @@ export default function Conversations({ view = 'list' }) {
                 </p>
               ) : null}
             </div>
-            <div className="conv-thread-messages conv-greeting">
-              <p>
-                Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc chọn “Gửi kèm yêu cầu đặt lịch” để gửi
-                dịch vụ, ngày và giờ bạn muốn chụp.
-              </p>
-            </div>
+            {bookOpen && wide ? null : (
+              <div className="conv-thread-messages conv-greeting">
+                <p>
+                  Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc bấm nút ghi chú cạnh ô nhập để gửi kèm
+                  yêu cầu đặt lịch: dịch vụ, ngày và giờ bạn muốn chụp.
+                </p>
+              </div>
+            )}
             <form className="chat-form conv-compose" noValidate onSubmit={form.handleSubmit}>
               {form.formError ? (
                 <p className="form-error" role="alert">
                   {form.formError}
                 </p>
               ) : null}
-              {/* The booking request, above the message row; from 1280 px it scrolls on its own, so the row stays at the
-                panel's foot. */}
-              <div className="conv-request">
-                <CheckField
-                  id="new-with-request"
-                  label="Gửi kèm yêu cầu đặt lịch"
-                  name="withRequest"
-                  checked={v.withRequest}
-                  onChange={(e) => form.setValue('withRequest', e.target.checked)}
-                />
-                {v.withRequest ? (
-                  <fieldset className="request-fields">
-                    <legend>Yêu cầu đặt lịch</legend>
-                    {services.status === 'error' ? (
-                      <ErrorState error={services.error} onRetry={services.retry} />
-                    ) : (
-                      <>
-                        <TextField
-                          id="new-service"
-                          as="select"
-                          label="Dịch vụ"
-                          {...form.field('request.serviceId')}
-                          onChange={(e) => {
-                            form.setValue('request.serviceId', e.target.value);
-                            form.setValue('request.packageId', '');
-                          }}
-                        >
-                          <option value="">Chọn dịch vụ</option>
-                          {(services.data || []).map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name}
-                            </option>
-                          ))}
-                        </TextField>
-                        <TextField
-                          id="new-package"
-                          as="select"
-                          label="Gói (không bắt buộc)"
-                          {...form.field('request.packageId')}
-                        >
-                          <option value="">Chưa chọn gói</option>
-                          {(service?.packages || []).map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </TextField>
-                      </>
-                    )}
-                    <div className="field-row">
-                      <TextField id="new-date" type="date" label="Ngày muốn chụp" {...form.field('request.date')} />
-                      <TextField id="new-time" type="time" label="Giờ muốn chụp" {...form.field('request.time')} />
-                    </div>
-                    <TextField
-                      id="new-people"
-                      type="number"
-                      inputMode="numeric"
-                      min="1"
-                      max="200"
-                      label="Số người"
-                      hint={
-                        service?.priceUnit
-                          ? `Giá tính theo ${service.priceUnit}: nhập số ước lượng, studio xác nhận lại.`
-                          : undefined
-                      }
-                      {...form.field('request.people')}
-                    />
-                    <fieldset className="request-extras">
-                      <legend>Dịch vụ thêm</legend>
-                      {extras.status === 'error' ? <ErrorState error={extras.error} onRetry={extras.retry} /> : null}
-                      {(extras.data || []).map((extra) => (
-                        <div key={extra.id} className="extra-option">
-                          <CheckField
-                            id={`new-extra-${extra.id}`}
-                            label={extra.name}
-                            name={`extra-${extra.id}`}
-                            checked={Boolean(v.picked[extra.id])}
-                            onChange={(e) => {
-                              form.setValue('picked', { ...v.picked, [extra.id]: e.target.checked });
-                              if (extra.kind === 'costume') form.setValue('costumeId', extra.id);
-                            }}
-                          />
-                          {extra.kind === 'costume' && v.picked[extra.id] ? (
-                            <div className="field-row">
-                              <TextField
-                                id="new-model"
-                                as="select"
-                                label="Mẫu trang phục"
-                                {...form.field('request.extras')}
-                              >
-                                <option value="">Chọn mẫu</option>
-                                {extra.models.map((m) => (
-                                  <option key={m.id} value={m.id}>
-                                    {m.name}
-                                  </option>
-                                ))}
-                              </TextField>
-                              <TextField id="new-size" as="select" label="Size" {...form.field('costumeSize')}>
-                                <option value="">Chọn size</option>
-                                {(extra.models.find((m) => m.id === v['request.extras'])?.sizes || []).map((size) => (
-                                  <option key={size} value={size}>
-                                    {size}
-                                  </option>
-                                ))}
-                              </TextField>
-                            </div>
-                          ) : null}
-                        </div>
-                      ))}
-                    </fieldset>
-                  </fieldset>
-                ) : null}
-              </div>
-              {/* The label above, then the box and the send button on one row. */}
+              {bookOpen && wide ? (
+                <section
+                  className="book-tray"
+                  id="book-form"
+                  aria-labelledby="book-form-title"
+                  ref={formArea}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') cancelBooking();
+                  }}
+                >
+                  {bookingHead}
+                  {bookingFields}
+                  {bookingFoot}
+                </section>
+              ) : null}
+              {bookOpen && !wide ? (
+                <dialog
+                  className="book-sheet"
+                  id="book-form"
+                  aria-labelledby="book-form-title"
+                  ref={(el) => {
+                    sheet.current = el;
+                    formArea.current = el;
+                  }}
+                  onCancel={(e) => {
+                    e.preventDefault();
+                    cancelBooking();
+                  }}
+                >
+                  <span className="book-grab" aria-hidden="true" />
+                  {bookingHead}
+                  {bookingFields}
+                  {bookingFoot}
+                </dialog>
+              ) : null}
+              {v.withRequest && !bookOpen ? (
+                <div className="book-chip" role="group" aria-label="Yêu cầu đặt lịch đính kèm">
+                  <span className="book-chip-icon">
+                    <Icon name="calendar" />
+                  </span>
+                  <span className="book-chip-text">
+                    <strong>Yêu cầu đặt lịch</strong>
+                    <span>{requestSummary(v, service)}</span>
+                    {apiRequestError ? <span className="field-error">{form.errors[apiRequestError]}</span> : null}
+                  </span>
+                  <button
+                    type="button"
+                    className="book-chip-btn"
+                    aria-label="Sửa yêu cầu đặt lịch"
+                    onClick={openBooking}
+                  >
+                    <Icon name="edit" />
+                  </button>
+                  <button
+                    type="button"
+                    className="book-chip-btn"
+                    aria-label="Gỡ yêu cầu đặt lịch"
+                    onClick={removeBooking}
+                  >
+                    <Icon name="close" />
+                  </button>
+                </div>
+              ) : null}
+              {/* The label above, then the note button, the box and the send button on one row. */}
               <div className="chat-composer-row">
                 <TextField
                   id="new-text"
@@ -374,6 +602,21 @@ export default function Conversations({ view = 'list' }) {
                   hint="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
                   {...form.field('text')}
                 />
+                <button
+                  type="button"
+                  className="book-btn"
+                  ref={bookButton}
+                  aria-label={v.withRequest ? 'Sửa yêu cầu đặt lịch' : 'Thêm yêu cầu đặt lịch'}
+                  aria-expanded={bookOpen}
+                  aria-controls={bookOpen ? 'book-form' : undefined}
+                  aria-haspopup={wide ? undefined : 'dialog'}
+                  onClick={bookOpen ? cancelBooking : openBooking}
+                >
+                  <Icon name="note" />
+                  <span className="send-tip" aria-hidden="true">
+                    Yêu cầu đặt lịch
+                  </span>
+                </button>
                 <Button
                   className={ready ? 'send-btn send-icon-btn' : 'send-btn send-icon-btn is-idle'}
                   aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi cho studio'}
