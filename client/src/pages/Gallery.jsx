@@ -90,6 +90,7 @@ export default function Gallery() {
   const [pending, setPendingState] = useState(null);
   const pendingNow = useRef(null); // read by a second press in the same tick, before the new phase is rendered
   const [ack, setAck] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const confirm = useRef(null);
   const save = useAction();
   const pay = useAction();
@@ -150,7 +151,7 @@ export default function Gallery() {
                 event.preventDefault();
                 if (!allowed(current(), 'CONFIRM') || payWhy) return;
                 setAck(false);
-                confirm.current?.showModal();
+                setConfirming(true);
               }
 
               function payRemainder(event) {
@@ -392,65 +393,72 @@ export default function Gallery() {
                   </section>
 
                   {/* The step that cannot be undone: an alert dialog whose payment button stays off until the box
-                      is ticked. While the payment is being created, Esc and Xem lại ảnh do nothing. */}
-                  <dialog
-                    ref={confirm}
-                    className="g-confirm"
-                    role="alertdialog"
-                    aria-labelledby="pay-confirm-title"
-                    aria-describedby="pay-confirm-text"
-                    onCancel={(event) => {
-                      if (pendingNow.current) event.preventDefault();
-                    }}
-                  >
-                    <form className="g-confirm-form" noValidate onSubmit={payRemainder}>
-                      <h2 className="title" id="pay-confirm-title">
-                        Thanh toán 70% và khoá {g.selected.length} ảnh đã chọn?
-                      </h2>
-                      <p id="pay-confirm-text">
-                        Sau khi thanh toán, <strong>lựa chọn {kept} ảnh không đổi được nữa</strong>; studio chỉnh đúng
-                        các ảnh này.
-                      </p>
-                      <CheckField
-                        id="pay-ack"
-                        label={`Tôi đã kiểm tra kỹ ${g.selected.length} ảnh đã chọn`}
-                        checked={ack}
-                        disabled={paying}
-                        onChange={(event) => setAck(event.target.checked)}
-                      />
-                      {pay.error ? (
-                        <p className="form-error" role="alert">
-                          {pay.error}
+                      is ticked. It is in the page only while open; while the payment is being created, Esc and Xem
+                      lại ảnh do nothing. */}
+                  {confirming ? (
+                    <dialog
+                      ref={(el) => {
+                        confirm.current = el;
+                        if (el && !el.open) el.showModal();
+                      }}
+                      className="g-confirm"
+                      role="alertdialog"
+                      aria-labelledby="pay-confirm-title"
+                      aria-describedby="pay-confirm-text"
+                      onCancel={(event) => {
+                        if (pendingNow.current) event.preventDefault();
+                      }}
+                      onClose={() => setConfirming(false)}
+                    >
+                      <form className="g-confirm-form" noValidate onSubmit={payRemainder}>
+                        <h2 className="title" id="pay-confirm-title">
+                          Thanh toán 70% và khoá {g.selected.length} ảnh đã chọn?
+                        </h2>
+                        <p id="pay-confirm-text">
+                          Sau khi thanh toán, <strong>lựa chọn {kept} ảnh không đổi được nữa</strong>; studio chỉnh đúng
+                          các ảnh này.
                         </p>
-                      ) : null}
-                      <div className="g-actions">
-                        <Button variant="secondary" disabled={paying} onClick={() => confirm.current?.close()}>
-                          Xem lại ảnh
-                        </Button>
-                        <Button
-                          type="submit"
-                          className={paying ? 'is-loading' : ''}
-                          aria-busy={paying ? 'true' : undefined}
-                          aria-disabled={!ack || paying ? 'true' : undefined}
-                          aria-describedby={!ack ? 'pay-ack-why' : undefined}
-                        >
-                          {paying ? (
-                            <>
-                              <span className="g-spinner" aria-hidden="true" />
-                              Đang xử lý…
-                            </>
-                          ) : (
-                            `Thanh toán ${formatVND(b.pricing.remainder)}`
-                          )}
-                        </Button>
-                      </div>
-                      {!ack ? (
-                        <span className="field-hint" id="pay-ack-why">
-                          Đánh dấu ô xác nhận để thanh toán.
-                        </span>
-                      ) : null}
-                    </form>
-                  </dialog>
+                        <CheckField
+                          id="pay-ack"
+                          label={`Tôi đã kiểm tra kỹ ${g.selected.length} ảnh đã chọn`}
+                          checked={ack}
+                          disabled={paying}
+                          onChange={(event) => setAck(event.target.checked)}
+                        />
+                        {pay.error ? (
+                          <p className="form-error" role="alert">
+                            {pay.error}
+                          </p>
+                        ) : null}
+                        <div className="g-actions">
+                          <Button variant="secondary" disabled={paying} onClick={() => confirm.current?.close()}>
+                            Xem lại ảnh
+                          </Button>
+                          <Button
+                            type="submit"
+                            className={paying ? 'is-loading' : ''}
+                            aria-busy={paying ? 'true' : undefined}
+                            aria-disabled={!ack || paying ? 'true' : undefined}
+                            aria-describedby={!ack ? 'pay-ack-why' : undefined}
+                          >
+                            {paying ? (
+                              <>
+                                <span className="g-spinner" aria-hidden="true" />
+                                Đang xử lý…
+                              </>
+                            ) : (
+                              `Thanh toán ${formatVND(b.pricing.remainder)}`
+                            )}
+                          </Button>
+                        </div>
+                        {!ack ? (
+                          <span className="field-hint" id="pay-ack-why">
+                            Đánh dấu ô xác nhận để thanh toán.
+                          </span>
+                        ) : null}
+                      </form>
+                    </dialog>
+                  ) : null}
                 </>
               );
             }}
