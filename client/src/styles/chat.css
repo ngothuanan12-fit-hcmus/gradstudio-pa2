@@ -358,6 +358,13 @@
     max-height: 68cqh;
     align-self: center;
   }
+  /* On a short screen (the panel under 640 px tall) the greeting gives way while the tray is open, so the fields keep
+     some room; it comes back when the tray closes. */
+  @container (max-height: 640px) {
+    .conv-new:has(.book-tray) > .conv-greeting {
+      display: none;
+    }
+  }
   /* More height for the panel: the page's top and bottom space and the gap under the title go from 32/24 px to 16 px
      on this screen, and the one-line footer moves just below the screen (the page scrolls to it): the main part is a
      screen tall less the header, whose row is one 44 px control (--control-height-sm) between 12 px paddings and a
