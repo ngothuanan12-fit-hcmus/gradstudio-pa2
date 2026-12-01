@@ -500,3 +500,20 @@
 .msg-row-mine > .msg-time {
   justify-self: end;
 }
+/* Below 1280 px, a screen with one panel (an open conversation, or a new one) reaches the foot of the screen like a
+   phone's messaging app: the main part (a screen tall less the header and the one-line footer, base.css) lays out as
+   a column, the workspace takes what the title leaves, and in the panel the messages take the spare height, so the
+   message row sits at the bottom. The page still scrolls as usual when the thread is longer than the screen. */
+@media (max-width: 1279px) {
+  .page-main:has(> .conv-workspace.is-detail) {
+    display: flex;
+    flex-direction: column;
+  }
+  .conv-workspace.is-detail {
+    flex: 1 0 auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .conv-workspace.is-detail .conv-thread > .conv-thread-messages {
+    flex: 1 0 auto;
+  }
+}
