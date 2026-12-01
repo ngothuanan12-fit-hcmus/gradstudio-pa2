@@ -1,4 +1,5 @@
-// docs/api/02-catalogue.md: GET /api/services, /api/extras, /api/photos, /api/reviews. Open to visitors, read only.
+// docs/api/02-catalogue.md: GET /api/services, /api/extras, /api/photos, /api/reviews, /api/opening-hours. Open to
+// visitors, read only.
 import { invalid, ok } from '../lib.mjs';
 
 function photos({ query, db }) {
@@ -14,4 +15,6 @@ export default [
   { method: 'GET', path: '/api/extras', handler: ({ db }) => ok(db.extras) },
   { method: 'GET', path: '/api/photos', handler: photos },
   { method: 'GET', path: '/api/reviews', handler: ({ db }) => ok(db.reviews) },
+  // The opening hours kept in the settings (10-admin.md), so they follow what the Superadmin saves.
+  { method: 'GET', path: '/api/opening-hours', handler: ({ db }) => ok(db.settings.openingHours) },
 ];

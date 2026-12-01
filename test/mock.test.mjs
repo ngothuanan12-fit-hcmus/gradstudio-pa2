@@ -1476,3 +1476,29 @@ test('late payment success after booking is Đã hủy records paid status while
   assert.equal(db.jobs.length, 0);
   assert.equal(db.reminders.length, 0);
 });
+
+test('opening hours: open to visitors, and they follow what the Superadmin saves', async () => {
+  const mock = await startMock('normal', 3217);
+  try {
+    const before = await fetch(`${mock.base}/api/opening-hours`);
+    assert.equal(before.status, 200);
+    assert.deepEqual(await before.json(), {
+      weekday: { open: '08:00', close: '18:00' },
+      weekend: { open: '08:00', close: '18:00' },
+    });
+
+    const hours = { weekday: { open: '07:30', close: '19:00' }, weekend: { open: '09:00', close: '17:00' } };
+    const saved = await fetch(`${mock.base}/api/settings`, {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer token-u-superadmin', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ openingHours: hours, reminderHoursBefore: 24 }),
+    });
+    assert.equal(saved.status, 200);
+
+    const after = await fetch(`${mock.base}/api/opening-hours`, { headers: { Authorization: 'Bearer token-u-linh' } });
+    assert.equal(after.status, 200);
+    assert.deepEqual(await after.json(), hours);
+  } finally {
+    await mock.stop();
+  }
+});
