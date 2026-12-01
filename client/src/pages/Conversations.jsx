@@ -156,7 +156,11 @@ export function ConversationList({ query, currentId = null, isNew = false }) {
               {shown.map((c) => (
                 <li key={c.id}>
                   <Link to={`/tu-van/${c.id}`} aria-current={c.id === currentId ? 'page' : undefined}>
-                    <span className="conv-link-text">{c.lastMessage.text}</span>
+                    {/* Who wrote the last message (lastMessage.from), then its text, cut at two lines. */}
+                    <span className="conv-link-text">
+                      <span className="conv-link-from">{c.lastMessage.from === 'customer' ? 'Bạn: ' : 'Studio: '}</span>
+                      {c.lastMessage.text}
+                    </span>
                     <span className="conv-link-meta">
                       <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
                       <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>

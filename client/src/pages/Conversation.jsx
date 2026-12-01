@@ -46,6 +46,29 @@ export default function Conversation() {
         ? 'Yêu cầu sẽ được thêm vào chính hội thoại này.'
         : destinationNote(target, true);
 
+  // Whether the messages area is scrolled up from its foot (more than 24 px, as the design's LongChat): then the
+  // "Về tin mới nhất" button shows. Only from 1280 px does the area scroll; below it is never scrolled up.
+  const [scrolledUp, setScrolledUp] = useState(false);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return undefined;
+    const measure = () => setScrolledUp(el.scrollHeight - el.scrollTop - el.clientHeight > 24);
+    el.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, [conversation.status]);
+
+  // Back to the newest message: smooth, or at once when the person asked for reduced motion.
+  function toLatest() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
   // From 1280 px only the messages scroll, inside the panel: open it at the newest one, and again after each send.
   // Below 1280 px the area does not scroll, so this changes nothing there.
   useEffect(() => {
@@ -144,6 +167,12 @@ export default function Conversation() {
                 ) : (
                   <EmptyState>Chưa có tin nhắn nào.</EmptyState>
                 )}
+                {scrolledUp ? (
+                  <button type="button" className="conv-jump" onClick={toLatest}>
+                    <Icon name="chevron-down" />
+                    Về tin mới nhất
+                  </button>
+                ) : null}
               </section>
               <form className="chat-form conv-compose" noValidate onSubmit={form.handleSubmit}>
                 {form.formError ? (

@@ -43,6 +43,11 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  /* Always two lines tall, so every card has the same height whether its last message takes one line or two. */
+  min-height: 2lh;
+}
+.conv-link-from {
+  color: var(--ink-muted);
 }
 .conv-link-meta {
   display: flex;
@@ -1167,4 +1172,84 @@
 }
 .book-info .btn {
   justify-self: start;
+}
+/* The day line before the first message of each day (MessageList): the date in a soft pill, centred, rules either
+   side, as the design's LongChat day separator. */
+.msg-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink-muted);
+}
+.msg-day::before,
+.msg-day::after {
+  content: '';
+  border-top: 1px solid var(--line);
+}
+.msg-day time {
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+}
+/* "Về tin mới nhất": shown only when the messages area (a scrolling box from 1280 px) is scrolled up from its foot;
+   it stays at the area's bottom right while the messages move (sticky), 48 px tall, as the design's jump button. */
+.conv-jump {
+  position: sticky;
+  bottom: var(--space-12);
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--control-height);
+  margin-top: var(--space-12);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-panel);
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .conv-jump:hover {
+    border-color: var(--accent);
+  }
+}
+/* The scrollbars of the long parts (the messages, the list, the booking form): the browser's own scrollbar, styled
+   as the design's floating bar where the browser allows it: no track, a 6 px pill (inside a 10 px gutter), the muted
+   text colour, lighter on hover, and at least 40 px long so it stays easy to grab in a long conversation. Firefox,
+   which has no such styling, gets its thin bar in the same colours. Still the browser's bar: the mouse, the keyboard
+   and screen readers use it as before. */
+.conv-thread-messages::-webkit-scrollbar,
+.conv-master::-webkit-scrollbar,
+.book-form-body::-webkit-scrollbar {
+  width: 10px;
+}
+.conv-thread-messages::-webkit-scrollbar-track,
+.conv-master::-webkit-scrollbar-track,
+.book-form-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.conv-thread-messages::-webkit-scrollbar-thumb,
+.conv-master::-webkit-scrollbar-thumb,
+.book-form-body::-webkit-scrollbar-thumb {
+  min-height: 40px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink-muted) 55%, transparent) padding-box;
+}
+.conv-thread-messages::-webkit-scrollbar-thumb:hover,
+.conv-master::-webkit-scrollbar-thumb:hover,
+.book-form-body::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .conv-thread-messages,
+  .conv-master,
+  .book-form-body {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink-muted) 55%, transparent) transparent;
+  }
 }
