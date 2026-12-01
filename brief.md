@@ -1808,3 +1808,15 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Tiếp tục có feedback mới, fix theo chỉ dẫn
+
+### 2026-12-01 (An) — faces in the package photos; how Nhận ảnh works; blur the three photos
+
+> hình minh họa dùng các gói chụp ở landing page đang để mặt người thật, trong G9 minh họa cũng như vậy, kiểm tra có nên làm mờ không,
+
+> phần nhận ảnh quy trình đang thực hiện thế nào
+
+> làm mờ 3 file cho mình và xem lại fix these kêu không dùng ảnh người thật nên mình vẫn sợ landing page bị vi phạm, xem kỹ lại quy định
+
+Answer to the assistant's question (the blurred files changed size, and `mock/data/previews.json` and two examples in `09-gallery.md` hold the old sizes):
+
+> Cập nhật contract và mock (Recommended)
