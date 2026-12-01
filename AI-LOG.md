@@ -4056,5 +4056,14 @@ Changed: a follow-up `browser_evaluate` after resizing to `360 × 800` failed be
 Rejected: nothing.
 By hand: none.
 
+### 2026-12-01 — `ui/admin-status-filter` pushed, pull request #26 opened
+Commit: none for code (last code commit `f603583`, last log commit `61221c6`); the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `git fetch origin`, `git diff origin/main..HEAD -- docs/api mock` (empty), `git log origin/main..HEAD` (every commit under Nguyen Huu Khanh, no `Co-Authored-By` or "Generated with" line, NEVER 13); on a `git archive` copy of `61221c6` (NEVER 15): `npm run format:check`, `npm run lint`, `npm test` (20/20 pass), `npm run build`; `git push -u origin ui/admin-status-filter`; `gh pr create` requesting review from `ngothuanan12-fit-hcmus`.
+Asked for: the request in the `brief.md` section "2026-12-01 (Khánh) — push and open PR #26".
+Kept: pushed `ui/admin-status-filter` and opened [pull request #26](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/26) into `main`, summarizing all UI/UX updates (G4 sliding status filter bar, vertical `PackageSelector` radio cards, removed `.interest-banner` and linked-booking banner, per-person `PriceSummary` & quote card clarity, `InvoicePanel` `File ảnh` alignment and `Gửi hóa đơn` button sizing) and the checks, requesting review from An (`ngothuanan12-fit-hcmus`).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
 
 
