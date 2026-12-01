@@ -46,6 +46,11 @@
   /* Always two lines tall, so every card has the same height whether its last message takes one line or two. */
   min-height: 2lh;
 }
+/* The status row as tall as the tallest badge (36 px: a badge with its icon, --space-32 + --space-4), so a card with a
+   shorter badge is not 2 px shorter than the others. */
+.conv-link-meta {
+  min-height: calc(var(--space-32) + var(--space-4));
+}
 .conv-link-from {
   color: var(--ink-muted);
 }
