@@ -1502,3 +1502,47 @@ test('opening hours: open to visitors, and they follow what the Superadmin saves
     await mock.stop();
   }
 });
+
+test('booking request costumes: a quantity per size, one model, at most the number of people', async () => {
+  const mock = await startMock('normal', 3218);
+  try {
+    const linh = { Authorization: 'Bearer token-u-linh', 'Content-Type': 'application/json' };
+    const send = (extras, people = 30) =>
+      fetch(`${mock.base}/api/conversations`, {
+        method: 'POST',
+        headers: linh,
+        body: JSON.stringify({
+          request: { serviceId: 'ky-yeu', packageId: 'ky-yeu-lop', date: '2026-12-20', time: '08:00', people, extras },
+        }),
+      });
+    const refused = async (extras, message, people) => {
+      const res = await send(extras, people);
+      assert.equal(res.status, 400);
+      assert.equal((await res.json()).error.fields['request.extras'], message);
+    };
+    const m = (size, quantity, modelId = 'ao-cu-nhan') => ({ extraId: 'trang-phuc', modelId, size, quantity });
+
+    await refused([m('M', 20), m('L', 12)], 'Tổng số áo không quá số người.');
+    await refused([m('M', 10), m('L', 5, 'ao-dai-trang')], 'Chỉ chọn một mẫu trang phục.');
+    await refused([m('M', 10), m('M', 5)], 'Mỗi size chỉ chọn một lần.');
+    await refused([m('M', 0)], 'Số lượng từ 1 đến 200.');
+    await refused([{ extraId: 'makeup' }, { extraId: 'makeup' }], 'Dịch vụ thêm không hợp lệ.');
+
+    // Fewer costumes than people is fine; makeup answers quantity 1; a costume with no quantity counts 1.
+    const res = await send([{ extraId: 'makeup' }, m('M', 18), m('L', 10)]);
+    assert.ok(res.status === 200 || res.status === 201);
+    const extras = (await res.json()).messages.at(-1).request.extras;
+    assert.deepEqual(
+      extras.map((x) => [x.extraId, x.size, x.quantity]),
+      [
+        ['makeup', null, 1],
+        ['trang-phuc', 'M', 18],
+        ['trang-phuc', 'L', 10],
+      ],
+    );
+    const one = await send([{ extraId: 'trang-phuc', modelId: 'ao-cu-nhan', size: 'S' }], 1);
+    assert.equal((await one.json()).messages.at(-1).request.extras[0].quantity, 1);
+  } finally {
+    await mock.stop();
+  }
+});
