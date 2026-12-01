@@ -16,6 +16,7 @@ import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { formatVND } from '../utils/money.js';
 import { formatMoment } from '../utils/moment.js';
 import { computeDraftPricing } from '../utils/pricing.js';
+import { buildStartTimeOptions } from '../utils/schedule.js';
 import { CONVERSATION_TONE } from '../utils/status.js';
 import '../styles/chat.css';
 
@@ -326,31 +327,40 @@ function DateStrip({ id, label, name, value, error, onPick }) {
   );
 }
 
-// The hours of the day in the design's groups. All 24 are offered: the studio's opening hours are set by the
-// Superadmin and a customer cannot read them, and the contract takes any HH:MM; the Admin's proposal form already
-// says when the wished time falls outside the opening hours. Whole hours, the step of the proposal form's start times
-// (ProposalForm.jsx, buildStartTimeOptions(openingHours, 60, …)).
-const HOUR_GROUPS = [
-  { label: 'Sáng', from: 6, to: 11 },
-  { label: 'Chiều', from: 12, to: 17 },
-  { label: 'Tối', from: 18, to: 23 },
-  { label: 'Đêm', from: 0, to: 5 },
-];
-const hoursOf = (g) => Array.from({ length: g.to - g.from + 1 }, (_, i) => g.from + i);
-const HOURS = HOUR_GROUPS.flatMap(hoursOf);
+// The wished start times of a day, from the studio's opening hours (GET /api/opening-hours, docs/api/02-catalogue.md):
+// weekday (Monday to Friday) or weekend (Saturday and Sunday) by the day picked; from the opening time, a whole hour
+// apart, the last at least 30 minutes before closing: the start times of the Admin's proposal form
+// (buildStartTimeOptions(openingHours, 60, 30) in ProposalForm.jsx), so the customer wishes for a time the studio
+// can propose. Null until a day is picked.
+function dayTimes(date, opening) {
+  if (!opening || !DATE.test(date)) return null;
+  const [y, m, d] = date.split('-').map(Number);
+  const weekend = [0, 6].includes(new Date(y, m - 1, d).getDay());
+  const hours = opening[weekend ? 'weekend' : 'weekday'];
+  return { date, weekend, ...hours, times: buildStartTimeOptions(hours, 60, 30).map((o) => o.value) };
+}
 
-// The preferred time, as the inline variant of An's design's TimePicker: the hours in groups, one picked (the accent
-// fill). When the day is today, the hours already past are off. One tab stop (the picked hour, else the first one
-// open); the arrow keys move to the next open hour and pick it, wrapping at the ends, as radio buttons do. The design's
-// "any time" box is left out: the contract needs a time (HH:MM).
-function HourPicker({ id, label, name, value, date, error, onPick }) {
+const minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+const TIME_GROUPS = [
+  { label: 'Sáng', test: (t) => minutesOf(t) < 12 * 60 },
+  { label: 'Chiều', test: (t) => minutesOf(t) >= 12 * 60 && minutesOf(t) < 18 * 60 },
+  { label: 'Tối', test: (t) => minutesOf(t) >= 18 * 60 },
+];
+
+// The wished time, as the inline variant of An's design's TimePicker: the day's start times in groups (Sáng, Chiều,
+// Tối; a group with no time is left out), one picked (the accent fill). When the day is today, the times already past
+// are off. One tab stop (the picked time, else the first one open); the arrow keys move to the next open time and pick
+// it, wrapping at the ends, as radio buttons do. Before a day is picked, or while the hours load, it says so; if they
+// fail, it offers to try again. The design's "any time" box is left out: the contract needs a time (HH:MM).
+function HourPicker({ id, label, name, value, day, query, error, onPick }) {
   const now = new Date();
-  const isToday = date === isoDate(now);
-  const past = (h) => isToday && h <= now.getHours();
+  const isToday = day?.date === isoDate(now);
+  const past = (t) => isToday && minutesOf(t) <= now.getHours() * 60 + now.getMinutes();
   const grid = useRef(null);
-  const picked = HOURS.findIndex((h) => `${pad2(h)}:00` === value);
-  const firstOpen = HOURS.findIndex((h) => !past(h));
-  const stop = picked >= 0 && !past(HOURS[picked]) ? picked : firstOpen;
+  const times = day?.times || [];
+  const picked = times.indexOf(value);
+  const firstOpen = times.findIndex((t) => !past(t));
+  const stop = picked >= 0 && !past(times[picked]) ? picked : firstOpen;
   const describedBy = [`${id}-hint`, error ? `${id}-error` : null].filter(Boolean).join(' ');
 
   function move(event) {
@@ -358,53 +368,65 @@ function HourPicker({ id, label, name, value, date, error, onPick }) {
     if (!step || stop < 0) return;
     event.preventDefault();
     let next = stop;
-    for (let n = 0; n < HOURS.length; n += 1) {
-      next = (next + step + HOURS.length) % HOURS.length;
-      if (!past(HOURS[next])) break;
+    for (let n = 0; n < times.length; n += 1) {
+      next = (next + step + times.length) % times.length;
+      if (!past(times[next])) break;
     }
-    onPick(`${pad2(HOURS[next])}:00`);
+    onPick(times[next]);
     grid.current?.querySelectorAll('.book-hour')[next]?.focus();
+  }
+
+  let hint = 'Chọn ngày trước để xem các giờ studio mở cửa.';
+  if (query.status === 'loading') hint = 'Đang tải giờ mở cửa…';
+  else if (day && firstOpen < 0) hint = 'Hôm nay đã qua hết giờ mở cửa: chọn ngày khác.';
+  else if (day) {
+    hint = `${day.weekend ? 'Thứ Bảy và Chủ nhật' : 'Thứ Hai đến Thứ Sáu'} studio mở ${day.open}–${day.close}. Chọn giờ bạn muốn bắt đầu; studio đề xuất giờ chụp cụ thể khi trả lời.`;
   }
 
   return (
     <fieldset className="field book-time">
       <legend className="field-label">{label}</legend>
-      <div className="book-hours" id={id} ref={grid} onKeyDown={move}>
-        {HOUR_GROUPS.map((g) => (
-          <div key={g.label} className="book-hour-group" role="radiogroup" aria-labelledby={`${id}-g${g.from}`}>
-            <p className="book-hour-title" id={`${id}-g${g.from}`}>
-              {g.label} <span>{`${pad2(g.from)}:00–${pad2(g.to)}:00`}</span>
-            </p>
-            <div className="book-hour-grid">
-              {hoursOf(g).map((h) => {
-                const time = `${pad2(h)}:00`;
-                const i = HOURS.indexOf(h);
-                return (
-                  <button
-                    key={time}
-                    type="button"
-                    role="radio"
-                    className="book-hour"
-                    aria-checked={time === value}
-                    aria-label={past(h) ? `${time}, đã qua` : undefined}
-                    aria-describedby={describedBy}
-                    disabled={past(h)}
-                    name={i === stop ? name : undefined}
-                    tabIndex={i === stop ? 0 : -1}
-                    onClick={() => onPick(time)}
-                  >
-                    {time}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
+      {query.status === 'error' ? <ErrorState error={query.error} onRetry={query.retry} /> : null}
+      {day ? (
+        <div className="book-hours" id={id} ref={grid} onKeyDown={move}>
+          {TIME_GROUPS.map((g) => {
+            const own = times.filter(g.test);
+            if (!own.length) return null;
+            const titleId = `${id}-${g.label}`;
+            return (
+              <div key={g.label} className="book-hour-group" role="radiogroup" aria-labelledby={titleId}>
+                <p className="book-hour-title" id={titleId}>
+                  {g.label} <span>{own.length > 1 ? `${own[0]}–${own[own.length - 1]}` : own[0]}</span>
+                </p>
+                <div className="book-hour-grid">
+                  {own.map((time) => {
+                    const i = times.indexOf(time);
+                    return (
+                      <button
+                        key={time}
+                        type="button"
+                        role="radio"
+                        className="book-hour"
+                        aria-checked={time === value}
+                        aria-label={past(time) ? `${time}, đã qua` : undefined}
+                        aria-describedby={describedBy}
+                        disabled={past(time)}
+                        name={i === stop ? name : undefined}
+                        tabIndex={i === stop ? 0 : -1}
+                        onClick={() => onPick(time)}
+                      >
+                        {time}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
       <span className="field-hint" id={`${id}-hint`}>
-        {firstOpen < 0
-          ? 'Hôm nay đã qua hết các giờ: chọn ngày khác.'
-          : 'Chọn giờ tròn bạn muốn bắt đầu. Studio đề xuất giờ chụp cụ thể khi trả lời.'}
+        {hint}
       </span>
       {error ? (
         <span className="field-error" id={`${id}-error`}>
@@ -474,6 +496,7 @@ export default function Conversations({ view = 'list' }) {
   const list = useApi('/conversations');
   const services = useApi('/services');
   const extras = useApi('/extras');
+  const openingHours = useApi('/opening-hours');
   // The booking form: open or not, whether "Xong" was pressed once (its messages show from then), and the values it
   // had when opened, so "Huỷ" puts them back. A package from the home page opens it at once, and so does the note
   // button of an open conversation (router state `openBooking`, a flag only, never booking data).
@@ -575,15 +598,15 @@ export default function Conversations({ view = 'list' }) {
     bookButton.current?.focus();
   }
 
-  // A day picked on the strip; if it is today and the hour picked has passed, that hour no longer stands (the hour grid
-  // turns it off), so it is cleared and the field asks again.
+  // A day picked on the strip; a time picked before stays only if that day offers it and it has not passed (the day's
+  // hours may differ, weekday or weekend), else it is cleared and the field asks again.
   function pickDate(iso) {
     form.setValue('request.date', iso);
-    const now = new Date();
     const time = v['request.time'];
-    if (iso === isoDate(now) && TIME.test(time) && Number(time.slice(0, 2)) <= now.getHours()) {
-      form.setValue('request.time', '');
-    }
+    const next = dayTimes(iso, openingHours.data);
+    const now = new Date();
+    const gone = iso === isoDate(now) && TIME.test(time) && minutesOf(time) <= now.getHours() * 60 + now.getMinutes();
+    if (time && (!next || !next.times.includes(time) || gone)) form.setValue('request.time', '');
   }
 
   function stepPeople(delta) {
@@ -643,7 +666,8 @@ export default function Conversations({ view = 'list' }) {
         label="Giờ muốn chụp"
         name="request.time"
         value={v['request.time']}
-        date={v['request.date']}
+        day={dayTimes(v['request.date'], openingHours.data)}
+        query={openingHours}
         error={rfield('request.time').error}
         onPick={(time) => form.setValue('request.time', time)}
       />
