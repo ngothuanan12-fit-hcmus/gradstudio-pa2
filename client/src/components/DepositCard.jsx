@@ -203,25 +203,6 @@ export default function DepositCard({ booking, paymentsQuery }) {
 
         {isBooked ? (
           <div className="deposit-state-actions">
-            <div className="schedule-alert is-free" role="status">
-              <Icon name="check" />
-              <div>
-                <p>
-                  Đã thanh toán cọc 30%
-                  {booking.payment?.depositPaidAt ? ` lúc ${formatMoment(booking.payment.depositPaidAt)}` : ''}.
-                </p>
-                {remainderPaid ? (
-                  <p>
-                    Đã thanh toán 70% còn lại
-                    {booking.payment?.remainderPaidAt ? ` lúc ${formatMoment(booking.payment.remainderPaidAt)}` : ''}.
-                  </p>
-                ) : (
-                  <p className="meta-line">
-                    Thanh toán 70% chỉ mở sau khi buổi chụp hoàn thành và bạn lưu danh sách ảnh cần chỉnh.
-                  </p>
-                )}
-              </div>
-            </div>
             <Button variant="primary" className="pay-cta-full" to={`/lich-chup/${booking.id}/anh`}>
               {remainderPaid ? 'Nhận ảnh buổi chụp' : 'Chọn ảnh & thanh toán 70%'}
             </Button>
