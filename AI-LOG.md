@@ -3974,3 +3974,12 @@ Kept: the advice to open the pull request before moving to another step (Khánh'
 Changed: the first run of the gates on the copy reported a module error from `npm run lint`: the command ran the root lint before the client's packages were installed in the copy (the root lint calls the client's); run again after the install, exit 0. The order was the assistant's, not the project's.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-01 — customer sign-up: not in G2 today; where the sources mention it; the plan to add it
+Commit: the commit that adds this entry (log only), on `log/register-question` (from `main` at `94fb504`, in its own worktree, so the shared working tree on `feature/g9-stepper` was not touched).
+Tool: Claude Code (Claude Opus 5.5); the PA#3 rubric and the course's `GradStudio-final-project-brief` (text read with `pypdf`); `brief.md` part 1; `docs/api/01-auth.md`, `docs/api/10-admin.md`; `mock/routes/auth.mjs`; `client/src/auth/AuthContext.jsx`, `App.jsx`; the product owners' public repo cloned read-only (depth 1, commit `7a0ec9a`, 2026-10-30) into a temp folder.
+Asked for: the requests in the `brief.md` section "2026-12-01 (An) — customer sign-up".
+Kept: findings. G2 today is sign-in with the seven demo accounts and sign-out; there is no sign-up screen and no endpoint for it. The PA#3 rubric asks only for "Sign-in for the four roles, with demo accounts" ("Real security comes in PA#4"); the course brief lists "Customer, Staff, Admin and Superadmin accounts" and says that where it and the product owners' repo differ, the brief wins. In the product owners' repo sign-up appears once, as the first step of the sequence diagram in `PROPOSAL.md` ("Đăng ký hoặc đăng nhập"); the flow text says "sau khi đăng nhập", the scope says "Tài khoản Khách hàng…", and the three prototype screens have no sign-up (`LINK.md` calls the account menu a placeholder). First advice: not needed for PA#3. An decided to build it now; a plan was given: confirm the policy with the product owners (or mark it as an assumption), then contract (`01-auth.md` `POST /api/auth/register`, `## Changes`), then the mock and its tests, then the client (`/dang-ky`, `AuthContext`, links from `/dang-nhap`), then checks, logs, a pull request reviewed by Khánh.
+Changed: the first answer said no sign-up was needed; after An pointed to the diagram, the finding stands (the brief and the rubric do not require it) but An's decision to add it is followed.
+Rejected: nothing.
+By hand: none.
