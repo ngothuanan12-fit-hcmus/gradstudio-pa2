@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import useAction from '../../forms/useAction.js';
-import { vnDate } from '../../utils/moment.js';
 import { formatVND } from '../../utils/money.js';
 import { detectIntentFromConversation, formatPackageInfoMessage, formatQuoteMessage } from '../../utils/pricing.js';
 import Button from '../Button.jsx';
@@ -215,18 +214,6 @@ export default function ConsultationPanel({
                     Xem booking {conv.bookingId}
                   </Link>
                 </div>
-              </div>
-            ) : null}
-
-            {detected.service ? (
-              <div className="interest-banner">
-                <span className="interest-label">Gói đang quan tâm</span>
-                <strong className="interest-value">{detected.service.name}</strong>
-                {detected.request ? (
-                  <span className="interest-meta">
-                    {vnDate(detected.request.date)} · {detected.request.time} · {detected.request.people} người
-                  </span>
-                ) : null}
               </div>
             ) : null}
 

@@ -59,12 +59,12 @@ function EmptyInvoiceView({ customerName }) {
         <p className="field-hint">Chưa ghi nhận giao dịch thanh toán trong hệ thống.</p>
       </div>
 
-      <div className="inspector-grid-2">
+      <div className="inspector-grid-2 is-actions">
         <Button variant="secondary" disabled aria-describedby="invoice-empty-note">
           Xem hóa đơn
         </Button>
         <Button variant="secondary" disabled aria-describedby="invoice-empty-note">
-          Gửi hóa đơn cho khách
+          Gửi hóa đơn
         </Button>
       </div>
       <p id="invoice-empty-note" className="field-hint">
@@ -190,7 +190,7 @@ export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated
                   </dd>
                 </div>
                 {booking.fileLink ? (
-                  <div>
+                  <div className="is-stacked">
                     <dt>File ảnh</dt>
                     <dd>
                       <a href={booking.fileLink} target="_blank" rel="noreferrer">
@@ -269,7 +269,7 @@ export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated
               </p>
             ) : null}
 
-            <div className="inspector-grid-2">
+            <div className="inspector-grid-2 is-actions">
               <Button variant="secondary" onClick={() => patchDraft({ previewOpen: !previewOpen })}>
                 {previewOpen ? 'Ẩn hóa đơn' : 'Xem hóa đơn'}
               </Button>
@@ -278,7 +278,7 @@ export default function InvoicePanel({ conv, bookingQuery, onConversationUpdated
                 aria-disabled={sendInvoice.busy ? 'true' : undefined}
                 onClick={handleSendInvoice}
               >
-                {sendInvoice.busy ? 'Đang gửi…' : 'Gửi hóa đơn cho khách'}
+                {sendInvoice.busy ? 'Đang gửi…' : 'Gửi hóa đơn'}
               </Button>
             </div>
             <Link className="btn btn-secondary" to={`/quan-ly/booking/${booking.id}`}>

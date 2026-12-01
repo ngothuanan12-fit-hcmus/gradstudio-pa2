@@ -2088,6 +2088,118 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 
 > Push và mở PR
 
+### 2026-12-01 (Khánh) — G4 sliding status filter bar
+
+Sent with a reference mockup image of the rounded status filter bar.
+
+> Thiết kế lại thanh lọc trạng thái theo hình ảnh tham khảo, giữ nguyên theme màu be – kem – nâu, phong cách tối giản và bo góc mềm mại.
+>
+> **Yêu cầu chức năng và giao diện:**
+> 1. Hiển thị tối đa 3 tab cùng lúc trong một container bo tròn. Các tab gồm: Tất cả, Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành.
+> 2. Cả 3 tab đang hiển thị đều có thể nhấn để chọn. Tab được chọn có màu nền nổi bật giống thiết kế mẫu.
+> 3. Khi chuyển tab, trạng thái active phải có animation trượt mượt mà giữa các tab, không chuyển đổi đột ngột.
+> 4. Sử dụng icon chevron trái/phải (không có vòng tròn hoặc background bao quanh) để điều hướng danh sách theo chiều ngang.
+> 5. Khi danh sách đang ở vị trí đầu tiên, ẩn mũi tên trái. Khi ở vị trí cuối cùng, ẩn mũi tên phải. Chỉ hiển thị mũi tên khi còn nội dung để trượt theo hướng đó.
+>
+> **Lưu ý:** Giữ nguyên phong cách thiết kế của hình tham khảo, đảm bảo responsive trên mobile và animation mượt mà.
+
+### 2026-12-01 (Khánh) — plain-text inactive tabs and full 5-tab bar on iPad/wide view
+
+Sent with an iPad `768×1024` screenshot showing 3 tabs with empty space on the right and pill borders around inactive tabs.
+
+> Chỉnh tiếp cho tôi 2 lỗi nhỏ sau:
+> 1/ Là nếu chữ nào đang không được chọn thì chĩ để text, bỏ bo tròn xung quanh đi
+> 2/ Ở reponsive của ipad và dài nên để full luôn 5 cái
+
+### 2026-12-01 (Khánh) — question: removing `.interest-banner` and the linked-booking banner under PA#3 rubric
+
+> Hiện tại trong UI của form booking thì đang có chỗ: 'Gói đang quan tâm Chân dung/CV', 'Gói dang quan tâm Kỷ yếu lớp ...' hay là 'Hội thoại này đã gắn với booking GS-1022.'. Hiện tại show ra đang bị thừa tôi muốn hỏi là nếu bỏ đi các UI hay dòng đó đi thì có ảnh hưởng đến flow hay quy tắc chấm của AI trong PA3-rubric không
+
+### 2026-12-01 (Khánh) — remove `.interest-banner` and the linked-booking banner
+
+> Vì không ảnh hưởng đến quy tắc, nên xử lý những cái trên khoải UI đi
+
+### 2026-12-01 (Khánh) — G4/G5 vertical radio package selector
+
+Sent with a reference mockup of the vertical radio-card package list.
+
+> Thiết kế lại khu vực chọn gói dịch vụ theo đúng UI/UX của hình ảnh tham khảo.
+>
+> **Yêu cầu giao diện:**
+> - Hiển thị 3 gói theo dạng danh sách dọc, mỗi gói là một card riêng biệt.
+> - Các card có chiều rộng bằng nhau, bo góc mềm mại, viền mảnh.
+> - Mỗi card gồm: radio button bên trái, tên gói và giá tiền bên phải.
+> - Card được chọn có nền màu be nhạt, viền nâu nổi bật và radio button có màu nâu.
+> - Card chưa chọn có nền trắng, viền xám/be nhẹ.
+> - Giữ nguyên theme màu be – kem – nâu của ứng dụng.
+> - **Không hiển thị badge hoặc text "ĐÃ CHỌN"** trên card đang active. Chỉ sử dụng màu nền, viền và radio button để thể hiện trạng thái được chọn.
+>
+> **Yêu cầu tương tác:**
+> - Cho phép nhấn toàn bộ card để chọn gói.
+> - Tại một thời điểm chỉ được chọn một gói.
+> - Khi chọn gói khác, trạng thái active chuyển sang card mới với animation nhẹ.
+> - Khi thay đổi gói, cập nhật thông tin chi tiết giá bên dưới tương ứng.
+>
+> **Lưu ý:** Ưu tiên tiết kiệm không gian theo chiều dọc vì khu vực hiển thị có chiều rộng hạn chế. Giữ nguyên logic nghiệp vụ hiện tại, chỉ thay đổi UI và bổ sung tương tác cần thiết. Không làm ảnh hưởng đến các khu vực khác.
+
+### 2026-12-01 (Khánh) — question: why `Gói Kỷ yếu lớp` shows `referenceOnly` instead of full deposit/remainder breakdown
+
+Sent with a screenshot of *Tư vấn & Báo giá* for Trần Minh Anh with `Gói Kỷ yếu lớp` selected.
+
+> Tại sao trong gói đâu tiên thì lại không có thông tin bill của 'Chi tiết giá dự kiến' trong khi các gói sau lại có
+
+### 2026-12-01 (Khánh) — clearer per-person `PriceSummary` and quote message
+
+Sent with a screenshot of the plain-text *Báo giá tham khảo Gói Kỷ yếu lớp* bubble and `PriceSummary`.
+
+> Có 1 vấn đề ở chỗ đó là nếu tính theo đàu người như bạn nói thì thông tin đang hiện thị, và khi gửi báo giá nó output ra 1 câu mà thông tin cung cấp rất khó hiểu. Nếu là data bắt buộc trong theo yêu cầu trong rubric hay docs thì không thay đổi, nếu dữ liệu đó được thay đỏi thì chỉnh lại thông tin hiện thị và khi gửi báo giá output ra câu cho nó dễ hiểu hơn
+
+### 2026-12-01 (Khánh) — remove extra note lines from `PriceSummary` and quote card
+
+> Bỏ các thông tin sau: Cách tính 350.000đ × số người, Lưu ýnhân theo số người chốt, Tổng tiền nhân theo số người chốt khi tạo booking. Dịch vụ thêm không tính tiền.
+
+### 2026-12-01 (Khánh) — align `File ảnh` link and `Gửi hóa đơn` button in `InvoicePanel`
+
+Sent with a screenshot of `InvoicePanel` for `GS-1021` showing a right-aligned wrapped URL under `File ảnh` and a 2-line `"Gửi hóa đơn cho khách"` button taller than `"Xem hóa đơn"`.
+
+> Sửa 2 lỗi UI sau, giữ nguyên theme và bố cục hiện tại:
+>
+> 1. **Link File ảnh:** Căn link thẳng hàng với nội dung bên trái, không bị thụt vào hoặc lệch khi xuống dòng. Đảm bảo URL tự động wrap trong phạm vi container, không tràn hoặc làm vỡ layout.
+>
+> 2. **Nút gửi hóa đơn:** Đổi text từ "Gửi hóa đơn cho khách" thành "Gửi hóa đơn". Đảm bảo nút có chiều cao bằng nút "Xem hóa đơn" bên cạnh, hai nút cân đối và nằm thẳng hàng.
+>
+> Chỉ sửa 2 vấn đề trên, không thay đổi logic nghiệp vụ hoặc các thành phần UI khác.
+
+### 2026-12-01 (Khánh) — push and open PR #26
+
+> Tạo pull request comment những gì đã làm và request review tới An
+
+### 2026-12-01 (Khánh) — address PR #26 review from An
+
+Review `PRR_kwDOVmGl5c8AAAABbaS9Bw` (*Changes requested* on `6c18784`): active filter tab out of view after returning from chat at `360 px` / resizing, plus two non-blocking notes (roving `tabIndex` in `PackageSelector` and `"tạm tính"` on per-person estimate deposit).
+
+> Đã có review mới nhất trong pull request, phân tích feedbnack để sửa cho đúng như chỉ dẫn của reviwe
+
+### 2026-12-01 (An) — faces in the package photos; how Nhận ảnh works; blur the three photos
+
+> hình minh họa dùng các gói chụp ở landing page đang để mặt người thật, trong G9 minh họa cũng như vậy, kiểm tra có nên làm mờ không,
+
+> phần nhận ảnh quy trình đang thực hiện thế nào
+
+> làm mờ 3 file cho mình và xem lại fix these kêu không dùng ảnh người thật nên mình vẫn sợ landing page bị vi phạm, xem kỹ lại quy định
+
+Answer to the assistant's question (the blurred files changed size, and `mock/data/previews.json` and two examples in `09-gallery.md` hold the old sizes):
+
+> Cập nhật contract và mock (Recommended)
+
+### 2026-12-02 (An) — main after pull request #26; push and open three pull requests
+
+> Mình vừa merge trên main pr của Khánh, bạn kiểm tra lại trước khi push
+
+Answer to the assistant's proposal (merge the new `main` into each branch, push the three, open three pull requests in the order `fix/blur-faces`, `fix/g7-receive-status`, `feature/g9-stepper`):
+
+> Làm theo ba bước, push và mở PR, khi nào cần Khánh approve và merge ở bước nào thì dừng nào báo mình để merge từng bước và xử lý AI-LOG.md và brief.md cho chính xác
+
 ### 2026-12-01 (An) — customer sign-up (đăng ký): is it missing from G2, and how to add it
 
 > bạn xem lại G2 hình như chưa có đăng ký đúng không, có nên làm thêm không
@@ -2112,3 +2224,7 @@ The questions and decisions before this step (sign-up missing from G2, the produ
 The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link was added. Answer chosen in the question dialog:
 
 > Thay dòng cuối (Recommended)
+
+### 2026-12-02 (An) — prepare the sign-up pull request without conflicts
+
+> đang có các pr mới chuẩn bị merge trước, bạn chuẩn bị pr sao cho đừng để bị conflict, kiểm tra lại trước

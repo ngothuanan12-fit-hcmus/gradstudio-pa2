@@ -10,26 +10,70 @@ export default function PriceSummary({
 }) {
   if (referenceOnly && typeof unitPrice === 'number') {
     const count = Math.max(1, Number.parseInt(people, 10) || 1);
+    const unitSuffix = priceUnit ? `/${priceUnit}` : '';
+
+    if (count > 1 && priceUnit === 'người') {
+      const total = unitPrice * count;
+      const deposit = Math.round(total * 0.3);
+      const remainder = total - deposit;
+      return (
+        <div className="price-summary-box">
+          <dl className="price-summary-list">
+            <div className="price-summary-row">
+              <dt>Đơn giá</dt>
+              <dd>
+                {formatVND(unitPrice)}
+                {unitSuffix}
+              </dd>
+            </div>
+            <div className="price-summary-row">
+              <dt>Số người (tạm tính)</dt>
+              <dd>{count} người</dd>
+            </div>
+            <div className="price-summary-row is-sep">
+              <dt>Tổng ước tính</dt>
+              <dd>{formatVND(total)}</dd>
+            </div>
+            <div className="price-summary-row">
+              <dt>Cọc 30% (tạm tính)</dt>
+              <dd>{formatVND(deposit)}</dd>
+            </div>
+            <div className="price-summary-row is-remainder">
+              <dt>Còn lại</dt>
+              <dd className="price-accent">{formatVND(remainder)}</dd>
+            </div>
+          </dl>
+        </div>
+      );
+    }
+
+    const unitDeposit = Math.round(unitPrice * 0.3);
+    const unitRemainder = unitPrice - unitDeposit;
     return (
       <div className="price-summary-box">
         <dl className="price-summary-list">
           <div className="price-summary-row">
-            <dt>Giá gói</dt>
-            <dd className="price-accent">
+            <dt>Đơn giá</dt>
+            <dd>
               {formatVND(unitPrice)}
-              {priceUnit ? `/${priceUnit}` : ''}
+              {unitSuffix}
             </dd>
           </div>
-          {count > 1 && priceUnit === 'người' ? (
-            <div className="price-summary-row">
-              <dt>Ước tính ({count} người)</dt>
-              <dd>{formatVND(unitPrice * count)}</dd>
-            </div>
-          ) : null}
+          <div className="price-summary-row is-sep">
+            <dt>Cọc 30%</dt>
+            <dd>
+              {formatVND(unitDeposit)}
+              {unitSuffix}
+            </dd>
+          </div>
+          <div className="price-summary-row is-remainder">
+            <dt>Còn lại</dt>
+            <dd className="price-accent">
+              {formatVND(unitRemainder)}
+              {unitSuffix}
+            </dd>
+          </div>
         </dl>
-        <p className="price-summary-note">
-          Cọc 30% và 70% còn lại được tính theo giá gói và số người xác nhận. Dịch vụ thêm không tính tiền.
-        </p>
       </div>
     );
   }
