@@ -146,7 +146,11 @@ export default function DepositCard({ booking, paymentsQuery }) {
             </div>
           </div>
           <Button variant="primary" to={`/lich-chup/${booking.id}/anh`}>
-            {booking.payment?.remainderStatus === 'paid' ? 'Nhận ảnh buổi chụp' : 'Chọn ảnh & thanh toán 70%'}
+            {booking.payment?.remainderStatus !== 'paid'
+              ? 'Chọn ảnh & thanh toán 70%'
+              : booking.fileLink
+                ? 'Nhận ảnh buổi chụp'
+                : 'Xem ảnh buổi chụp'}
           </Button>
         </div>
       ) : null}

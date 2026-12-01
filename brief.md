@@ -2200,6 +2200,80 @@ Answer to the assistant's proposal (merge the new `main` into each branch, push 
 
 > Làm theo ba bước, push và mở PR, khi nào cần Khánh approve và merge ở bước nào thì dừng nào báo mình để merge từng bước và xử lý AI-LOG.md và brief.md cho chính xác
 
+### 2026-12-01 (An) — G9 against the PA#1 proposal; the product owners' answers re-read; the G7 line after the 70%
+
+Sent with the PA#1 proposal (`PROPOSAL.md`, another team's, the class baseline):
+
+> bạn xem lại luồng chính và sơ đồ để kiểm tra lại G9
+
+> đã merge pr của mình, bạn xem có cần pull luôn không rồi mới sửa, xem lại link các câu hỏi và các câu trả lời có khác không thì mới sửa, các câu trả lời mới là cập nhật mới nhất
+
+After the assistant asked An to sign in to Facebook in the app's browser:
+
+> xong
+
+### 2026-12-02 (An) — pull request #27 merged; the other two branches brought up to date
+
+> Đã merge #27, cập nhật hai nhánh còn lại
+
+### 2026-12-01 (An) — G9 from the design's proofing components; the stepper first
+
+> xem xét để áp dụng fulfillment stepper, galleryFilterBar
+> photo Lightbox, proofing Gallery thay cho giao diện G9 hiện tại cho mình, bạn xem có thay thế được không thì báo cho mình, cái nào không được vì sao
+
+After the assistant's answer (what each component keeps and drops, and why):
+
+> muốn lưới justified thì thêm trường vào contract và mock thì có vi phạm gì không
+> Ảnh mờ màu chủ đạo làm chỗ giữ bổ sung dữ liệu màu được không, bạn cần thông tin gì để có dữ liệu màu thì báo mình
+> còn lại áp dụng cách sửa bạn đề xuất
+> làm stepper trước
+
+Sent while the stepper was being written:
+
+> * Máy trạng thái hữu hạn (FSM): cả trang chạy theo một biến `phase` duy nhất (`selecting → awaiting_payment → paying → awaiting_delivery → ready`), không ghép nhiều biến boolean với nhau. Bảng chuyển trạng thái quy định sự kiện nào hợp lệ ở pha nào, ví dụ chỉ được `LOCK` khi đã chọn đủ 30 ảnh. Sự kiện không hợp lệ bị bỏ qua.
+> * Chống bấm trùng và idempotency khi thanh toán:
+>    * Mỗi lần mở hộp xác nhận tạo một mã giao dịch bằng `crypto.randomUUID()`. Thử lại vẫn dùng mã đó, nên server trừ tiền tối đa một lần.
+>    * Nút bị khoá ngay lần bấm đầu, và pha chuyển sang `paying` trước khi gửi request. Cú bấm thứ hai thấy sai pha nên không làm gì.
+>    * Nút hiện `is-loading` với spinner và `aria-busy`, đồng thời khoá "Sửa lựa chọn".
+> * Hộp xác nhận trước bước không hoàn tác: dùng `role="alertdialog"`, bắt buộc tick "Tôi đã kiểm tra kỹ…" thì nút thanh toán mới bật.
+> * Hé lộ dần nội dung và trạng thái chờ rõ ràng: bước đã xong thu gọn thành dấu ✓ kèm dòng "Đã chốt 30/30". Bước chờ studio dùng trạng thái `wait` (đồng hồ cát) cùng thẻ chờ hậu kỳ có các mốc tiến độ và ngày dự kiến, thay vì một nút mờ.
+> * Đường nối liền mạch bằng CSS thuần: mỗi đoạn nối là `::before`/`::after` đặt từ `calc(-50% + 18px)` đến `calc(50% + 18px)` nên chạm sát mép chấm. Phần tô cam dùng `transform: scaleX()` để chỉ ghép layer, không tính lại layout.
+> * Chuyển động có độ trễ so le (port từ prompt #444): render với trạng thái cũ trước, rồi sau hai `requestAnimationFrame` mới đổi sang trạng thái mới, để transition thật sự chạy. Các biến CSS `--d` và `--ld` giữ độ trễ cho từng bước: đường nối tô xong rồi dấu ✓ mới bật ra.
+> * Accessibility:
+>    * Danh sách các bước là `ol`, bước hiện tại có `aria-current="step"`, bước chưa tới bị disabled.
+>    * Phím ← → di chuyển giữa các bước bấm được (roving tabindex).
+>    * Một vùng `role="status"` ẩn đọc cho screen reader biết bước mới.
+> * Reduced motion: tắt vòng sáng nhịp thở và mọi transition, trạng thái cuối vẫn hiện đầy đủ.
+>
+> áp dụng thêm kỹ thuật front-end trên, cái nào không áp dụng được thì báo mình
+
+### 2026-12-01 (An) — G9 steps in order; step 1 folded to the chosen photos
+
+Quoting two open points from the assistant's report:
+
+> * Sau khi trả 70%, trang vẫn hiện cả 5 ảnh, chưa lọc còn các ảnh đã chọn.
+> * Thẻ "2." hoặc "3." nằm trên phần "1. Chọn ảnh". Số bước vẫn khớp stepper, nhưng thứ tự trên trang bị ngược.
+>
+> nên sửa thế nào
+
+Answer to the assistant's question (fold step 1 while the 70% is due, or keep the whole grid open above the payment card):
+
+> Thu gọn bước 1
+
+### 2026-12-01 (An) — G9: one Sửa lựa chọn button
+
+Answer to the assistant's question (drop the Sửa lựa chọn button in the payment card and keep the one in step 1):
+
+> Bỏ nút trong thẻ
+
+### 2026-12-02 (An) — G9: the status filter, the selection bar and the viewer
+
+> thực hiện phần còn lại
+
+### 2026-12-02 (An) — pull request #28 merged; the G9 branch brought up to date
+
+> Đã merge #28, cập nhật nhánh G9
+
 ### 2026-12-01 (An) — customer sign-up (đăng ký): is it missing from G2, and how to add it
 
 > bạn xem lại G2 hình như chưa có đăng ký đúng không, có nên làm thêm không
@@ -2228,3 +2302,7 @@ The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link
 ### 2026-12-02 (An) — prepare the sign-up pull request without conflicts
 
 > đang có các pr mới chuẩn bị merge trước, bạn chuẩn bị pr sao cho đừng để bị conflict, kiểm tra lại trước
+
+### 2026-12-02 (An) — merge `main` after pull requests #28 and #29; push and open the sign-up pull request
+
+> đã merge #28 và #29, gộp main rồi push và mở PR
