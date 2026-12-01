@@ -1,6 +1,6 @@
 # Catalogue
 
-What a visitor sees before signing in (step G1): the services with their packages and prices, the extras, sample photos and reviews. All four endpoints are open to visitors and only read.
+What a visitor sees before signing in (step G1): the services with their packages and prices, the extras, sample photos and reviews; and the studio's opening hours, which the booking form (G3) uses to offer a wished time. All five endpoints are open to visitors and only read.
 
 Prices follow the brief: Kỷ yếu lớp from 350.000đ per person, Tốt nghiệp from 1.800.000đ, Chân dung/CV from 690.000đ; Gói Tốt nghiệp Premium is 1.800.000đ for 2 hours and 30 edited photos. Per the product owners ([2026-11-27 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)), the brief fixes only Gói Tốt nghiệp Premium and the team sets the other packages so long as every service has at least one package with a name, duration, edited-photo count and price, and a service's "từ …đ" price (`priceFrom`) is the lowest price among its packages: the team sets Gói Kỷ yếu lớp (`ky-yeu-lop`) to 240 minutes, 60 edited photos and 350.000đ per person (booking price = per-person price × people, computed with the 30% deposit by the server, R3), and Gói Chân dung/CV (`chan-dung-cv`) to 60 minutes, 10 edited photos and 690.000đ. The product owners also decided ([2026-11-22 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)): an extra has no price of its own, a booking costs its package's price (GS-1024: 1.800.000đ, make-up included), and extras are recorded only so the Admin can plan people and costumes; costume stock is not checked. A package's `includes` is part of its description on the price list.
 
@@ -179,6 +179,25 @@ Content-Type: application/json
 [{"id": "rv-1", "customerName": "Lê Gia Bảo", "serviceId": "tot-nghiep", "rating": 5, "text": "Ảnh chỉnh kỹ, nhận file đúng hẹn. Studio báo lịch rõ ràng từ đầu.", "date": "2026-10-16"}, …]
 ```
 
+## GET /api/opening-hours
+
+Who: anyone. The studio's opening hours: the same values the Superadmin reads and sets with `GET` and `PUT /api/settings` (`10-admin.md`), `weekday` (Monday to Friday) and `weekend` (Saturday and Sunday), each `{ "open", "close" }` in `HH:MM`. The customer's booking form offers a wished time inside the hours of the chosen day. The API still does not check a customer's wished time against them, as the product owners decided ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)); a proposal, a new booking and a reschedule must sit inside them (`04-schedule.md`). Showing the hours to visitors is the team's decision, not a product-owner answer. The values in the example, `08:00`–`18:00`, are the team's sample (`10-admin.md`).
+
+Success: `200` with `{ "weekday": { "open", "close" }, "weekend": { "open", "close" } }`.
+
+Errors: none besides `500`.
+
+```http
+GET /api/opening-hours
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"weekday": {"open": "08:00", "close": "18:00"}, "weekend": {"open": "08:00", "close": "18:00"}}
+```
+
 ## Changes
 
 - 2026-11-20 — First version. No client code calls these endpoints yet.
@@ -186,3 +205,4 @@ Content-Type: application/json
 - 2026-11-21 — Photos gain `smallWidth`, the width of the small file, so the client can give the browser both files in `srcset`. No client code calls these endpoints yet.
 - 2026-11-22 — Extras lose `price` and `priceUnit`, and their `note` says what they are for, not how they are charged; `includes` is described as part of the package's description. The product owners decided an extra has no price of its own and a booking costs its package's price ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)). Client: the home page's *Dịch vụ thêm* section (step G1), changed after the mock.
 - 2026-11-27 — Every package now has integer `durationMinutes` and `editedPhotos` (never `null`), and `Service.priceFrom` is stated as the lowest price among that service's packages: `ky-yeu-lop` gets `240` minutes and `60` edited photos (`350000` per person), `chan-dung-cv` gets `60` minutes and `10` edited photos (`690000`), and `tot-nghiep-premium` stays `120` minutes and `30` edited photos (`1800000`). The product owners confirmed ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)) that the brief fixes only Gói Tốt nghiệp Premium while teams set the remaining packages with name, duration, edited-photo count and price. Client: `Home.jsx` (`/` step G1) already reads `durationMinutes` and `editedPhotos` from `GET /api/services`.
+- 2026-12-01 — New `GET /api/opening-hours`, open to visitors: the opening hours kept in the settings (`10-admin.md`), so the customer's booking form (G3) offers a wished time inside the hours of the chosen day instead of every hour of the day. The team's decision (An); the API still does not check a customer's wished time. No client code calls it yet.
