@@ -252,27 +252,29 @@ export default function Gallery() {
                             {save.error}
                           </p>
                         ) : null}
-                        {/* Folded, the same list shows only the chosen photos, smaller and without boxes: nothing
-                            is mounted again, so no photo is loaded twice. */}
+                        {/* Folded, the same list keeps only the chosen photos, smaller and without boxes: those stay
+                            mounted (no photo loaded twice); the others are loaded when the step opens. */}
                         <ul className={open ? 'preview-grid' : 'preview-grid is-folded'} id="choice-grid" ref={grid}>
-                          {g.previews.map((p, i) => (
-                            <li key={p.id} hidden={!open && !chosen.includes(p.id)}>
-                              <label className="preview-pick" htmlFor={`pick-${p.id}`}>
-                                <PreviewImage url={p.url} alt={`Ảnh xem trước ${i + 1}`} />
-                                <span className="preview-check">
-                                  <input
-                                    id={`pick-${p.id}`}
-                                    type="checkbox"
-                                    checked={chosen.includes(p.id)}
-                                    disabled={!canToggle}
-                                    hidden={!open}
-                                    onChange={() => toggle(p.id)}
-                                  />
-                                  Ảnh {i + 1}
-                                </span>
-                              </label>
-                            </li>
-                          ))}
+                          {g.previews.map((p, i) =>
+                            !open && !chosen.includes(p.id) ? null : (
+                              <li key={p.id}>
+                                <label className="preview-pick" htmlFor={`pick-${p.id}`}>
+                                  <PreviewImage url={p.url} alt={`Ảnh xem trước ${i + 1}`} />
+                                  <span className="preview-check">
+                                    <input
+                                      id={`pick-${p.id}`}
+                                      type="checkbox"
+                                      checked={chosen.includes(p.id)}
+                                      disabled={!canToggle}
+                                      hidden={!open}
+                                      onChange={() => toggle(p.id)}
+                                    />
+                                    Ảnh {i + 1}
+                                  </span>
+                                </label>
+                              </li>
+                            ),
+                          )}
                         </ul>
                         <div className="g-actions">
                           {canToggle ? (
@@ -474,7 +476,14 @@ export default function Gallery() {
                       onCancel={(event) => {
                         if (pendingNow.current) event.preventDefault();
                       }}
-                      onClose={() => setConfirming(false)}
+                      onClose={() => {
+                        setConfirming(false);
+                        // Xem lại ảnh: the photos can take the focus only once the modal dialog has closed.
+                        if (focusNext.current === 'choice') {
+                          focusNext.current = null;
+                          openChoice();
+                        }
+                      }}
                     >
                       <form className="g-confirm-form" noValidate onSubmit={payRemainder}>
                         <h2 className="title" id="pay-confirm-title">
@@ -501,8 +510,8 @@ export default function Gallery() {
                             variant="secondary"
                             disabled={paying}
                             onClick={() => {
+                              focusNext.current = 'choice';
                               confirm.current?.close();
-                              openChoice();
                             }}
                           >
                             Xem lại ảnh
