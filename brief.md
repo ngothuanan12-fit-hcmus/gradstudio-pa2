@@ -2179,3 +2179,249 @@ Sent with a screenshot of `InvoicePanel` for `GS-1021` showing a right-aligned w
 Review `PRR_kwDOVmGl5c8AAAABbaS9Bw` (*Changes requested* on `6c18784`): active filter tab out of view after returning from chat at `360 px` / resizing, plus two non-blocking notes (roving `tabIndex` in `PackageSelector` and `"tạm tính"` on per-person estimate deposit).
 
 > Đã có review mới nhất trong pull request, phân tích feedbnack để sửa cho đúng như chỉ dẫn của reviwe
+
+### 2026-12-01 (Khánh) — redesign My Booking Schedule (/lich-chup) two-column studio layout
+
+Sent with a 2-column booking UI reference image.
+
+> # REDESIGN UI/UX – GRADSTUDIO BOOKING SCHEDULE PAGE
+>
+> Hãy redesign toàn bộ giao diện trang **"Lịch chụp của tôi" (My Booking Schedule)** của GradStudio dựa trên hình ảnh UI mẫu tham khảo được cung cấp.
+>
+> ## 1. Mục tiêu thiết kế
+>
+> Thay đổi hoàn toàn layout hiện tại vì giao diện đang quá đơn điệu, thiếu phân cấp thị giác, thông tin phân tán và sử dụng quá nhiều card không cần thiết.
+>
+> Lấy cảm hứng trực tiếp từ layout của hình mẫu:
+>
+> - Bố cục 2 cột rõ ràng.
+> - Cột trái chiếm khoảng 65–68% chiều rộng, chứa nội dung và lịch trình chính.
+> - Cột phải chiếm khoảng 32–35%, chứa thông tin booking và thanh toán.
+> - Thiết kế theo dạng các section nằm trong một container lớn, phân tách bằng đường viền mảnh.
+> - Giao diện sáng, sạch sẽ, hiện đại, chuyên nghiệp và dễ sử dụng.
+> - Ưu tiên trải nghiệm khách hàng thay vì phong cách dashboard quản trị.
+>
+> ## 2. Cấu trúc layout mới
+>
+> ### HEADER
+> Giữ lại header GradStudio nhưng tinh giản:
+> - Logo GradStudio bên trái.
+> - Navigation ở giữa: Trang chủ, Hội thoại, Lịch chụp của tôi.
+> - Tên khách hàng và nút đăng xuất bên phải.
+> - Background trắng, border-bottom nhẹ, chiều cao hợp lý.
+>
+> ### MAIN CONTENT – TWO COLUMN LAYOUT
+>
+> **CỘT TRÁI – PRIMARY CONTENT**
+>
+> Chia thành các section theo thứ tự:
+>
+> **Section 1: Booking Selector**
+> - Tiêu đề "Lịch chụp của tôi".
+> - Hiển thị các booking dưới dạng tab hoặc selector ngang.
+> - Mỗi booking hiển thị mã booking, ngày chụp và trạng thái.
+> - Booking đang được chọn phải có trạng thái active nổi bật.
+>
+> **Section 2: Select Date / Calendar**
+> - Thiết kế lịch tuần theo dạng các ô ngày ngang giống hình tham khảo.
+> - Hiển thị thứ, ngày và tháng.
+> - Ngày có lịch chụp được đánh dấu bằng màu accent.
+> - Ngày đang chọn có border hoặc background nổi bật.
+> - Không sử dụng calendar quá lớn gây chiếm diện tích.
+>
+> **Section 3: Shooting Schedule**
+> - Tiêu đề "Lịch trình buổi chụp".
+> - Hiển thị timeline trực quan theo giờ.
+> - Các hoạt động được sắp xếp theo thời gian.
+> - Ví dụ:
+>   - 13:00–14:00: Makeup với Mai.
+>   - 14:00–16:00: Chụp với Tuấn – Phòng B.
+> - Phân biệt các hoạt động bằng màu sắc hoặc icon nhẹ.
+> - Thông tin dễ đọc, không nhồi nhét.
+>
+> **Section 4: Shooting Reminder**
+> - Hiển thị thời gian nhắc lịch.
+> - Nội dung thông báo.
+> - Kênh nhắc lịch (trong tài khoản, email).
+> - Trạng thái đã gửi/chưa gửi.
+> - Thiết kế thành một section gọn gàng, không tạo quá nhiều card lồng nhau.
+>
+> ### CỘT PHẢI – BOOKING DETAILS & PAYMENT
+>
+> Cột phải nên có vị trí sticky khi cuộn trang trên desktop.
+>
+> **Section 1: Booking Details**
+> Hiển thị đầy đủ:
+> - Mã booking.
+> - Trạng thái đặt lịch.
+> - Loại buổi chụp.
+> - Tên gói chụp.
+> - Thời lượng và số ảnh chỉnh sửa.
+> - Dịch vụ thêm.
+> - Ngày chụp.
+> - Thời gian makeup.
+> - Thời gian chụp và phòng chụp.
+> - Tổng giá trị gói.
+>
+> Sử dụng layout label/value rõ ràng, các thông tin liên quan được nhóm hợp lý.
+>
+> **Section 2: Payment Summary**
+> Đây là khu vực cần được ưu tiên về mặt thị giác.
+>
+> Hiển thị:
+> - Tổng giá trị gói.
+> - Số tiền đặt cọc 30%.
+> - Số tiền còn lại 70%.
+> - Thanh progress thể hiện tỷ lệ thanh toán.
+> - Trạng thái giao dịch đặt cọc.
+> - Thời gian thanh toán.
+> - Nút CTA "Chọn ảnh & thanh toán 70%".
+>
+> Nút CTA sử dụng màu primary nổi bật, kích thước lớn, dễ nhận biết.
+>
+> Nếu chưa đủ điều kiện thanh toán, phải giữ đúng logic trạng thái hiện tại và hiển thị thông báo giải thích rõ ràng. Không cho phép thanh toán sai thời điểm.
+>
+> **Section 3: Transaction History**
+> - Hiển thị lịch sử giao dịch.
+> - Số tiền, loại giao dịch, thời gian và trạng thái.
+> - Thiết kế gọn, có thể sử dụng accordion nếu lịch sử có nhiều giao dịch.
+>
+> ## 3. Visual Design System
+>
+> Phong cách: Modern Booking UI / Clean Professional / Minimalist.
+>
+> - Background: trắng hoặc trắng ngà rất nhẹ.
+> - Primary color: xanh dương hiện đại hoặc màu nhận diện hiện có của GradStudio.
+> - Secondary color: xám nhạt.
+> - Success: xanh lá.
+> - Warning: vàng cam.
+> - Typography: Inter hoặc font sans-serif hiện đại.
+> - Border radius: 6–10px, đồng nhất.
+> - Border: mảnh, nhẹ.
+> - Box shadow: rất nhẹ, chỉ sử dụng khi cần phân lớp.
+> - Spacing: nhất quán, có khoảng trắng hợp lý.
+> - Icon: sử dụng icon đồng bộ, hạn chế icon trang trí không cần thiết.
+>
+> Tránh:
+> - Card lồng card.
+> - Quá nhiều đường viền đậm.
+> - Gradient và hiệu ứng màu sắc không cần thiết.
+> - Quá nhiều màu accent.
+> - Font size không đồng nhất.
+> - Các thành phần bị dồn sát nhau.
+> - Khoảng trống vô nghĩa.
+> - Giao diện mang cảm giác admin dashboard.
+>
+> ## 4. Responsive Design
+>
+> Desktop:
+> - Sử dụng layout 2 cột theo hình tham khảo.
+> - Main container có max-width hợp lý, khoảng 1100–1200px.
+> - Cột phải có thể sticky.
+> - Nội dung không bị bó hẹp hoặc lệch tâm.
+>
+> Tablet:
+> - Thu hẹp khoảng cách và tỷ lệ 2 cột.
+> - Đảm bảo nội dung không bị tràn.
+>
+> Mobile:
+> - Chuyển thành một cột.
+> - Booking details và payment summary được bố trí hợp lý, không làm mất CTA.
+> - Timeline có thể cuộn hoặc chuyển sang dạng danh sách dọc.
+> - Không xuất hiện horizontal overflow.
+>
+> ## 5. Yêu cầu kỹ thuật và bảo toàn chức năng
+>
+> Đây là yêu cầu redesign giao diện, không phải xây dựng lại hệ thống.
+>
+> - Kiểm tra source code và cấu trúc component hiện tại trước khi chỉnh sửa.
+> - Giữ nguyên toàn bộ backend, API, database và business logic.
+> - Giữ nguyên chức năng chuyển đổi giữa các booking.
+> - Giữ nguyên dữ liệu lịch, timeline và reminder.
+> - Giữ nguyên trạng thái booking và lịch sử giao dịch.
+> - Giữ nguyên logic thanh toán đặt cọc 30% và thanh toán 70% còn lại.
+> - Không hardcode dữ liệu mẫu thay thế dữ liệu thật.
+> - Không xóa bất kỳ chức năng hiện có nào.
+> - Tái sử dụng component nếu phù hợp, refactor khi cần thiết.
+> - Đảm bảo các nút và tương tác vẫn hoạt động chính xác.
+>
+> ## 6. Kết quả mong muốn
+>
+> Tạo ra một trang booking chuyên nghiệp với cấu trúc trực quan tương tự hình tham khảo: nội dung chính ở bên trái, thông tin booking và thanh toán ở bên phải.
+>
+> Khách hàng khi truy cập phải nhanh chóng hiểu được:
+> 1. Mình đã đặt lịch nào?
+> 2. Ngày và giờ chụp là khi nào?
+> 3. Lịch trình trong ngày gồm những hoạt động gì?
+> 4. Gói chụp bao gồm những gì?
+> 5. Đã thanh toán bao nhiêu và còn phải thanh toán bao nhiêu?
+> 6. Mình cần thực hiện hành động gì tiếp theo?
+>
+> **IMPORTANT:** Hãy ưu tiên tái tạo cấu trúc layout, cách phân chia section, tỷ lệ 2 cột, cách trình bày thông tin và trải nghiệm trực quan của hình tham khảo. Không chỉ thay đổi màu sắc hoặc CSS trên layout cũ. Phải thực sự tổ chức lại toàn bộ giao diện theo bố cục mới.
+
+### 2026-12-02 (Khánh) — redesign Date Picker / Chọn ngày compact week strip
+
+Sent with a compact horizontal date picker reference image.
+
+> Hãy redesign component **Date Picker / Chọn ngày** hiện tại của GradStudio dựa trên layout hình mẫu trên.
+>
+> ### Yêu cầu thiết kế
+>
+> 1. **Thu gọn chiều cao và kích thước các ô ngày:** Chuyển các ô ngày lớn hiện tại thành các ô nhỏ, compact, nằm ngang giống mẫu tham khảo. Các ô có kích thước đồng nhất, padding vừa phải, không chiếm quá nhiều diện tích.
+>
+> 2. **Tối giản nội dung:**
+>
+>    - Phía trên chỉ hiển thị: `Chọn ngày · Tháng 10, 2026`.
+>    - Bỏ dòng thông tin tuần `Tuần 12–18/10/2026` nếu không thực sự cần thiết.
+>    - Mỗi ô ngày chỉ giữ 2 thông tin: thứ trong tuần và ngày/tháng (ví dụ: T7 / 17).
+>    - Không lặp lại tháng `T10` bên trong từng ô ngày.
+>    - Loại bỏ các icon, ký hiệu trang trí không cần thiết.
+>
+> 3. **Trạng thái ngày:**
+>
+>    - Ngày đang chọn: sử dụng background màu primary, chữ trắng, dễ nhận diện.
+>    - Ngày có lịch booking: đánh dấu bằng một indicator nhỏ, tinh tế.
+>    - Ngày bình thường: background trắng hoặc neutral nhẹ, border mảnh.
+>    - Hover có hiệu ứng nhẹ nhàng.
+>    - Đảm bảo trạng thái selected và booking marker không bị nhầm lẫn.
+>
+> 4. **Thông tin ngày được chọn:**
+>
+>    - Giữ một dòng thông tin ngắn bên dưới date picker, ví dụ: `Thứ Bảy, 17/10/2026 · Ngày chụp GS-1020`.
+>    - Typography rõ ràng, không quá lớn và không chiếm nhiều không gian.
+>
+> ### Visual Style
+>
+> - Clean, Minimalist, Modern Booking UI.
+> - Background trắng.
+> - Border màu xám nhạt.
+> - Border radius khoảng 6–8px.
+> - Typography gọn gàng, dễ đọc.
+> - Spacing nhất quán.
+> - Màu primary kế thừa từ design system hiện tại.
+> - Hạn chế tối đa shadow và hiệu ứng trang trí.
+>
+> ### Responsive
+>
+> - Desktop: Các ngày hiển thị thành một hàng ngang như hình mẫu.
+> - Mobile: Cho phép cuộn ngang nếu không đủ không gian, không làm vỡ layout.
+>
+> ### Ràng buộc
+>
+> - Chỉ redesign giao diện component Date Picker này.
+> - Giữ nguyên toàn bộ logic chọn ngày, chuyển tuần/tháng, dữ liệu booking và các sự kiện tương tác hiện có.
+> - Không hardcode ngày hoặc dữ liệu mẫu.
+> - Không ảnh hưởng đến các component khác.
+> - Tái sử dụng CSS variables/design tokens hiện tại nếu có.
+>
+> **Mục tiêu:** Tạo Date Picker nhỏ gọn, sạch sẽ, trực quan như hình mẫu thứ 2. Ưu tiên giảm chiều cao, loại bỏ thông tin dư thừa và giúp người dùng nhận biết ngày đang chọn chỉ trong nháy mắt. Không giữ lại thiết kế card ngày lớn của giao diện cũ.
+
+### 2026-12-02 (Khánh) — remove redundant status banner and selector badge on /lich-chup
+
+Sent with a screenshot of the Booking Selector section on `/lich-chup`.
+
+> Có các text tôi thấy thừa như: 'GS-1022 đã đặt lịch ngày 18/10/2026 (14:00–16:00). Chọn ảnh và thanh toán 70% còn lại sau buổi chụp.', hay 'Đã đặt lịch' như vậy không càn thiết, Bạn check xem có phải đó là các thông tin cần thiết phải thể hiện không; nếu không thì bỏ đi dùm tôi
+
+### 2026-12-02 (Khánh) — commit and update AI-LOG.md and brief.md
+
+> Commit, cập nhật AI-LOG.md, brief.md đó là các rule
