@@ -42,7 +42,7 @@ Authorization: Bearer {{token:customer2}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"bookingId": "GS-1020", "limit": 30, "locked": false, "shootDone": true, "selected": [], "savedAt": null, "previews": [{"id": "prv-gs-1020-1", "bookingId": "GS-1020", "filename": "tot-nghiep-480.webp", "mimeType": "image/webp", "size": 19768, "url": "/api/previews/prv-gs-1020-1", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-18T10:00:00+07:00"}, …]}
+{"bookingId": "GS-1020", "limit": 30, "locked": false, "shootDone": true, "selected": [], "savedAt": null, "previews": [{"id": "prv-gs-1020-1", "bookingId": "GS-1020", "filename": "tot-nghiep-480.webp", "mimeType": "image/webp", "size": 20398, "url": "/api/previews/prv-gs-1020-1", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-18T10:00:00+07:00"}, …]}
 ```
 
 Linh opens the preview uploaded for GS-1024 while Tuấn's `shoot` job (`job-gs-1024-shoot`, `08-jobs.md`) is still *Đang làm* (`shootDone` is `false`, so G9 allows choosing photos but cannot pay 70% yet):
@@ -204,7 +204,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"bookingId": "GS-1022", "limit": 30, "locked": false, "shootDone": true, "selected": ["prv-gs-1022-1", "prv-gs-1022-2", "prv-gs-1022-3"], "savedAt": …, "previews": [{"id": "prv-gs-1022-1", "bookingId": "GS-1022", "filename": "tot-nghiep-900.webp", "mimeType": "image/webp", "size": 46776, "url": "/api/previews/prv-gs-1022-1", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-19T10:00:00+07:00"}, …]}
+{"bookingId": "GS-1022", "limit": 30, "locked": false, "shootDone": true, "selected": ["prv-gs-1022-1", "prv-gs-1022-2", "prv-gs-1022-3"], "savedAt": …, "previews": [{"id": "prv-gs-1022-1", "bookingId": "GS-1022", "filename": "tot-nghiep-900.webp", "mimeType": "image/webp", "size": 48556, "url": "/api/previews/prv-gs-1022-1", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-19T10:00:00+07:00"}, …]}
 ```
 
 ```http
@@ -418,3 +418,4 @@ Content-Type: application/json
 - 2026-11-28 — The `limit` row no longer says Kỷ yếu lớp and Chân dung/CV are *waiting*: every package has `editedPhotos` since `02-catalogue.md` changed on 2026-11-27 (PR #8 review). No example changes.
 - 2026-11-28 — The `POST /api/conversations` example at the end follows the product owners' rule of [part II, answer 6](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108): Minh Anh's message would now join `c-anh`, so the end of the file shows Linh instead, whose only conversation has a booking: plain text joins `c-linh` (`200`) and a booking request opens `c-linh-2` (`201`).
 - 2026-11-29 — Add `expiresAt` to `pay-3` `Payment` examples (`06-payments.md`), add `edit` to `GS-1022` `Booking` examples (`05-bookings.md`), and move `PATCH /api/jobs/job-gs-1022-edit` (*Hoàn thành*) + `PUT /api/bookings/GS-1022/file-link` (`200 OK`) here right after `pay-3` succeeds and before `POST /api/bookings/GS-1022/receive`.
+- 2026-12-01 — The sample preview files `tot-nghiep-480.webp` and `tot-nghiep-900.webp` now weigh 20398 and 48556 bytes: the faces in the home page's package photos, reused as sample previews, are blurred in the files themselves (`docs/IMAGE_SOURCES.md`), so their `size` in the examples changes. No field or rule changes.
