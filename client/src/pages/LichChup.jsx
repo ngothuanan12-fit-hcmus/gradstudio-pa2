@@ -75,7 +75,7 @@ export default function LichChup() {
                               <button
                                 ref={billTriggerRef}
                                 type="button"
-                                className="btn btn-secondary bill-trigger-btn"
+                                className="bill-trigger-btn"
                                 aria-haspopup="dialog"
                                 aria-expanded={billOpen}
                                 aria-controls={billOpen ? 'bill-sheet' : undefined}
@@ -83,7 +83,9 @@ export default function LichChup() {
                                 onClick={() => setBillOpen(true)}
                               >
                                 <Icon name="receipt" />
-                                <span>Hóa đơn</span>
+                                <span className="panel-tooltip" aria-hidden="true">
+                                  Hóa đơn
+                                </span>
                               </button>
                             ) : null}
                           </div>
