@@ -4020,5 +4020,14 @@ Changed: nothing.
 Rejected: the "ĐÃ CHỌN" badge present in the reference image (explicitly excluded by the prompt).
 By hand: none.
 
+### 2026-12-01 — why `Gói Kỷ yếu lớp` shows `referenceOnly` instead of full deposit/remainder breakdown (answer only)
+Commit: none for code; the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `client/src/components/admin/ConsultationPanel.jsx`, `client/src/components/ui/PriceSummary.jsx`, and `mock/data/services.json` (read only).
+Asked for: the question in the `brief.md` section "2026-12-01 (Khánh) — question: why `Gói Kỷ yếu lớp` shows `referenceOnly` instead of full deposit/remainder breakdown" (with the screenshot on Trần Minh Anh's conversation).
+Kept: the answer explaining that `ky-yeu-lop` is the only package with `"priceUnit": "người"` in `services.json`, so `ConsultationPanel.jsx` passes `referenceOnly` to `PriceSummary.jsx` (the total and 30%/70% split depend on the confirmed head count, `FRONTEND.md` section 5). On conversations without a `people > 1` request (such as Trần Minh Anh's `count = 1`), the `Ước tính (N người)` row is also hidden (`count > 1` check in `PriceSummary.jsx`); the full breakdown appears once `people` is entered in `AdminBookingForm.jsx`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
 
 

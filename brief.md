@@ -2142,6 +2142,13 @@ Sent with a reference mockup of the vertical radio-card package list.
 >
 > **Lưu ý:** Ưu tiên tiết kiệm không gian theo chiều dọc vì khu vực hiển thị có chiều rộng hạn chế. Giữ nguyên logic nghiệp vụ hiện tại, chỉ thay đổi UI và bổ sung tương tác cần thiết. Không làm ảnh hưởng đến các khu vực khác.
 
+### 2026-12-01 (Khánh) — question: why `Gói Kỷ yếu lớp` shows `referenceOnly` instead of full deposit/remainder breakdown
+
+Sent with a screenshot of *Tư vấn & Báo giá* for Trần Minh Anh with `Gói Kỷ yếu lớp` selected.
+
+> Tại sao trong gói đâu tiên thì lại không có thông tin bill của 'Chi tiết giá dự kiến' trong khi các gói sau lại có
+
+
 
 
 
