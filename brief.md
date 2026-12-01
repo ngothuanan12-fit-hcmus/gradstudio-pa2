@@ -2425,3 +2425,9 @@ Sent with a screenshot of the Booking Selector section on `/lich-chup`.
 ### 2026-12-02 (Khánh) — commit and update AI-LOG.md and brief.md
 
 > Commit, cập nhật AI-LOG.md, brief.md đó là các rule
+
+### 2026-12-02 (Khánh) — keep required statuses (`Đã gửi`, `Đã đặt lịch`) and remove redundant paid-deposit alert in `DepositCard`
+
+> Chuẩn bị sang prompt làm việc, phải tuân thủ các rule. Các text như: 'Đã gửi', 'Đã đặt lịch', hay 'Đã thanh toán cọc 30% lúc 16:00, 12/10/2026.
+>
+> Thanh toán 70% chỉ mở sau khi buổi chụp hoàn thành và bạn lưu danh sách ảnh cần chỉnh.' Có phải là các text trong yêu cầu hay không, nếu không thì hãy bỏ nó đi

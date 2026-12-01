@@ -4084,3 +4084,12 @@ Kept: `576052a` (`client/src/layouts/CustomerLayout.jsx`, `client/src/components
 Changed: initial `.pay-row` flex layout wrapped `540.000đ` and `1.260.000đ` onto a new left-aligned line under the inline status badge on desktop/tablet, caught in `1280 × 900` screenshot; switched `.pay-row` to a 2-column grid (`minmax(0, 1fr) auto`) with right-aligned amounts. Also initially `CN 18` was scrolled off-screen to the right on `360 × 800` mobile strip, caught in `datepicker-360.png`; added `useEffect` centering `.is-shoot` inside `.week-strip` with cleanup.
 Rejected: adding unrequested support-card copy from the first reference image, editing `docs/api/` or `mock/`, or keeping duplicated status text flagged by the user.
 By hand: none.
+
+### 2026-12-02 — G7: audit `'Đã gửi'`, `'Đã đặt lịch'`, and remove redundant `DepositCard` paid-deposit alert box
+Commit: `13ea46d` (code), then the commit that adds this entry, on `fix/g7-audit`.
+Tool: Antigravity (Gemini 4 Hydrogen High); verified against `PA3-rubric-react-front-end.md`, `brief.md`, `docs/api/05-bookings.md`, and `docs/api/07-reminders.md`; `npm run format:check`, `npm run lint`, `npm run build`, `npm test` (20/20 pass).
+Asked for: the request in the `brief.md` section "2026-12-02 (Khánh) — keep required statuses (`Đã gửi`, `Đã đặt lịch`) and remove redundant paid-deposit alert in `DepositCard`".
+Kept: `13ea46d` (`client/src/components/DepositCard.jsx`), keeping `'Đã gửi'` (`ReminderList.jsx`, required by `PA3-rubric-react-front-end.md` & `07-reminders.md`) and `'Đã đặt lịch'` (`BookingSummary.jsx` `StatusBadge`, required by `PA3-rubric-react-front-end.md` & `05-bookings.md`), while removing the redundant `.schedule-alert.is-free` box in `isBooked` (`"Đã thanh toán cọc 30% lúc ..."` and `"Thanh toán 70% chỉ mở sau khi buổi chụp hoàn thành và bạn lưu danh sách ảnh cần chỉnh."`, because payment status/timestamp are already shown in `.pay-breakdown` right above and premature 70% payment gating is enforced and explained in `Gallery.jsx`).
+Changed: nothing.
+Rejected: removing `'Đã gửi'` or `'Đã đặt lịch'` (both are required status labels in the rubric and API contract).
+By hand: none.
