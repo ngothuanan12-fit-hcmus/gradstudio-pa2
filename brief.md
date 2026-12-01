@@ -1997,3 +1997,13 @@ Sent with three screenshots of the booking form at 1280 px: the people box with 
 > select list đang dùng fomat mặc định chứ chưa dùng trong design
 > ghi chú dẫn sang "Hội thoại mới" (có câu nói rõ yêu cầu sẽ vào hội thoại nào) nên có thông báo giải thích cho trường hợp này để khách không hiểu lầm
 > việc mỗi hội thoại chỉ có 1 form là do đâu
+
+### 2026-12-01 (An) — the date and time icons' contrast; a slot picker for date and time; one costume size for everyone
+
+Sent with a screenshot of the time box's end on the dark theme, and a pasted UI element from a reference site (Lucian UX/UI Prompt #279, "Booking slot that splits to confirm": a date strip, each day's open times, a time that splits into a Confirm button). The element's code is not copied here (NEVER 12); An's own words:
+
+> icon calendar và clock trong form có độ tương phản chưa tốt
+>
+> áp dụng cho calendar và clock
+>
+> mình muốn hỏi thêm là trang phục chọn size như vậy là bao nhiêu người là cùng 1 size hết à
