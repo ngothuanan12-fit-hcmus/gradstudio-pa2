@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
@@ -72,14 +73,14 @@ function stepsOf(phase, b, g, count) {
           : { state: 'todo', line: 'Sau khi trả 70%' };
   return [
     { title: 'Chọn ảnh', target: 'step-choose', ...choose },
-    { title: 'Thanh toán 70%', target: pay.state === 'current' ? 'step-pay' : null, ...pay },
+    { title: 'Thanh toán 70%', target: pay.state === 'todo' ? null : 'step-pay', ...pay },
     { title: 'Nhận ảnh', target: receive.state === 'todo' ? null : 'step-receive', ...receive },
   ];
 }
 
 // Step G9 (docs/api/09-gallery.md): choose the photos to be edited, pay the remaining 70%, then Nhận ảnh. The stepper
-// shows where the customer is; one card below it holds what to do (or wait for) now, then the photos. Moving on to
-// the payment page is a form's submit (CLAUDE.md, NEVER 5).
+// shows where the customer is; below it the steps in the same order, 1 → 2 → 3: the current one open, a finished one
+// folded (step 1 to the chosen photos). Moving on to the payment page is a form's submit (CLAUDE.md, NEVER 5).
 export default function Gallery() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -91,7 +92,10 @@ export default function Gallery() {
   const pendingNow = useRef(null); // read by a second press in the same tick, before the new phase is rendered
   const [ack, setAck] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [chooseOpen, setChooseOpen] = useState(false);
   const confirm = useRef(null);
+  const grid = useRef(null);
+  const focusNext = useRef(null);
   const save = useAction();
   const pay = useAction();
   const receive = useAction();
@@ -118,7 +122,12 @@ export default function Gallery() {
               const chosen = picked ?? g.selected;
               const dirty = picked !== null && !same(picked, g.selected);
               const phase = phaseOf(b, g, dirty, pending);
-              const canToggle = allowed(phase, 'TOGGLE') && g.limit !== null && !g.locked;
+              // Step 1 is open while choosing; once saved (and after the payment) it is folded to the chosen photos,
+              // and opens again on Sửa lựa chọn or Xem cả … ảnh.
+              const open = phase === 'selecting' || phase === 'closed' || chooseOpen;
+              const foldable = phase !== 'selecting' && phase !== 'closed';
+              const paid = ['awaiting_delivery', 'ready', 'receiving', 'received'].includes(phase);
+              const canToggle = allowed(phase, 'TOGGLE') && g.limit !== null && !g.locked && open;
               const tooMany = g.limit !== null && chosen.length > g.limit;
               const kept = g.limit === null ? `${g.selected.length}` : `${g.selected.length}/${g.limit}`;
               const payWhy = g.shootDone ? null : 'Studio chưa cập nhật buổi chụp hoàn thành.';
@@ -142,8 +151,16 @@ export default function Gallery() {
                   });
                   gallery.setData(updated);
                   setPicked(null);
+                  setChooseOpen(false);
+                  focusNext.current = 'pay'; // the payment card's heading takes the focus when it appears
                   setDone(`Đã lưu ${updated.selected.length} ảnh để chỉnh sửa.`);
                 });
+              }
+
+              // Opens step 1 at once, so its first box can take the focus (it is above the card the press came from).
+              function openChoice() {
+                flushSync(() => setChooseOpen(true));
+                grid.current?.querySelector('input:not([disabled])')?.focus();
               }
 
               // Thanh toán 70% opens the confirmation first: the payment locks the choice, which cannot be undone.
@@ -205,9 +222,102 @@ export default function Gallery() {
                     />
                   )}
 
+                  <section className="gallery-step" aria-labelledby="step-choose">
+                    <h2 className="section-heading" id="step-choose">
+                      1. Chọn ảnh để chỉnh sửa
+                    </h2>
+                    <p className="step-note">
+                      {g.limit === null
+                        ? 'Gói này chưa có số ảnh chỉnh, studio sẽ báo lại.'
+                        : g.locked
+                          ? `Đã chốt ${kept} ảnh. Studio chỉnh đúng các ảnh này.`
+                          : open
+                            ? `Chọn từ 1 đến ${g.limit} ảnh. Đổi được cho tới khi thanh toán 70%.`
+                            : `Đã lưu ${kept} ảnh. Đổi được cho tới khi thanh toán 70%.`}
+                    </p>
+                    {g.previews.length === 0 ? (
+                      <EmptyState>Studio chưa tải ảnh xem trước lên.</EmptyState>
+                    ) : (
+                      <form className="choice-form" noValidate onSubmit={saveChoice}>
+                        {open ? (
+                          <p className={tooMany ? 'choice-count choice-over' : 'choice-count'} aria-live="polite">
+                            Đã chọn {chosen.length}
+                            {g.limit !== null ? `/${g.limit}` : ''} ảnh
+                            {tooMany ? `: bỏ bớt ${chosen.length - g.limit} ảnh` : ''}
+                            {dirty ? ' (chưa lưu)' : ''}
+                          </p>
+                        ) : null}
+                        {save.error ? (
+                          <p className="form-error" role="alert">
+                            {save.error}
+                          </p>
+                        ) : null}
+                        {/* Folded, the same list shows only the chosen photos, smaller and without boxes: nothing
+                            is mounted again, so no photo is loaded twice. */}
+                        <ul className={open ? 'preview-grid' : 'preview-grid is-folded'} id="choice-grid" ref={grid}>
+                          {g.previews.map((p, i) => (
+                            <li key={p.id} hidden={!open && !chosen.includes(p.id)}>
+                              <label className="preview-pick" htmlFor={`pick-${p.id}`}>
+                                <PreviewImage url={p.url} alt={`Ảnh xem trước ${i + 1}`} />
+                                <span className="preview-check">
+                                  <input
+                                    id={`pick-${p.id}`}
+                                    type="checkbox"
+                                    checked={chosen.includes(p.id)}
+                                    disabled={!canToggle}
+                                    hidden={!open}
+                                    onChange={() => toggle(p.id)}
+                                  />
+                                  Ảnh {i + 1}
+                                </span>
+                              </label>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="g-actions">
+                          {canToggle ? (
+                            <Button
+                              type="submit"
+                              aria-disabled={!dirty || tooMany || chosen.length === 0 || save.busy ? 'true' : undefined}
+                            >
+                              {save.busy ? 'Đang lưu…' : `Lưu lựa chọn (${chosen.length} ảnh)`}
+                            </Button>
+                          ) : null}
+                          {foldable ? (
+                            <Button
+                              variant="secondary"
+                              aria-expanded={open}
+                              aria-controls="choice-grid"
+                              disabled={paying}
+                              onClick={() => (open ? setChooseOpen(false) : openChoice())}
+                            >
+                              {g.locked
+                                ? open
+                                  ? 'Chỉ xem ảnh đã chọn'
+                                  : `Xem cả ${g.previews.length} ảnh xem trước`
+                                : open
+                                  ? 'Thu gọn'
+                                  : 'Sửa lựa chọn'}
+                            </Button>
+                          ) : null}
+                        </div>
+                      </form>
+                    )}
+                  </section>
+
                   {phase === 'awaiting_payment' || paying ? (
                     <section className="g-card" aria-labelledby="step-pay">
-                      <h2 className="section-heading" id="step-pay">
+                      <h2
+                        className="section-heading"
+                        id="step-pay"
+                        tabIndex={-1}
+                        ref={(el) => {
+                          if (el && focusNext.current === 'pay') {
+                            focusNext.current = null;
+                            el.focus();
+                          }
+                        }}
+                      >
                         2. Thanh toán 70% còn lại: {formatVND(b.pricing.remainder)}
                       </h2>
                       <dl className="g-summary">
@@ -240,7 +350,7 @@ export default function Gallery() {
                           >
                             Thanh toán 70%
                           </Button>
-                          <Button variant="secondary" href="#step-choose">
+                          <Button variant="secondary" disabled={paying} onClick={openChoice}>
                             Sửa lựa chọn
                           </Button>
                         </div>
@@ -254,6 +364,19 @@ export default function Gallery() {
                           </span>
                         )}
                       </form>
+                    </section>
+                  ) : null}
+
+                  {paid ? (
+                    <section className="g-card g-card-past" aria-labelledby="step-pay">
+                      <h2 className="section-heading" id="step-pay">
+                        2. Thanh toán 70%: đã thanh toán
+                      </h2>
+                      <p className="step-note">
+                        {formatVND(b.pricing.remainder)}
+                        {b.payment.remainderPaidAt ? ` ngày ${vnDate(b.payment.remainderPaidAt)}` : ''}. Đã thanh toán
+                        đủ 100%.
+                      </p>
                     </section>
                   ) : null}
 
@@ -335,63 +458,6 @@ export default function Gallery() {
                     </section>
                   ) : null}
 
-                  <section className="gallery-step" aria-labelledby="step-choose">
-                    <h2 className="section-heading" id="step-choose">
-                      1. Chọn ảnh để chỉnh sửa
-                    </h2>
-                    <p className="step-note">
-                      {g.limit === null
-                        ? 'Gói này chưa có số ảnh chỉnh, studio sẽ báo lại.'
-                        : g.locked
-                          ? `Đã chốt ${g.selected.length} ảnh. Sau khi thanh toán 70%, lựa chọn không đổi được nữa.`
-                          : `Chọn từ 1 đến ${g.limit} ảnh. Đổi được cho tới khi thanh toán 70%.`}
-                    </p>
-                    {g.previews.length === 0 ? (
-                      <EmptyState>Studio chưa tải ảnh xem trước lên.</EmptyState>
-                    ) : (
-                      <form className="choice-form" noValidate onSubmit={saveChoice}>
-                        <p className={tooMany ? 'choice-count choice-over' : 'choice-count'} aria-live="polite">
-                          Đã chọn {chosen.length}
-                          {g.limit !== null ? `/${g.limit}` : ''} ảnh
-                          {tooMany ? `: bỏ bớt ${chosen.length - g.limit} ảnh` : ''}
-                          {dirty ? ' (chưa lưu)' : ''}
-                        </p>
-                        {save.error ? (
-                          <p className="form-error" role="alert">
-                            {save.error}
-                          </p>
-                        ) : null}
-                        <ul className="preview-grid">
-                          {g.previews.map((p, i) => (
-                            <li key={p.id}>
-                              <label className="preview-pick" htmlFor={`pick-${p.id}`}>
-                                <PreviewImage url={p.url} alt={`Ảnh xem trước ${i + 1}`} />
-                                <span className="preview-check">
-                                  <input
-                                    id={`pick-${p.id}`}
-                                    type="checkbox"
-                                    checked={chosen.includes(p.id)}
-                                    disabled={!canToggle}
-                                    onChange={() => toggle(p.id)}
-                                  />
-                                  Ảnh {i + 1}
-                                </span>
-                              </label>
-                            </li>
-                          ))}
-                        </ul>
-                        {canToggle ? (
-                          <Button
-                            type="submit"
-                            aria-disabled={!dirty || tooMany || chosen.length === 0 || save.busy ? 'true' : undefined}
-                          >
-                            {save.busy ? 'Đang lưu…' : `Lưu lựa chọn (${chosen.length} ảnh)`}
-                          </Button>
-                        ) : null}
-                      </form>
-                    )}
-                  </section>
-
                   {/* The step that cannot be undone: an alert dialog whose payment button stays off until the box
                       is ticked. It is in the page only while open; while the payment is being created, Esc and Xem
                       lại ảnh do nothing. */}
@@ -431,7 +497,14 @@ export default function Gallery() {
                           </p>
                         ) : null}
                         <div className="g-actions">
-                          <Button variant="secondary" disabled={paying} onClick={() => confirm.current?.close()}>
+                          <Button
+                            variant="secondary"
+                            disabled={paying}
+                            onClick={() => {
+                              confirm.current?.close();
+                              openChoice();
+                            }}
+                          >
                             Xem lại ảnh
                           </Button>
                           <Button

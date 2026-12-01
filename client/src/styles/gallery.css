@@ -74,6 +74,27 @@
   outline-offset: 2px;
 }
 
+/* Step 1 folded: only the chosen photos, smaller, read-only, without the accent ring every one of them would have. */
+.preview-grid.is-folded {
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-8);
+}
+.is-folded .preview-pick {
+  cursor: default;
+}
+.is-folded .preview-pick:has(input:checked) .preview-frame {
+  outline: none;
+}
+.is-folded .preview-check {
+  color: var(--ink-muted);
+}
+
+/* A finished step after the stepper's current one moved on: a quiet card, no action. */
+.g-card-past {
+  gap: var(--space-4);
+  background: transparent;
+}
+
 /* The jump targets of the stepper's dots keep a little room above them. */
 .gallery-step .section-heading,
 .g-card .section-heading {
