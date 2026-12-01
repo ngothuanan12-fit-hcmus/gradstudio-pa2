@@ -568,12 +568,6 @@
     opacity: 1;
   }
 }
-/* Below 1280 px /tu-van is the list screen: the panel for a new message waits on /tu-van/moi. */
-@media (max-width: 1279px) {
-  .conv-workspace.is-list > .conv-new {
-    display: none;
-  }
-}
 .conv-empty-link {
   display: inline-flex;
   align-items: center;
