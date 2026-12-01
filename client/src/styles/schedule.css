@@ -655,50 +655,46 @@
 }
 
 /* ==========================================================================
-   Right Column Section 1: Booking Details
+   Right Column / Bill Sheet Section 1: Thông tin booking (Payment Record)
    ========================================================================== */
 
-.details-list {
+.bill-code-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.bill-meta-grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-12);
   margin: 0;
 }
 
-.details-group {
+.bill-meta-item {
   display: grid;
-  gap: var(--space-8);
-  padding-bottom: var(--space-12);
-  border-bottom: 1px solid var(--line);
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
 }
 
-.details-group-total {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.details-row {
-  display: grid;
-  grid-template-columns: minmax(0, 7.2em) minmax(0, 1fr);
-  gap: var(--space-12);
-  align-items: baseline;
-}
-
-.details-row dt {
+.bill-meta-item dt {
   color: var(--ink-muted);
   font-size: 14px;
-  line-height: 22px;
+  line-height: 20px;
 }
 
-.details-row dd {
+.bill-meta-item dd {
   font-weight: 600;
   color: var(--ink);
   overflow-wrap: anywhere;
-}
-
-.details-total-val {
-  color: var(--ink);
-  font-size: 18px;
-  line-height: 26px;
 }
 
 .summary-sub {
@@ -710,8 +706,108 @@
   font-weight: 400;
 }
 
+.bill-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.bill-tag-row .status-badge {
+  min-height: 24px;
+  padding: 2px var(--space-8);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bill-date-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.bill-inner-card {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+
+.bill-line-list {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.bill-line-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4) var(--space-12);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--line);
+}
+
+.bill-line-row dt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bill-line-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.bill-line-sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.bill-line-row dd {
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.bill-line-row dd.gs-tnum {
+  white-space: nowrap;
+}
+
+.bill-inner-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-top: var(--space-4);
+}
+
+.bill-inner-total span {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.bill-inner-total strong {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--free);
+}
+
 /* ==========================================================================
-   Right Column Section 2: Payment Summary (Visual Priority)
+   Right Column / Bill Sheet Section 2: Tổng quan thanh toán
    ========================================================================== */
 
 .payment-summary-section {
@@ -793,40 +889,32 @@
   background: var(--free);
 }
 
-.pay-breakdown {
+.pay-ledger {
   display: grid;
   gap: var(--space-8);
   margin: 0;
 }
 
-.pay-row {
+.pay-ledger-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-4) var(--space-12);
 }
 
-.pay-row dt {
+.pay-ledger-row dt {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
   color: var(--ink-muted);
 }
 
-.pay-row dd {
+.pay-ledger-row dd {
   font-weight: 600;
   color: var(--ink);
   text-align: right;
   white-space: nowrap;
-}
-
-.pay-amount-accent {
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 30px;
-  font-weight: 500;
 }
 
 .pay-inline-status {
@@ -846,15 +934,53 @@
   color: var(--free);
 }
 
-.pay-row-time {
-  padding-top: var(--space-4);
+.pay-ledger-time {
+  padding-top: var(--space-8);
   border-top: 1px dashed var(--line);
   font-size: 14px;
   line-height: 20px;
 }
 
-.pay-row-time dd {
+.pay-ledger-time dd {
   font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.bill-hero-amount {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.bill-hero-label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.bill-hero-value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.bill-hero-amount.is-accent .bill-hero-label {
+  color: var(--accent);
+}
+
+.bill-hero-amount.is-free .bill-hero-label,
+.bill-hero-amount.is-free .bill-hero-value {
+  color: var(--free);
+}
+
+.bill-hero-amount.is-muted .bill-hero-value {
   color: var(--ink-muted);
 }
 

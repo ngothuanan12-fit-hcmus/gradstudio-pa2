@@ -14,7 +14,7 @@ const PAY_STATUS_LABEL = {
   pending: 'Đang chờ',
 };
 
-// Payment summary (visual priority) + transaction history accordion for the selected booking.
+// Sections 2 & 3 of Booking Bill: Payment Summary (Payment Record financial hierarchy) + Transaction History.
 export default function DepositCard({ booking, paymentsQuery }) {
   const navigate = useNavigate();
   const depositAction = useAction();
@@ -51,6 +51,23 @@ export default function DepositCard({ booking, paymentsQuery }) {
   const remainderStatusText = remainderPaid ? 'Đã thanh toán' : 'Chưa thanh toán';
   const isHistoryAccordion = bookingPayments.length > 1;
   const isHistoryOpen = historyExpanded !== null ? historyExpanded : bookingPayments.length <= 2;
+
+  let heroLabel = 'Còn lại cần thanh toán (70%)';
+  let heroAmount = remainderAmount;
+  let heroTone = 'accent';
+
+  if (isUnpaidPending) {
+    heroLabel = 'Cần thanh toán cọc (30%)';
+    heroAmount = depositAmount;
+  } else if (remainderPaid || isDone) {
+    heroLabel = 'Đã thanh toán đủ (100%)';
+    heroAmount = total;
+    heroTone = 'free';
+  } else if (isCancelled) {
+    heroLabel = depositPaid ? 'Đã ghi nhận đặt cọc (30%)' : 'Booking đã hủy';
+    heroAmount = paidAmount;
+    heroTone = 'muted';
+  }
 
   function handleStartDeposit(event) {
     event.preventDefault();
@@ -89,44 +106,47 @@ export default function DepositCard({ booking, paymentsQuery }) {
           />
         </div>
 
-        <dl className="pay-breakdown">
-          <div className="pay-row">
+        <dl className="pay-ledger">
+          <div className="pay-ledger-row">
             <dt>Tổng giá trị gói</dt>
             <dd className="gs-tnum">{formatVND(total)}</dd>
           </div>
-          <div className="pay-row">
+          <div className="pay-ledger-row">
             <dt>
-              Đặt cọc 30%
+              <span>Đặt cọc 30%</span>
               <span className={depositPaid ? 'pay-inline-status is-paid' : 'pay-inline-status'}>
                 {depositStatusText}
               </span>
             </dt>
-            <dd className={depositPaid ? 'gs-tnum' : 'pay-amount-accent gs-tnum'}>{formatVND(depositAmount)}</dd>
+            <dd className="gs-tnum">{formatVND(depositAmount)}</dd>
           </div>
-          <div className="pay-row">
+          <div className="pay-ledger-row">
             <dt>
-              Còn lại 70%
+              <span>Còn lại 70%</span>
               <span className={remainderPaid ? 'pay-inline-status is-paid' : 'pay-inline-status'}>
                 {remainderStatusText}
               </span>
             </dt>
-            <dd className={depositPaid && !remainderPaid ? 'pay-amount-accent gs-tnum' : 'gs-tnum'}>
-              {formatVND(remainderAmount)}
-            </dd>
+            <dd className="gs-tnum">{formatVND(remainderAmount)}</dd>
           </div>
           {booking.payment?.depositPaidAt ? (
-            <div className="pay-row pay-row-time">
+            <div className="pay-ledger-row pay-ledger-time">
               <dt>Thời gian cọc 30%</dt>
               <dd className="gs-tnum">{formatMoment(booking.payment.depositPaidAt)}</dd>
             </div>
           ) : null}
           {booking.payment?.remainderPaidAt ? (
-            <div className="pay-row pay-row-time">
+            <div className="pay-ledger-row pay-ledger-time">
               <dt>Thời gian thanh toán 70%</dt>
               <dd className="gs-tnum">{formatMoment(booking.payment.remainderPaidAt)}</dd>
             </div>
           ) : null}
         </dl>
+
+        <div className={`bill-hero-amount is-${heroTone}`}>
+          <span className="bill-hero-label">{heroLabel}</span>
+          <strong className="bill-hero-value gs-tnum">{formatVND(heroAmount)}</strong>
+        </div>
 
         {isUnpaidPending ? (
           <form className="deposit-form" noValidate onSubmit={handleStartDeposit}>
