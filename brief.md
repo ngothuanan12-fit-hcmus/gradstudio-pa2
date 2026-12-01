@@ -1920,3 +1920,17 @@ First section headed by date and name instead of a number (the proposal below); 
 ### 2026-12-01 (An) — merge `main` into `ui/tu-van-layout`; the brief heading rule in CLAUDE.md; the hand-off prompt
 
 > có
+
+### 2026-12-01 (An) — the Minimal Soft UI design: what fits the rules, status colours on /tu-van
+
+> mình có bản design, bạn có thể xem được không, nó ở trong claude design mình không biết cho bạn xem thế nào
+
+> Minimal Soft UI
+
+> 1 khóa nút gửi có đúng quy định không, nếu không vi phạm thì áp dụng
+> 2 xem lại quy định có nên thêm "đã xem" không
+> 3 theo quy định của nhóm
+> 4 mình chưa hiểu
+> 5 không bịa nhưng có thể áp dụng màu các status cho các trạng thái đang có của hệ thống
+> 6 đối chiếu lại rồi báo cho mình
+> nhớ ghi brief.md và AI-LOG.md đầy đủ và đúng fomat
