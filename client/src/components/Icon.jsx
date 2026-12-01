@@ -55,6 +55,23 @@ const PATHS = {
       <path d="M8.5 11.5h5" />
     </>
   ),
+  // A new conversation: a square with a pen (the Minimal Soft UI design's "compose").
+  compose: (
+    <>
+      <path d="M11 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13" />
+      <path d="M17.5 3.5l3 3-8 8H9.5v-3l8-8z" />
+    </>
+  ),
+  // The booking request attached to a message: a note with lines (opens the booking form).
+  note: (
+    <>
+      <path d="M6.5 3.5h8l4 4v11a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" />
+      <path d="M14.5 3.5v4h4" />
+      <path d="M8.5 12h7M8.5 15.5h5" />
+    </>
+  ),
+  // Edit: a pen.
+  edit: <path d="M15.5 4.5l4 4L9 19H5v-4L15.5 4.5z" />,
   'alert-bubble': (
     <>
       <circle cx="12" cy="12" r="8.5" />

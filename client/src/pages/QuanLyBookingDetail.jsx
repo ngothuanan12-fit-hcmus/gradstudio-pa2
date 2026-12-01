@@ -61,24 +61,23 @@ function normalizeExtrasForCompare(extras) {
         size: x.size || null,
         quantity: x.quantity || 1,
       }))
-      .sort((a, b) => a.extraId.localeCompare(b.extraId)),
+      .sort((a, b) => `${a.extraId}:${a.size}`.localeCompare(`${b.extraId}:${b.size}`)),
   );
 }
 
+// The booking's extras as the form's state: a costume is one model with a count per size (one booking extra per size).
 function initExtrasState(booking) {
   const picked = {};
   let costumeModelId = '';
-  let costumeSize = '';
-  let costumeQty = '1';
+  const costumeSizes = {};
   for (const x of booking.extras || []) {
     picked[x.extraId] = true;
     if (x.modelId) {
       costumeModelId = x.modelId;
-      costumeSize = x.size || '';
-      costumeQty = String(x.quantity || 1);
+      if (x.size) costumeSizes[x.size] = String(x.quantity || 1);
     }
   }
-  return { picked, costumeModelId, costumeSize, costumeQty };
+  return { picked, costumeModelId, costumeSizes };
 }
 
 function BookingDetailBody({
@@ -108,8 +107,7 @@ function BookingDetailBody({
   const [sessionType, setSessionType] = useState(booking.sessionType);
   const [pickedExtras, setPickedExtras] = useState(initialExtras.picked);
   const [costumeModelId, setCostumeModelId] = useState(initialExtras.costumeModelId);
-  const [costumeSize, setCostumeSize] = useState(initialExtras.costumeSize);
-  const [costumeQty, setCostumeQty] = useState(initialExtras.costumeQty);
+  const [costumeSizes, setCostumeSizes] = useState(initialExtras.costumeSizes);
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [saveError, setSaveError] = useState(null);
@@ -151,8 +149,7 @@ function BookingDetailBody({
     setSessionType(next.sessionType);
     setPickedExtras(ex.picked);
     setCostumeModelId(ex.costumeModelId);
-    setCostumeSize(ex.costumeSize);
-    setCostumeQty(ex.costumeQty);
+    setCostumeSizes(ex.costumeSizes);
     setFieldErrors({});
     setSaveError(null);
   }
@@ -191,6 +188,12 @@ function BookingDetailBody({
 
   const costumeExtra = extrasCatalog.find((e) => e.kind === 'costume');
   const selectedCostumeModel = costumeExtra?.models?.find((m) => m.id === costumeModelId) || null;
+  // The sizes with their counts, in the model's order; those above 0 become booking extras.
+  const costumeCounts = (selectedCostumeModel?.sizes || []).map((size) => {
+    const raw = String(costumeSizes[size] ?? '').trim();
+    return { size, quantity: raw === '' ? 0 : Number(raw) };
+  });
+  const costumeLines = costumeCounts.filter((x) => Number.isInteger(x.quantity) && x.quantity > 0);
 
   const isClosed = booking.status === 'Hoàn thành' || booking.status === 'Đã hủy';
   const shootJob = (jobsQuery.data || []).find((j) => j.role === 'shoot') || null;
@@ -311,19 +314,18 @@ function BookingDetailBody({
         quantity: x.quantity || 1,
       }));
     }
-    const parsedQty = Number.parseInt(costumeQty, 10);
     return extrasCatalog
       .filter((ex) => pickedExtras[ex.id])
-      .map((ex) => {
+      .flatMap((ex) => {
         if (ex.kind === 'costume') {
-          return {
+          return costumeLines.map(({ size, quantity }) => ({
             extraId: ex.id,
             modelId: costumeModelId,
-            size: costumeSize,
-            quantity: Number.isInteger(parsedQty) ? parsedQty : 0,
-          };
+            size,
+            quantity,
+          }));
         }
-        return { extraId: ex.id, modelId: null, size: null, quantity: 1 };
+        return [{ extraId: ex.id, modelId: null, size: null, quantity: 1 }];
       });
   }
 
@@ -411,12 +413,14 @@ function BookingDetailBody({
       costumeExtra &&
       pickedExtras[costumeExtra.id] &&
       (!costumeModelId ||
-        !costumeSize ||
-        !Number.isInteger(Number(costumeQty)) ||
-        Number(costumeQty) < 1 ||
-        Number(costumeQty) > 200)
+        !costumeLines.length ||
+        costumeCounts.some((x) => !Number.isInteger(x.quantity) || x.quantity < 0 || x.quantity > 200))
     ) {
-      errs.extras = 'Dịch vụ thêm không hợp lệ.';
+      errs.extras = !costumeModelId
+        ? 'Chọn mẫu trang phục.'
+        : !costumeLines.length
+          ? 'Chọn số áo cho ít nhất một size.'
+          : 'Số áo mỗi size từ 0 đến 200.';
     }
 
     if (Object.keys(errs).length) {
@@ -899,39 +903,37 @@ function BookingDetailBody({
                             options={(ex.models || []).map((m) => ({ value: m.id, label: m.name }))}
                             onChange={(val) => {
                               setCostumeModelId(val);
-                              const m = ex.models.find((item) => item.id === val);
-                              if (m && !m.sizes.includes(costumeSize)) setCostumeSize(m.sizes[0] || '');
-                              setSaveError(null);
-                            }}
-                          />
-                          <Select
-                            id="bd-costume-size"
-                            label="Size"
-                            value={costumeSize}
-                            placeholder="Chọn size"
-                            disabled={isClosed || !selectedCostumeModel}
-                            options={(selectedCostumeModel?.sizes || []).map((sz) => ({ value: sz, label: sz }))}
-                            onChange={(val) => {
-                              setCostumeSize(val);
-                              setSaveError(null);
-                            }}
-                          />
-                          <TextField
-                            id="bd-costume-qty"
-                            name="costumeQty"
-                            type="number"
-                            inputMode="numeric"
-                            min="1"
-                            max="200"
-                            label="Số lượng"
-                            value={costumeQty}
-                            disabled={isClosed}
-                            onChange={(e) => {
-                              setCostumeQty(e.target.value);
+                              setCostumeSizes({});
                               setSaveError(null);
                             }}
                           />
                         </div>
+                        {selectedCostumeModel ? (
+                          <fieldset className="inspector-fieldset">
+                            <legend>Số áo theo size</legend>
+                            <div className="detail-form-grid">
+                              {selectedCostumeModel.sizes.map((sz) => (
+                                <TextField
+                                  key={sz}
+                                  id={`bd-costume-size-${sz}`}
+                                  type="text"
+                                  inputMode="numeric"
+                                  pattern="[0-9]*"
+                                  maxLength={3}
+                                  autoComplete="off"
+                                  placeholder="0"
+                                  label={`Size ${sz}`}
+                                  value={costumeSizes[sz] ?? ''}
+                                  disabled={isClosed}
+                                  onChange={(e) => {
+                                    setCostumeSizes((prev) => ({ ...prev, [sz]: e.target.value }));
+                                    setSaveError(null);
+                                  }}
+                                />
+                              ))}
+                            </div>
+                          </fieldset>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>

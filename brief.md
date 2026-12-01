@@ -1808,3 +1808,282 @@ Tool: Antigravity (Gemini 4 Hydrogen).
 Tool: Antigravity (Gemini 4 Hydrogen).
 
 > Tiếp tục có feedback mới, fix theo chỉ dẫn
+
+The sections below, up to the first one headed by date and name, come from `ui/tu-van-layout`, merged after PR #24. Their numbers 2.64–2.67 repeat numbers used above by PR #24, and 2.74 skips ahead; they keep their numbers, as old sections are not rewritten. Read them by their titles. From 2026-12-01 new sections are headed by date and name.
+
+### 2.64 Layout of `/tu-van`: two columns, flat extras, form spacing (2026-11-30)
+
+> Cải thiện bố cục trang /tu-van trong client/src/pages/Conversations.jsx và client/src/styles/chat.css (chỉ sửa 2 file này, không sửa docs/api/ hay mock/, dùng token từ tokens.css, không !important hay inline style):
+>
+> Bố cục 2 cột trên desktop (@media (min-width: 1280px)):
+> Bọc 2 section (Hội thoại của bạn và form gửi mới) vào <div className="conv-workspace">.
+> Từ 1280 px, chia .conv-workspace thành 2 cột grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-32); align-items: start; (cột trái là danh sách hội thoại + #conv-destination, cột phải là card form background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-24);). Dưới 1280 px xếp 1 cột dọc bình thường.
+> Làm phẳng fieldset.request-extras & sửa khoảng cách form:
+> Giữ nguyên <fieldset className="request-extras"> và <legend>, nhưng trong chat.css bỏ khung viền của .request-extras, đổi thành border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: var(--space-16) 0 0; và padding-inline: 0; cho legend.
+> Thêm className="extra-option" cho <div key={extra.id}> trong Conversations.jsx với .extra-option { display: grid; gap: var(--space-8); }.
+> Dùng form.chat-form { gap: var(--space-16); }; nút submit rộng 100% ở 360 px và justify-self: start; từ 768 px.
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm run build, kiểm tra /tu-van ở 360 / 768 / 1280 px (cả lúc mở form đặt lịch + thuê trang phục), ghi AI-LOG.md + brief.md và commit.
+
+### 2.65 G3 look: conversation cards, the thread panel, bubbles, send buttons (2026-11-30)
+
+> Hoàn thiện giao diện G3 (/tu-van và /tu-van/:id) trong client/src/pages/Conversations.jsx, client/src/pages/Conversation.jsx, client/src/components/chat/MessageList.jsx và client/src/styles/chat.css (dùng lại icon có sẵn trong Icon.jsx, dùng token từ tokens.css, không thêm thư viện ngoài, không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Item card danh sách hội thoại (.conv-links a trong Conversations.jsx & chat.css):
+> Thẻ bo góc 12px, nền tối dịu var(--surface), viền 1px solid var(--line) tách nhẹ khỏi nền tổng thể var(--ground).
+> Giữ kích thước các thẻ đồng đều nhau (display: grid; grid-template-rows: 1fr auto; min-height: 96px; padding: var(--space-16); gap: var(--space-12);): phần trên là nội dung tin nhắn cuối, phần dưới là StatusBadge + <time>.
+> Hover (trong @media (hover: hover)): chuyển viền sang var(--accent) và nền var(--surface-raised). Không thêm ảnh avatar người thật hay chấm tròn màu đứng một mình.
+> Panel hội thoại chi tiết /tu-van/:id (Conversation.jsx & chat.css):
+> Gom phần trạng thái (StatusBadge), luồng tin nhắn (MessageList) và thanh soạn tin nhắn ở đáy vào một panel .conv-thread (background: var(--surface); border: 1px solid var(--line); border-radius: 12px;).
+> Ngăn cách phần đầu, phần tin nhắn và phần soạn tin ở đáy bằng đường kẻ ngang 1px solid var(--line).
+> Từ 1280 px, giới hạn chiều rộng đọc tối đa dễ chịu (max-width: 56rem;) để tin nhắn 2 phía không bị trôi quá xa nhau. Giữ luồng tin nhắn chảy tự nhiên theo trang (tuyệt đối không tạo hộp cuộn riêng overflow-y: auto để tránh cắt chữ ở 360 px).
+> Sắc độ màu sắc & Bong bóng tin nhắn (MessageList.jsx & chat.css):
+> Tin nhắn đến (Studio — .msg, căn trái): bo góc 12px, nền tối sẫm nâng rõ hơn nền panel (background: var(--surface-raised); border: 1px solid var(--line-strong);) để phân biệt rõ với nền var(--surface) và var(--ground). Các thẻ RequestCard / ProposalCard bên trong giữ vạch nhấn trái 4px solid var(--accent).
+> Tin nhắn gửi đi (Khách — .msg-mine, căn phải): bo góc 12px, giữ nền tối var(--surface) và dùng viền highlight 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent) để tạo điểm nhấn khác biệt rõ ràng.
+> Dòng thời gian (.msg-time): Căn gọn bên dưới góc phải của bong bóng; với tin .msg-mine, gắn thêm <Icon name="double-check" /> nhỏ (aria-hidden="true") màu var(--accent) cạnh thời gian.
+> Thanh soạn tin nhắn & nút gửi có icon (Conversation.jsx, Conversations.jsx, chat.css):
+> Giữ nguyên <TextField> (có <label> hiển thị rõ, validation và lỗi 400 đúng chuẩn useForm), không thêm nút mic, emoji, đính kèm hay chuông giả.
+> Gắn <Icon name="send" /> vào nút gửi ở cả Conversation.jsx (Gửi) và Conversations.jsx (Gửi cho studio). Trên 360 px nút gửi rộng 100% (min-height: 48px), từ 768 px đặt justify-self: start; width: auto;.
+> Kiểm tra:
+> Chạy git diff -- docs/api mock (phải rỗng), npm run format:check, npm run lint, npm test, npm run build.
+> Kiểm tra trực tiếp /tu-van và /tu-van/c-anh ở 360 / 768 / 1280 px (cả 4 MOCK_MODE, kiểm tra không tràn ngang, tap target >= 44 px, W3C 0 lỗi), ghi AI-LOG.md + brief.md và commit.
+
+The assistant asked about the `double-check` icon (the API has no read status; the icon already marks the status Hoàn thành). Answer chosen in the question dialog:
+
+> Một dấu tick (Recommended)
+
+### 2.66 G3 master–detail, softer cards, one-row composer (2026-11-30)
+
+> Nâng cấp G3 (/tu-van và /tu-van/:id) trong client/src/pages/Conversations.jsx, client/src/pages/Conversation.jsx, client/src/components/chat/MessageList.jsx và client/src/styles/chat.css sau khi đã có icon send (máy bay giấy) từ PR #24 (chỉ sửa các file trên, không sửa docs/api/, mock/, Icon.jsx, base.css, tokens.css, không !important hay inline style):
+>
+> Bố cục 2 cột Master–Detail trên desktop (>= 1280 px) cho cả /tu-van và /tu-van/:id:
+> Giữ duy nhất <h1> Hội thoại với studio ở đầu trang; đổi tiêu đề cột trái thành <h2> Danh sách hội thoại (bỏ lặp chữ "Hội thoại của bạn").
+> Từ 1280 px, cả /tu-van lẫn /tu-van/:id dùng cùng lưới 2 cột (minmax(0, 5fr) minmax(0, 7fr), gap: var(--space-32), align-items: start):
+> Cột trái: Danh sách các thẻ hội thoại (bấm vào vẫn dùng <Link to="/tu-van/:id"> đổi URL, thẻ đang mở trên /tu-van/:id có aria-current="page" và viền nổi var(--accent) + nền var(--surface-raised)), kèm 1 link <Link to="/tu-van"> (Bắt đầu hội thoại mới) khi đang xem chi tiết.
+> Cột phải: Trên /tu-van/:id hiển thị khung chat của hội thoại đang mở (.conv-thread); trên /tu-van hiển thị card form soạn tin nhắn + yêu cầu đặt lịch (.conv-new).
+> Dưới 1280 px (360 px và 768 px): xếp 1 cột bình thường (trên /tu-van/:id chỉ hiện khung chat + link ‹ Tất cả hội thoại để quay lại, không để 2 cột chen chúc; giữ luồng tin nhắn chảy tự nhiên theo trang, không dùng overflow-y: auto).
+> Item card bên trái mềm và cân đối hơn:
+> Bo góc 16px, padding: var(--space-16) 20px, min-height: 108px, nền var(--surface), viền 1px solid var(--line).
+> Bỏ grid-auto-rows: 1fr (để 1 tin nhắn dài không kéo cao toàn bộ thẻ khác); giới hạn dòng xem trước tin nhắn tối đa 2 dòng gọn gàng (overflow-wrap: anywhere).
+> Khung chat /tu-van/:id, bong bóng tin nhắn & icon tick:
+> Panel .conv-thread: nền var(--surface), viền 1px solid var(--line), bo góc 16px, phân tách đầu khung (StatusBadge), luồng tin nhắn và đáy soạn tin bằng đường kẻ 1px solid var(--line).
+> Tin nhắn đến (Studio — .msg, trái): bo góc 12px, nền tối sẫm nâng rõ (var(--surface-raised)), viền 1px solid var(--line-strong).
+> Tin nhắn đi (Khách — .msg-mine, phải): bo góc 12px, nền var(--surface), viền highlight 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent); dòng thời gian gắn 1 dấu tick <Icon name="check" /> (aria-hidden="true", nghĩa là đã gửi).
+> Thanh nhập tin nhắn 1 hàng ngang & nút gửi icon máy bay giấy đồng bộ PR #24:
+> Trong Conversation.jsx, đặt ô nhập tin nhắn (chiều cao gọn min-height: 48px, vẫn giữ <label> hiển thị rõ phía trên) và nút gửi nằm cùng 1 hàng ngang (.chat-composer-row).
+> Nút gửi dùng <Icon name="send" /> (máy bay giấy), min-width: 48px; min-height: 48px;, có aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi'} và tooltip hover trên desktop (>= 1280 px) đồng bộ với AdminChatWindow.jsx.
+> Trạng thái khi chưa nhập chữ (giữ nguyên validation PA#3): Không khóa disabled nút gửi (bấm khi trống vẫn kích hoạt validation báo "Nhập tin nhắn."), chỉ đổi sắc độ: khi ô trống dùng màu dịu cùng tông hổ phách (background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); — không dùng màu xám); khi đã có chữ thì sáng nổi background: var(--accent); color: var(--on-accent);. Áp dụng tương tự cho nút Gửi cho studio ở Conversations.jsx (vẫn giữ chữ + <Icon name="send" />).
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm test, npm run build; kiểm tra trực tiếp /tu-van và /tu-van/c-anh ở 360 / 768 / 1280 px (cả 4 MOCK_MODE, kiểm tra bấm Gửi khi ô trống vẫn báo lỗi validation, W3C 0 lỗi), ghi AI-LOG.md + brief.md và commit.
+>
+> chưa merge được pr#24 nhưng bạn xem trước để làm
+
+### 2.67 G3 as a chat workspace from 1280 px (2026-11-30)
+
+> Nâng cấp /tu-van và /tu-van/:id sang dạng khung chat workspace cố định trên desktop (>= 1280 px) giống /quan-ly trong client/src/layouts/CustomerLayout.jsx, client/src/pages/Conversations.jsx, client/src/pages/Conversation.jsx, client/src/styles/base.css và client/src/styles/chat.css (không sửa docs/api/ hay mock/, không !important hay inline style):
+>
+> Thêm variant="workspace" cho CustomerLayout.jsx (dùng cho Conversations.jsx và Conversation.jsx):
+> Khi variant="workspace": bọc trong .customer-shell và dùng <footer> thu gọn 1 dòng duy nhất (giống .admin-footer ở /quan-ly), không hiện footer 4 cột lớn.
+> Từ @media (min-width: 1280px): .customer-shell có height: 100svh; display: flex; flex-direction: column;, <main> chiếm phần còn lại (flex: 1 1 0; min-height: 0;), thanh nhập tin nằm cố định ở đáy khung chat, chỉ vùng danh sách tin nhắn bên trong cuộn khi tin dài.
+> Dưới 1280 px (360 px và 768 px): không khóa 100svh, giữ trang cuộn tự nhiên bình thường để không bị cắt nội dung.
+> Bỏ lặp tiêu đề trên giao diện:
+> Giữ duy nhất <h1> Hội thoại với studio; gắn className="sr-only" cho <h2> Danh sách hội thoại để không lặp 2 dòng tiêu đề lớn sát nhau mà vẫn đúng semantic heading.
+> Dạng khung chat thống nhất ở cột phải (cả /tu-van khi chưa chat lẫn /tu-van/:id):
+> Cột phải luôn là panel .conv-thread (display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; ở 1280 px chiếm hết chiều cao workspace):
+> Đầu khung: Tên Hội thoại với GradStudio + StatusBadge (hoặc dòng đích đến #conv-destination gọn khi ở /tu-van).
+> Giữa khung (flex: 1 1 auto): Luồng tin nhắn (MessageList) khi đang xem /tu-van/:id; còn khi ở /tu-van (chưa mở hội thoại nào) hiện khung trống với 1 lời chào ngắn mời khách nhắn tin hoặc gửi yêu cầu đặt lịch — trông như khung chat bình thường thay vì form đứng tách biệt.
+> Đáy khung: Thanh nhập tin nhắn 1 hàng ngang (ô nhập + nút gửi icon <Icon name="send" /> máy bay giấy có aria-label + tooltip desktop, chưa nhập thì màu dịu --accent-soft/--accent, có chữ thì --accent/--on-accent, vẫn bấm được để trigger validation). Trên /tu-van, đặt checkbox "Gửi kèm yêu cầu đặt lịch" và các trường đặt lịch (khi tích chọn) gọn ngay phía trên thanh nhập bên trong đáy khung chat.
+> Kiểm tra: Chạy git diff -- docs/api mock, npm run format:check, npm run lint, npm test, npm run build, kiểm tra /tu-van (linh và customer2) và /tu-van/c-anh ở 360 / 768 / 1280 px (W3C 0 lỗi, tap target >= 44 px, không tràn ngang), ghi AI-LOG.md + brief.md và commit.
+
+### 2.74 Hand-off prompt for another assistant (2026-11-30)
+
+Numbered 2.74, the next number free on both `main` (2.64–2.69 from PR #24) and this branch, whose 2.64–2.67 become 2.70–2.73 when `main` is merged in.
+
+> viết prompt cho AI khác sửa tiếp và đúng trạng thái hiện tại, việc sửa gì mình sẽ nêu sau, nêu sao để ghi đúng commit và các file theo đúng quy định
+
+### 2026-12-01 (An) — question: `merge=union` for the logs, and brief headings by date and name
+
+First section headed by date and name instead of a number (the proposal below); the numbered sections above are kept as they are.
+
+> Bật merge=union trong .gitattributes (hết conflict tự động)
+>
+> Thêm 2 dòng này vào cuối file .gitattributes trên main:
+>
+> gitattributes
+> AI-LOG.md merge=union
+> brief.md merge=union
+> Tác dụng: Vì cả 2 bạn chỉ nối thêm vào cuối file (append-only, không sửa entry cũ), khi 2 nhánh cùng ghi vào cuối AI-LOG.md hoặc brief.md, Git sẽ tự động giữ cả 2 phần nối tiếp nhau mà không báo conflict nữa.
+> Mẹo tránh trùng số mục trong brief.md: Thay vì đánh số thứ tự tăng dần (2.62, 2.63, 2.64 — rất dễ trùng khi 2 người làm song song), đặt tiêu đề theo ngày + tên: ví dụ ### 2026-11-30 (An) — G3 /tu-van và ### 2026-11-30 (Khánh) — G6 audit.
+>
+> Giữ nguyên toàn bộ các mục cũ đã đánh số 2.1 → 2.64 ở phía trên (không sửa lại các mục cũ để đúng nguyên tắc không viết lại lịch sử trong CLAUDE.md).
+> Từ mục mới tiếp theo trở đi, bạn chỉ cần chuyển sang ghi theo ngày + tên (ví dụ ### 2026-11-30 (An) — ... và ### 2026-11-30 (Khánh) — ...) — rubric PA#3 không chấm cách đánh số trong brief.md, chỉ cần các prompt thực tế được dán theo thứ tự là đạt chuẩn.
+> mình muốn đổi lại như trên được không
+
+### 2026-12-01 (An) — merge `main` into `ui/tu-van-layout`; the brief heading rule in CLAUDE.md; the hand-off prompt
+
+> có
+
+### 2026-12-01 (An) — the Minimal Soft UI design: what fits the rules, status colours on /tu-van
+
+> mình có bản design, bạn có thể xem được không, nó ở trong claude design mình không biết cho bạn xem thế nào
+
+> Minimal Soft UI
+
+> 1 khóa nút gửi có đúng quy định không, nếu không vi phạm thì áp dụng
+> 2 xem lại quy định có nên thêm "đã xem" không
+> 3 theo quy định của nhóm
+> 4 mình chưa hiểu
+> 5 không bịa nhưng có thể áp dụng màu các status cho các trạng thái đang có của hệ thống
+> 6 đối chiếu lại rồi báo cho mình
+> nhớ ghi brief.md và AI-LOG.md đầy đủ và đúng fomat
+
+### 2026-12-01 (An) — Minimal Soft UI on /tu-van: corners, glow, space between messages, a wider chat panel
+
+> áp dụng góc bo thêm được không
+> thêm để có bóng "phát sáng" (glow) được không
+> bản design có thêm cập nhật
+> giữa message outgoing và message comming chưa có khoảng cách, ở trên bản desktop và điện thoại đang dính nhau liên tiếp, chưa có phân chia như bản design
+> chiều cao của conversation list cũng chưa khớp bản gốc và main chat ở bản desktop quá nhỏ, có thể lấp đầy như bản design không
+
+### 2026-12-01 (An) — /tu-van: panel to the foot at 768 and 360 px, times outside the bubbles, a new-conversation screen, newest message at the bottom
+
+Sent with two screenshots of `/tu-van/c-anh` at 360 and 768 px (the panel ending mid-screen).
+
+> ở kích thước 768 và 360 chưa nằm ở cuối như bản mẫu, thời gian nằm ngoài message chứ không nằm bên trong message luôn
+> main message khi bắt đầu cuộc hội thoại mới không nằm trong conversaton list, sẽ có icon new conversation trong design, bạn xem thêm thử
+
+Answer to the assistant's question whether `App.jsx` (a `/tu-van/moi` route) and `Icon.jsx` (a new icon), outside the G3 files, may change:
+
+> Cho sửa cả hai (Recommended)
+
+Sent while the work was running:
+
+> khi gửi tin nhắn mới nhất thì message outgoing phải nằm dưới cùng, ngay trên input rồi dần dần tràn lên
+
+### 2026-12-01 (An) — list header with a segmented filter, card padding at 360 px, the booking form reviewed against the rules
+
+> thêm thanh segmented sau đó đặt icon new conversation ngay cạnh đó
+> ở 360 px, nhãn trạng thái và giờ trong thẻ hội thoại bị xuống hai dòng, do khoảng đệm hai bên 24 px thêm ở bước trước có nên sửa không
+> xem lại cách thiết kế form cho cả 3 responsive để áp dụng, cái nào có thể vi phạm quy định thì báo mình
+> Nút new conversation chuyển lên header danh sách hội thoại
+>
+> Đặt lịch giờ là tệp đính kèm (card BookingForm, có 4 bước ở cả desktop và điện thoại):
+>
+> 1. Bấm + ở composer, một dropup mở lên phía trên với ba mục: Ảnh / video, Tệp, Yêu cầu đặt lịch (mục này có nền cam để nổi bật). Lúc menu mở, dấu + xoay thành ✕.
+> 2. Chọn mục đặt lịch thì form hiện ra:
+>    * Trên desktop, form nằm trong khay phía trên composer, cuối khay có dòng "Tạm tính" và hai nút Huỷ / Xong.
+>    * Trên điện thoại, form mở thành bottom sheet có nền mờ phía sau và thanh kéo ở trên.
+> 3. Bấm Xong thì form gọn lại thành chip trong composer, ví dụ Kỷ yếu lớp · 20/12 08:30 · 32 người · +2 dịch vụ, kèm nút sửa và nút gỡ.
+> 4. Bấm gửi thì trong khung chat hiện thẻ đặt lịch, có badge trạng thái Chờ xác nhận. Còn hai badge khác để dùng sau: Đã xác nhận và Đã huỷ.
+>
+> xem cập nhật trong design
+
+### 2026-12-01 (An) — the booking form as an attachment, without the parts that break a rule
+
+Answers to the six points of the previous step's booking-form review (1 photo and file items, 2 the card's status badges, 3 the note field, 4 the extras' prices, 5 attaching inside an open conversation, 6 the disabled send button, small text and 36 px controls).
+
+> 1 đồng ý
+> 2 dùng trạng thái hội thoại đang có
+> 3 icon ghi chú mặc định mở form được không
+> 4 đồng ý
+> 5 chưa hiểu
+> 6 trái thì không thực hiện
+
+### 2026-12-01 (An) — booking form controls as in the design; the note button in an open conversation
+
+Sent with three screenshots of the booking form at 1280 px: the people box with its own spinner, the tray's fields scrolling, the service list open in the system's style.
+
+> trong form có số người nhưng lại có srcoll riêng
+> select chưa giống trong design
+> bị scroll riêng trong form có sai quy định không
+> select list đang dùng fomat mặc định chứ chưa dùng trong design
+> ghi chú dẫn sang "Hội thoại mới" (có câu nói rõ yêu cầu sẽ vào hội thoại nào) nên có thông báo giải thích cho trường hợp này để khách không hiểu lầm
+> việc mỗi hội thoại chỉ có 1 form là do đâu
+
+### 2026-12-01 (An) — the date and time icons' contrast; a slot picker for date and time; one costume size for everyone
+
+Sent with a screenshot of the time box's end on the dark theme, and a pasted UI element from a reference site (Lucian UX/UI Prompt #279, "Booking slot that splits to confirm": a date strip, each day's open times, a time that splits into a Confirm button). The element's code is not copied here (NEVER 12); An's own words:
+
+> icon calendar và clock trong form có độ tương phản chưa tốt
+>
+> áp dụng cho calendar và clock
+>
+> mình muốn hỏi thêm là trang phục chọn size như vậy là bao nhiêu người là cùng 1 size hết à
+
+### 2026-12-01 (An) — the preferred day as the design's date strip
+
+> lưu ý lại phần khách chọn size cho các PA sau
+> mình đã tự thiết kế lại slotpicker trong design, bạn xem và áp dụng
+
+Answer to the assistant's question (the full SlotPicker needs the studio's free times, which a customer cannot read, and its README says it is adapted from a reference site):
+
+> Chỉ dải ngày (Recommended)
+
+### 2026-12-01 (An) — month buttons on the date strip; the time as the design's TimePicker
+
+> không chọn theo tháng khác được à, nếu muốn chọn sang tháng sau thì sao
+> chính lại clock picker theo component TimePicker cơ bản trong design
+
+Answers to the assistant's two questions (the design's TimePicker offers whole hours 07:00–20:00 and an "any time" box that sends no time; a faster way to reach another month):
+
+> xem trong form đề xuất step time là bao nhiêu, mình nhớ phút không chia quá nhỏ, làm đúng contract, cần thì hỏi lại
+>
+> Thêm nút tháng (Recommended)
+
+### 2026-12-01 (An) — hours within opening hours; a taller chat panel; the new BookingForm design
+
+> chọn giờ theo giờ mở cửa của studio được không, hiện tại giờ đang hơi lung tung và hơi vô lý
+> tăng chiều cao của main chat được không, khi mở form lên nhìn hơi chật chội và bị che hết chat nên nhìn không được phù hợp cho lắm
+> xem form design mới
+
+Answer to the assistant's question (opening hours are readable only by the Admin and the Superadmin; add a public endpoint to the contract, write 08:00–18:00 into the screen, or keep 24 hours folded):
+
+> nếu vi phạm never 2 thì có ảnh hưởng gì
+> xem xét lại, chưa sửa
+
+### 2026-12-01 (An) — inner scrolling and the rules
+
+> scroll bên trong form và chat thì có vi phạm dom tĩnh và w3c không
+
+### 2026-12-01 (An) — the chat pages one screen; GET /api/opening-hours in order
+
+Answer to the assistant's question (the footer moved below the screen made the chat pages 53 px taller than one screen, against the team's earlier choice):
+
+> làm đúng theo trang vừa đúng một màn hình cho mình, thêm API theo đúng trình tự cho mình
+
+> bạn làm tới đâu rồi
+
+### 2026-12-01 (An) — LongChat patterns from the design
+
+> trong design đã
+>
+> áp dụng thêm Phân trang ngược (Reverse Infinite Scroll)
+> Giữ vị trí cuộn (Scroll Anchoring)
+> Ảo hóa danh sách (List Virtualization)
+> Thanh trượt nổi có chiều cao tối thiểu
+> thiết kế thanh trượt lại cho chat dài
+>
+> xem cái nào có thể thêm vào mà không vi phạm nguyên tắc
+
+### 2026-12-01 (An) — equal conversation cards; three LongChat items
+
+Sent with a screenshot of two conversation cards of different heights.
+
+> làm ba mục đề xuất và hiển thị thông tin trong conversation list sao cho các item card có kích thước bằng nhau, đề xuất thông tin nên hiển thị, trong đề có quy định hay yêu cầu không
+> Sửa xong check_g3n và chạy lại các script G3 cũ chưa
+
+### 2026-12-01 (An) — costume counts per size in the booking request
+
+> Bạn xem có nên thêm cho khách chọn số lượng size trang phục không, có thể mình sẽ thêm API
+
+> Mình muốn thêm số lượng vào yêu cầu đặt lịch, admin có thể thay đổi sau, lúc gửi yêu cầu khách có thể biết số lượng size luôn, có thể thuê ít áo hơn số người, không nên trộn nhiều mẫu áo, mình nghĩ nhóm có thể tự quyết định việc này không cần qua product owner
+
+Answers to the assistant's two questions (may the Admin's booking form, G6, and booking detail, G10, written by Khánh, change to take several sizes; may a request ask for more costumes than people):
+
+> Sửa cả hai (Recommended)
+>
+> Không quá số người (Recommended)
+
+### 2026-12-01 (An) — push and open the G3 pull request
+
+> mình muốn chuyển sang G khác, nên pr luôn không
+
+> Push và mở PR

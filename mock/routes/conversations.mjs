@@ -113,23 +113,64 @@ function checkRequest(db, r, fields) {
   if (!isTime(r.time)) fields['request.time'] = 'Giờ theo dạng HH:MM.';
   if (!Number.isInteger(r.people) || r.people < 1 || r.people > 200)
     fields['request.people'] = 'Số người từ 1 đến 200.';
+  // docs/api/03-conversations.md: every extra other than a costume at most once; a costume once per size, one model,
+  // a quantity of 1 to 200 each (1 when left out), adding up to at most the number of people.
   const extras = [];
   if (r.extras !== undefined) {
-    const fine =
-      Array.isArray(r.extras) &&
-      r.extras.every((x) => {
-        const extra = db.extras.find((e) => e.id === x?.extraId);
-        if (!extra) return false;
-        if (extra.kind !== 'costume') {
-          extras.push({ extraId: extra.id, name: extra.name, modelId: null, modelName: null, size: null });
-          return true;
+    let message = Array.isArray(r.extras) ? null : 'Dịch vụ thêm không hợp lệ.';
+    const seen = new Set();
+    const models = new Map();
+    const totals = new Map();
+    for (const x of Array.isArray(r.extras) ? r.extras : []) {
+      const extra = db.extras.find((e) => e.id === x?.extraId);
+      if (!extra) {
+        message = 'Dịch vụ thêm không hợp lệ.';
+        break;
+      }
+      if (extra.kind !== 'costume') {
+        if (seen.has(extra.id)) {
+          message = 'Dịch vụ thêm không hợp lệ.';
+          break;
         }
-        const model = extra.models.find((m) => m.id === x.modelId);
-        if (!model || !model.sizes.includes(x.size)) return false;
-        extras.push({ extraId: extra.id, name: extra.name, modelId: model.id, modelName: model.name, size: x.size });
-        return true;
+        seen.add(extra.id);
+        extras.push({ extraId: extra.id, name: extra.name, modelId: null, modelName: null, size: null, quantity: 1 });
+        continue;
+      }
+      const model = extra.models.find((m) => m.id === x.modelId);
+      if (!model || !model.sizes.includes(x.size)) {
+        message = 'Dịch vụ thêm không hợp lệ.';
+        break;
+      }
+      if (models.has(extra.id) && models.get(extra.id) !== model.id) {
+        message = 'Chỉ chọn một mẫu trang phục.';
+        break;
+      }
+      models.set(extra.id, model.id);
+      const key = `${extra.id}:${x.size}`;
+      if (seen.has(key)) {
+        message = 'Mỗi size chỉ chọn một lần.';
+        break;
+      }
+      seen.add(key);
+      const quantity = x.quantity === undefined ? 1 : x.quantity;
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 200) {
+        message = 'Số lượng từ 1 đến 200.';
+        break;
+      }
+      totals.set(extra.id, (totals.get(extra.id) || 0) + quantity);
+      extras.push({
+        extraId: extra.id,
+        name: extra.name,
+        modelId: model.id,
+        modelName: model.name,
+        size: x.size,
+        quantity,
       });
-    if (!fine) fields['request.extras'] = 'Dịch vụ thêm không hợp lệ.';
+    }
+    if (!message && Number.isInteger(r.people) && [...totals.values()].some((n) => n > r.people)) {
+      message = 'Tổng số áo không quá số người.';
+    }
+    if (message) fields['request.extras'] = message;
   }
   if (!service) return null;
   return {
