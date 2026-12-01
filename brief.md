@@ -1957,3 +1957,21 @@ Answer to the assistant's question whether `App.jsx` (a `/tu-van/moi` route) and
 Sent while the work was running:
 
 > khi gửi tin nhắn mới nhất thì message outgoing phải nằm dưới cùng, ngay trên input rồi dần dần tràn lên
+
+### 2026-12-01 (An) — list header with a segmented filter, card padding at 360 px, the booking form reviewed against the rules
+
+> thêm thanh segmented sau đó đặt icon new conversation ngay cạnh đó
+> ở 360 px, nhãn trạng thái và giờ trong thẻ hội thoại bị xuống hai dòng, do khoảng đệm hai bên 24 px thêm ở bước trước có nên sửa không
+> xem lại cách thiết kế form cho cả 3 responsive để áp dụng, cái nào có thể vi phạm quy định thì báo mình
+> Nút new conversation chuyển lên header danh sách hội thoại
+>
+> Đặt lịch giờ là tệp đính kèm (card BookingForm, có 4 bước ở cả desktop và điện thoại):
+>
+> 1. Bấm + ở composer, một dropup mở lên phía trên với ba mục: Ảnh / video, Tệp, Yêu cầu đặt lịch (mục này có nền cam để nổi bật). Lúc menu mở, dấu + xoay thành ✕.
+> 2. Chọn mục đặt lịch thì form hiện ra:
+>    * Trên desktop, form nằm trong khay phía trên composer, cuối khay có dòng "Tạm tính" và hai nút Huỷ / Xong.
+>    * Trên điện thoại, form mở thành bottom sheet có nền mờ phía sau và thanh kéo ở trên.
+> 3. Bấm Xong thì form gọn lại thành chip trong composer, ví dụ Kỷ yếu lớp · 20/12 08:30 · 32 người · +2 dịch vụ, kèm nút sửa và nút gỡ.
+> 4. Bấm gửi thì trong khung chat hiện thẻ đặt lịch, có badge trạng thái Chờ xác nhận. Còn hai badge khác để dùng sau: Đã xác nhận và Đã huỷ.
+>
+> xem cập nhật trong design
