@@ -2087,3 +2087,15 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 > mình muốn chuyển sang G khác, nên pr luôn không
 
 > Push và mở PR
+
+### 2026-12-01 (An) — G9 against the PA#1 proposal; the product owners' answers re-read; the G7 line after the 70%
+
+Sent with the PA#1 proposal (`PROPOSAL.md`, another team's, the class baseline):
+
+> bạn xem lại luồng chính và sơ đồ để kiểm tra lại G9
+
+> đã merge pr của mình, bạn xem có cần pull luôn không rồi mới sửa, xem lại link các câu hỏi và các câu trả lời có khác không thì mới sửa, các câu trả lời mới là cập nhật mới nhất
+
+After the assistant asked An to sign in to Facebook in the app's browser:
+
+> xong
