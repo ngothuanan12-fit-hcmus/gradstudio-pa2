@@ -66,10 +66,6 @@ function BookedSummaryView({ booking, onOpenSchedule }) {
         <StatusBadge tone={BOOKING_TONE[booking.status] || 'pending'}>{booking.status}</StatusBadge>
       </div>
 
-      <p className="avail-banner is-free" role="status">
-        <Icon name="check" /> Hội thoại này đã gắn với booking {booking.id}.
-      </p>
-
       <div className="inspector-section">
         <h3 className="inspector-label">Thông tin buổi chụp</h3>
         <dl className="detail-kv">
