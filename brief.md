@@ -2463,3 +2463,7 @@ Sent with the Payment Record reference image.
 >
 > **Lưu ý:** Ưu tiên bám sát phong cách và cách phân cấp thông tin của ảnh tham khảo, không cần sao chép nguyên xi.
 > Giữ theme tối
+
+### 2026-12-02 (Khánh) — boost bill total contrast and trim duplicate non-rubric copy
+
+> Ở trên thanh hoá đơn chỉnh lại độ tương phản của màu của giá tổng giá trị nó đang bị hơi chìm, Trên thanh đó thông tin nào cần thì hiện thị, không cần cũng không yêu cầu trong rubric thì bỏ đi thừa nhiều text quá

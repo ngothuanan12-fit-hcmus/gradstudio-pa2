@@ -4129,3 +4129,12 @@ Kept: `6baa44e` (`client/src/components/BookingSummary.jsx`, `client/src/compone
 Changed: nothing.
 Rejected: switching `/lich-chup` back to a light theme or altering payment logic/API calls.
 By hand: none.
+
+### 2026-12-02 — G7: boost package total contrast and trim duplicate bill copy
+Commit: `88175c4` (code), then the commit that adds this entry, on `fix/g7-audit`.
+Tool: Antigravity (Gemini 4 Hydrogen High); verified required fields against `PA3-rubric-react-front-end.md` and `brief.md`; `npm run format:check`, `npm run lint`, `npm run build`, `npm test` (20/20 pass); Playwright MCP on `vite preview` (port 4173, signed in as `customer2`) at `1280 × 900`, `768 × 1024`, and `360 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-02 (Khánh) — boost bill total contrast and trim duplicate non-rubric copy".
+Kept: `88175c4` (`client/src/components/BillSheet.jsx`, `client/src/components/BookingSummary.jsx`, `client/src/components/DepositCard.jsx`, `client/src/styles/schedule.css`): (1) Increased contrast on `.bill-inner-total` (`Tổng giá trị gói` in `var(--ink)` `15 px / 500`, `1.800.000đ` in `var(--ink)` `20 px / 700` over `border-top: 1px solid var(--line-strong)` and `.bill-line-row:last-child { border-bottom: 0 }` to avoid a double border) and `.pay-inline-status` (`color: var(--ink)`). (2) Removed redundant/duplicate bill copy not required by the rubric: dropped duplicate `· {booking.id}` from `BillSheet` header, dropped `.bill-code-chip` and `.bill-tag-row` by keeping `StatusBadge` in the `Thông tin booking` head and moving `Ngày chụp` into `.bill-inner-card` while hiding `Makeup` / `Dịch vụ thêm` rows when absent, removed duplicate `"Tiến độ thanh toán 540.000đ / 1.800.000đ"`, duplicate `Tổng giá trị gói` and `Thời gian cọc` rows from `.pay-ledger`, and boilerplate success messages in `Lịch sử giao dịch` (keeping failure and concurrent-clash messages required by G7). Verified visually in Chromium across `1280 × 900`, `768 × 1024`, and `360 × 800`.
+Changed: nothing.
+Rejected: removing required rubric G7 fields (`id`, `status`, `sessionType`, `packageName`, duration/photo count, `extras` when present, agreed times, `total`, `30%` deposit, `70%` remainder, failure/conflict messages, and transaction history).
+By hand: none.
