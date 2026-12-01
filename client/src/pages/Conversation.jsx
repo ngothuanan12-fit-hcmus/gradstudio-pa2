@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
@@ -13,7 +13,7 @@ import useForm from '../forms/useForm.js';
 import useApi from '../hooks/useApi.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { CONVERSATION_TONE } from '../utils/status.js';
-import { ConversationList } from './Conversations.jsx';
+import { ConversationList, destinationNote, destinationOf } from './Conversations.jsx';
 import '../styles/chat.css';
 
 function validate({ text }) {
@@ -34,6 +34,17 @@ export default function Conversation() {
   const statusLine = useRef(null);
   const scrollRef = useRef(null);
   const messageCount = conversation.data?.messages.length ?? 0;
+  // The note button: inside an open conversation the API takes text only (POST /api/conversations/:id/messages), so a
+  // booking request goes from "Hội thoại mới" (POST /api/conversations). The button opens a notice that says so and
+  // which conversation will receive the request, with the link that opens the form there.
+  const [bookInfo, setBookInfo] = useState(false);
+  const target = list.status === 'ready' ? destinationOf(list.data, true) : null;
+  const destination =
+    list.status !== 'ready'
+      ? null
+      : target && target.id === id
+        ? 'Yêu cầu sẽ được thêm vào chính hội thoại này.'
+        : destinationNote(target, true);
 
   // From 1280 px only the messages scroll, inside the panel: open it at the newest one, and again after each send.
   // Below 1280 px the area does not scroll, so this changes nothing there.
@@ -140,7 +151,22 @@ export default function Conversation() {
                     {form.formError}
                   </p>
                 ) : null}
-                {/* The label above, then the box and the send button on one row. */}
+                {bookInfo ? (
+                  <section className="book-info" id="book-info" aria-labelledby="book-info-title">
+                    <h3 className="book-info-title" id="book-info-title">
+                      Gửi yêu cầu đặt lịch
+                    </h3>
+                    <p>
+                      Trong hội thoại đang mở chỉ gửi được tin nhắn chữ. Yêu cầu đặt lịch (dịch vụ, ngày giờ, số người)
+                      được gửi từ màn “Hội thoại mới”.
+                    </p>
+                    {destination ? <p>{destination}</p> : null}
+                    <Button to="/tu-van/moi" state={{ openBooking: true }}>
+                      Mở form đặt lịch
+                    </Button>
+                  </section>
+                ) : null}
+                {/* The label above, then the box, the note button and the send button on one row. */}
                 <div className="chat-composer-row">
                   <TextField
                     id="reply-text"
@@ -149,6 +175,19 @@ export default function Conversation() {
                     label="Tin nhắn cho studio"
                     {...form.field('text')}
                   />
+                  <button
+                    type="button"
+                    className="book-btn"
+                    aria-label="Gửi yêu cầu đặt lịch"
+                    aria-expanded={bookInfo}
+                    aria-controls={bookInfo ? 'book-info' : undefined}
+                    onClick={() => setBookInfo((open) => !open)}
+                  >
+                    <Icon name="note" />
+                    <span className="send-tip" aria-hidden="true">
+                      Yêu cầu đặt lịch
+                    </span>
+                  </button>
                   <Button
                     className={form.values.text.trim() ? 'send-btn send-icon-btn' : 'send-btn send-icon-btn is-idle'}
                     aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi'}

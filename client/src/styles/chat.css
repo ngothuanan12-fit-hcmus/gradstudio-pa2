@@ -638,10 +638,10 @@
 /* The booking request, attached to the message (the Minimal Soft UI design's BookingForm, without its photo and file
    items: the contract has no attachment endpoint). The composer row of /tu-van and /tu-van/moi: the box, the note
    button that opens the booking form, and the send button. */
-.conv-new .chat-composer-row {
+.chat-composer-row:has(> .book-btn) {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
-.conv-new .btn.send-btn.send-icon-btn {
+.chat-composer-row:has(> .book-btn) > .btn.send-btn.send-icon-btn {
   grid-column: 3;
 }
 .book-btn {
@@ -948,4 +948,24 @@
     margin-left: auto;
     color: var(--accent);
   }
+}
+/* In an open conversation the note button opens this notice: why the request goes from "Hội thoại mới", which
+   conversation will receive it, and the link that opens the form there. */
+.book-info {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid var(--accent);
+  border-radius: var(--conv-radius-bubble);
+  background: var(--accent-soft);
+}
+.book-info-title {
+  margin: 0;
+  font: 600 18px/28px var(--font-sans);
+}
+.book-info p {
+  margin: 0;
+}
+.book-info .btn {
+  justify-self: start;
 }
