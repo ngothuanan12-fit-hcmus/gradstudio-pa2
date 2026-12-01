@@ -29,7 +29,8 @@ export default function AdminConversationList({
 }) {
   const HeadingTag = isPrimaryHeading ? 'h1' : 'h2';
   const isNarrow = useMediaQuery('(max-width: 479px)');
-  const visibleCount = isNarrow ? 2 : 3;
+  const isWideSingleView = useMediaQuery('(min-width: 640px) and (max-width: 1279px)');
+  const visibleCount = isNarrow ? 2 : isWideSingleView ? FILTERS.length : 3;
   const maxStart = FILTERS.length - visibleCount;
 
   const [windowStart, setWindowStart] = useState(0);
