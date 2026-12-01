@@ -4011,5 +4011,14 @@ Changed: nothing.
 Rejected: the fallback `Hội thoại đã có booking …` banner in `ConsultationPanel.jsx` was left alone (it only shows if a `Đang tư vấn` conversation already holds a `bookingId` and provides the `Xem booking` link when `ProposalForm` is hidden).
 By hand: none.
 
+### 2026-12-01 — G4/G5 PackageSelector redesigned as vertical radio cards
+Commit: `f21eb1f` (code), then the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `git diff -- docs/api mock` (empty); Prettier check on `PackageSelector.jsx` and `admin.css` and `npm run lint`; on a `git archive` copy of `f21eb1f` (NEVER 15): `npm ci` and `npm run build` in `client/`, mock API on port 3119 and `vite preview` on port 4219 (both stopped afterwards, NEVER 14), checked with Playwright MCP on `/quan-ly` (signed in as `thao`) at `1280 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-01 (Khánh) — G4/G5 vertical radio package selector" (with the reference mockup).
+Kept: `f21eb1f` (`client/src/components/admin/PackageSelector.jsx` and `client/src/styles/admin.css`): (1) Replaced the 2-column `.pkg-grid` / `.pkg-card` with a single-column vertical `role="radiogroup"` (`.admin-pkg-list`) of full-width `<button type="button" role="radio" aria-checked={isSelected}>` cards (`.admin-pkg-option`, `62 px` tall, `12 px` radius, `1px solid var(--line)`), with arrow-key navigation across options. (2) Left side shows a `20 × 20 px` radio circle (`.admin-pkg-radio`) transitioning smoothly via `border-color`, `background-color`, and scaled white center dot (`::after`); right side stacks package name and price (`tabular-nums`). Selected cards use light cream-beige (`color-mix(in srgb, var(--accent-soft) 55%, var(--surface) 45%)`), `var(--accent)` border (`inset` box-shadow avoids size jump), and warm brown radio/text with no "ĐÃ CHỌN" badge; unselected cards use white `var(--surface)` and `var(--line)`. (3) Renaming `.pkg-card` to `.admin-pkg-option` also resolved an earlier bundle collision where `home.css`'s dark `.pkg-card` rule turned the unselected *Gói Kỷ yếu lớp* and *Gói Tốt nghiệp Premium* cards dark in `studio` theme. Verified in Chromium: 3 equal-width cards (`358 × 62 px`), `hasDaChon: false`, unselected cards `rgb(255, 255, 255)` with `rgb(224, 217, 204)` border, selected card light beige with `rgb(156, 86, 18)` border; clicking *Gói Tốt nghiệp Premium* on Phương Uyên (*Đang tư vấn*) updates `aria-checked` and `Chi tiết giá dự kiến` below to `1.800.000đ` / `540.000đ`; 0 console errors or warnings.
+Changed: nothing.
+Rejected: the "ĐÃ CHỌN" badge present in the reference image (explicitly excluded by the prompt).
+By hand: none.
+
 
 

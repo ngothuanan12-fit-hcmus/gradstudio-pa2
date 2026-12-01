@@ -2119,6 +2119,30 @@ Sent with an iPad `768×1024` screenshot showing 3 tabs with empty space on the 
 
 > Vì không ảnh hưởng đến quy tắc, nên xử lý những cái trên khoải UI đi
 
+### 2026-12-01 (Khánh) — G4/G5 vertical radio package selector
+
+Sent with a reference mockup of the vertical radio-card package list.
+
+> Thiết kế lại khu vực chọn gói dịch vụ theo đúng UI/UX của hình ảnh tham khảo.
+>
+> **Yêu cầu giao diện:**
+> - Hiển thị 3 gói theo dạng danh sách dọc, mỗi gói là một card riêng biệt.
+> - Các card có chiều rộng bằng nhau, bo góc mềm mại, viền mảnh.
+> - Mỗi card gồm: radio button bên trái, tên gói và giá tiền bên phải.
+> - Card được chọn có nền màu be nhạt, viền nâu nổi bật và radio button có màu nâu.
+> - Card chưa chọn có nền trắng, viền xám/be nhẹ.
+> - Giữ nguyên theme màu be – kem – nâu của ứng dụng.
+> - **Không hiển thị badge hoặc text "ĐÃ CHỌN"** trên card đang active. Chỉ sử dụng màu nền, viền và radio button để thể hiện trạng thái được chọn.
+>
+> **Yêu cầu tương tác:**
+> - Cho phép nhấn toàn bộ card để chọn gói.
+> - Tại một thời điểm chỉ được chọn một gói.
+> - Khi chọn gói khác, trạng thái active chuyển sang card mới với animation nhẹ.
+> - Khi thay đổi gói, cập nhật thông tin chi tiết giá bên dưới tương ứng.
+>
+> **Lưu ý:** Ưu tiên tiết kiệm không gian theo chiều dọc vì khu vực hiển thị có chiều rộng hạn chế. Giữ nguyên logic nghiệp vụ hiện tại, chỉ thay đổi UI và bổ sung tương tác cần thiết. Không làm ảnh hưởng đến các khu vực khác.
+
+
 
 
 
