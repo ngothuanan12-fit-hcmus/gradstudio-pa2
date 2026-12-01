@@ -124,7 +124,12 @@ export default function Conversation() {
               {/* A scrolling area from 1280 px, so it takes the keyboard focus to scroll with the arrow keys. */}
               <section className="chat-block conv-thread-messages" aria-label="Tin nhắn" ref={scrollRef} tabIndex={0}>
                 {c.messages.length ? (
-                  <MessageList messages={c.messages} viewer="customer" proposalActions={proposalActions} />
+                  <MessageList
+                    messages={c.messages}
+                    viewer="customer"
+                    proposalActions={proposalActions}
+                    status={c.status}
+                  />
                 ) : (
                   <EmptyState>Chưa có tin nhắn nào.</EmptyState>
                 )}

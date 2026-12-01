@@ -7,8 +7,8 @@ import RequestCard from './RequestCard.jsx';
 // off at any width). `viewer` is 'customer' or 'studio': that side's messages sit on the right. `proposalActions`
 // renders the answer buttons under an open proposal (the customer's screen only). Each message is a row: the bubble,
 // then under it, outside the bubble and on the same side, its time; the viewer's own messages add one tick, "sent"
-// (the API has no read status, so no second tick).
-export default function MessageList({ messages, viewer, proposalActions }) {
+// (the API has no read status, so no second tick). `status`, the conversation's, goes to each booking request's card.
+export default function MessageList({ messages, viewer, proposalActions, status }) {
   const mine = (m) => (viewer === 'customer' ? m.from === 'customer' : m.from === 'studio');
   return (
     <ol className="msg-list">
@@ -17,7 +17,7 @@ export default function MessageList({ messages, viewer, proposalActions }) {
           <div className={mine(m) ? 'msg msg-mine' : 'msg'}>
             <p className="msg-who">{mine(m) ? 'Bạn' : m.authorName}</p>
             <p className="msg-text">{m.text}</p>
-            {m.request ? <RequestCard request={m.request} /> : null}
+            {m.request ? <RequestCard request={m.request} status={status} /> : null}
             {m.proposal && m.kind === 'proposal' ? (
               <ProposalCard
                 proposal={m.proposal}

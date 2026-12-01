@@ -624,3 +624,16 @@
 .conv-thread-messages.chat-block > .msg-list {
   margin-top: auto;
 }
+/* A booking request's card on the customer's screen: a head with its name and the conversation's status (the
+   request has none of its own in the contract), then the list. */
+.request-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: 0;
+}
+.request-card-title {
+  font-weight: 600;
+}
