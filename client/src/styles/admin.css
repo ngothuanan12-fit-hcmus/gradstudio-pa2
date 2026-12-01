@@ -869,6 +869,8 @@ body.modal-open {
 }
 
 .chat-quote dt {
+  flex: none;
+  white-space: nowrap;
   color: var(--ink-muted);
 }
 
@@ -876,6 +878,7 @@ body.modal-open {
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .chat-msg .msg-card {
