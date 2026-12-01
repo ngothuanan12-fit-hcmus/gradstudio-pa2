@@ -359,10 +359,19 @@
     align-self: center;
   }
   /* More height for the panel: the page's top and bottom space and the gap under the title go from 32/24 px to 16 px
-     on this screen. */
+     on this screen, and the one-line footer moves just below the screen (the page scrolls to it): the main part is a
+     screen tall less the header, whose row is one 44 px control (--control-height-sm) between 12 px paddings and a
+     1 px rule. Should the header ever be taller, the page still scrolls, so nothing is cut off. */
   .page-main:has(> .conv-workspace) {
     padding-block: var(--space-16);
     gap: var(--space-16);
+  }
+  .customer-shell:has(.conv-workspace) {
+    height: auto;
+  }
+  .customer-shell:has(.conv-workspace) > main {
+    flex: none;
+    height: calc(100svh - var(--control-height-sm) - 2 * var(--space-12) - 1px);
   }
 }
 .field-row {
@@ -769,6 +778,17 @@
   border: 1px solid var(--line);
   border-radius: var(--conv-radius-bubble);
   background: var(--surface-raised);
+}
+/* In the tray the foot stays one row: the estimate wraps beside Huỷ and Xong instead of pushing them to a second row. */
+.book-tray .book-form-foot {
+  flex-wrap: nowrap;
+}
+.book-tray .book-estimate {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.book-tray .book-actions {
+  flex: none;
 }
 /* The fields keep their own height up to what the tray allows, then scroll (a zero basis would leave the tray only its
    head and foot). */
