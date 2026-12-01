@@ -19,10 +19,14 @@ function buildStatusSummary(booking) {
     return `${booking.id} đã thống nhất ${booking.shoot.from} ngày ${vnDateLong(booking.date)}, đang chờ cọc 30%. Lịch chỉ được giữ sau khi cọc thành công.`;
   }
   if (booking.status === 'Đã đặt lịch') {
+    // Nhận ảnh needs the 70% paid and the studio's file link (docs/api/09-gallery.md rule 3); after the 70% the edit
+    // job still runs, and the Admin adds the link only once it is Hoàn thành (05-bookings.md), so "ready" waits for it.
     const remNote =
-      booking.payment?.remainderStatus === 'paid'
-        ? 'Đã thanh toán đủ 100%, sẵn sàng Nhận ảnh.'
-        : 'Chọn ảnh và thanh toán 70% còn lại sau buổi chụp.';
+      booking.payment?.remainderStatus !== 'paid'
+        ? 'Chọn ảnh và thanh toán 70% còn lại sau buổi chụp.'
+        : booking.fileLink
+          ? 'Đã thanh toán đủ 100%. Studio đã gửi link ảnh: vào Ảnh buổi chụp để Nhận ảnh.'
+          : 'Đã thanh toán đủ 100%. Studio đang chỉnh các ảnh bạn chọn và sẽ gửi link khi xong.';
     return `${booking.id} đã đặt lịch ngày ${vnDateLong(booking.date)} (${booking.shoot.from}–${booking.shoot.to}). ${remNote}`;
   }
   if (booking.status === 'Hoàn thành') {
