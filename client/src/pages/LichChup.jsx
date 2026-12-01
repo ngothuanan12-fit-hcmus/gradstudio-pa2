@@ -27,7 +27,7 @@ export default function LichChup() {
     bookingsQuery.status === 'ready' && Array.isArray(bookingsQuery.data) && bookingsQuery.data.length > 0;
 
   return (
-    <CustomerLayout title="Lịch chụp của tôi: GradStudio" theme="studio">
+    <CustomerLayout title="Lịch chụp của tôi: GradStudio">
       {!hasBookings ? (
         <div className="schedule-state-shell">
           <h1 className="page-title">Lịch chụp của tôi</h1>
@@ -65,31 +65,33 @@ export default function LichChup() {
                         className="schedule-section schedule-selector-section"
                         aria-labelledby="schedule-page-title"
                       >
-                        <div className="schedule-section-head schedule-top-head">
-                          <div>
+                        <div className="schedule-selector-header">
+                          <div className="schedule-section-head schedule-top-head">
                             <h1 className="schedule-page-title" id="schedule-page-title">
                               Lịch chụp của tôi
                             </h1>
-                            {list.length > 1 ? (
-                              <p className="schedule-subtitle">
-                                Bạn có {list.length} lịch chụp. Chọn một mã để xem lịch trình và thanh toán.
-                              </p>
+
+                            {isCompact ? (
+                              <button
+                                ref={billTriggerRef}
+                                type="button"
+                                className="btn btn-secondary bill-trigger-btn"
+                                aria-haspopup="dialog"
+                                aria-expanded={billOpen}
+                                aria-controls={billOpen ? 'bill-sheet' : undefined}
+                                aria-label="Xem hóa đơn và thanh toán"
+                                onClick={() => setBillOpen(true)}
+                              >
+                                <Icon name="receipt" />
+                                <span>Hóa đơn</span>
+                              </button>
                             ) : null}
                           </div>
 
-                          {isCompact ? (
-                            <button
-                              ref={billTriggerRef}
-                              type="button"
-                              className="btn btn-primary bill-trigger-btn"
-                              aria-haspopup="dialog"
-                              aria-expanded={billOpen}
-                              aria-controls={billOpen ? 'bill-sheet' : undefined}
-                              onClick={() => setBillOpen(true)}
-                            >
-                              <Icon name="receipt" />
-                              <span>Hóa đơn &amp; thanh toán</span>
-                            </button>
+                          {list.length > 1 ? (
+                            <p className="schedule-subtitle">
+                              Bạn có {list.length} lịch chụp. Chọn một mã để xem lịch trình và thanh toán.
+                            </p>
                           ) : null}
                         </div>
 

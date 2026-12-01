@@ -94,7 +94,7 @@ export default function CustomerLayout({
               </li>
             </ul>
           </nav>
-          <AccountBar />
+          <AccountBar iconOnly />
         </header>
       )}
       <main className={wide ? 'page-main-wide' : 'page-main'}>{children}</main>

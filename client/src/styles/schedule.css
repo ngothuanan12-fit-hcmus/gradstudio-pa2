@@ -51,14 +51,19 @@
 
 .schedule-page-title {
   font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 36px;
+  font-size: 24px;
+  line-height: 32px;
   font-weight: 500;
   color: var(--ink);
 }
 
+.schedule-selector-header {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .schedule-subtitle {
-  margin-top: var(--space-4);
+  margin: 0;
   color: var(--ink-muted);
   font-size: 16px;
   line-height: 24px;
@@ -92,13 +97,26 @@
 }
 
 .schedule-top-head {
-  align-items: flex-start;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-8);
 }
 
 .bill-trigger-btn {
-  width: 100%;
+  width: auto;
   flex: none;
-  padding-inline: var(--space-16);
+  min-height: var(--control-height-sm);
+  padding: var(--space-8) var(--space-12);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .bill-trigger-btn:not(:disabled, [aria-disabled='true']):hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  }
 }
 
 @media (min-width: 768px) {
@@ -109,10 +127,6 @@
   .schedule-page-title {
     font-size: 32px;
     line-height: 40px;
-  }
-
-  .bill-trigger-btn {
-    width: auto;
   }
 }
 
@@ -1094,9 +1108,9 @@ body.modal-open {
   align-items: end;
   justify-items: center;
   padding: 0;
-  background: rgba(26, 30, 28, 0.36);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--ground) 68%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   animation: bill-backdrop-in var(--motion-fast) var(--ease-out);
 }
 
