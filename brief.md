@@ -2087,3 +2087,15 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 > mình muốn chuyển sang G khác, nên pr luôn không
 
 > Push và mở PR
+
+### 2026-12-01 (An) — G2 customer sign-up: contract, mock, `/dang-ky`
+
+The questions and decisions before this step (sign-up missing from G2, the product owners' diagram, signed in on success, a 500 in `error` mode) are in the section of the same name on `log/register-question`.
+
+> đồng ý, làm đi
+
+> thực hiện tiếp
+
+The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link was added. Answer chosen in the question dialog:
+
+> Thay dòng cuối (Recommended)
