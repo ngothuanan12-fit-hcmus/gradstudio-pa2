@@ -3975,6 +3975,24 @@ Changed: the first run of the gates on the copy reported a module error from `np
 Rejected: nothing.
 By hand: none.
 
+### 2026-12-01 — customer sign-up: not in G2 today; where the sources mention it; the plan to add it
+Commit: the commit that adds this entry (log only), on `log/register-question` (from `main` at `94fb504`, in its own worktree, so the shared working tree on `feature/g9-stepper` was not touched).
+Tool: Claude Code (Claude Opus 5.5); the PA#3 rubric and the course's `GradStudio-final-project-brief` (text read with `pypdf`); `brief.md` part 1; `docs/api/01-auth.md`, `docs/api/10-admin.md`; `mock/routes/auth.mjs`; `client/src/auth/AuthContext.jsx`, `App.jsx`; the product owners' public repo cloned read-only (depth 1, commit `7a0ec9a`, 2026-10-30) into a temp folder.
+Asked for: the requests in the `brief.md` section "2026-12-01 (An) — customer sign-up".
+Kept: findings. G2 today is sign-in with the seven demo accounts and sign-out; there is no sign-up screen and no endpoint for it. The PA#3 rubric asks only for "Sign-in for the four roles, with demo accounts" ("Real security comes in PA#4"); the course brief lists "Customer, Staff, Admin and Superadmin accounts" and says that where it and the product owners' repo differ, the brief wins. In the product owners' repo sign-up appears once, as the first step of the sequence diagram in `PROPOSAL.md` ("Đăng ký hoặc đăng nhập"); the flow text says "sau khi đăng nhập", the scope says "Tài khoản Khách hàng…", and the three prototype screens have no sign-up (`LINK.md` calls the account menu a placeholder). First advice: not needed for PA#3. An decided to build it now; a plan was given: confirm the policy with the product owners (or mark it as an assumption), then contract (`01-auth.md` `POST /api/auth/register`, `## Changes`), then the mock and its tests, then the client (`/dang-ky`, `AuthContext`, links from `/dang-nhap`), then checks, logs, a pull request reviewed by Khánh.
+Changed: the first answer said no sign-up was needed; after An pointed to the diagram, the finding stands (the brief and the rubric do not require it) but An's decision to add it is followed.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-01 — sign-up: signed in on success; what `MOCK_MODE=error` should do with it
+Commit: the commit that adds this entry (log only), on `log/register-question`.
+Tool: Claude Code (Claude Opus 5.5); `docs/api/01-auth.md` ("Works in every mock mode, `error` included"), `mock/server.mjs` (`route.signIn` skips the forced 500), `client/src/auth/AuthContext.jsx` (the check of `/api/auth/me` after a sign-in).
+Asked for: the last request in the `brief.md` section "2026-12-01 (An) — customer sign-up".
+Kept: An's decision: a successful sign-up signs the customer in (the answer carries `token` and `user`, as `POST /api/auth/login`). Advice on `error` mode: sign-up answers `500 SERVER_ERROR` like every other endpoint; only sign-in stays exempt. Reasons: the exemption exists so a tester can sign in with a demo account and then see how each screen shows a server error; sign-up is not needed to get in (the demo accounts are there), and its own server-error message is one of the states the mode is meant to show; in `error` mode `GET /api/auth/me` and every protected screen fail anyway, so a sign-up that went through would land on the app's error page ("Chưa kiểm tra được đăng nhập"), which says nothing true about sign-up. The contract would say: "Who: anyone; no token needed. In the mock's `error` mode it answers 500 like the other endpoints; only `POST /api/auth/login` is exempt."
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
 ### 2026-12-02 — G2 customer sign-up: `POST /api/auth/register` in the contract and the mock, `/dang-ky` in the client
 Commit: `aab3f81` (`docs/api/01-auth.md`, `docs/api/README.md`), `f237441` (`mock/lib.mjs`, `mock/routes/auth.mjs`, `mock/routes/admin.mjs`, `test/mock.test.mjs`), `a42afe5` (`AuthContext.jsx`, `App.jsx`, `CustomerLayout.jsx`, `SignIn.jsx`, new `SignUp.jsx` and `PasswordField.jsx`, `sign-in.css`, `FRONTEND.md`, a `## Changes` line in `01-auth.md`), `58205e0` (`SignIn.jsx`, `SignUp.jsx`, `sign-in.css`), and the commit that adds this entry, on `feature/g2-register` (from `main` at `94fb504`, in its own worktree `PA2-wt-reg`, so the shared tree on `feature/g9-stepper` was not touched).
 Tool: Claude Code (Claude Opus 5.5); `format:check`, lint (root and client), `npm test` 21/21 (the new test and contract-check on a fresh mock), build; on `git archive` copies (NEVER 15): a new private script `check_register.py` (preview 4210, its own mock on 3108 restarted per `MOCK_MODE`, all stopped by it, NEVER 14) at 360, 768 and 1280 px in `normal`, `slow`, `error` and `empty`; the earlier `check_signin_card.py`, `check_signin_align.py`, `check_footer.py`, `check_header.py`, `check_menu.py` and `check_eye.py`, also on `main` (`94fb504`) for comparison; the W3C Nu checker on the rendered pages.

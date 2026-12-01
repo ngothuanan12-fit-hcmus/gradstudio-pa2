@@ -2088,6 +2088,19 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 
 > Push và mở PR
 
+### 2026-12-01 (An) — customer sign-up (đăng ký): is it missing from G2, and how to add it
+
+> bạn xem lại G2 hình như chưa có đăng ký đúng không, có nên làm thêm không
+
+> mình xem lại proposal thì thấy sơ đồ luồng chính có đăng ký nữa, mình xem trong repo của product owner https://github.com/NhatVy177/gradstudio.git
+
+(An pasted the product owners' `PROPOSAL.md` with this message.)
+
+> một nhánh log riêng
+> mình nghĩ nên làm đăng ký luôn, nêu rõ quy trìn làm cho mình
+
+> đăng ký xong tự đăng nhập luôn, theo bạn MOCK_MODE=error thì đăng ký vẫn chạy như đăng nhập hay báo lỗi thì diễn đạt đúng ý nghĩa hơn
+
 ### 2026-12-01 (An) — G2 customer sign-up: contract, mock, `/dang-ky`
 
 The questions and decisions before this step (sign-up missing from G2, the product owners' diagram, signed in on success, a 500 in `error` mode) are in the section of the same name on `log/register-question`.
