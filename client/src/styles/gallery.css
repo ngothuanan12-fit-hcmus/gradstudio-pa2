@@ -423,24 +423,23 @@ a.g-dot:active {
   }
 }
 
-/* A photo tile: the photo across, then its box and name, and Xem lớn beside them (or under, when narrow). The label
-   lays its photo and row out in the tile itself, so the button can sit next to the row without being inside the
-   label (a button in a label is not valid HTML). */
+/* A photo tile: the label (photo, box and name), and Xem lớn beside it, not inside it (a button in a label is not
+   valid HTML): over the photo's top right corner on a dark disc while choosing, under the photo when folded. */
 .preview-tile {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-8);
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
 }
-.preview-tile > .preview-pick {
-  display: contents;
+.preview-grid:not(.is-folded) .g-zoom {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  border-color: transparent;
+  color: var(--on-photo);
+  background: var(--scrim);
 }
-.preview-tile .preview-frame {
-  flex: 1 0 100%;
-  margin-bottom: var(--space-4);
-}
-.preview-tile .preview-check {
-  flex: 1 1 auto;
+.is-folded .g-zoom {
+  justify-self: start;
 }
 .g-zoom {
   display: inline-flex;
