@@ -2154,6 +2154,11 @@ Sent with a screenshot of the plain-text *Báo giá tham khảo Gói Kỷ yếu 
 
 > Có 1 vấn đề ở chỗ đó là nếu tính theo đàu người như bạn nói thì thông tin đang hiện thị, và khi gửi báo giá nó output ra 1 câu mà thông tin cung cấp rất khó hiểu. Nếu là data bắt buộc trong theo yêu cầu trong rubric hay docs thì không thay đổi, nếu dữ liệu đó được thay đỏi thì chỉnh lại thông tin hiện thị và khi gửi báo giá output ra câu cho nó dễ hiểu hơn
 
+### 2026-12-01 (Khánh) — remove extra note lines from `PriceSummary` and quote card
+
+> Bỏ các thông tin sau: Cách tính 350.000đ × số người, Lưu ýnhân theo số người chốt, Tổng tiền nhân theo số người chốt khi tạo booking. Dịch vụ thêm không tính tiền.
+
+
 
 
 

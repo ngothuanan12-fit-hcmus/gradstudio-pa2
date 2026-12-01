@@ -4038,5 +4038,14 @@ Changed: on the first build (`74fe592`), the `Lưu ý` `<dt>` inside `.chat-quot
 Rejected: changing `mock/data/services.json` or `docs/api/` (the per-person pricing rule is part of the API contract and PO decisions).
 By hand: none.
 
+### 2026-12-01 — G4/G5 remove extra note lines from `PriceSummary` and quote card
+Commit: `36361d6` (code), then the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `git diff -- docs/api mock` (empty); Prettier check on `PriceSummary.jsx`, `pricing.js`, `admin.css` and `npm run lint`; on a `git archive` copy of `36361d6` (NEVER 15): `npm ci` and `npm run build` in `client/`, mock API on port 3119 and `vite preview` on port 4219 (both stopped afterwards, NEVER 14), checked with Playwright MCP on `/quan-ly` (signed in as `thao`) at `1280 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-01 (Khánh) — remove extra note lines from `PriceSummary` and quote card".
+Kept: `36361d6` (`client/src/components/ui/PriceSummary.jsx`, `client/src/utils/pricing.js`, `client/src/styles/admin.css`): (1) Removed the *Cách tính* row and `.price-summary-note` paragraphs from `PriceSummary.jsx` (plus the unused `.price-summary-note` rule in `admin.css`). (2) Removed the trailing parenthetical note from `formatQuoteMessage` and the *Lưu ý* row from `parseQuoteMessage` in `pricing.js`. Verified in Chromium: Phương Uyên (`25 người`) renders 5 rows in `PriceSummary` and 5 rows in `.chat-quote-card` (`uyenNote: null`), and Trần Minh Anh (`count = 1`) renders 3 rows (*Đơn giá*, *Cọc 30%*, *Còn lại*) in `PriceSummary` and 4 rows (*Gói*, *Đơn giá*, *Cọc 30%*, *Còn lại*) in `.chat-quote-card` (`anhNote: null`); 0 console errors or warnings.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
 
 
