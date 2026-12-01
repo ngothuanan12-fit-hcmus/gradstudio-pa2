@@ -602,6 +602,12 @@
     opacity: 1;
   }
 }
+/* At 360 px a card keeps 16 px all round, as the design's cards on a phone, so its status and time stay on one line. */
+@media (max-width: 360px) {
+  .conv-workspace .conv-links a {
+    padding: var(--space-16);
+  }
+}
 .conv-empty-link {
   display: inline-flex;
   align-items: center;
