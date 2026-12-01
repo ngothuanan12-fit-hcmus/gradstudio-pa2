@@ -2087,3 +2087,34 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 > mình muốn chuyển sang G khác, nên pr luôn không
 
 > Push và mở PR
+
+### 2026-12-01 (An) — G9 from the design's proofing components; the stepper first
+
+> xem xét để áp dụng fulfillment stepper, galleryFilterBar
+> photo Lightbox, proofing Gallery thay cho giao diện G9 hiện tại cho mình, bạn xem có thay thế được không thì báo cho mình, cái nào không được vì sao
+
+After the assistant's answer (what each component keeps and drops, and why):
+
+> muốn lưới justified thì thêm trường vào contract và mock thì có vi phạm gì không
+> Ảnh mờ màu chủ đạo làm chỗ giữ bổ sung dữ liệu màu được không, bạn cần thông tin gì để có dữ liệu màu thì báo mình
+> còn lại áp dụng cách sửa bạn đề xuất
+> làm stepper trước
+
+Sent while the stepper was being written:
+
+> * Máy trạng thái hữu hạn (FSM): cả trang chạy theo một biến `phase` duy nhất (`selecting → awaiting_payment → paying → awaiting_delivery → ready`), không ghép nhiều biến boolean với nhau. Bảng chuyển trạng thái quy định sự kiện nào hợp lệ ở pha nào, ví dụ chỉ được `LOCK` khi đã chọn đủ 30 ảnh. Sự kiện không hợp lệ bị bỏ qua.
+> * Chống bấm trùng và idempotency khi thanh toán:
+>    * Mỗi lần mở hộp xác nhận tạo một mã giao dịch bằng `crypto.randomUUID()`. Thử lại vẫn dùng mã đó, nên server trừ tiền tối đa một lần.
+>    * Nút bị khoá ngay lần bấm đầu, và pha chuyển sang `paying` trước khi gửi request. Cú bấm thứ hai thấy sai pha nên không làm gì.
+>    * Nút hiện `is-loading` với spinner và `aria-busy`, đồng thời khoá "Sửa lựa chọn".
+> * Hộp xác nhận trước bước không hoàn tác: dùng `role="alertdialog"`, bắt buộc tick "Tôi đã kiểm tra kỹ…" thì nút thanh toán mới bật.
+> * Hé lộ dần nội dung và trạng thái chờ rõ ràng: bước đã xong thu gọn thành dấu ✓ kèm dòng "Đã chốt 30/30". Bước chờ studio dùng trạng thái `wait` (đồng hồ cát) cùng thẻ chờ hậu kỳ có các mốc tiến độ và ngày dự kiến, thay vì một nút mờ.
+> * Đường nối liền mạch bằng CSS thuần: mỗi đoạn nối là `::before`/`::after` đặt từ `calc(-50% + 18px)` đến `calc(50% + 18px)` nên chạm sát mép chấm. Phần tô cam dùng `transform: scaleX()` để chỉ ghép layer, không tính lại layout.
+> * Chuyển động có độ trễ so le (port từ prompt #444): render với trạng thái cũ trước, rồi sau hai `requestAnimationFrame` mới đổi sang trạng thái mới, để transition thật sự chạy. Các biến CSS `--d` và `--ld` giữ độ trễ cho từng bước: đường nối tô xong rồi dấu ✓ mới bật ra.
+> * Accessibility:
+>    * Danh sách các bước là `ol`, bước hiện tại có `aria-current="step"`, bước chưa tới bị disabled.
+>    * Phím ← → di chuyển giữa các bước bấm được (roving tabindex).
+>    * Một vùng `role="status"` ẩn đọc cho screen reader biết bước mới.
+> * Reduced motion: tắt vòng sáng nhịp thở và mọi transition, trạng thái cuối vẫn hiện đầy đủ.
+>
+> áp dụng thêm kỹ thuật front-end trên, cái nào không áp dụng được thì báo mình
