@@ -2191,3 +2191,11 @@ Review `PRR_kwDOVmGl5c8AAAABbaS9Bw` (*Changes requested* on `6c18784`): active f
 Answer to the assistant's question (the blurred files changed size, and `mock/data/previews.json` and two examples in `09-gallery.md` hold the old sizes):
 
 > Cập nhật contract và mock (Recommended)
+
+### 2026-12-02 (An) — main after pull request #26; push and open three pull requests
+
+> Mình vừa merge trên main pr của Khánh, bạn kiểm tra lại trước khi push
+
+Answer to the assistant's proposal (merge the new `main` into each branch, push the three, open three pull requests in the order `fix/blur-faces`, `fix/g7-receive-status`, `feature/g9-stepper`):
+
+> Làm theo ba bước, push và mở PR, khi nào cần Khánh approve và merge ở bước nào thì dừng nào báo mình để merge từng bước và xử lý AI-LOG.md và brief.md cho chính xác
