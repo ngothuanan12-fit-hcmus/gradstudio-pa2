@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import DataState from '../DataState.jsx';
 import EmptyState from '../EmptyState.jsx';
 import Icon from '../Icon.jsx';
+import useMediaQuery from '../useMediaQuery.js';
 import { formatConvListTime } from '../../utils/date.js';
 import { formatMoment } from '../../utils/moment.js';
 import { CONV_DOT_META } from '../../utils/status.js';
@@ -14,7 +16,7 @@ const FILTERS = [
   { id: 'Hoàn thành', label: 'Hoàn thành' },
 ];
 
-// Left column of the Admin workspace: instant search, status filter pills, and router-linked rows.
+// Left column of the Admin workspace: instant search, sliding status filter bar, and router-linked rows.
 export default function AdminConversationList({
   conversationsQuery,
   activeId,
@@ -26,6 +28,46 @@ export default function AdminConversationList({
   headingRef,
 }) {
   const HeadingTag = isPrimaryHeading ? 'h1' : 'h2';
+  const isNarrow = useMediaQuery('(max-width: 479px)');
+  const visibleCount = isNarrow ? 2 : 3;
+  const maxStart = FILTERS.length - visibleCount;
+
+  const [windowStart, setWindowStart] = useState(0);
+  const [motionReady, setMotionReady] = useState(false);
+  const prevBtnRef = useRef(null);
+  const nextBtnRef = useRef(null);
+  const tabRefs = useRef([]);
+
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => setMotionReady(true));
+    return () => cancelAnimationFrame(frameId);
+  }, []);
+
+  const safeStart = Math.max(0, Math.min(windowStart, maxStart));
+  const activeIndex = Math.max(
+    0,
+    FILTERS.findIndex((item) => item.id === statusFilter),
+  );
+  const canPrev = safeStart > 0;
+  const canNext = safeStart + visibleCount < FILTERS.length;
+
+  function stepWindow(delta) {
+    const nextStart = Math.max(0, Math.min(maxStart, safeStart + delta));
+    if (nextStart === safeStart) return;
+    const fromPrev = document.activeElement === prevBtnRef.current;
+    const fromNext = document.activeElement === nextBtnRef.current;
+    setWindowStart(nextStart);
+    if (fromNext && nextStart >= maxStart) {
+      requestAnimationFrame(() => {
+        tabRefs.current[nextStart + visibleCount - 1]?.focus();
+      });
+    } else if (fromPrev && nextStart <= 0) {
+      requestAnimationFrame(() => {
+        tabRefs.current[0]?.focus();
+      });
+    }
+  }
+
   return (
     <section className="admin-card admin-convs" aria-labelledby="admin-convs-title">
       <div className="convs-head">
@@ -57,17 +99,62 @@ export default function AdminConversationList({
           </div>
         </div>
         <div className="conv-filters" role="group" aria-label="Lọc theo trạng thái">
-          {FILTERS.map((item) => (
+          {canPrev ? (
             <button
-              key={item.id}
+              ref={prevBtnRef}
               type="button"
-              className="conv-filter"
-              aria-pressed={statusFilter === item.id}
-              onClick={() => onFilterChange(item.id)}
+              className="conv-filters-arrow"
+              aria-label="Xem trạng thái trước"
+              onClick={() => stepWindow(-1)}
             >
-              {item.label}
+              <Icon name="chevron-left" />
             </button>
-          ))}
+          ) : null}
+
+          <div className="conv-filters-viewport">
+            <div
+              className="conv-filters-track"
+              data-vis={visibleCount}
+              data-start={safeStart}
+              data-active={activeIndex}
+              data-ready={motionReady ? 'true' : 'false'}
+            >
+              <span className="conv-filters-indicator" aria-hidden="true" />
+              {FILTERS.map((item, idx) => {
+                const isSelected = statusFilter === item.id;
+                const isVisible = idx >= safeStart && idx < safeStart + visibleCount;
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    className="conv-filters-tab"
+                    aria-pressed={isSelected}
+                    inert={isVisible ? undefined : true}
+                    onClick={() => onFilterChange(item.id)}
+                  >
+                    <span className="conv-filters-tab-label" data-label={item.label}>
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {canNext ? (
+            <button
+              ref={nextBtnRef}
+              type="button"
+              className="conv-filters-arrow is-next"
+              aria-label="Xem trạng thái tiếp theo"
+              onClick={() => stepWindow(1)}
+            >
+              <Icon name="chevron-right" />
+            </button>
+          ) : null}
         </div>
       </div>
 
