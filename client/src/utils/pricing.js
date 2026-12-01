@@ -27,8 +27,15 @@ export function formatPackageInfoMessage(service, pkg, allExtras = []) {
 export function formatQuoteMessage(pkg, people = 1) {
   if (pkg.priceUnit === 'người') {
     const count = Math.max(1, Number.parseInt(people, 10) || 1);
-    const estimate = count > 1 ? ` (ước lượng ${count} người: ${formatVND(pkg.price * count)})` : '';
-    return `Báo giá tham khảo ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit}${estimate}. Cọc 30% và 70% còn lại tính theo số người chốt khi thống nhất lịch chụp.`;
+    if (count > 1) {
+      const total = pkg.price * count;
+      const deposit = Math.round(total * 0.3);
+      const remainder = total - deposit;
+      return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit} (ước tính ${count} người: ${formatVND(total)}). Cọc 30% (tạm tính): ${formatVND(deposit)}, còn lại: ${formatVND(remainder)}.`;
+    }
+    const unitDeposit = Math.round(pkg.price * 0.3);
+    const unitRemainder = pkg.price - unitDeposit;
+    return `Báo giá ${pkg.name}: ${formatVND(pkg.price)}/${pkg.priceUnit}. Cọc 30%: ${formatVND(unitDeposit)}/${pkg.priceUnit}, còn lại: ${formatVND(unitRemainder)}/${pkg.priceUnit}.`;
   }
   const deposit = Math.round(pkg.price * 0.3);
   const remainder = pkg.price - deposit;
@@ -37,10 +44,34 @@ export function formatQuoteMessage(pkg, people = 1) {
 
 // Parses structured studio quote messages into card rows when present.
 const QUOTE_RE = /^Báo giá ([^:]+): ([\d.]+đ)\. Cọc(?: 30%)?: ([\d.]+đ), còn lại:? ([\d.]+đ)\.?$/;
+const QUOTE_PER_PERSON_EST_RE =
+  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s(]+) \(ước tính (\d+) người: ([\d.]+đ)\)\. Cọc(?: 30%)?(?: \(tạm tính\))?: ([\d.]+đ), còn lại:? ([\d.]+đ)\.?$/;
+const QUOTE_PER_PERSON_UNIT_RE =
+  /^Báo giá ([^:]+): ([\d.]+đ\/[^\s.]+)\. Cọc(?: 30%)?: ([\d.]+đ\/[^\s,]+), còn lại:? ([\d.]+đ\/[^\s.]+)\.?$/;
 
 export function parseQuoteMessage(text) {
   if (typeof text !== 'string') return null;
-  const match = text.trim().match(QUOTE_RE);
+  const trimmed = text.trim();
+  const estMatch = trimmed.match(QUOTE_PER_PERSON_EST_RE);
+  if (estMatch) {
+    return [
+      ['Gói', estMatch[1].replace(/^Gói\s+/i, '').trim()],
+      ['Đơn giá', estMatch[2]],
+      [`Tạm tính (${estMatch[3]} người)`, estMatch[4]],
+      ['Cọc 30% (tạm tính)', estMatch[5]],
+      ['Còn lại', estMatch[6]],
+    ];
+  }
+  const unitMatch = trimmed.match(QUOTE_PER_PERSON_UNIT_RE);
+  if (unitMatch) {
+    return [
+      ['Gói', unitMatch[1].replace(/^Gói\s+/i, '').trim()],
+      ['Đơn giá', unitMatch[2]],
+      ['Cọc 30%', unitMatch[3]],
+      ['Còn lại', unitMatch[4]],
+    ];
+  }
+  const match = trimmed.match(QUOTE_RE);
   if (!match) return null;
   return [
     ['Gói', match[1].replace(/^Gói\s+/i, '').trim()],
