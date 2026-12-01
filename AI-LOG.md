@@ -4029,5 +4029,14 @@ Changed: nothing.
 Rejected: nothing.
 By hand: none.
 
+### 2026-12-01 — G4/G5 clearer per-person `PriceSummary` and quote message breakdown
+Commit: `7971ca0` (code), then the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `git diff -- docs/api mock` (empty); Prettier check on `PriceSummary.jsx`, `pricing.js`, `admin.css` and `npm run lint`; on `git archive` copies of `74fe592` and `7971ca0` (NEVER 15): `npm ci` and `npm run build` in `client/`, mock API on port 3119 and `vite preview` on port 4219 (both stopped afterwards, NEVER 14), checked with Playwright MCP on `/quan-ly` (signed in as `thao`) at `1280 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-01 (Khánh) — clearer per-person `PriceSummary` and quote message" (with the screenshot of the plain-text quote and `PriceSummary`).
+Kept: `7971ca0` (`client/src/components/ui/PriceSummary.jsx`, `client/src/utils/pricing.js`, `client/src/styles/admin.css`), keeping all contract prices and ratios untouched (`350.000đ/người`, 30% deposit, 70% remainder, `0đ` extras): (1) `PriceSummary.jsx` (`referenceOnly`) now renders structured rows in both cases: with `count > 1` (*Đơn giá*, *Số người (tạm tính)*, *Tổng ước tính*, *Cọc 30%*, *Còn lại*), and with `count <= 1` (*Đơn giá* `350.000đ/người`, *Cách tính* `350.000đ × số người`, *Cọc 30%* `105.000đ/người`, *Còn lại* `245.000đ/người`). (2) `formatQuoteMessage` and `parseQuoteMessage` in `pricing.js` now format clear per-person quote messages (both `count > 1` estimate and `count <= 1` per-person deposit/remainder) and parse them into `.chat-quote-card` rows in `AdminChatWindow.jsx`. (3) `.chat-quote dt` keeps `flex: none; white-space: nowrap` and `.chat-quote dd` right-aligns. Verified in Chromium: Phương Uyên (`25 người`) shows *Tổng ước tính 8.750.000đ*, *Cọc 30% 2.625.000đ*, *Còn lại 6.125.000đ* in both `PriceSummary` and the sent `.chat-quote-card`; Trần Minh Anh (`count = 1`) shows *105.000đ/người* / *245.000đ/người* in both `PriceSummary` and `.chat-quote-card`, with all `<dt>` labels (`Gói`, `Đơn giá`, `Cọc 30%`, `Còn lại`, `Lưu ý`) on a single line (`h = 26 px`); 0 console errors or warnings.
+Changed: on the first build (`74fe592`), the `Lưu ý` `<dt>` inside `.chat-quote-card` wrapped onto two lines (*Lưu* / *ý*) when `<dd>` held `"tổng tiền nhân theo số người chốt"`, caught in the `1280 × 800` screenshot of Trần Minh Anh. Fixed in `7971ca0` with `.chat-quote dt { flex: none; white-space: nowrap; }` and concise `"nhân theo số người chốt"` text.
+Rejected: changing `mock/data/services.json` or `docs/api/` (the per-person pricing rule is part of the API contract and PO decisions).
+By hand: none.
+
 
 

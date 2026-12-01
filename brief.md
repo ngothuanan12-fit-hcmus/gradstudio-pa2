@@ -2148,6 +2148,13 @@ Sent with a screenshot of *Tư vấn & Báo giá* for Trần Minh Anh with `Gói
 
 > Tại sao trong gói đâu tiên thì lại không có thông tin bill của 'Chi tiết giá dự kiến' trong khi các gói sau lại có
 
+### 2026-12-01 (Khánh) — clearer per-person `PriceSummary` and quote message
+
+Sent with a screenshot of the plain-text *Báo giá tham khảo Gói Kỷ yếu lớp* bubble and `PriceSummary`.
+
+> Có 1 vấn đề ở chỗ đó là nếu tính theo đàu người như bạn nói thì thông tin đang hiện thị, và khi gửi báo giá nó output ra 1 câu mà thông tin cung cấp rất khó hiểu. Nếu là data bắt buộc trong theo yêu cầu trong rubric hay docs thì không thay đổi, nếu dữ liệu đó được thay đỏi thì chỉnh lại thông tin hiện thị và khi gửi báo giá output ra câu cho nó dễ hiểu hơn
+
+
 
 
 
