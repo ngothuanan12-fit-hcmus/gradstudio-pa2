@@ -576,7 +576,11 @@ export default function Gallery() {
                   {view ? (
                     <dialog
                       ref={(el) => {
-                        if (el && !el.open) el.showModal();
+                        if (el && !el.open) {
+                          el.showModal();
+                          // The box takes the focus, so Space ticks the photo (on Đóng it would close the viewer).
+                          el.querySelector('#viewer-pick')?.focus();
+                        }
                       }}
                       className="g-viewer"
                       aria-labelledby="viewer-title"
