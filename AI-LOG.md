@@ -4065,5 +4065,14 @@ Changed: nothing.
 Rejected: nothing.
 By hand: none.
 
+### 2026-12-01 — PR #26 review fixes (active filter window, roving radio `tabIndex`, provisional deposit)
+Commit: `e396f32` (code), then the commit that adds this entry, on `ui/admin-status-filter`.
+Tool: Antigravity (Gemini 4 Hydrogen High); `gh pr view 26` (An's review `PRR_kwDOVmGl5c8AAAABbaS9Bw`), `git diff origin/main..HEAD -- docs/api mock` (empty), Prettier check + `npm run lint`; on a `git archive` copy of `e396f32` (NEVER 15): `npm ci` and `npm run build` in `client/`, mock API on port 3119 and `vite preview` on port 4219 (both stopped afterwards, NEVER 14), checked with Playwright MCP on `/quan-ly` (signed in as `thao`) at `360 × 800` and `1280 × 800`.
+Asked for: the request in the `brief.md` section "2026-12-01 (Khánh) — address PR #26 review from An".
+Kept: `e396f32` addressing all three review items: (1) Blocking item — active filter kept in window (`AdminConversationList.jsx`): added `startHoldingIndex(index, visibleCount, total, preferredStart)` to initialize `windowStart` on mount (e.g. when returning to `/quan-ly` in single-view mode) and adjust `windowStart` during render whenever `activeIndex` or `visibleCount` changes, while still allowing free `<` / `>` browsing when the active filter does not change. (2) Non-blocking — roving `tabIndex` (`PackageSelector.jsx`): set `tabIndex={isSelected || (!hasChecked && idx === 0) ? 0 : -1}` on `.admin-pkg-option` so Tab leaves the radiogroup cleanly and arrow keys move focus and selection. (3) Non-blocking — provisional deposit (`pricing.js`, `PriceSummary.jsx`): updated per-person estimate quote (`count > 1`) and `PriceSummary` row to `"Cọc 30% (tạm tính)"` and matched it in `QUOTE_PER_PERSON_EST_RE`. Verified in Chromium: at `360 × 800` picking *Hoàn thành*, opening `c-bao`, and going back to `/quan-ly` preserves `start: "3"`, `active: "4"`, `donePressed: "true"`, `doneInsideViewport: true`, `indMatchesDone: true`; resizing to `1280 × 800` adjusts to `start: "2"`, `vis: "3"`, `doneInsideViewport: true`; `PackageSelector` roving `tabIndex` starts `[-1, -1, 0]` and wraps on `ArrowDown` to `[0, -1, -1]` with focus on *Gói Kỷ yếu lớp*; Phương Uyên's quote and `PriceSummary` both show `"Cọc 30% (tạm tính)"` `2.625.000đ`; 0 console errors.
+Changed: `prettier --check` first flagged `AdminConversationList.jsx` before commit; formatted with `prettier --write` and re-verified (`0` warnings) before committing `e396f32`.
+Rejected: nothing.
+By hand: none.
+
 
 

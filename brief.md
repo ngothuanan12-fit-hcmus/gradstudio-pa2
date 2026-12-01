@@ -2173,3 +2173,9 @@ Sent with a screenshot of `InvoicePanel` for `GS-1021` showing a right-aligned w
 ### 2026-12-01 (Khánh) — push and open PR #26
 
 > Tạo pull request comment những gì đã làm và request review tới An
+
+### 2026-12-01 (Khánh) — address PR #26 review from An
+
+Review `PRR_kwDOVmGl5c8AAAABbaS9Bw` (*Changes requested* on `6c18784`): active filter tab out of view after returning from chat at `360 px` / resizing, plus two non-blocking notes (roving `tabIndex` in `PackageSelector` and `"tạm tính"` on per-person estimate deposit).
+
+> Đã có review mới nhất trong pull request, phân tích feedbnack để sửa cho đúng như chỉ dẫn của reviwe
