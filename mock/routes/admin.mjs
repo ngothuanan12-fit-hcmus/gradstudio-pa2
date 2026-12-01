@@ -1,7 +1,6 @@
 // docs/api/10-admin.md: Admin accounts and system settings, for the Superadmin only.
-import { currentUser, fail, forbidden, invalid, ok, unauthenticated } from '../lib.mjs';
+import { accountProblem, addAccount, currentUser, forbidden, invalid, ok, unauthenticated } from '../lib.mjs';
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function superadmin(req, db) {
@@ -20,28 +19,9 @@ function listAdmins({ req, db }) {
 function createAdmin({ req, db, body }) {
   const refused = superadmin(req, db);
   if (refused) return refused;
-  const { name, email, password } = body && typeof body === 'object' ? body : {};
-  const fields = {};
-  if (typeof name !== 'string' || name.trim() === '') fields.name = 'Nhập họ tên.';
-  else if (name.length > 100) fields.name = 'Họ tên tối đa 100 ký tự.';
-  if (typeof email !== 'string' || email.trim() === '') fields.email = 'Nhập e-mail.';
-  else if (email.length > 254 || !EMAIL.test(email)) fields.email = 'E-mail chưa đúng định dạng.';
-  if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
-    fields.password = 'Mật khẩu từ 8 đến 128 ký tự.';
-  }
-  if (Object.keys(fields).length) return invalid(fields);
-  if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-    return fail(409, 'CONFLICT', 'E-mail này đã có tài khoản.');
-  }
-  const short = email
-    .split('@')[0]
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, '-');
-  let id = `u-${short}`;
-  for (let n = 2; db.users.some((u) => u.id === id); n++) id = `u-${short}-${n}`;
-  const user = { id, name: name.trim(), email, password, role: 'admin' };
-  db.users.push(user);
-  return ok(adminOut(user), 201);
+  const problem = accountProblem(body, db);
+  if (problem) return problem;
+  return ok(adminOut(addAccount(db, body, 'admin')), 201);
 }
 
 function readSettings({ req, db }) {

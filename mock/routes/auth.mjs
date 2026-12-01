@@ -1,7 +1,16 @@
-// docs/api/01-auth.md: POST /api/auth/login, GET /api/auth/me.
-import { currentUser, fail, invalid, ok, publicUser, tokenFor, unauthenticated } from '../lib.mjs';
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// docs/api/01-auth.md: POST /api/auth/login, POST /api/auth/register, GET /api/auth/me.
+import {
+  EMAIL,
+  accountProblem,
+  addAccount,
+  currentUser,
+  fail,
+  invalid,
+  ok,
+  publicUser,
+  tokenFor,
+  unauthenticated,
+} from '../lib.mjs';
 
 function login({ body, db }) {
   const fields = {};
@@ -18,6 +27,14 @@ function login({ body, db }) {
   return ok({ token: tokenFor(user), user: publicUser(user) });
 }
 
+// A visitor's customer account, signed in by the answer. Not marked `signIn`, so `error` mode answers 500 here too.
+function register({ body, db }) {
+  const problem = accountProblem(body, db);
+  if (problem) return problem;
+  const user = addAccount(db, body, 'customer');
+  return ok({ token: tokenFor(user), user: publicUser(user) }, 201);
+}
+
 function me({ req, db }) {
   const user = currentUser(req, db);
   return user ? ok(publicUser(user)) : unauthenticated();
@@ -25,5 +42,6 @@ function me({ req, db }) {
 
 export default [
   { method: 'POST', path: '/api/auth/login', handler: login, signIn: true },
+  { method: 'POST', path: '/api/auth/register', handler: register },
   { method: 'GET', path: '/api/auth/me', handler: me },
 ];

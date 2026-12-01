@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { HOME } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import Button from '../components/Button.jsx';
-import Icon from '../components/Icon.jsx';
 import LoadingState from '../components/LoadingState.jsx';
+import PasswordField from '../components/PasswordField.jsx';
 import TextField from '../components/TextField.jsx';
 import useForm from '../forms/useForm.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
@@ -52,7 +51,6 @@ export default function SignIn() {
   const location = useLocation();
   const navigate = useNavigate();
   const from = location.state?.from;
-  const [shown, setShown] = useState(false);
 
   const form = useForm({
     initial: { email: '', password: '' },
@@ -66,11 +64,6 @@ export default function SignIn() {
   // Already signed in: to the screen the user came for, or to their home. The same place as the submit's own move,
   // because right after a sign-in both run, and the router's move (a transition) may land after this one.
   if (auth.status === 'signed-in' && !form.busy) return <Navigate to={from || HOME[auth.user.role]} replace />;
-
-  // The password field is written out instead of TextField, so that only the input and the eye button share the
-  // wrapper: the message stays below it and the button stays centred on the input when a message appears.
-  const password = form.field('password');
-  const eyeLabel = shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
 
   return (
     <CustomerLayout title="Đăng nhập: GradStudio">
@@ -93,43 +86,21 @@ export default function SignIn() {
               </p>
             ) : null}
             <TextField id="sign-in-email" label="E-mail" type="email" autoComplete="email" {...form.field('email')} />
-            <p className="field">
-              <label className="field-label" htmlFor="sign-in-password">
-                Mật khẩu
-              </label>
-              <span className="password-wrap">
-                <input
-                  className="input"
-                  id="sign-in-password"
-                  name={password.name}
-                  type={shown ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password.value}
-                  onChange={password.onChange}
-                  aria-invalid={password.error ? 'true' : undefined}
-                  aria-describedby={password.error ? 'sign-in-password-error' : undefined}
-                />
-                <button
-                  type="button"
-                  className="password-eye"
-                  aria-label={eyeLabel}
-                  data-tooltip={eyeLabel}
-                  onClick={() => setShown((s) => !s)}
-                >
-                  <Icon name={shown ? 'eye-off' : 'eye'} />
-                </button>
-              </span>
-              {password.error ? (
-                <span className="field-error" id="sign-in-password-error">
-                  {password.error}
-                </span>
-              ) : null}
-            </p>
+            <PasswordField
+              id="sign-in-password"
+              label="Mật khẩu"
+              autoComplete="current-password"
+              {...form.field('password')}
+            />
             <Button {...form.submitProps}>{form.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
           </form>
         )}
-        <p className="sign-in-home">
-          Muốn xem bảng giá và gói chụp trước? <Link to="/">Về trang chủ</Link>
+        {/* The card's foot: the other form. The way home is the header's "‹ Trang chủ", so the page fits one screen. */}
+        <p className="sign-in-switch">
+          Chưa có tài khoản?{' '}
+          <Link to="/dang-ky" state={location.state}>
+            Đăng ký
+          </Link>
         </p>
       </section>
     </CustomerLayout>
