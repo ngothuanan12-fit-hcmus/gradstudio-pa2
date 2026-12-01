@@ -658,19 +658,6 @@
    Right Column / Bill Sheet Section 1: Thông tin booking (Payment Record)
    ========================================================================== */
 
-.bill-code-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--space-8);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--ink-muted);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-}
-
 .bill-meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -706,33 +693,6 @@
   font-weight: 400;
 }
 
-.bill-tag-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
-}
-
-.bill-tag-row .status-badge {
-  min-height: 24px;
-  padding: 2px var(--space-8);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.bill-date-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--space-8);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--ink-muted);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-}
-
 .bill-inner-card {
   display: grid;
   gap: var(--space-8);
@@ -755,6 +715,11 @@
   gap: var(--space-4) var(--space-12);
   padding-bottom: var(--space-8);
   border-bottom: 1px solid var(--line);
+}
+
+.bill-line-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .bill-line-row dt {
@@ -790,20 +755,22 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-12);
-  padding-top: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--line-strong);
 }
 
 .bill-inner-total span {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .bill-inner-total strong {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-  color: var(--free);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 /* ==========================================================================
@@ -832,26 +799,6 @@
   border-color: var(--free);
   background: var(--free-soft);
   color: var(--free);
-}
-
-.pay-progress-block {
-  display: grid;
-  gap: var(--space-8);
-}
-
-.pay-progress-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-8);
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-muted);
-}
-
-.pay-progress-meta .gs-tnum {
-  font-weight: 600;
-  color: var(--ink);
 }
 
 .pay-progress {
@@ -923,7 +870,7 @@
   padding: 1px var(--space-8);
   border-radius: var(--radius-sm);
   background: var(--busy);
-  color: var(--ink-muted);
+  color: var(--ink);
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
@@ -932,18 +879,6 @@
 .pay-inline-status.is-paid {
   background: var(--free-soft);
   color: var(--free);
-}
-
-.pay-ledger-time {
-  padding-top: var(--space-8);
-  border-top: 1px dashed var(--line);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.pay-ledger-time dd {
-  font-weight: 500;
-  color: var(--ink-muted);
 }
 
 .bill-hero-amount {

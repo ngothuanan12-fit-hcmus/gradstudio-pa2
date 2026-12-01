@@ -14,7 +14,7 @@ const PAY_STATUS_LABEL = {
   pending: 'Đang chờ',
 };
 
-// Sections 2 & 3 of Booking Bill: Payment Summary (Payment Record financial hierarchy) + Transaction History.
+// Sections 2 & 3 of Booking Bill: concise Payment Summary + Transaction History.
 export default function DepositCard({ booking, paymentsQuery }) {
   const navigate = useNavigate();
   const depositAction = useAction();
@@ -43,9 +43,9 @@ export default function DepositCard({ booking, paymentsQuery }) {
   const depositStatusText = depositPaid
     ? 'Đã thanh toán'
     : pendingPay?.kind === 'deposit'
-      ? 'Đang chờ cổng thanh toán'
+      ? 'Đang chờ'
       : latestFailed
-        ? 'Thất bại gần nhất'
+        ? 'Thất bại'
         : 'Chưa thanh toán';
 
   const remainderStatusText = remainderPaid ? 'Đã thanh toán' : 'Chưa thanh toán';
@@ -64,7 +64,7 @@ export default function DepositCard({ booking, paymentsQuery }) {
     heroAmount = total;
     heroTone = 'free';
   } else if (isCancelled) {
-    heroLabel = depositPaid ? 'Đã ghi nhận đặt cọc (30%)' : 'Booking đã hủy';
+    heroLabel = depositPaid ? 'Đã ghi nhận đặt cọc (30%)' : 'Đã hủy';
     heroAmount = paidAmount;
     heroTone = 'muted';
   }
@@ -91,26 +91,14 @@ export default function DepositCard({ booking, paymentsQuery }) {
           <span className={paidPercent === 100 ? 'pay-pct-pill is-full' : 'pay-pct-pill'}>Đã trả {paidPercent}%</span>
         </div>
 
-        <div className="pay-progress-block">
-          <div className="pay-progress-meta">
-            <span>Tiến độ thanh toán</span>
-            <span className="gs-tnum">
-              {formatVND(paidAmount)} / {formatVND(total)}
-            </span>
-          </div>
-          <progress
-            className={paidPercent === 100 ? 'pay-progress is-full' : 'pay-progress'}
-            value={paidPercent}
-            max={100}
-            aria-label={`Đã thanh toán ${paidPercent}% tổng giá trị gói`}
-          />
-        </div>
+        <progress
+          className={paidPercent === 100 ? 'pay-progress is-full' : 'pay-progress'}
+          value={paidPercent}
+          max={100}
+          aria-label={`Đã thanh toán ${paidPercent}% tổng giá trị gói`}
+        />
 
         <dl className="pay-ledger">
-          <div className="pay-ledger-row">
-            <dt>Tổng giá trị gói</dt>
-            <dd className="gs-tnum">{formatVND(total)}</dd>
-          </div>
           <div className="pay-ledger-row">
             <dt>
               <span>Đặt cọc 30%</span>
@@ -129,18 +117,6 @@ export default function DepositCard({ booking, paymentsQuery }) {
             </dt>
             <dd className="gs-tnum">{formatVND(remainderAmount)}</dd>
           </div>
-          {booking.payment?.depositPaidAt ? (
-            <div className="pay-ledger-row pay-ledger-time">
-              <dt>Thời gian cọc 30%</dt>
-              <dd className="gs-tnum">{formatMoment(booking.payment.depositPaidAt)}</dd>
-            </div>
-          ) : null}
-          {booking.payment?.remainderPaidAt ? (
-            <div className="pay-ledger-row pay-ledger-time">
-              <dt>Thời gian thanh toán 70%</dt>
-              <dd className="gs-tnum">{formatMoment(booking.payment.remainderPaidAt)}</dd>
-            </div>
-          ) : null}
         </dl>
 
         <div className={`bill-hero-amount is-${heroTone}`}>
@@ -162,8 +138,8 @@ export default function DepositCard({ booking, paymentsQuery }) {
                 <Icon name="clock" />
                 <div className="schedule-alert-body">
                   <p>
-                    Giao dịch {pendingPay.id} đang chờ hoàn tất trên cổng thanh toán thử nghiệm
-                    {pendingPay.expiresAt ? ` (hạn đến ${formatTime(pendingPay.expiresAt)})` : ''}.
+                    Giao dịch {pendingPay.id} đang chờ hoàn tất
+                    {pendingPay.expiresAt ? ` (hạn ${formatTime(pendingPay.expiresAt)})` : ''}.
                   </p>
                   <Button variant="secondary" className="pay-cta-full" to={`/thanh-toan/${pendingPay.id}`}>
                     Tiếp tục thanh toán ({pendingPay.id})
@@ -192,8 +168,7 @@ export default function DepositCard({ booking, paymentsQuery }) {
                   : 'Thanh toán cọc 30%'}
             </Button>
             <p className="deposit-note" id="deposit-note">
-              Lịch chỉ được giữ sau khi cọc 30% thành công. Phần 70% còn lại thanh toán sau buổi chụp và khi bạn chọn
-              ảnh.
+              Lịch chỉ được giữ sau khi cọc 30% thành công.
             </p>
           </form>
         ) : null}
@@ -208,11 +183,8 @@ export default function DepositCard({ booking, paymentsQuery }) {
                 </p>
                 <p>
                   {latestDepositSuccess?.message ||
-                    'Đã nhận tiền cọc 30%, nhưng khung giờ đã có khách khác giữ trước. Booking vẫn ở trạng thái Chờ cọc 30%; hãy nhắn studio để đổi lịch hoặc xử lý.'}
+                    'Khung giờ đã có khách khác giữ trước. Hãy nhắn studio để đổi lịch hoặc xử lý.'}
                 </p>
-                {booking.payment?.depositPaidAt ? (
-                  <p className="meta-line">Ghi nhận lúc {formatMoment(booking.payment.depositPaidAt)}</p>
-                ) : null}
               </div>
             </div>
             <Button variant="primary" className="pay-cta-full" to="/tu-van">
@@ -231,17 +203,6 @@ export default function DepositCard({ booking, paymentsQuery }) {
 
         {isDone ? (
           <div className="deposit-state-actions">
-            <div className="schedule-alert is-free" role="status">
-              <Icon name="done" />
-              <div>
-                <p>
-                  Đã thanh toán đủ 100% ({formatVND(total)}).
-                  {booking.payment?.remainderPaidAt
-                    ? ` Hoàn tất lúc ${formatMoment(booking.payment.remainderPaidAt)}.`
-                    : ''}
-                </p>
-              </div>
-            </div>
             {booking.fileLink ? (
               <a className="btn btn-primary pay-cta-full" href={booking.fileLink} target="_blank" rel="noreferrer">
                 Mở link ảnh hoàn chỉnh
@@ -257,7 +218,7 @@ export default function DepositCard({ booking, paymentsQuery }) {
           <div className="schedule-alert is-neutral" role="status">
             <Icon name="alert" />
             <div>
-              <p>Booking đã hủy. Không thể thực hiện thanh toán cho booking này.</p>
+              <p>Booking đã hủy.</p>
               {depositPaid || remainderPaid ? (
                 <p className="meta-line">
                   Đã ghi nhận {depositPaid ? `cọc 30% (${formatVND(depositAmount)})` : ''}
@@ -309,7 +270,7 @@ export default function DepositCard({ booking, paymentsQuery }) {
               return (
                 <div className="tx-collapsed-preview">
                   <span>
-                    Gần nhất: {latest.kind === 'deposit' ? 'Cọc 30%' : 'Phần còn lại 70%'} ·{' '}
+                    {latest.kind === 'deposit' ? 'Cọc 30%' : 'Phần còn lại 70%'} ·{' '}
                     <span className="gs-tnum">{formatVND(latest.amount)}</span>
                   </span>
                   <span className={`tx-status tx-status-${latest.status}`}>
@@ -320,24 +281,29 @@ export default function DepositCard({ booking, paymentsQuery }) {
             }
             return (
               <ul className="schedule-pay-list" id={`tx-list-${booking.id}`}>
-                {items.map((p) => (
-                  <li key={p.id} className="schedule-pay-item">
-                    <div className="schedule-pay-top">
-                      <strong>{p.kind === 'deposit' ? 'Cọc 30%' : 'Phần còn lại 70%'}</strong>
-                      <span className="gs-tnum schedule-pay-amount">{formatVND(p.amount)}</span>
-                    </div>
-                    <div className="schedule-pay-meta">
-                      <span className={`tx-status tx-status-${p.status}`}>
-                        {PAY_STATUS_LABEL[p.status] || p.status}
-                        {p.status === 'pending' && p.expiresAt ? ` · Hạn đến ${formatTime(p.expiresAt)}` : ''}
-                      </span>
-                      <time className="gs-tnum" dateTime={p.completedAt || p.createdAt}>
-                        {formatMoment(p.completedAt || p.createdAt)}
-                      </time>
-                    </div>
-                    {p.message ? <p className="schedule-pay-note">{p.message}</p> : null}
-                  </li>
-                ))}
+                {items.map((p) => {
+                  const showNote =
+                    p.message &&
+                    (p.status === 'failed' || (isRaceClash && p.kind === 'deposit' && p.status === 'succeeded'));
+                  return (
+                    <li key={p.id} className="schedule-pay-item">
+                      <div className="schedule-pay-top">
+                        <strong>{p.kind === 'deposit' ? 'Cọc 30%' : 'Phần còn lại 70%'}</strong>
+                        <span className="gs-tnum schedule-pay-amount">{formatVND(p.amount)}</span>
+                      </div>
+                      <div className="schedule-pay-meta">
+                        <span className={`tx-status tx-status-${p.status}`}>
+                          {PAY_STATUS_LABEL[p.status] || p.status}
+                          {p.status === 'pending' && p.expiresAt ? ` · Hạn ${formatTime(p.expiresAt)}` : ''}
+                        </span>
+                        <time className="gs-tnum" dateTime={p.completedAt || p.createdAt}>
+                          {formatMoment(p.completedAt || p.createdAt)}
+                        </time>
+                      </div>
+                      {showNote ? <p className="schedule-pay-note">{p.message}</p> : null}
+                    </li>
+                  );
+                })}
               </ul>
             );
           }}

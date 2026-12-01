@@ -84,7 +84,7 @@ export default function BillSheet({ open, onClose, triggerRef, booking, payments
       >
         <div className="bill-sheet-header">
           <h2 id="bill-sheet-title" className="bill-sheet-title">
-            Hóa đơn · {booking.id}
+            Hóa đơn
           </h2>
           <button
             ref={closeBtnRef}

@@ -11,7 +11,7 @@ function formatExtra(ex) {
   return ex.quantity > 1 ? `${text} × ${ex.quantity}` : text;
 }
 
-// Section 1 of Booking Bill: Payment Record style header, compact metadata, and rounded inner schedule/package card.
+// Section 1 of Booking Bill: concise booking metadata, schedule/extras summary card, and high-contrast package total.
 export default function BookingSummary({ booking }) {
   const isRaceClash = booking.status === 'Chờ cọc 30%' && booking.payment?.depositStatus === 'paid';
   const badgeTone = isRaceClash ? 'conflict' : BOOKING_TONE[booking.status] || 'neutral';
@@ -30,23 +30,24 @@ export default function BookingSummary({ booking }) {
     .filter(Boolean)
     .join(' · ');
 
-  const extrasLabel = booking.extras?.length ? booking.extras.map(formatExtra).join(', ') : 'Không có';
-
   return (
     <section className="schedule-section booking-details-section" aria-labelledby="summary-title">
       <div className="schedule-section-head">
         <h2 className="schedule-section-title" id="summary-title">
           Thông tin booking
         </h2>
-        <span className="bill-code-chip gs-tnum">{booking.id}</span>
+        <StatusBadge tone={badgeTone}>{badgeText}</StatusBadge>
       </div>
 
       <dl className="bill-meta-grid">
         <div className="bill-meta-item">
-          <dt>Buổi chụp</dt>
-          <dd>
-            {booking.sessionType}
-            {booking.people > 1 ? ` · ${booking.people} người` : ''}
+          <dt>Mã booking</dt>
+          <dd className="gs-tnum">
+            {booking.id}
+            <span className="summary-sub">
+              {booking.sessionType}
+              {booking.people > 1 ? ` · ${booking.people} người` : ''}
+            </span>
           </dd>
         </div>
         <div className="bill-meta-item">
@@ -58,22 +59,28 @@ export default function BookingSummary({ booking }) {
         </div>
       </dl>
 
-      <div className="bill-tag-row">
-        <StatusBadge tone={badgeTone}>{badgeText}</StatusBadge>
-        <span className="bill-date-pill gs-tnum">
-          {vnWeekday(booking.date)}, {vnDateLong(booking.date)}
-        </span>
-      </div>
-
       <div className="bill-inner-card">
         <dl className="bill-line-list">
           <div className="bill-line-row">
             <dt>
-              <span className="bill-line-title">Makeup</span>
-              <span className="bill-line-sub">{booking.makeup ? booking.makeup.staffName : 'Không sử dụng'}</span>
+              <span className="bill-line-title">Ngày chụp</span>
             </dt>
-            <dd className="gs-tnum">{booking.makeup ? `${booking.makeup.from}–${booking.makeup.to}` : 'Không có'}</dd>
+            <dd className="gs-tnum">
+              {vnWeekday(booking.date)}, {vnDateLong(booking.date)}
+            </dd>
           </div>
+
+          {booking.makeup ? (
+            <div className="bill-line-row">
+              <dt>
+                <span className="bill-line-title">Makeup</span>
+                <span className="bill-line-sub">{booking.makeup.staffName}</span>
+              </dt>
+              <dd className="gs-tnum">
+                {booking.makeup.from}–{booking.makeup.to}
+              </dd>
+            </div>
+          ) : null}
 
           <div className="bill-line-row">
             <dt>
@@ -87,12 +94,14 @@ export default function BookingSummary({ booking }) {
             </dd>
           </div>
 
-          <div className="bill-line-row">
-            <dt>
-              <span className="bill-line-title">Dịch vụ thêm</span>
-            </dt>
-            <dd>{extrasLabel}</dd>
-          </div>
+          {booking.extras?.length ? (
+            <div className="bill-line-row">
+              <dt>
+                <span className="bill-line-title">Dịch vụ thêm</span>
+              </dt>
+              <dd>{booking.extras.map(formatExtra).join(', ')}</dd>
+            </div>
+          ) : null}
         </dl>
 
         <div className="bill-inner-total">
