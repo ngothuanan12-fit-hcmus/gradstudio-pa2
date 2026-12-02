@@ -351,7 +351,7 @@ export default function Gallery() {
                     />
                   )}
 
-                  <div className="g-layout">
+                  <div className={open ? 'g-layout is-open' : 'g-layout'}>
                     <div className="g-main">
                       <section className="g-card gallery-step" aria-labelledby="step-choose">
                         <div className="g-card-head">

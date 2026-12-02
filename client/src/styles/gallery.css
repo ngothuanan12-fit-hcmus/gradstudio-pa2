@@ -940,8 +940,9 @@ html:has(.g-viewer[open]) {
     position: sticky;
     top: var(--space-16);
   }
-  /* Step 1's card is as tall as the row, so beside a taller step card the two end on one line; its content stays at
-     the top. The right column keeps its own height to stay sticky. */
+  /* Step 1's card is as tall as the row, its content at the top. While step 1 is folded the right column is as tall
+     too and its last card fills it, so the two cards end on one line; while choosing, the right column keeps its own
+     height and stays sticky beside the long grid. */
   .g-main {
     align-self: stretch;
   }
@@ -950,6 +951,16 @@ html:has(.g-viewer[open]) {
   }
   .g-side {
     align-self: start;
+  }
+  .g-layout:not(.is-open) .g-side {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .g-layout:not(.is-open) .g-side > .g-card:last-child {
+    flex: 1;
+    align-content: start;
   }
   .g-side .g-pay {
     justify-items: stretch;
