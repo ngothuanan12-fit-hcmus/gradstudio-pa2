@@ -270,6 +270,29 @@ export default function Gallery() {
               // The selection bar (design: ProofingGallery's): the count, whether it is saved, how full the package
               // is, and Lưu. Under 1280 px it is stuck to the bottom of the screen inside step 1; from 1280 px it is
               // the right column's card while choosing.
+              // The pay form: in the payment card, or, under 768 px while step 1 is folded, after both cards as a bar
+              // that sticks to the bottom of the screen and stops at the end of the gallery (never over the footer).
+              const payForm = (
+                <form className={pinPay ? 'g-pay is-pinned' : 'g-pay'} noValidate onSubmit={openConfirm}>
+                  {payWhy ? (
+                    <span className="field-hint" id="pay-why">
+                      {payWhy}
+                    </span>
+                  ) : (
+                    <span className="field-hint g-pay-lock" id="pay-lock">
+                      Sau khi thanh toán, {g.selected.length} ảnh đã chọn được khoá và không đổi được nữa.
+                    </span>
+                  )}
+                  <Button
+                    type="submit"
+                    aria-disabled={payWhy || paying ? 'true' : undefined}
+                    aria-describedby={payWhy ? 'pay-why' : 'pay-lock'}
+                  >
+                    Thanh toán {formatVND(b.pricing.remainder)}
+                  </Button>
+                </form>
+              );
+
               const selbar = canToggle ? (
                 <div className="g-selbar">
                   <div className="g-selbar-text">
@@ -328,7 +351,7 @@ export default function Gallery() {
                     />
                   )}
 
-                  <div className={pinPay ? 'g-layout has-pinned' : 'g-layout'}>
+                  <div className="g-layout">
                     <div className="g-main">
                       <section className="g-card gallery-step" aria-labelledby="step-choose">
                         <div className="g-card-head">
@@ -485,24 +508,7 @@ export default function Gallery() {
                               <dd>{formatVND(b.pricing.remainder)}</dd>
                             </div>
                           </dl>
-                          <form className={pinPay ? 'g-pay is-pinned' : 'g-pay'} noValidate onSubmit={openConfirm}>
-                            {payWhy ? (
-                              <span className="field-hint" id="pay-why">
-                                {payWhy}
-                              </span>
-                            ) : (
-                              <span className="field-hint g-pay-lock" id="pay-lock">
-                                Sau khi thanh toán, {g.selected.length} ảnh đã chọn được khoá và không đổi được nữa.
-                              </span>
-                            )}
-                            <Button
-                              type="submit"
-                              aria-disabled={payWhy || paying ? 'true' : undefined}
-                              aria-describedby={payWhy ? 'pay-why' : 'pay-lock'}
-                            >
-                              Thanh toán {formatVND(b.pricing.remainder)}
-                            </Button>
-                          </form>
+                          {!pinPay ? payForm : null}
                         </section>
                       ) : null}
 
@@ -597,6 +603,7 @@ export default function Gallery() {
                         </section>
                       ) : null}
                     </div>
+                    {pinPay && (phase === 'awaiting_payment' || paying) ? payForm : null}
                   </div>
 
                   {/* The viewer (design: PhotoLightbox): a modal dialog, so the focus stays inside, Esc closes it and

@@ -937,26 +937,23 @@ html:has(.g-viewer[open]) {
   }
 }
 
-/* Under 768 px: the pay button takes the full width; while step 1 is folded it is pinned to the bottom of the screen
-   with the lock warning above it, and the page keeps room under its last card for it. A narrow screen writes Sửa
+/* Under 768 px: the pay button takes the full width; while step 1 is folded it is a bar after both cards that sticks
+   to the bottom of the screen, with the lock warning above it, and stops at the end of the gallery (sticky, not
+   fixed, so it never covers the footer); it takes back the page's 16 px side padding to reach the edges. A narrow screen writes Sửa
    lựa chọn as Sửa. */
 @media (max-width: 767px) {
   .g-pay .btn {
     width: 100%;
   }
   .g-pay.is-pinned {
-    position: fixed;
-    right: 0;
+    position: sticky;
     bottom: 0;
-    left: 0;
     z-index: 20;
+    margin-inline: calc(-1 * var(--space-16));
     padding: var(--space-12) var(--space-16) calc(var(--space-12) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: var(--surface);
     box-shadow: var(--shadow-panel);
-  }
-  .g-layout.has-pinned {
-    padding-bottom: 136px;
   }
 }
 @media (max-width: 479px) {
