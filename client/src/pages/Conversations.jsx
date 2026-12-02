@@ -9,6 +9,7 @@ import ErrorState from '../components/ErrorState.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
+import useChatBox from '../components/chat/useChatBox.js';
 import useMediaQuery from '../components/useMediaQuery.js';
 import useForm from '../forms/useForm.js';
 import useApi from '../hooks/useApi.js';
@@ -573,6 +574,7 @@ export default function Conversations({ view = 'list' }) {
   });
 
   const v = form.values;
+  const box = useChatBox(v.text);
   const service = services.data?.find((s) => s.id === v['request.serviceId']);
   const target = list.status === 'ready' ? destinationOf(list.data, v.withRequest) : null;
   // Something to send: a message, or an attached booking request (which may go without one). Until then the button is
@@ -1016,6 +1018,8 @@ export default function Conversations({ view = 'list' }) {
                   label="Tin nhắn cho studio"
                   hint="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
                   {...form.field('text')}
+                  ref={box.ref}
+                  onKeyDown={box.onKeyDown}
                 />
                 <button
                   type="button"
