@@ -4211,3 +4211,12 @@ Kept: the reworked design no longer holds the blocks marked as adapted from the 
 Changed: the G9 stepper merged in #29 (`gallery.css`, the comment above `.g-steps`) takes its motion values from the earlier design: line fill .32s `cubic-bezier(.5, 0, .4, 1)`, the check from scale .2 and -30deg on `cubic-bezier(.3, 1.8, .5, 1)`, hover/press 1.07/.9, a halo breathing at 1.12 and half opacity, one connector per step. These are the values of the block that design marked as adapted from the outside prompt site (#444), which NEVER 12 rules out; the assistant took them over in the G9 work without catching the mark, and the review of the earlier design artifact for G11 is what caught it. Proposed as the first part to fix, before G11. The SlotPicker needs per-day capacity, seats per slot and a 15-minute hold, none of which is in the contract (the product owners do not block a customer's wished time), so it does not fit G3 now and is not part of G11.
 Rejected: nothing new; the design system's `BusinessHours`, `AdminAccess` and `InviteAdminDialog` still describe several windows a day, a time-zone picker, a second reminder, Email/SMS/Zalo, roles and "Hồ sơ của tôi", which G11 leaves out as decided in the entry before.
 By hand: none.
+
+### 2026-12-02 — four pull requests opened
+Commit: none for code; the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); `git push -u` of the four branches; `gh pr create` with Khánh (`JamesHenso`) as reviewer.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — the four branches pushed, pull requests opened".
+Kept: [#31](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/31) `fix/g9-stepper-motion` (part 0), [#32](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/32) `fix/mobile-button-side` (buttons at the right on phones), [#33](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/33) `feature/g11-redesign` (G11 parts 1–5, the contract and mock change, the follow-ups), [#34](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/34) `log/main-after-29` (logs only), all against `main` at `5d5f901`. The descriptions are in English and carry no generated-by or co-author line. Each branch ends in its own lines of `AI-LOG.md` and `brief.md`, so after each merge the others need `main` merged in with both sides kept.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
