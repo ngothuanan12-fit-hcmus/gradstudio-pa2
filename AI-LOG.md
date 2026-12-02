@@ -4328,3 +4328,12 @@ Kept: `fix/mobile-button-side` at `2a8c72e` (#32), `feature/g11-redesign` at `d2
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — main (pull request #32) merged into #33 and #34
+Commit: `3c8a350` and `4fbc77d` on `feature/g11-redesign`, `dac7076` on `log/main-after-29`; the commit that adds this entry. Not pushed.
+Tool: Claude Code (Claude Opus 5.5); `git merge origin/main` (`dc1aa0e`) and the private `union_logs.py`; on a `git archive` copy of `4fbc77d` (NEVER 15): the CI gates, `check_g11.py`, `check_g9_stepper.py`, `check_g9_rest.py`, the 360 px button probe.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull request #32 merged".
+Kept: besides the two logs, `client/src/styles/ui.css` conflicted: both branches had appended a block at its end (the time listbox, the error state's Thử lại at the right on phones); both kept, in that order. On the copy: format, lint, `npm test` 22/22, build pass; G11, the G9 stepper and the rest of G9 pass, 0 failed; the probe lists no lone left button.
+Changed: after the merge `brief.md` held the section "the add-Admin form too long on phones; lone buttons at the left on phones" twice, because the assistant had written that prompt on both branches it served (#32 and #33); the two copies were identical and `4fbc77d` keeps the one #32 brought into `main`. A prompt that serves two branches now goes on one of them, with the other entry pointing to it.
+Rejected: nothing.
+By hand: none.
