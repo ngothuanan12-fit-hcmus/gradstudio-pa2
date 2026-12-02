@@ -2996,3 +2996,46 @@ With screenshots at 1280 and 768 px:
 ### 2026-12-02 (An) — #40 merged; the log branch brought together with main
 
 > đã merge #40, gộp nhánh log vào main rồi push
+
+### 2026-12-02 (An) — G6 whole flow checked; the customer's page after a 409
+
+> mình muốn kiểm tra lại toàn luồng G6 hoạt động đúng chưa, trong lúc làm mình thấy có vẻ có chỗ chưa ổn
+
+After the findings were reported:
+
+> đúng các chỗ trên, mình cũng cần kiểm tra lại contract và mock nữa
+
+After the contract and mock were compared:
+
+> có thể sửa, phần cần hỏi PO mình có thể tự quyết định nhưng giải thích rõ lại cho mình
+
+### 2026-12-02 (An) — G6 by hand; the chat box: Enter sends, the box grows to a third of the chat
+
+> làm sao để test G6 trên giao diện
+
+With the preview's proxy error pasted:
+
+> AggregateError [ECONNREFUSED]:
+>     at internalConnectMultiple (node:net:1134:18)
+>     at afterConnectMultiple (node:net:1715:7) (x3)
+> mình mở hai trình duyệt nhưng không vào được
+
+> composer khi bấm enter không gửi mà bị xuống dòng là đúng hay sai quy định
+
+With a screenshot of a chat composer whose box has grown over several lines with a thin scrollbar:
+
+> sửa lại làm theo kiểu enter thì gửi và nội dung tin nhắn dài thì mở rộng như ảnh sao cho tối đa chỉ chiếm 1/3 main chat, nếu hơn thì dùng thanh trượt theo thiết kế chứ không phải mặc định, tham khảo cách như ảnh
+
+### 2026-12-02 (An) — the chat box's buttons at its foot
+
+With a screenshot of the grown box, the note and send buttons beside its first line:
+
+> nút gửi vẫn phải bám ở phía dưới chứ, giờ nó lại bị nhảy lên trên theo
+
+### 2026-12-02 (An) — no refresh between two browsers: kept as designed
+
+> mình còn thắc mắc là khi test bằng cách mở hai trình duyệt thì khi nhắn tin và gửi thì phải refresh mới thấy tin nhắn thì có phải lỗi không, kiểm tra
+
+After the check:
+
+> Giữ nguyên

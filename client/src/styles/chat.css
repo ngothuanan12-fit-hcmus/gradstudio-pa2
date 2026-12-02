@@ -95,6 +95,8 @@
 }
 .msg-text {
   overflow-wrap: anywhere;
+  /* The lines the customer wrote with Shift+Enter stay lines. */
+  white-space: pre-wrap;
 }
 .msg-time {
   justify-self: end;
@@ -202,11 +204,19 @@
 .conv-thread .chat-composer-row .input {
   min-height: 48px;
 }
+/* The message box grows with its text up to a third of the chat (useChatBox.js sets --box-h), then scrolls inside
+   with the chat's scrollbar below; no resize handle, since the box sizes itself. */
+.conv-thread .chat-composer-row textarea.input {
+  height: var(--box-h, auto);
+  overflow-y: auto;
+  resize: none;
+}
 .btn.send-btn.send-icon-btn {
   position: relative;
   grid-column: 2;
   grid-row: 2;
-  align-self: start;
+  /* At the box's foot, so it stays by the last line while the box grows (An, 2026-12-02). */
+  align-self: end;
   justify-self: auto;
   width: 48px;
   min-width: 48px;
@@ -682,7 +692,7 @@
   position: relative;
   grid-column: 2;
   grid-row: 2;
-  align-self: start;
+  align-self: end;
   display: inline-grid;
   place-items: center;
   width: var(--control-height);
@@ -1230,22 +1240,25 @@
     border-color: var(--accent);
   }
 }
-/* The scrollbars of the long parts (the messages, the list, the booking form): the browser's own scrollbar, styled
+/* The scrollbars of the long parts (the messages, the message box, the list, the booking form): the browser's own scrollbar, styled
    as the design's floating bar where the browser allows it: no track, a 6 px pill (inside a 10 px gutter), the muted
    text colour, lighter on hover, and at least 40 px long so it stays easy to grab in a long conversation. Firefox,
    which has no such styling, gets its thin bar in the same colours. Still the browser's bar: the mouse, the keyboard
    and screen readers use it as before. */
 .conv-thread-messages::-webkit-scrollbar,
+.chat-composer-row textarea.input::-webkit-scrollbar,
 .conv-master::-webkit-scrollbar,
 .book-form-body::-webkit-scrollbar {
   width: 10px;
 }
 .conv-thread-messages::-webkit-scrollbar-track,
+.chat-composer-row textarea.input::-webkit-scrollbar-track,
 .conv-master::-webkit-scrollbar-track,
 .book-form-body::-webkit-scrollbar-track {
   background: transparent;
 }
 .conv-thread-messages::-webkit-scrollbar-thumb,
+.chat-composer-row textarea.input::-webkit-scrollbar-thumb,
 .conv-master::-webkit-scrollbar-thumb,
 .book-form-body::-webkit-scrollbar-thumb {
   min-height: 40px;
@@ -1254,12 +1267,14 @@
   background: color-mix(in srgb, var(--ink-muted) 55%, transparent) padding-box;
 }
 .conv-thread-messages::-webkit-scrollbar-thumb:hover,
+.chat-composer-row textarea.input::-webkit-scrollbar-thumb:hover,
 .conv-master::-webkit-scrollbar-thumb:hover,
 .book-form-body::-webkit-scrollbar-thumb:hover {
   background: var(--ink-muted) padding-box;
 }
 @supports not selector(::-webkit-scrollbar) {
   .conv-thread-messages,
+  .chat-composer-row textarea.input,
   .conv-master,
   .book-form-body {
     scrollbar-width: thin;
