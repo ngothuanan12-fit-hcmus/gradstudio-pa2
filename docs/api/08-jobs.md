@@ -4,7 +4,7 @@ What assigned staff see and update (step G8): their assigned jobs (`when`, `wher
 
 Jobs exist for bookings in *Đã đặt lịch*: per the product owners ([2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345)), when a booking moves to *Đã đặt lịch* (30% deposit succeeds on a free slot, or a deposit-paid *Chờ cọc 30%* booking moves to a free slot via `PATCH /api/bookings/:id`), the system automatically creates `makeup` (if `booking.makeup !== null`), `shoot`, and `edit` (for `booking.edit.staffId`, `roomName: null`, initial status *Chưa bắt đầu*; team/mock choice for the `edit` job's display slot: `shoot.to` + 2 hours). If `booking.makeup` is `null`, only `shoot` and `edit` are created.
 
-**Product owner decisions, assumption, and sample data.** Per the product owners' decisions ([2026-11-22 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798) and [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345)), job statuses are *Chưa bắt đầu*, *Đang làm*, and *Hoàn thành*; changing a job's status never alters the booking's status; staff transition freely between the three statuses subject to the booking/payment/file-link locks below; and cancelled bookings retain their existing jobs (locked, not removed). Preview upload rules (accepting `image/jpeg`, `image/png`, and `image/webp` up to `5 MB` per file) stay a team assumption.
+**Product owner decisions, assumption, and sample data.** Per the product owners' decisions ([2026-11-22 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798) and [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345)), job statuses are *Chưa bắt đầu*, *Đang làm*, and *Hoàn thành*; changing a job's status never alters the booking's status; staff transition freely between the three statuses subject to the booking/payment/file-link locks below; and cancelled bookings retain their existing jobs (locked, not removed). Preview upload rules (accepting `image/jpeg`, `image/png`, and `image/webp` up to `20 MB` per file) stay a team assumption.
 
 ## Statuses
 
@@ -229,7 +229,7 @@ Request (`multipart/form-data`):
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
-| `file` | binary file | yes | `image/jpeg`, `image/png`, or `image/webp`; size `> 0` and at most `5 MB` (`5242880` bytes) |
+| `file` | binary file | yes | `image/jpeg`, `image/png`, or `image/webp`; size `> 0` and at most `20 MB` (`20971520` bytes) |
 
 Success: `201` with the created preview object.
 
@@ -242,7 +242,7 @@ Errors:
 | `403` | `FORBIDDEN` | not `staff`/`admin`, or staff member not assigned to this booking | — |
 | `404` | `NOT_FOUND` | unknown booking | — |
 | `409` | `CONFLICT` | booking is *Chờ cọc 30%* or *Đã hủy* | — |
-| `413` | `PAYLOAD_TOO_LARGE` | file over `5 MB` | — |
+| `413` | `PAYLOAD_TOO_LARGE` | file over `20 MB` | — |
 
 Tuấn uploads a preview photo to GS-1024:
 
@@ -289,24 +289,24 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION_ERROR", "message": "Thông tin chưa hợp lệ.", "fields": {"file": "Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP."}}}
 ```
 
-File over the 5 MB limit (`6 MB` -> `413`):
+File over the 20 MB limit (`21 MB` -> `413`):
 
 ```sh
 curl -X POST /api/bookings/GS-1024/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:huge.png:6MB}};type=image/png"
+  -F "file=@{{file:huge.png:21MB}};type=image/png"
 ```
 
 ```http
 HTTP/1.1 413 Payload Too Large
 Content-Type: application/json
 
-{"error": {"code": "PAYLOAD_TOO_LARGE", "message": "Ảnh xem trước tối đa 5 MB."}}
+{"error": {"code": "PAYLOAD_TOO_LARGE", "message": "Ảnh xem trước tối đa 20 MB."}}
 ```
 
 ## GET /api/previews/:id
 
-Who: the booking's `customer`, a `staff` member assigned to this booking, or `admin`. Returns the image file bytes directly so JSON responses do not embed up to 5 MB base64 data URLs. Because this endpoint requires `Authorization: Bearer <token>`, a bare `<img src>` omits the header and gets `401`; the client fetches the bytes with the token and renders an object URL in `<img>`. Seed previews serve existing sample photos from `client/public/photos/`.
+Who: the booking's `customer`, a `staff` member assigned to this booking, or `admin`. Returns the image file bytes directly so JSON responses do not embed up to 20 MB base64 data URLs. Because this endpoint requires `Authorization: Bearer <token>`, a bare `<img src>` omits the header and gets `401`; the client fetches the bytes with the token and renders an object URL in `<img>`. Seed previews serve existing sample photos from `client/public/photos/`.
 
 Success: `200` with the binary image body and `Content-Type` matching the preview's `mimeType` (`image/jpeg`, `image/png`, or `image/webp`). Because `contract-check` parses JSON responses only, the `200` binary response is verified in `test/mock.test.mjs`, while the JSON error responses are tested below.
 
@@ -375,3 +375,4 @@ Content-Type: application/json
 - 2026-11-28 — Allow free status transitions (including backwards) on `PATCH /api/jobs/:id` subject to locks (`Đã hủy`, `makeup`/`shoot` locked after 70% paid, `edit` locked before 70% paid and after `fileLink` is set), keep cancelled bookings' jobs visible in `GET /api/jobs`, add `bookingStatus`/`canUpdate`/`lockReason` to `Job`, and align `job-gs-1022-edit` seed status to *Chưa bắt đầu*.
 - 2026-11-28 — Cite product owners' [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345) for free job transitions, the three locks, and retaining cancelled bookings' jobs (PR #10 review).
 - 2026-11-29 — State that moving a booking to *Đã đặt lịch* automatically creates `makeup` (when `booking.makeup !== null`), `shoot`, and `edit` (`booking.edit.staffId`, `roomName: null`, initial status *Chưa bắt đầu*) per [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345), noting the `edit` job's slot (`shoot` end + 2 hours) as the team's choice.
+- 2026-12-02 — Raise preview photo upload limit from 5 MB to 20 MB per file (`20971520` bytes) per user request.
