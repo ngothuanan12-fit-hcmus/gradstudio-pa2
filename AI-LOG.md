@@ -4301,3 +4301,12 @@ Kept: points 1 (step 2 titled "2. Thanh toán 70% còn lại", no amount) and 2 
 Changed: the assistant's point 3 treated an icon-only zoom as a breach of a team rule; it is not one, and the zoom can follow the 2026-11-30 pattern.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — An's steps checked for actions far from their scope; main (pull request #31) merged into the three open branches
+Commit: `2a8c72e` (merge into `fix/mobile-button-side`), `d25b1bf` (into `feature/g11-redesign`), `576d6dc` (into `log/main-after-29`); the commit that adds this entry. Not pushed.
+Tool: Claude Code (Claude Opus 5.5); screenshots and button boxes of G1, G3, G6 and G11 at 360 and 1280 px (preview 4235, mock 3108, both stopped); `git merge origin/main` and the private `union_logs.py`; on `git archive` copies of `2a8c72e` and `d25b1bf` (NEVER 15): the CI gates, `check_g9_stepper.py`, `check_g9_rest.py`, `check_g11.py`, the 360 px button probe.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — G9 points 4 and 5 as proposed; the same kind of problem elsewhere in An's steps; pull request #31 merged".
+Kept: G9 points 4 (the confirmation before every payment, with a line when fewer photos than the package are chosen) and 5 (at 1280 px a sticky right column holding the selection summary while choosing and the step card after; on phones the pay button pinned with its amount only while step 1 is folded, never with the selection bar) agreed. Found in An's other steps: G1, the package carousel's Gói trước / Gói sau sit under the photos at 1280 px while the package they change is read in the card on the right, and Hỏi studio về gói này sits at the card's left on phones; G11 at 360 px, each day's "Từ" and "đến" pickers take a line each (21 lines for the week) and the holiday suggestions are a left-aligned stack of buttons of different widths. G3's composer and booking sheet keep their actions at the right; G6's agree and decline could not be seen, the fresh mock has no proposal waiting for this customer. The merges: only the appended ends of the two logs conflicted, resolved as main's file followed by each branch's own lines; no marker, no heading twice. On the copies: format, lint, `npm test` 21/21 and 22/22, build pass; G9's stepper and rest pass on both; `check_g11.py` 0 failed; the probe lists no lone left button on the button branch.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.

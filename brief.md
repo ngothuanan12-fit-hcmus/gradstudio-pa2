@@ -2482,3 +2482,9 @@ The rules (pasted): both parts in cards of one style; part 1 titled "1. Ảnh đ
 > để mình chốt từng điểm
 > 1 2 mình đồng ý
 > 3 quy tắc "icon không đứng một mình" nêu ở đâu và vì sao có nguyên tắc này
+
+### 2026-12-02 (An) — G9 points 4 and 5 as proposed; the same kind of problem elsewhere in An's steps; pull request #31 merged
+
+> theo đề xuất, ngoài ra còn các nút nào trong phần mình làm bị lỗi tương tự nữa không thì nói ở G nào để mình xem xét thêm các điểm đó
+
+> đã merge pr#31
