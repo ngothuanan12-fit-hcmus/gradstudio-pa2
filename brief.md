@@ -2321,3 +2321,12 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > form trên điện thoại đang quá dài, xem lại trên design
 > G6 có vài nút trên điện thoại bị nằm bên trái hơi ngược tay như nút thu gọn hay bấm thanh toán, kiểm tra lại nên chuyển vài nút sang bên phải
 > xem còn nút nào bên trái hơi gây bất tiện nữa không
+
+
+### 2026-12-02 (Khánh) — G8 preview upload rule check & paired job-booking layout on /cong-viec
+
+> Đọc hết tất cả các rule, và luôn tuần thủ AI-LOG.md, brief.md
+
+> Có 1 thông tin trong staff đó là upload ảnh: 'Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB.' Đây có phải yêu cầu trong rubric không
+
+> Thay đổi lại layout cho đó là cùng 1 GS thì Makeup và booking phải nằm đối diện nhau để có thể check được, chứ hiện tại đang để list hết make up trước rồi tói booking thì không thể hiện đươjc
