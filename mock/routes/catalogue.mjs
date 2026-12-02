@@ -16,5 +16,9 @@ export default [
   { method: 'GET', path: '/api/photos', handler: photos },
   { method: 'GET', path: '/api/reviews', handler: ({ db }) => ok(db.reviews) },
   // The opening hours kept in the settings (10-admin.md), so they follow what the Superadmin saves.
-  { method: 'GET', path: '/api/opening-hours', handler: ({ db }) => ok(db.settings.openingHours) },
+  {
+    method: 'GET',
+    path: '/api/opening-hours',
+    handler: ({ db }) => ok({ days: db.settings.openingHours, exceptions: db.settings.exceptions }),
+  },
 ];

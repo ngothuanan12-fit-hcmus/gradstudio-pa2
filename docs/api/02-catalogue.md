@@ -181,9 +181,9 @@ Content-Type: application/json
 
 ## GET /api/opening-hours
 
-Who: anyone. The studio's opening hours: the same values the Superadmin reads and sets with `GET` and `PUT /api/settings` (`10-admin.md`), `weekday` (Monday to Friday) and `weekend` (Saturday and Sunday), each `{ "open", "close" }` in `HH:MM`. The customer's booking form offers a wished time inside the hours of the chosen day. The API still does not check a customer's wished time against them, as the product owners decided ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)); a proposal, a new booking and a reschedule must sit inside them (`04-schedule.md`). Showing the hours to visitors is the team's decision, not a product-owner answer. The values in the example, `08:00`–`18:00`, are the team's sample (`10-admin.md`).
+Who: anyone. The studio's opening hours: the same values the Superadmin reads and sets with `GET` and `PUT /api/settings` (`10-admin.md`): `days`, one key per day of the week (`mon` … `sun`), each `{ "open", "close" }` in `HH:MM` or `null` for a day closed every week, and `exceptions`, the dated exceptions by date (`{ "date", "name", "closed" }`, with `open` and `close` when not closed). The customer's booking form offers a wished time inside the hours of the chosen date and shows a closed date as closed. The API still does not check a customer's wished time against them, as the product owners decided ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)); a proposal, a new booking and a reschedule must sit inside them (`04-schedule.md`). Showing the hours to visitors is the team's decision, not a product-owner answer. The values in the example, `08:00`–`18:00`, are the team's sample (`10-admin.md`).
 
-Success: `200` with `{ "weekday": { "open", "close" }, "weekend": { "open", "close" } }`.
+Success: `200` with `{ "days": { "mon": …, "sun": … }, "exceptions": [ … ] }`.
 
 Errors: none besides `500`.
 
@@ -195,7 +195,7 @@ GET /api/opening-hours
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"weekday": {"open": "08:00", "close": "18:00"}, "weekend": {"open": "08:00", "close": "18:00"}}
+{"days": {"mon": {"open": "08:00", "close": "18:00"}, "tue": {"open": "08:00", "close": "18:00"}, "wed": {"open": "08:00", "close": "18:00"}, "thu": {"open": "08:00", "close": "18:00"}, "fri": {"open": "08:00", "close": "18:00"}, "sat": {"open": "08:00", "close": "18:00"}, "sun": {"open": "08:00", "close": "18:00"}}, "exceptions": []}
 ```
 
 ## Changes
@@ -206,3 +206,4 @@ Content-Type: application/json
 - 2026-11-22 — Extras lose `price` and `priceUnit`, and their `note` says what they are for, not how they are charged; `includes` is described as part of the package's description. The product owners decided an extra has no price of its own and a booking costs its package's price ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)). Client: the home page's *Dịch vụ thêm* section (step G1), changed after the mock.
 - 2026-11-27 — Every package now has integer `durationMinutes` and `editedPhotos` (never `null`), and `Service.priceFrom` is stated as the lowest price among that service's packages: `ky-yeu-lop` gets `240` minutes and `60` edited photos (`350000` per person), `chan-dung-cv` gets `60` minutes and `10` edited photos (`690000`), and `tot-nghiep-premium` stays `120` minutes and `30` edited photos (`1800000`). The product owners confirmed ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)) that the brief fixes only Gói Tốt nghiệp Premium while teams set the remaining packages with name, duration, edited-photo count and price. Client: `Home.jsx` (`/` step G1) already reads `durationMinutes` and `editedPhotos` from `GET /api/services`.
 - 2026-12-01 — New `GET /api/opening-hours`, open to visitors: the opening hours kept in the settings (`10-admin.md`), so the customer's booking form (G3) offers a wished time inside the hours of the chosen day instead of every hour of the day. The team's decision (An); the API still does not check a customer's wished time. No client code calls it yet.
+- 2026-12-02 — `GET /api/opening-hours` answers `{ "days", "exceptions" }`: the hours of each day of the week (`mon` … `sun`, `null` when closed) and the dated exceptions, as `10-admin.md` now keeps them. The team's decision (An). Client: the booking form (step G3), after the mock.

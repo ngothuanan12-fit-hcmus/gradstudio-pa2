@@ -951,6 +951,14 @@
 .book-day[aria-pressed='true'] .book-day-week {
   color: inherit;
 }
+/* A date the studio is closed (GET /api/opening-hours): striped and the date struck through; still pressable, so the
+   hint under the hours can say why. */
+.book-day.is-closed:not([aria-pressed='true']) {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px), var(--surface-raised);
+}
+.book-day.is-closed .book-day-date {
+  text-decoration: line-through;
+}
 /* Today: its date underlined in the accent colour, as the design marks it. */
 .book-day.is-today .book-day-date {
   text-decoration: underline 2px var(--accent);
