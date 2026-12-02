@@ -4410,3 +4410,12 @@ Kept: besides the two logs, `client/src/styles/ui.css` conflicted: both branches
 Changed: after the merge `brief.md` held the section "the add-Admin form too long on phones; lone buttons at the left on phones" twice, because the assistant had written that prompt on both branches it served (#32 and #33); the two copies were identical and `4fbc77d` keeps the one #32 brought into `main`. A prompt that serves two branches now goes on one of them, with the other entry pointing to it.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — #36, #37 and #38 opened after #33 was merged
+Commit: merges of `main` at `5f30541` (#33) into `feature/g9-layout` (`7d8a010`), `fix/g1-package-nav` (`7933a47`) and `fix/g11-time-row` (`871b012`), and into `log/main-after-29`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git merge` and the private `union_logs.py`; on `git archive` copies of the three merges (NEVER 15): the CI gates, `check_g9_layout.py`, `check_g9_stepper.py`, `check_g9_rest.py`, `check_g1_pkgnav.py`, `check_g11.py`; `git push -u`; `gh pr create` with Khánh (`JamesHenso`) as reviewer.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — three branches pushed and opened as pull requests; #33 merged".
+Kept: #33 was merged before its last two commits (the G11 time row and its log) were pushed, so they went out as `fix/g11-time-row`, a new name for that tip with `main` merged in. [#36](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/36) `feature/g9-layout`, [#37](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/37) `fix/g1-package-nav` (only Hỏi studio về gói này at the right on phones), [#38](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/38) `fix/g11-time-row`. Only the logs conflicted in the merges, resolved as main's file followed by each branch's lines; no marker, no heading twice. On the copies: format, lint, `npm test` 22/22, build pass; G9 layout, stepper and rest, the G1 package check and G11 pass, 0 failed. Descriptions in English with no generated-by or co-author line.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
