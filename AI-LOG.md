@@ -4645,3 +4645,12 @@ Kept:
 Changed: my first customer-form step used selectors that matched nothing (0 day buttons); its output caught it, and `check_pr33_b4.py` opens the form with its note button first. No fault found in PR #33.
 Rejected: nothing.
 By hand: Khánh reviews and merges PR #33, because An opened it. Not checked: the `slow` and `empty` modes, the hours tab's interactions at 360 px beyond the shell, the exception calendar on a phone, and `beforeunload`.
+
+### 2026-12-02 — #37 merged; `main` merged into `log/pr24-review`; pushed, pull request opened
+Commit: the merge commit `09b1228` and the commit that adds this entry, on `log/pr24-review`; pushed, and a pull request opened into `main`.
+Tool: Claude Code (Claude Sonnet 5.5); `git fetch`, `gh pr view 37` and `gh pr list`, `git merge origin/main` in a separate worktree, `git push`, `gh pr create`.
+Asked for: `brief.md` 2.78: #37 is merged; bring the log branch together with `main`, and push it. "Merge into `main`" is read as the pull request flow of the team (How we work 3): the branch is pushed and a pull request opened, and Khánh merges it.
+Kept: #37 was merged as `da11543`, and no other pull request is open. `origin/main` was merged into this branch. `AI-LOG.md` and `brief.md` conflicted because both sides append, and `main`'s lines were kept first. `brief.md` 2.75 to 2.77 are unique in the merged file; `main`'s own 2.64, 2.65 and 2.67 appear twice (PR #24 and PR #25) and are left as they are. The entries of this branch that say "not pushed" were true when written; this entry is the one that pushes.
+Changed: nothing.
+Rejected: pushing to `main` directly; `main` only takes pull requests.
+By hand: Khánh reviews and merges this pull request, because An opens it.

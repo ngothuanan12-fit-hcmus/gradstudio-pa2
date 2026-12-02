@@ -2910,3 +2910,7 @@ With screenshots at 1280 and 768 px:
 > mình đang có vài pr đang open, bạn xem thử nên merge theo thứ nào nào cho an toàn và không ảnh hưởng đến quá trình làm
 
 > kiểm #33 trên trình duyệt trước
+
+### 2.78 #37 merged; the log branch brought up to date and pushed (2026-12-02)
+
+> đã merge #37, gộp nhánh log vào main rồi push
