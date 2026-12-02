@@ -27,6 +27,17 @@ function formatFileSize(bytes) {
   return `${bytes} B`;
 }
 
+function validatePreviewFile(file) {
+  if (!file || file.size === 0) return 'Chọn ảnh xem trước.';
+  if (!ALLOWED_PREVIEW_MIME.has(file.type)) return 'Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP.';
+  if (file.size > MAX_PREVIEW_BYTES) return 'Ảnh xem trước tối đa 5 MB.';
+  return null;
+}
+
+function isSameFile(a, b) {
+  return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+}
+
 function formatExtras(extras) {
   if (!extras?.length) return 'Không';
   return extras
@@ -266,79 +277,105 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
   const fileInputRef = useRef(null);
   const lastTriggerRef = useRef(null);
   const dragDepthRef = useRef(0);
-  const selectedUrlRef = useRef(null);
+  const nextQueueIdRef = useRef(1);
+  const selectedItemsRef = useRef([]);
   const [fileError, setFileError] = useState(null);
   const [uploadDone, setUploadDone] = useState('');
+  const [uploadProgress, setUploadProgress] = useState(null);
   const [expanded, setExpanded] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [selectedPreviewUrl, setSelectedPreviewUrl] = useState(null);
+  const [selectedItems, setSelectedItems] = useState([]);
   const isCancelled = bookingStatus === 'Đã hủy';
 
   const fileInputId = `preview-upload-${bookingId}`;
   const fileErrorId = `preview-upload-error-${bookingId}`;
 
+  useEffect(() => {
+    selectedItemsRef.current = selectedItems;
+  }, [selectedItems]);
+
   useEffect(
     () => () => {
-      if (selectedUrlRef.current) URL.revokeObjectURL(selectedUrlRef.current);
+      for (const item of selectedItemsRef.current) {
+        URL.revokeObjectURL(item.url);
+      }
     },
     [],
   );
 
-  function revokeSelectedUrl() {
-    if (selectedUrlRef.current) {
-      URL.revokeObjectURL(selectedUrlRef.current);
-      selectedUrlRef.current = null;
+  function clearQueuedItems() {
+    for (const item of selectedItemsRef.current) {
+      URL.revokeObjectURL(item.url);
     }
-  }
-
-  function clearPickedFile() {
-    revokeSelectedUrl();
-    setSelectedFile(null);
-    setSelectedPreviewUrl(null);
+    selectedItemsRef.current = [];
+    setSelectedItems([]);
     setFileError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  function applyPickedFile(file) {
+  function removeQueuedItem(itemId) {
+    setSelectedItems((prev) => {
+      const target = prev.find((item) => item.id === itemId);
+      if (target) URL.revokeObjectURL(target.url);
+      const next = prev.filter((item) => item.id !== itemId);
+      selectedItemsRef.current = next;
+      return next;
+    });
+    setFileError(null);
+  }
+
+  function addPickedFiles(fileList, { append }) {
+    const incoming = Array.from(fileList || []);
     setFileError(null);
     setUploadDone('');
-    revokeSelectedUrl();
 
-    if (!file) {
-      setSelectedFile(null);
-      setSelectedPreviewUrl(null);
-      return;
-    }
-    if (file.size === 0) {
-      setSelectedFile(file);
-      setSelectedPreviewUrl(null);
-      setFileError('Chọn ảnh xem trước.');
-      return;
-    }
-    if (!ALLOWED_PREVIEW_MIME.has(file.type)) {
-      setSelectedFile(file);
-      setSelectedPreviewUrl(null);
-      setFileError('Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP.');
-      return;
-    }
-    if (file.size > MAX_PREVIEW_BYTES) {
-      setSelectedFile(file);
-      setSelectedPreviewUrl(null);
-      setFileError('Ảnh xem trước tối đa 5 MB.');
+    if (!incoming.length) {
+      if (!append) clearQueuedItems();
       return;
     }
 
-    const url = URL.createObjectURL(file);
-    selectedUrlRef.current = url;
-    setSelectedFile(file);
-    setSelectedPreviewUrl(url);
+    const baseItems = append ? selectedItemsRef.current : [];
+    if (!append) {
+      for (const item of selectedItemsRef.current) {
+        URL.revokeObjectURL(item.url);
+      }
+    }
+
+    const added = [];
+    const rejected = [];
+    for (const file of incoming) {
+      const err = validatePreviewFile(file);
+      if (err) {
+        rejected.push({ name: file.name, err });
+        continue;
+      }
+      const alreadyQueued =
+        baseItems.some((item) => isSameFile(item.file, file)) || added.some((item) => isSameFile(item.file, file));
+      if (alreadyQueued) continue;
+      added.push({
+        id: `${bookingId}-q-${nextQueueIdRef.current++}`,
+        file,
+        url: URL.createObjectURL(file),
+      });
+    }
+
+    const nextItems = [...baseItems, ...added];
+    selectedItemsRef.current = nextItems;
+    setSelectedItems(nextItems);
+
+    if (rejected.length) {
+      if (incoming.length === 1) {
+        setFileError(rejected[0].err);
+      } else {
+        const names = rejected.map((r) => r.name || 'tệp không tên').join(', ');
+        setFileError(`Đã bỏ qua ${names}: ${rejected[0].err}`);
+      }
+    }
   }
 
   function handleFileChange(event) {
-    const file = event.target.files?.[0] || null;
-    applyPickedFile(file);
+    addPickedFiles(event.target.files, { append: selectedItemsRef.current.length > 0 });
   }
 
   function handleDragEnter(event) {
@@ -366,18 +403,9 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
     setIsDragging(false);
     if (isCancelled || uploadAction.busy) return;
 
-    const file = event.dataTransfer?.files?.[0] || null;
-    if (!file) return;
-    try {
-      if (fileInputRef.current && typeof DataTransfer !== 'undefined') {
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        fileInputRef.current.files = dt.files;
-      }
-    } catch {
-      // Some environments disallow assigning .files; selectedFile state holds the dropped file.
-    }
-    applyPickedFile(file);
+    const files = event.dataTransfer?.files;
+    if (!files?.length) return;
+    addPickedFiles(files, { append: true });
   }
 
   function openLightbox(index, triggerEl) {
@@ -418,46 +446,52 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
     setFileError(null);
     setUploadDone('');
 
-    const file = selectedFile || fileInputRef.current?.files?.[0] || null;
-    if (!file || file.size === 0) {
-      setFileError('Chọn ảnh xem trước.');
+    const queue = [...selectedItemsRef.current];
+    if (!queue.length) {
+      const fallbackFile = fileInputRef.current?.files?.[0] || null;
+      const err = validatePreviewFile(fallbackFile);
+      setFileError(err || 'Chọn ảnh xem trước.');
       fileInputRef.current?.focus();
       return;
     }
-    if (!ALLOWED_PREVIEW_MIME.has(file.type)) {
-      setFileError('Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP.');
-      fileInputRef.current?.focus();
-      return;
-    }
-    if (file.size > MAX_PREVIEW_BYTES) {
-      setFileError('Ảnh xem trước tối đa 5 MB.');
-      fileInputRef.current?.focus();
-      return;
-    }
-
-    const body = new FormData();
-    body.append('file', file);
 
     uploadAction.run(async () => {
+      let uploadedCount = 0;
+      let lastCreated = null;
+      setUploadProgress({ done: 0, total: queue.length });
       try {
-        const created = await api(`/bookings/${bookingId}/previews`, {
-          method: 'POST',
-          body,
-        });
-        previewsQuery.setData((prev) =>
-          prev
-            ? { ...prev, previews: [...(prev.previews || []), created] }
-            : { bookingId, limit: null, locked: false, selected: [], savedAt: null, previews: [created] },
+        for (const item of queue) {
+          const body = new FormData();
+          body.append('file', item.file);
+          const created = await api(`/bookings/${bookingId}/previews`, {
+            method: 'POST',
+            body,
+          });
+          uploadedCount += 1;
+          lastCreated = created;
+          previewsQuery.setData((prev) =>
+            prev
+              ? { ...prev, previews: [...(prev.previews || []), created] }
+              : { bookingId, limit: null, locked: false, selected: [], savedAt: null, previews: [created] },
+          );
+          setExpanded(true);
+          removeQueuedItem(item.id);
+          setUploadProgress({ done: uploadedCount, total: queue.length });
+        }
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        setUploadDone(
+          uploadedCount === 1 && lastCreated
+            ? `Đã tải ảnh ${lastCreated.filename} lên booking ${bookingId}.`
+            : `Đã tải ${uploadedCount} ảnh lên booking ${bookingId}.`,
         );
-        setExpanded(true);
-        clearPickedFile();
-        setUploadDone(`Đã tải ảnh ${created.filename} lên booking ${bookingId}.`);
       } catch (err) {
         if (err.fields?.file) {
           setFileError(err.fields.file);
           return;
         }
         throw err;
+      } finally {
+        setUploadProgress(null);
       }
     });
   }
@@ -561,7 +595,7 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
               isDragging ? 'is-dragging' : '',
               isCancelled ? 'is-disabled' : '',
               fileError ? 'is-invalid' : '',
-              selectedPreviewUrl ? 'has-file' : '',
+              selectedItems.length ? 'has-file' : '',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -576,39 +610,54 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
               className="staff-dropzone-input"
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              multiple
               disabled={isCancelled}
               aria-invalid={fileError ? 'true' : undefined}
               aria-describedby={`${fileInputId}-hint${fileError ? ` ${fileErrorId}` : ''}`}
               onChange={handleFileChange}
             />
-            {selectedPreviewUrl && selectedFile ? (
-              <span className="staff-dropzone-preview">
-                <img className="staff-dropzone-thumb" src={selectedPreviewUrl} alt="" />
-                <span className="staff-dropzone-file">
-                  <span className="staff-dropzone-filename">{selectedFile.name}</span>
-                  <span className="staff-dropzone-hint" id={`${fileInputId}-hint`}>
-                    {formatFileSize(selectedFile.size)} · Nhấn hoặc kéo thả để đổi ảnh
-                  </span>
-                </span>
+            <span className="staff-dropzone-body">
+              <span className="staff-dropzone-icon">
+                <Icon name="upload" />
               </span>
-            ) : (
-              <span className="staff-dropzone-body">
-                <span className="staff-dropzone-icon">
-                  <Icon name="upload" />
-                </span>
-                <span className="staff-dropzone-title">
-                  {isCancelled
-                    ? 'Booking đã hủy, tạm khóa tải ảnh'
-                    : isDragging
-                      ? 'Thả ảnh vào đây để chọn'
-                      : 'Nhấn để chọn ảnh hoặc kéo thả vào đây'}
-                </span>
-                <span className="staff-dropzone-hint" id={`${fileInputId}-hint`}>
-                  Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB.
-                </span>
+              <span className="staff-dropzone-title">
+                {isCancelled
+                  ? 'Booking đã hủy, tạm khóa tải ảnh'
+                  : isDragging
+                    ? 'Thả các ảnh vào đây để thêm'
+                    : selectedItems.length
+                      ? `Đã chọn ${selectedItems.length} ảnh · Nhấn hoặc kéo thả để thêm`
+                      : 'Nhấn để chọn nhiều ảnh hoặc kéo thả vào đây'}
               </span>
-            )}
+              <span className="staff-dropzone-hint" id={`${fileInputId}-hint`}>
+                Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh.
+              </span>
+            </span>
           </div>
+
+          {selectedItems.length ? (
+            <ul className="staff-upload-queue" aria-label="Ảnh chờ tải lên">
+              {selectedItems.map((item) => (
+                <li key={item.id} className="staff-queue-item">
+                  <img className="staff-dropzone-thumb" src={item.url} alt="" />
+                  <div className="staff-dropzone-file">
+                    <span className="staff-dropzone-filename">{item.file.name}</span>
+                    <span className="staff-dropzone-hint">{formatFileSize(item.file.size)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="staff-queue-remove"
+                    disabled={uploadAction.busy}
+                    aria-label={`Bỏ ảnh ${item.file.name}`}
+                    onClick={() => removeQueuedItem(item.id)}
+                  >
+                    <Icon name="close" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
           {fileError ? (
             <span className="field-error" id={fileErrorId} role="alert">
               {fileError}
@@ -627,9 +676,9 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
         </p>
 
         <div className="upload-actions">
-          {selectedFile && !isCancelled ? (
-            <Button variant="secondary" disabled={uploadAction.busy} onClick={clearPickedFile}>
-              Bỏ chọn
+          {selectedItems.length && !isCancelled ? (
+            <Button variant="secondary" disabled={uploadAction.busy} onClick={clearQueuedItems}>
+              Bỏ chọn tất cả
             </Button>
           ) : null}
           <Button
@@ -638,7 +687,13 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
             aria-disabled={isCancelled || uploadAction.busy ? 'true' : undefined}
             aria-describedby={isCancelled ? `preview-lock-${bookingId}` : undefined}
           >
-            {uploadAction.busy ? 'Đang tải ảnh lên…' : 'Tải ảnh xem trước'}
+            {uploadAction.busy
+              ? uploadProgress && uploadProgress.total > 1
+                ? `Đang tải ${uploadProgress.done}/${uploadProgress.total} ảnh…`
+                : 'Đang tải ảnh lên…'
+              : selectedItems.length > 1
+                ? `Tải ${selectedItems.length} ảnh xem trước`
+                : 'Tải ảnh xem trước'}
           </Button>
         </div>
         {isCancelled ? (
