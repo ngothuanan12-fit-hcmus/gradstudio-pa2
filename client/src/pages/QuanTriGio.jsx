@@ -228,7 +228,6 @@ function SettingsForm({ settings, onSaved }) {
                 name="reminderHoursBefore"
                 type="text"
                 inputMode="numeric"
-                maxLength={3}
                 autoComplete="off"
                 value={values.reminderHoursBefore}
                 aria-invalid={reminderError ? 'true' : undefined}
