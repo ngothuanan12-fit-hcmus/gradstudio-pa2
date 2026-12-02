@@ -2351,3 +2351,14 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 >    - Có thể đóng bằng nút X hoặc phím Escape.
 >
 > **Lưu ý:** Giữ nguyên logic nghiệp vụ, dữ liệu và các chức năng hiện tại. Chỉ cải thiện layout, trải nghiệm xem ảnh và animation. Đảm bảo responsive và không làm ảnh hưởng đến các thành phần khác.
+
+
+### 2026-12-02 (Khánh) — G8 drag-and-drop upload dropzone and fixed footer on /cong-viec
+
+> Hãy phân tích và chỉnh sửa UI/UX theo các yêu cầu sau:
+>
+> 1. **Khu vực tải ảnh xem trước:** Thay giao diện Choose File mặc định bằng một khu vực Upload hiện đại với khung viền nét đứt (dashed border), bo góc nhẹ, màu sắc tinh tế. Hỗ trợ cả hai thao tác: click để chọn file và kéo thả (drag & drop). Có trạng thái hover, hiển thị icon, hướng dẫn ngắn và preview ảnh sau khi tải lên. Giữ nguyên chức năng upload hiện tại, hỗ trợ JPEG, PNG, WebP và giới hạn 5 MB.
+>
+> 2. **Footer cố định:** Khi chuyển đổi giữa các bộ lọc "Tất cả", "Chưa bắt đầu", "Đang làm", "Hoàn thành", footer hiện đang bị thay đổi vị trí hoặc không được cố định nhất quán. Hãy kiểm tra và xử lý để footer luôn nằm cố định ở cùng một vị trí như giao diện "Tất cả", không bị nhảy lên xuống khi số lượng nội dung thay đổi. Nội dung chính cần cuộn độc lập, không để footer che khuất dữ liệu.
+>
+> **Lưu ý:** Giữ nguyên logic nghiệp vụ và các chức năng hiện có. Ưu tiên giao diện hiện đại, responsive, animation chuyển trạng thái mượt mà và tuân thủ cấu trúc UI hiện tại. Hãy kiểm tra trên cả mobile và desktop sau khi hoàn thành.
