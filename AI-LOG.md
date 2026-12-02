@@ -4265,3 +4265,12 @@ Kept: Gói trước, the count and Gói sau (with the progress line) move out of
 Changed: the older home scripts (`check_carousel.py`, `check_home.py`, …) read an API on another port and returned only 500s on this copy, so they say nothing about this change; the new script replaces them for it.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — G1: the package buttons back where they were; only Hỏi studio moves
+Commit: `f0a63a8` (`PackageCarousel.jsx`, `home.css`), on `fix/g1-package-nav`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git revert --no-commit 06aa245`; on a `git archive` copy of `f0a63a8` (NEVER 15): the CI gates and `check_g1_pkgnav.py` (now checking the old place).
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — G1: the package buttons back under the photos".
+Kept: `06aa245`'s move of Gói trước / Gói sau into the card's column is reverted (An turned it down); against `main` the branch now only adds, under 768 px, `justify-self: end` for the card's Hỏi studio về gói này, so it sits at the card's right. Wider screens keep the button where it was. On the copy: format, lint, `npm test` 21/21, build pass; `check_g1_pkgnav.py` 0 failed at 360, 768 and 1280 px (the buttons centred under the photos, Gói sau turning, Hỏi studio at the right only at 360 px, no sideways scroll).
+Changed: the move of the turning buttons, proposed by the assistant as a broken gaze path, was not wanted.
+Rejected: nothing.
+By hand: none.

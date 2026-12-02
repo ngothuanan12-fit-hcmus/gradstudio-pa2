@@ -2327,3 +2327,7 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > Hai chỗ ở G1 (nút chuyển gói nằm xa thẻ gói) và G11 (hai ô giờ mỗi ngày tách hai dòng ở 360px) làm luôn cho mình
 
 (The G11 part is logged on `feature/g11-redesign`, with a pointer to this section.)
+
+### 2026-12-02 (An) — G1: the package buttons back under the photos
+
+> Không đồng ý với G1, chuyển về như cũ cho mình, nút hỏi studio về gói này mới cần chuyển sang phải
