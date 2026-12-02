@@ -2845,6 +2845,32 @@ Sắp xếp lại layout cho 2 cụm text là: 'Đã thanh toán', 'Chưa thanh 
 
 > Làm tiếp cho mình
 
+### 2026-12-02 (An) — G9 laid out by An's rules, on a branch from main
+
+> push cả hai và Phần sửa G9 theo năm điểm An đã chốt có thể bắt đầu trên một nhánh mới từ main luôn được không
+
+The rules and An's decisions on the five open points are in the `brief.md` sections "2026-12-02 (An) — G9: rules for step 1 and the payment card, checked before fixing" to "2026-12-02 (An) — G9 points 4 and 5 as proposed; …" on `log/main-after-29` (#34).
+
+### 2026-12-02 (An) — G9 on phones: the pinned pay bar over the footer; the cards unbalanced at 768 and 1280 px
+
+With a 360 px screenshot of the pay bar covering the footer at the page's end:
+
+> bản điện thoại khi bấm thanh toán bị cố định nên tràn xuống thấy chân trang luôn
+
+With screenshots at 1280 and 768 px:
+
+> bố cục card ở responsive 768 và 1280 nhìn không được cân đối
+
+### 2026-12-02 (An) — pull request #35 merged; #36, #37 and #38 brought up to date
+
+> đã merge #35, cập nhật ba PR còn lại
+
+### 2026-12-02 (An) — which pull request Khánh merges next; #38 brought up to date
+
+> mình nên nhờ Khánh merge tiếp pr nào
+
+> cập nhật #38 đi, đang chưa merge được
+
 ### 2026-12-02 (An) — G1's package buttons and G11's time row on phones
 
 > Hai chỗ ở G1 (nút chuyển gói nằm xa thẻ gói) và G11 (hai ô giờ mỗi ngày tách hai dòng ở 360px) làm luôn cho mình
