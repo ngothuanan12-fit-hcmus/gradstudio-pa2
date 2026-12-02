@@ -2306,3 +2306,11 @@ The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link
 ### 2026-12-02 (An) — merge `main` after pull requests #28 and #29; push and open the sign-up pull request
 
 > đã merge #28 và #29, gộp main rồi push và mở PR
+
+### 2026-12-02 (An) — the add-Admin form too long on phones; lone buttons at the left on phones
+
+With two screenshots at 360 px: the add-Admin dialog filling the screen with empty space, and G9's selection bar and payment card with their buttons at the left.
+
+> form trên điện thoại đang quá dài, xem lại trên design
+> G6 có vài nút trên điện thoại bị nằm bên trái hơi ngược tay như nút thu gọn hay bấm thanh toán, kiểm tra lại nên chuyển vài nút sang bên phải
+> xem còn nút nào bên trái hơi gây bất tiện nữa không
