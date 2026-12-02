@@ -4220,3 +4220,12 @@ Kept: [#31](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/31) `f
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — G9 step 1 and payment card: the rules checked against the contract and the team rules
+Commit: none for code; the commit that adds this entry, on `log/main-after-29` (not pushed).
+Tool: Claude Code (Claude Opus 5.5); read `Gallery.jsx` and `gallery.css` on `main`, `06-payments.md` and `09-gallery.md`.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — G9: rules for step 1 and the payment card, checked before fixing".
+Kept: what An saw at 1280 px is `main`, where none of this is changed: pull request #32 only moves lone buttons under 768 px and is not merged. The rules fit the contract: the amounts come from `pricing.total`, `pricing.deposit`, `pricing.remainder` and `payment.depositPaidAt`; a choice of 1 to `limit` photos may be paid (`09-gallery.md`), so a shortfall is a fact to state, not a rule to add. Open points raised with An: the step title against the stepper's "Thanh toán 70%" (the course feedback asks the stepper, step titles and buttons to match); the photo as the viewer's target only while the choice is folded or locked (while choosing, a tap ticks the photo); a zoom icon with no visible word on touch screens against "icons never stand alone"; the confirmation, which today opens before every payment because paying locks the choice; what the right column holds at 1280 px while choosing; a pinned pay bar on phones never at the same time as the selection bar. The work waits for #31 and #32, which change the same files.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
