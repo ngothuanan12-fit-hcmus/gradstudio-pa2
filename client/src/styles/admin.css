@@ -49,11 +49,17 @@ body.modal-open {
 }
 
 .admin-nav {
+  min-width: 0;
+}
+
+.admin-nav ul {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4) var(--space-16);
-  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .admin-nav-link,
@@ -172,6 +178,75 @@ body.modal-open {
   }
   .chat-scroll {
     min-height: 0;
+  }
+}
+
+/* The Admin's menu below 1280 px, as the customer's (base.css, .customer-header): brand, account and the Menu button on
+   one row, the menu folding out under it as a column of full-width soft pills, the current page in the accent, and
+   Đăng xuất last (base.css, .nav-signout). Staff and the Superadmin have no such menu (no .has-menu). */
+@media (max-width: 1279px) {
+  .admin-header.has-menu,
+  .page-header.admin-page-header.has-menu {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--space-8);
+  }
+  .has-menu .admin-nav[data-open='false'],
+  .has-menu .page-nav[data-open='false'] {
+    display: none;
+  }
+  .has-menu .admin-nav,
+  .has-menu .page-nav {
+    width: 100%;
+  }
+  .has-menu .admin-nav ul,
+  .has-menu .page-nav ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    padding-block: var(--space-12);
+  }
+  .has-menu .page-nav a,
+  .has-menu .admin-nav a,
+  .has-menu .admin-nav button {
+    display: flex;
+    width: 100%;
+  }
+  .has-menu .admin-nav a,
+  .has-menu .admin-nav button {
+    align-items: center;
+    min-height: var(--control-height-sm);
+    padding-inline: var(--space-12);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    color: var(--ink-muted);
+    font-weight: 500;
+    text-align: start;
+    text-decoration: none;
+  }
+  .has-menu .admin-nav a[aria-current='page'] {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    font-weight: 600;
+  }
+  .has-menu .admin-nav .nav-signout {
+    margin-top: var(--space-4);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (hover: hover) and (max-width: 1279px) {
+  .has-menu .admin-nav a:not([aria-current='page']):hover,
+  .has-menu .admin-nav button:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+
+@media (min-width: 1280px) {
+  .has-menu > .nav-toggle {
+    display: none;
   }
 }
 

@@ -491,6 +491,27 @@ a {
   }
 }
 
+/* Đăng xuất as the folded menu's last item, in words like the other items, set off by a rule (An, 2026-12-02); the
+   header's icon gives way to it below 1280 px, in the customer's header and the Admin's (admin.css, .has-menu). */
+.page-nav .nav-signout {
+  margin-top: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 1279px) {
+  .customer-header .account-logout-btn,
+  .has-menu .account-logout-btn {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .nav-signout {
+    display: none;
+  }
+}
+
 /* After the rules above, so these win from 1280 px. */
 @media (min-width: 1280px) {
   /* Customer header: no Menu button, the menu always shown in a row in the middle column, the brand and account
