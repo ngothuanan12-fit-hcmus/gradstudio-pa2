@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
 import MessageList from '../components/chat/MessageList.jsx';
+import useChatBox from '../components/chat/useChatBox.js';
 import DataState from '../components/DataState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
@@ -152,6 +153,7 @@ export default function Conversation() {
       form.reset();
     },
   });
+  const box = useChatBox(form.values.text, conversation.status);
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
@@ -218,6 +220,8 @@ export default function Conversation() {
                     rows={1}
                     label="Tin nhắn cho studio"
                     {...form.field('text')}
+                    ref={box.ref}
+                    onKeyDown={box.onKeyDown}
                   />
                   <button
                     type="button"
