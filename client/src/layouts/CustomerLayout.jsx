@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation } from 'react-router';
+import useAuth from '../auth/useAuth.js';
 import AccountBar, { SignOutItem } from '../components/AccountBar.jsx';
 import Icon from '../components/Icon.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
@@ -19,6 +20,7 @@ export default function CustomerLayout({
 }) {
   usePageMeta(title, theme);
   const { pathname } = useLocation();
+  const auth = useAuth();
   const signIn = pathname === '/dang-nhap' || pathname === '/dang-ky';
   const workspace = variant === 'workspace';
   let shellClass = 'page-shell';
@@ -119,12 +121,16 @@ export default function CustomerLayout({
                     <li>
                       <Link to="/lich-chup">Lịch chụp của tôi</Link>
                     </li>
-                    <li>
-                      <Link to="/dang-nhap">Đăng nhập</Link>
-                    </li>
-                    <li>
-                      <Link to="/dang-ky">Đăng ký</Link>
-                    </li>
+                    {auth.status === 'signed-in' ? null : (
+                      <>
+                        <li>
+                          <Link to="/dang-nhap">Đăng nhập</Link>
+                        </li>
+                        <li>
+                          <Link to="/dang-ky">Đăng ký</Link>
+                        </li>
+                      </>
+                    )}
                   </ul>
                 </div>
               </nav>

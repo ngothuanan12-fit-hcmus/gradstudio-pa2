@@ -323,6 +323,32 @@ test('GET /api/previews/:id serves seed and uploaded image files', async () => {
     assert.equal(got.status, 200);
     assert.equal(got.headers.get('content-type'), 'image/png');
     assert.ok(Buffer.from(await got.arrayBuffer()).equals(pngBytes));
+
+    const header = Buffer.from('\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR', 'latin1');
+    const mediumBuf = Buffer.alloc(6 * 1024 * 1024, 0x20);
+    header.copy(mediumBuf);
+    const mediumForm = new FormData();
+    mediumForm.append('file', new Blob([mediumBuf], { type: 'image/png' }), 'six-mb.png');
+    const mediumUp = await fetch(`${mock.base}/api/bookings/GS-1022/previews`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer token-u-tuan' },
+      body: mediumForm,
+    });
+    assert.equal(mediumUp.status, 201);
+
+    const overBuf = Buffer.alloc(20 * 1024 * 1024 + 1024, 0x20);
+    header.copy(overBuf);
+    const overForm = new FormData();
+    overForm.append('file', new Blob([overBuf], { type: 'image/png' }), 'over-20mb.png');
+    const overUp = await fetch(`${mock.base}/api/bookings/GS-1022/previews`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer token-u-tuan' },
+      body: overForm,
+    });
+    assert.equal(overUp.status, 413);
+    const overBody = await overUp.json();
+    assert.equal(overBody.error.code, 'PAYLOAD_TOO_LARGE');
+    assert.equal(overBody.error.message, 'Ảnh xem trước tối đa 20 MB.');
   } finally {
     await mock.stop();
   }

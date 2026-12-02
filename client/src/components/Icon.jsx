@@ -114,6 +114,13 @@ const PATHS = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  upload: (
+    <>
+      <path d="M12 15.5V4.5" />
+      <path d="M7.5 9L12 4.5 16.5 9" />
+      <path d="M4.5 15.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2" />
+    </>
+  ),
   menu: <path d="M4 6.5h16M4 12h16M4 17.5h16" />,
   send: <path d="M21 3.5L10.5 14M21 3.5l-6.5 17.5-4-7-7-4L21 3.5z" />,
   logout: (
