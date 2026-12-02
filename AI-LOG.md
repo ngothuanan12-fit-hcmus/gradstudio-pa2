@@ -4265,3 +4265,12 @@ Kept: the four opening times are `<select>`s of the 48 half-hours 00:00–23:30 
 Changed: the first run timed out pressing Lưu: Playwright does not press an `aria-disabled` button, which is the point of the lock; the script now checks the lock and presses with `force`. The next run caught the assistant's `maxLength={3}`: the browser cut a pasted "1a2b3c4" to "1a2" before the digits were kept, leaving "12"; `7e64e7b` drops it and keeps the first three digits. The same run failed Huỷ at 360 px only because the 1280 run had saved 36 into the shared mock; the script now reads the saved value first. `.field-row` came from `chat.css`, which a direct load of the hours tab does not have; `1111b6d` uses its own `.qt-row`.
 Rejected: the design's guard on switching tabs (`useBlocker` needs a data router; keeping the edits in the page makes it unneeded) and its "Lưu rồi đi tiếp" in the sign-out dialog (saving lives in the tab, not the page around it); the design's save bar over the header on wide screens (one sticky bar at the bottom at every width). Per-day hours, several windows, exceptions and the warning about bookings wait for parts 4 and 5.
 By hand: none.
+
+### 2026-12-02 — parts 4 and 5 held: the product owners set weekday and weekend hours
+Commit: none for code; the commit that adds this entry, on `feature/g11-redesign`.
+Tool: Claude Code (Claude Opus 5.5); read the answer An pasted.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — the product owners' part II, answer 4, read before part 4".
+Kept: the answer names the grouping itself ("ngày thường thứ Hai đến thứ Sáu, cuối tuần thứ Bảy và Chủ nhật"), so hours per day of the week would change a product-owner decision, and dated exceptions (holidays) are a rule the answer does not have; both need the product owners first (team rule 5, NEVER 11). Parts 4 and 5 are held; parts 0–3 stand on the current contract. The answer's example "Thứ Bảy studio mở 07:30–20:00" uses a half hour, which the 48 half-hour selects of part 3 can hold; the samples 08:00–18:00 cover GS-1024 (09:00–16:00) as the answer asks.
+Changed: nothing.
+Rejected: starting part 4 on the assumption that the grouping was the team's.
+By hand: none.

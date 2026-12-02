@@ -2312,3 +2312,13 @@ The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link
 Answer to the assistant's question (push part 0 and open its pull request first, or go on):
 
 > Sang phần 1 luôn cho mình, xong hết các phần rồi nhắc mình push và PR đầy đủ
+
+### 2026-12-02 (An) — the product owners' part II, answer 4, read before part 4
+
+> cho mình link để xem lại phần đó
+
+The answer, pasted from the product owners' post (part II, answer 4 only; answers 5–7 of the same paste are left out here):
+
+> Lịch phải nằm trong giờ mở cửa do Superadmin cài đặt (ngày thường thứ Hai đến thứ Sáu, cuối tuần thứ Bảy và Chủ nhật): giờ bắt đầu không sớm hơn giờ mở, giờ kết thúc không muộn hơn giờ đóng. Khi Admin đề xuất giờ, tạo booking hoặc đổi giờ mà lịch nằm ngoài giờ mở cửa, hệ thống từ chối và nói lý do bằng chữ (ví dụ "Thứ Bảy studio mở 07:30–20:00"), như khi trùng lịch. Giờ khách gửi trong yêu cầu chỉ là mong muốn, không bị chặn. Giờ mở cửa trong dữ liệu mẫu phải bao được lịch của GS-1024 (thứ Bảy 24/10/2026, từ 09:00 đến 16:00).
+>
+> đây là câu trả lời của của PO
