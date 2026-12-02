@@ -2367,3 +2367,10 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 ### 2026-12-02 (Khánh) — G8 right-align preview upload button
 
 > Cho nút tải ảnh xem trước qua lề bên phải
+
+
+### 2026-12-02 (Khánh) — G8 pagination question and multi-file preview upload queue
+
+> Hiện tại có 1 vấn đè đó là nếu 'Tất cả' quá dài thì không đượcc, tôi muốn làm phân trang chỉ là không biết nếu làm phân trang như vậy thì khi chấm bài AI có chấm được hết nội dung không
+
+> Trong phần chọn ảnh, hay drag drog thì cho phép thêm nhiều ảnh 1 lúc.
