@@ -198,7 +198,12 @@ export default function DepositCard({ booking, paymentsQuery }) {
         {isBooked ? (
           <div className="deposit-state-actions">
             <Button variant="primary" className="pay-cta-full" to={`/lich-chup/${booking.id}/anh`}>
-              {remainderPaid ? 'Nhận ảnh buổi chụp' : 'Chọn ảnh & thanh toán 70%'}
+              {/* Nhận ảnh needs the 70% and the studio's file link (09-gallery.md rule 3; main fafa2e7). */}
+              {!remainderPaid
+                ? 'Chọn ảnh & thanh toán 70%'
+                : booking.fileLink
+                  ? 'Nhận ảnh buổi chụp'
+                  : 'Xem ảnh buổi chụp'}
             </Button>
           </div>
         ) : null}

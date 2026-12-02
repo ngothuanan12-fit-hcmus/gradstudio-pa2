@@ -1,5 +1,11 @@
 /* Admin Management Workspace (G4–G6). Built strictly with tokens from tokens.css. */
 
+/* The studio pages (AdminLayout, page variant) sit in a column at least a screen tall so the footer stays at the
+   bottom; the main part starts its rows at the top instead of spreading them over the extra height. */
+.admin-main {
+  align-content: start;
+}
+
 body.modal-open {
   overflow: hidden;
 }
@@ -1919,6 +1925,13 @@ body.modal-open {
 
 .dp-day.is-selected.has-event::after {
   background: var(--on-accent);
+}
+
+/* A date that cannot be picked (unavailableDates): faded and struck through, still reachable with the arrow keys. */
+.dp-day.is-unavailable {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
 }
 
 .dp-footer {

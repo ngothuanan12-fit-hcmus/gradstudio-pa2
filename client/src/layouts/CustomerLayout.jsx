@@ -5,7 +5,7 @@ import Icon from '../components/Icon.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 
 // Customer screens, dark theme. Includes the header, menu and footer landmarks. The main part grows, so the footer
-// stays at the foot of the screen. /dang-nhap is kept to one screen: a short header, the card, and only the footer's
+// stays at the foot of the screen. /dang-nhap and /dang-ky are kept to one screen: a short header, the card, and only the footer's
 // bottom line.
 // `wide` lets a page run edge to edge and set its own section widths.
 // `variant="workspace"` (/tu-van, /tu-van/:id): the footer is only its bottom line, and from 1280 px the page is one
@@ -19,7 +19,7 @@ export default function CustomerLayout({
 }) {
   usePageMeta(title, theme);
   const { pathname } = useLocation();
-  const signIn = pathname === '/dang-nhap';
+  const signIn = pathname === '/dang-nhap' || pathname === '/dang-ky';
   const workspace = variant === 'workspace';
   let shellClass = 'page-shell';
   if (signIn) shellClass = 'page-shell page-shell-short';
@@ -143,6 +143,9 @@ export default function CustomerLayout({
                     </li>
                     <li>
                       <Link to="/dang-nhap">Đăng nhập</Link>
+                    </li>
+                    <li>
+                      <Link to="/dang-ky">Đăng ký</Link>
                     </li>
                   </ul>
                 </div>
