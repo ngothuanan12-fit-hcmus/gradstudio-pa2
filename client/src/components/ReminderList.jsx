@@ -1,4 +1,5 @@
 import DataState from './DataState.jsx';
+import Icon from './Icon.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { formatMoment } from '../utils/moment.js';
 
@@ -13,7 +14,7 @@ const EMAIL_STATUS = {
   failed: { tone: 'conflict', label: 'Gửi lỗi' },
 };
 
-// Displays automatic reminders for the selected booking inside .schedule-main.
+// Displays automatic reminders for the selected booking as a flat section inside the main schedule container.
 export default function ReminderList({ booking, remindersQuery }) {
   const emptyExplanation =
     booking.status === 'Chờ cọc 30%'
@@ -23,9 +24,11 @@ export default function ReminderList({ booking, remindersQuery }) {
         : 'Chưa có nhắc lịch nào cho booking này.';
 
   return (
-    <section className="panel reminders" aria-labelledby="reminders-title">
-      <div className="panel-head">
-        <h2 id="reminders-title">Nhắc lịch buổi chụp</h2>
+    <section className="schedule-section reminders-section" aria-labelledby="reminders-title">
+      <div className="schedule-section-head">
+        <h2 className="schedule-section-title" id="reminders-title">
+          Nhắc lịch buổi chụp
+        </h2>
       </div>
       <DataState
         query={remindersQuery}
@@ -43,23 +46,34 @@ export default function ReminderList({ booking, remindersQuery }) {
                   <li key={r.id} className="reminder-item">
                     <div className="reminder-top">
                       <p className="reminder-due">
-                        Thời điểm nhắc:{' '}
-                        <time className="gs-tnum" dateTime={r.dueAt}>
-                          {formatMoment(r.dueAt)}
-                        </time>{' '}
-                        <span className="meta-line">(Trước {r.hoursBefore} giờ)</span>
+                        <Icon name="bell" />
+                        <span>
+                          Nhắc lúc{' '}
+                          <time className="gs-tnum" dateTime={r.dueAt}>
+                            {formatMoment(r.dueAt)}
+                          </time>{' '}
+                          <span className="meta-line">(Trước {r.hoursBefore} giờ)</span>
+                        </span>
                       </p>
                       <StatusBadge tone={statusInfo.tone}>{statusInfo.label}</StatusBadge>
                     </div>
                     <p className="reminder-msg">{r.message}</p>
-                    <p className="reminder-meta">
-                      Kênh: {r.channels.map((ch) => CHANNEL_LABEL[ch] || ch).join(' · ')}
-                      {r.emailStatus === 'sent' && r.emailSentAt
-                        ? ` · Đã gửi e-mail lúc ${formatMoment(r.emailSentAt)}`
-                        : r.emailStatus === 'failed'
-                          ? ' · Gửi e-mail không thành công'
-                          : ' · E-mail đang chờ đến giờ gửi'}
-                    </p>
+                    <div className="reminder-footer">
+                      <div className="reminder-channels">
+                        {r.channels.map((ch) => (
+                          <span key={ch} className="reminder-channel-tag">
+                            {CHANNEL_LABEL[ch] || ch}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="reminder-meta">
+                        {r.emailStatus === 'sent' && r.emailSentAt
+                          ? `Đã gửi e-mail lúc ${formatMoment(r.emailSentAt)}`
+                          : r.emailStatus === 'failed'
+                            ? 'Gửi e-mail không thành công'
+                            : 'E-mail đang chờ đến giờ gửi'}
+                      </p>
+                    </div>
                   </li>
                 );
               })}

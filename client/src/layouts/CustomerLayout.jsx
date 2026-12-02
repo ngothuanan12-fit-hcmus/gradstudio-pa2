@@ -12,11 +12,12 @@ import usePageMeta from '../hooks/usePageMeta.js';
 // screen tall, like /quan-ly: the main part takes what the header and footer leave, and the page's own parts scroll.
 export default function CustomerLayout({
   title = 'GradStudio: chụp ảnh tốt nghiệp',
+  theme = 'cinema',
   wide = false,
   variant = 'page',
   children,
 }) {
-  usePageMeta(title, 'cinema');
+  usePageMeta(title, theme);
   const { pathname } = useLocation();
   const signIn = pathname === '/dang-nhap' || pathname === '/dang-ky';
   const workspace = variant === 'workspace';
@@ -93,7 +94,7 @@ export default function CustomerLayout({
               </li>
             </ul>
           </nav>
-          <AccountBar />
+          <AccountBar iconOnly />
         </header>
       )}
       <main className={wide ? 'page-main-wide' : 'page-main'}>{children}</main>
