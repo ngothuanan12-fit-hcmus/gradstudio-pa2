@@ -2306,3 +2306,9 @@ The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link
 ### 2026-12-02 (An) — merge `main` after pull requests #28 and #29; push and open the sign-up pull request
 
 > đã merge #28 và #29, gộp main rồi push và mở PR
+
+### 2026-12-02 (An) — G11 part 1: the settings shell and its two tab routes
+
+Answer to the assistant's question (push part 0 and open its pull request first, or go on):
+
+> Sang phần 1 luôn cho mình, xong hết các phần rồi nhắc mình push và PR đầy đủ
