@@ -27,20 +27,40 @@ function caller(req, db, roles) {
 
 const DAY_NAMES = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-// The opening hours of a date's day of the week: `weekday` Monday–Friday, `weekend` Saturday–Sunday (10-admin.md).
-export function hoursFor(db, date) {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  const { open, close } = db.settings.openingHours[day === 0 || day === 6 ? 'weekend' : 'weekday'];
-  return { open, close, dayName: DAY_NAMES[day] };
+// The hours of a date (10-admin.md): a dated exception first, else the hours of its day of the week (`mon` … `sun`,
+// `null` for a day the studio is closed every week). `reason` is the refusal in words, without the final full stop.
+export const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+export function hoursFor(db, date, settings = db.settings) {
+  const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+  const dayName = DAY_NAMES[dow];
+  const exception = (settings.exceptions || []).find((e) => e.date === date);
+  if (exception) {
+    return exception.closed
+      ? { open: null, close: null, closed: true, reason: `Ngày ${vnDate(date)} studio nghỉ (${exception.name})` }
+      : {
+          open: exception.open,
+          close: exception.close,
+          closed: false,
+          reason: `Ngày ${vnDate(date)} studio mở ${exception.open}–${exception.close} (${exception.name})`,
+        };
+  }
+  const day = settings.openingHours[DAY_KEYS[dow]];
+  if (!day) return { open: null, close: null, closed: true, reason: `${dayName} studio nghỉ` };
+  return { open: day.open, close: day.close, closed: false, reason: `${dayName} studio mở ${day.open}–${day.close}` };
 }
+
+// Whether slots ({ from, to }) leave those hours: a closed day, a start before opening or an end after closing.
+export const outsideHours = (hours, slots) =>
+  hours.closed || slots.some((slot) => slot.from < hours.open || slot.to > hours.close);
 
 function freeTimeFor(db, date, excludeBookingId = null) {
   const dayBusy = db.busy.filter((b) => b.date === date && b.bookingId !== excludeBookingId);
   if (!dayBusy.length) return null;
   const raw = db.freeTimes[date] ?? db.freeTimes.default;
   const candidates = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  const { open, close } = hoursFor(db, date);
-  const fitsHours = (slot) => !slot || (slot.from >= open && slot.to <= close);
+  const hours = hoursFor(db, date);
+  if (hours.closed) return null;
+  const fitsHours = (slot) => !slot || !outsideHours(hours, [slot]);
   const overlapsBusy = (slot) => slot && dayBusy.some((b) => b.from < slot.to && slot.from < b.to);
   return (
     candidates.find(
@@ -106,10 +126,9 @@ export function checkSchedule(db, { date, makeup, shoot, excludeBookingId = null
     ...slotClashes(db, date, 'shoot', shoot, 'chụp', excludeBookingId),
   ];
 
-  const { open, close, dayName } = hoursFor(db, date);
-  const outOfHours = [makeup, shoot].filter(Boolean).some((slot) => slot.from < open || slot.to > close);
-  if (checkHours && outOfHours) {
-    conflicts.push({ who: 'Giờ mở cửa studio', kind: 'hours', date, from: open, to: close });
+  const hours = hoursFor(db, date);
+  if (checkHours && outsideHours(hours, [makeup, shoot].filter(Boolean))) {
+    conflicts.push({ who: 'Giờ mở cửa studio', kind: 'hours', date, from: hours.open, to: hours.close });
   }
 
   if (!conflicts.length) {
@@ -128,7 +147,7 @@ export function checkSchedule(db, { date, makeup, shoot, excludeBookingId = null
   const onlyTimeConflicts = conflicts.every((c) => c.kind === 'staff' || c.kind === 'room');
   const freeTime = onlyTimeConflicts ? freeTimeFor(db, date, excludeBookingId) : null;
   const why = conflicts.map((c) => {
-    if (c.kind === 'hours') return `${dayName} studio mở ${c.from}–${c.to}`;
+    if (c.kind === 'hours') return hours.reason;
     return `${c.who}${c.part ? ` (${c.part})` : ''} bận ${c.from}–${c.to} ngày ${vnDate(c.date)}`;
   });
   const offer = freeTime
@@ -182,7 +201,7 @@ function readSchedule({ req, db, query }) {
     }));
   return ok({
     date,
-    openingHours: (({ open, close }) => ({ open, close }))(hoursFor(db, date)),
+    openingHours: (({ open, close, closed }) => (closed ? null : { open, close }))(hoursFor(db, date)),
     blocks,
     freeTime: freeTimeFor(db, date),
   });
