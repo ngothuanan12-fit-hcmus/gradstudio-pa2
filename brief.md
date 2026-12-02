@@ -2880,3 +2880,7 @@ With screenshots at 1280 and 768 px:
 ### 2026-12-02 (An) — G1: the package buttons back under the photos
 
 > Không đồng ý với G1, chuyển về như cũ cho mình, nút hỏi studio về gói này mới cần chuyển sang phải
+
+### 2026-12-02 (An) — #38 merged; #37 brought up to date
+
+> đã merge #38, cập nhật #37 đi

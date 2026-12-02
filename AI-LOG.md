@@ -4561,3 +4561,12 @@ Kept: `06aa245`'s move of Gói trước / Gói sau into the card's column is rev
 Changed: the move of the turning buttons, proposed by the assistant as a broken gaze path, was not wanted.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — #38 merged; `main` merged into `fix/g1-package-nav` (PR #37)
+Commit: the merge commit `82030eb` and the commit that adds this entry with `brief.md`, on `fix/g1-package-nav`; pushed to the open pull request #37.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 38`, `git merge origin/main` in a separate worktree, gates on a `git archive` copy of `82030eb` (`format:check`, lint, `npm test` 22/22, build), Playwright script `check_pr37.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204, `git push`.
+Asked for: the last prompt of `brief.md` under "#38 merged; #37 brought up to date": #38 is merged; bring #37 up to date.
+Kept: #38 was merged as `73f4f3c`. `origin/main` was merged into `fix/g1-package-nav` as `82030eb`. `AI-LOG.md` and `brief.md` conflicted because both sides append, and `main`'s lines were kept first; `git diff origin/main` now shows only this branch's added lines (18 in `AI-LOG.md`, 10 in `brief.md`) and the 7 lines of `home.css`. The gates pass. On the home page, **Hỏi studio về gói này** is at the card's right at 320, 360 and 767 px, at the left from 768 px, 48 px high, with no sideways scroll and no console errors.
+Changed: nothing.
+Rejected: nothing.
+By hand: Khánh reviews and merges #37, because An opened it.
