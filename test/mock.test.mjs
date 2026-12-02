@@ -1533,20 +1533,17 @@ test('opening hours: a closed day, a closed exception and an exception window re
     });
     assert.equal(res.status, 200);
     const body = await res.json();
-    // Saved by date; the Saturday bookings that end after 12:00 are listed, none changed.
+    // Saved by date; the Saturday booking that ends after 12:00 (GS-1020) is listed and stays; GS-1023 (08:00–12:00) fits.
     assert.deepEqual(
       body.exceptions.map((e) => e.date),
       ['2026-12-24', '2027-01-01'],
     );
     assert.deepEqual(
-      body.outsideHours.map((o) => [o.bookingId, o.reason]),
-      [
-        ['GS-1020', 'Thứ Bảy studio mở 08:00–12:00.'],
-        ['GS-1024', 'Thứ Bảy studio mở 08:00–12:00.'],
-      ],
+      body.outsideHours.map((o) => [o.bookingId, o.from, o.to, o.reason]),
+      [['GS-1020', '13:00', '16:00', 'Thứ Bảy studio mở 08:00–12:00.']],
     );
-    const gs1024 = await (await fetch(`${mock.base}/api/bookings/GS-1024`, { headers: admin })).json();
-    assert.equal(gs1024.status, 'Đã đặt lịch');
+    const gs1020 = await (await fetch(`${mock.base}/api/bookings/GS-1020`, { headers: admin })).json();
+    assert.equal(gs1020.status, 'Đã đặt lịch');
 
     const check = async (date, from, to) =>
       (
