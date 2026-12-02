@@ -926,10 +926,13 @@ html:has(.g-viewer[open]) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-/* 768–1279 px: both cards one width, at most 640 px, so their edges line up and a label stays near its amount. */
+/* 768–1279 px: both cards one width, at most 640 px, centred with room on both sides, so their edges line up under
+   the centred stepper and a label stays near its amount. */
 @media (min-width: 768px) and (max-width: 1279px) {
   .g-layout {
+    width: 100%;
     max-width: 640px;
+    margin-inline: auto;
   }
 }
 @media (min-width: 1280px) {
