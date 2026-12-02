@@ -276,6 +276,10 @@ export default function PackageCarousel({ items, extras }) {
             );
           })}
         </div>
+      </div>
+      {/* The turning buttons sit with the package they change: above its card (from 768 px in the right column, beside
+          the turntable; under 768 px right under the photos, as before). */}
+      <div className="pkg-side">
         <div className="pkg-nav">
           {/* Below 768 px only the arrow shows; the words stay for screen readers and as the button's name. */}
           <Button variant="secondary" className="pkg-nav-btn" onClick={() => turn(-1)}>
@@ -295,28 +299,28 @@ export default function PackageCarousel({ items, extras }) {
         <div className="pkg-progress" aria-hidden="true">
           <span data-step={front + 1} data-total={items.length} />
         </div>
-      </div>
-      {/* Every service's details are in the page from the start; only the front one is shown, the others are
-          hidden, so all packages, prices and details are there before anyone turns the turntable. They share one
-          grid cell, so the box is as tall as the tallest and nothing around it moves when the package changes. */}
-      <div className="pkg-details">
-        {items.map((pkg, i) => (
-          <div className="pkg-detail" key={pkg.id} hidden={i !== front}>
-            <h3 className="package-name">{pkg.name}</h3>
-            <p>{pkg.summary}</p>
-            <p className="package-price">
-              <span>Từ</span> {formatVND(pkg.price)}
-              <wbr />
-              {pkg.unit}
-            </p>
-            <h4 className="pkg-packages-title">Các gói của {pkg.name}</h4>
-            <PackageList packages={pkg.packages} extras={extras} />
-            {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
-            <Button variant="secondary" to="/tu-van" state={{ serviceId: pkg.id }}>
-              Hỏi studio về gói này
-            </Button>
-          </div>
-        ))}
+        {/* Every service's details are in the page from the start; only the front one is shown, the others are
+            hidden, so all packages, prices and details are there before anyone turns the turntable. They share one
+            grid cell, so the box is as tall as the tallest and nothing around it moves when the package changes. */}
+        <div className="pkg-details">
+          {items.map((pkg, i) => (
+            <div className="pkg-detail" key={pkg.id} hidden={i !== front}>
+              <h3 className="package-name">{pkg.name}</h3>
+              <p>{pkg.summary}</p>
+              <p className="package-price">
+                <span>Từ</span> {formatVND(pkg.price)}
+                <wbr />
+                {pkg.unit}
+              </p>
+              <h4 className="pkg-packages-title">Các gói của {pkg.name}</h4>
+              <PackageList packages={pkg.packages} extras={extras} />
+              {/* The chosen service travels in the router's state, never in the URL (CLAUDE.md, NEVER 4). */}
+              <Button variant="secondary" to="/tu-van" state={{ serviceId: pkg.id }}>
+                Hỏi studio về gói này
+              </Button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

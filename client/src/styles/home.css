@@ -100,6 +100,13 @@
   display: grid;
   gap: var(--space-16);
 }
+/* The package's own column: the turning buttons and the progress line, then the package's card. */
+.pkg-side {
+  display: grid;
+  gap: var(--space-16);
+  align-content: start;
+  min-width: 0;
+}
 .pkg-stage {
   position: relative;
   min-height: 160px;
@@ -1363,5 +1370,19 @@
   .review-card,
   .review-progress span {
     transition: none;
+  }
+}
+
+/* From 768 px the turning buttons head the package's card in the right column: the previous package at the left
+   edge, the count in the middle, the next at the right edge, over the card's width. Under 768 px they stay centred
+   right under the photos, and the card's Hỏi studio về gói này sits at the right, under the thumb. */
+@media (min-width: 768px) {
+  .pkg-show .pkg-nav {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 767px) {
+  .pkg-detail > .btn {
+    justify-self: end;
   }
 }
