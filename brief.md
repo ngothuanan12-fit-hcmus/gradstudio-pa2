@@ -2864,3 +2864,9 @@ With screenshots at 1280 and 768 px:
 ### 2026-12-02 (An) — pull request #35 merged; #36, #37 and #38 brought up to date
 
 > đã merge #35, cập nhật ba PR còn lại
+
+### 2026-12-02 (An) — which pull request Khánh merges next; #38 brought up to date
+
+> mình nên nhờ Khánh merge tiếp pr nào
+
+> cập nhật #38 đi, đang chưa merge được

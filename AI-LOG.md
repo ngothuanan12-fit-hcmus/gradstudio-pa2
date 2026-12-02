@@ -4534,3 +4534,12 @@ Kept: in a column up to 480 px the "Từ" and "đến" pickers share the line un
 Changed: nothing.
 Rejected: hiding the clock in the narrow buttons (both times fit with it).
 By hand: none.
+
+### 2026-12-02 — #33–#36 merged; `main` merged into `fix/g11-time-row` (PR #38)
+Commit: the merge commit `5d2cb5c` and the commit that adds this entry with `brief.md`, on `fix/g11-time-row`; pushed to the open pull request #38.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr list` and `gh pr view`, `git merge-tree`, `git merge origin/main` in a separate worktree, gates on a `git archive` copy of `5d2cb5c` (`format:check`, lint, `npm test` 22/22, build), Playwright script `check_pr38.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204, `git push`.
+Asked for: the two prompts of `brief.md` under "which pull request Khánh merges next": which open pull request Khánh should merge next, then bring #38 up to date because it cannot be merged.
+Kept: #33, #34, #35 and #36 are merged, so only #37 and #38 are open, both An's, both only CSS plus logs, both 12 commits behind `main` and conflicting only in the log files. #38 first (one conflicting file), then #37 once `main` has #38, so that the second does not conflict again in `AI-LOG.md`. `origin/main` was merged into `fix/g11-time-row` as `5d2cb5c`: `AI-LOG.md` conflicted because both sides append, and `main`'s lines were kept first; `git diff origin/main` now shows only the two time-row entries' lines and the 22 lines of `superadmin.css`. The gates pass. At 320, 360, 480, 768 and 1280 px a day's two times sit on one line, every control is 48 px high, there is no sideways scroll, and at 320 and 360 px each list opens inside the screen (the second from the right edge).
+Changed: nothing.
+Rejected: updating #37 in the same step; it conflicts again once #38 is merged, so it waits for #38.
+By hand: Khánh reviews and merges #38, because An opened it. Then #37 is brought up to date.
