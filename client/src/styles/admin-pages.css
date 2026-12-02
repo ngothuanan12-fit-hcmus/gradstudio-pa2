@@ -173,9 +173,137 @@
   width: 100%;
 }
 
-.staff-file-input {
-  min-height: var(--control-height);
-  padding: var(--space-8) var(--space-12);
+.staff-dropzone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  padding: var(--space-16);
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-align: center;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.staff-dropzone-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.staff-dropzone-body {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+
+.staff-dropzone-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.staff-dropzone-title {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.staff-dropzone-hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.staff-dropzone-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  pointer-events: none;
+}
+
+.staff-dropzone-thumb {
+  flex: none;
+  width: 72px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.staff-dropzone-file {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.staff-dropzone-filename {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .staff-dropzone:not(.is-disabled):hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+.staff-dropzone.is-dragging {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: scale(1.01);
+}
+
+.staff-dropzone:has(.staff-dropzone-input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.staff-dropzone.is-invalid {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.staff-dropzone.is-disabled {
+  border-color: var(--line);
+  background: var(--busy);
+  color: var(--ink-muted);
+}
+
+.staff-dropzone.is-disabled .staff-dropzone-icon {
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.staff-dropzone.is-disabled .staff-dropzone-input {
+  cursor: not-allowed;
+}
+
+.upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  width: 100%;
 }
 
 .staff-previews-wrap {
@@ -574,6 +702,7 @@ html:has(.staff-lightbox[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .staff-dropzone,
   .staff-preview-btn,
   .staff-preview-btn .preview-frame,
   .staff-lightbox-close,
@@ -588,6 +717,7 @@ html:has(.staff-lightbox[open]) {
   .staff-lightbox-media.is-prev {
     animation: none;
   }
+  .staff-dropzone.is-dragging,
   .staff-lightbox-thumb[aria-current='true'],
   .staff-preview-btn:hover .preview-frame {
     transform: none;
@@ -668,7 +798,8 @@ html:has(.staff-lightbox[open]) {
    trống, Lưu thay đổi, Lưu link file ảnh, Hủy booking, Tải ảnh xem trước). */
 @media (max-width: 767px) {
   .booking-card-actions,
-  .detail-form-actions {
+  .detail-form-actions,
+  .upload-actions {
     justify-content: flex-end;
   }
   .upload-form > .btn {

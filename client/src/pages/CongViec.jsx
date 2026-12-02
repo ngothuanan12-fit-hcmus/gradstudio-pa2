@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
 import DataState from '../components/DataState.jsx';
@@ -20,6 +20,12 @@ const ALLOWED_PREVIEW_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_PREVIEW_BYTES = 5 * 1024 * 1024;
 const MAX_VISIBLE_PREVIEWS = 8;
 const LIGHTBOX_STRIP_WINDOW = 11;
+
+function formatFileSize(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${bytes} B`;
+}
 
 function formatExtras(extras) {
   if (!extras?.length) return 'Không';
@@ -259,18 +265,119 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
   const uploadAction = useAction();
   const fileInputRef = useRef(null);
   const lastTriggerRef = useRef(null);
+  const dragDepthRef = useRef(0);
+  const selectedUrlRef = useRef(null);
   const [fileError, setFileError] = useState(null);
   const [uploadDone, setUploadDone] = useState('');
   const [expanded, setExpanded] = useState(false);
   const [lightbox, setLightbox] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedPreviewUrl, setSelectedPreviewUrl] = useState(null);
   const isCancelled = bookingStatus === 'Đã hủy';
 
   const fileInputId = `preview-upload-${bookingId}`;
   const fileErrorId = `preview-upload-error-${bookingId}`;
 
-  function handleFileChange() {
+  useEffect(
+    () => () => {
+      if (selectedUrlRef.current) URL.revokeObjectURL(selectedUrlRef.current);
+    },
+    [],
+  );
+
+  function revokeSelectedUrl() {
+    if (selectedUrlRef.current) {
+      URL.revokeObjectURL(selectedUrlRef.current);
+      selectedUrlRef.current = null;
+    }
+  }
+
+  function clearPickedFile() {
+    revokeSelectedUrl();
+    setSelectedFile(null);
+    setSelectedPreviewUrl(null);
+    setFileError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
+  function applyPickedFile(file) {
     setFileError(null);
     setUploadDone('');
+    revokeSelectedUrl();
+
+    if (!file) {
+      setSelectedFile(null);
+      setSelectedPreviewUrl(null);
+      return;
+    }
+    if (file.size === 0) {
+      setSelectedFile(file);
+      setSelectedPreviewUrl(null);
+      setFileError('Chọn ảnh xem trước.');
+      return;
+    }
+    if (!ALLOWED_PREVIEW_MIME.has(file.type)) {
+      setSelectedFile(file);
+      setSelectedPreviewUrl(null);
+      setFileError('Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP.');
+      return;
+    }
+    if (file.size > MAX_PREVIEW_BYTES) {
+      setSelectedFile(file);
+      setSelectedPreviewUrl(null);
+      setFileError('Ảnh xem trước tối đa 5 MB.');
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    selectedUrlRef.current = url;
+    setSelectedFile(file);
+    setSelectedPreviewUrl(url);
+  }
+
+  function handleFileChange(event) {
+    const file = event.target.files?.[0] || null;
+    applyPickedFile(file);
+  }
+
+  function handleDragEnter(event) {
+    event.preventDefault();
+    if (isCancelled || uploadAction.busy) return;
+    dragDepthRef.current += 1;
+    setIsDragging(true);
+  }
+
+  function handleDragOver(event) {
+    event.preventDefault();
+    if (isCancelled || uploadAction.busy) return;
+    event.dataTransfer.dropEffect = 'copy';
+  }
+
+  function handleDragLeave(event) {
+    event.preventDefault();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) setIsDragging(false);
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    dragDepthRef.current = 0;
+    setIsDragging(false);
+    if (isCancelled || uploadAction.busy) return;
+
+    const file = event.dataTransfer?.files?.[0] || null;
+    if (!file) return;
+    try {
+      if (fileInputRef.current && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInputRef.current.files = dt.files;
+      }
+    } catch {
+      // Some environments disallow assigning .files; selectedFile state holds the dropped file.
+    }
+    applyPickedFile(file);
   }
 
   function openLightbox(index, triggerEl) {
@@ -311,7 +418,7 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
     setFileError(null);
     setUploadDone('');
 
-    const file = fileInputRef.current?.files?.[0] || null;
+    const file = selectedFile || fileInputRef.current?.files?.[0] || null;
     if (!file || file.size === 0) {
       setFileError('Chọn ảnh xem trước.');
       fileInputRef.current?.focus();
@@ -343,7 +450,7 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
             : { bookingId, limit: null, locked: false, selected: [], savedAt: null, previews: [created] },
         );
         setExpanded(true);
-        if (fileInputRef.current) fileInputRef.current.value = '';
+        clearPickedFile();
         setUploadDone(`Đã tải ảnh ${created.filename} lên booking ${bookingId}.`);
       } catch (err) {
         if (err.fields?.file) {
@@ -444,30 +551,70 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
       </DataState>
 
       <form className="upload-form" noValidate onSubmit={handleUpload}>
-        <p className="field">
+        <div className="field">
           <label className="field-label" htmlFor={fileInputId}>
             Tải ảnh xem trước lên {bookingId}
           </label>
-          <input
-            ref={fileInputRef}
-            id={fileInputId}
-            className="input staff-file-input"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={isCancelled}
-            aria-invalid={fileError ? 'true' : undefined}
-            aria-describedby={`${fileInputId}-hint${fileError ? ` ${fileErrorId}` : ''}`}
-            onChange={handleFileChange}
-          />
-          <span className="field-hint" id={`${fileInputId}-hint`}>
-            Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB.
-          </span>
+          <div
+            className={[
+              'staff-dropzone',
+              isDragging ? 'is-dragging' : '',
+              isCancelled ? 'is-disabled' : '',
+              fileError ? 'is-invalid' : '',
+              selectedPreviewUrl ? 'has-file' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            <input
+              ref={fileInputRef}
+              id={fileInputId}
+              className="staff-dropzone-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={isCancelled}
+              aria-invalid={fileError ? 'true' : undefined}
+              aria-describedby={`${fileInputId}-hint${fileError ? ` ${fileErrorId}` : ''}`}
+              onChange={handleFileChange}
+            />
+            {selectedPreviewUrl && selectedFile ? (
+              <span className="staff-dropzone-preview">
+                <img className="staff-dropzone-thumb" src={selectedPreviewUrl} alt="" />
+                <span className="staff-dropzone-file">
+                  <span className="staff-dropzone-filename">{selectedFile.name}</span>
+                  <span className="staff-dropzone-hint" id={`${fileInputId}-hint`}>
+                    {formatFileSize(selectedFile.size)} · Nhấn hoặc kéo thả để đổi ảnh
+                  </span>
+                </span>
+              </span>
+            ) : (
+              <span className="staff-dropzone-body">
+                <span className="staff-dropzone-icon">
+                  <Icon name="upload" />
+                </span>
+                <span className="staff-dropzone-title">
+                  {isCancelled
+                    ? 'Booking đã hủy, tạm khóa tải ảnh'
+                    : isDragging
+                      ? 'Thả ảnh vào đây để chọn'
+                      : 'Nhấn để chọn ảnh hoặc kéo thả vào đây'}
+                </span>
+                <span className="staff-dropzone-hint" id={`${fileInputId}-hint`}>
+                  Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB.
+                </span>
+              </span>
+            )}
+          </div>
           {fileError ? (
             <span className="field-error" id={fileErrorId} role="alert">
               {fileError}
             </span>
           ) : null}
-        </p>
+        </div>
 
         {uploadAction.error ? (
           <p className="form-error" role="alert">
@@ -479,14 +626,21 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
           {uploadDone}
         </p>
 
-        <Button
-          variant="primary"
-          type="submit"
-          aria-disabled={isCancelled || uploadAction.busy ? 'true' : undefined}
-          aria-describedby={isCancelled ? `preview-lock-${bookingId}` : undefined}
-        >
-          {uploadAction.busy ? 'Đang tải ảnh lên…' : 'Tải ảnh xem trước'}
-        </Button>
+        <div className="upload-actions">
+          {selectedFile && !isCancelled ? (
+            <Button variant="secondary" disabled={uploadAction.busy} onClick={clearPickedFile}>
+              Bỏ chọn
+            </Button>
+          ) : null}
+          <Button
+            variant="primary"
+            type="submit"
+            aria-disabled={isCancelled || uploadAction.busy ? 'true' : undefined}
+            aria-describedby={isCancelled ? `preview-lock-${bookingId}` : undefined}
+          >
+            {uploadAction.busy ? 'Đang tải ảnh lên…' : 'Tải ảnh xem trước'}
+          </Button>
+        </div>
         {isCancelled ? (
           <p id={`preview-lock-${bookingId}`} className="field-hint">
             Booking đã hủy, không thể tải ảnh xem trước.
@@ -508,7 +662,7 @@ export default function CongViec() {
   }
 
   return (
-    <AdminLayout title="Việc của tôi: GradStudio">
+    <AdminLayout title="Việc của tôi: GradStudio" fixedShell>
       <h1 className="page-title">Việc của tôi</h1>
 
       <DataState query={jobsQuery} emptyText="Bạn chưa được giao công việc nào." loadingLabel="Đang tải công việc…">

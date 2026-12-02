@@ -12,6 +12,7 @@ export default function AdminLayout({
   title = 'Quản lý booking: GradStudio',
   sections = [],
   variant = 'page',
+  fixedShell = false,
   scheduleOpen = false,
   onOpenSchedule,
   scheduleTriggerRef,
@@ -80,54 +81,70 @@ export default function AdminLayout({
     );
   }
 
+  const pageHeader = (
+    <header className="page-header admin-page-header">
+      <div className="admin-header-left">
+        <Link className="page-brand" to="/">
+          GradStudio
+        </Link>
+        {roleLabel ? <span className="page-role">{roleLabel}</span> : null}
+      </div>
+      {isAdmin ? (
+        <nav className="page-nav" aria-label="Điều hướng quản lý">
+          <ul>
+            <li>
+              <Link
+                to="/quan-ly"
+                className={isConvRoute ? 'is-active' : undefined}
+                aria-current={isConvRoute ? 'page' : undefined}
+              >
+                Hội thoại
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/quan-ly/booking"
+                className={isBookingRoute ? 'is-active' : undefined}
+                aria-current={isBookingRoute ? 'page' : undefined}
+              >
+                Booking
+              </Link>
+            </li>
+            <li>
+              <Link to="/">Trang khách</Link>
+            </li>
+          </ul>
+        </nav>
+      ) : sections.length ? (
+        <nav className="page-nav" aria-label="Các phần của trang">
+          <ul>
+            {sections.map((s) => (
+              <li key={s.href}>
+                <a href={s.href}>{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+      <AccountBar iconOnly />
+    </header>
+  );
+
+  if (fixedShell) {
+    return (
+      <div className="admin-page-shell">
+        {pageHeader}
+        <div className="admin-page-scroll">
+          <main className="page-main admin-main">{children}</main>
+        </div>
+        <footer className="page-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>
+      </div>
+    );
+  }
+
   return (
     <>
-      <header className="page-header admin-page-header">
-        <div className="admin-header-left">
-          <Link className="page-brand" to="/">
-            GradStudio
-          </Link>
-          {roleLabel ? <span className="page-role">{roleLabel}</span> : null}
-        </div>
-        {isAdmin ? (
-          <nav className="page-nav" aria-label="Điều hướng quản lý">
-            <ul>
-              <li>
-                <Link
-                  to="/quan-ly"
-                  className={isConvRoute ? 'is-active' : undefined}
-                  aria-current={isConvRoute ? 'page' : undefined}
-                >
-                  Hội thoại
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/quan-ly/booking"
-                  className={isBookingRoute ? 'is-active' : undefined}
-                  aria-current={isBookingRoute ? 'page' : undefined}
-                >
-                  Booking
-                </Link>
-              </li>
-              <li>
-                <Link to="/">Trang khách</Link>
-              </li>
-            </ul>
-          </nav>
-        ) : sections.length ? (
-          <nav className="page-nav" aria-label="Các phần của trang">
-            <ul>
-              {sections.map((s) => (
-                <li key={s.href}>
-                  <a href={s.href}>{s.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
-        <AccountBar iconOnly />
-      </header>
+      {pageHeader}
       <main className="page-main admin-main">{children}</main>
       <footer className="page-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>
     </>
