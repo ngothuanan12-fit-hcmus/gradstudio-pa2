@@ -772,8 +772,30 @@ html:has(.qt-dialog[open]) {
     grid-column: 2;
     grid-row: 1;
   }
+  /* Both times on one line under the day: each picker takes half, the label beside a narrower button; the second
+     list opens from the right edge so it stays on the screen. */
+  .qt-slot {
+    flex-wrap: nowrap;
+    gap: var(--space-8);
+  }
   .qt-slot .tl {
+    flex: 1 1 0;
+    min-width: 0;
     max-width: none;
+    gap: var(--space-4);
+  }
+  .qt-slot .tl-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .qt-slot .tl-trigger {
+    min-width: 0;
+    padding: 0 var(--space-8);
+    gap: var(--space-4);
+  }
+  .qt-slot .tl:last-child .tl-list {
+    right: 0;
+    left: auto;
   }
   .qt-exc li {
     grid-template-columns: minmax(0, 1fr) auto;

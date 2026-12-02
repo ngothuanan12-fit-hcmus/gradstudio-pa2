@@ -2865,6 +2865,98 @@ With screenshots at 1280 and 768 px:
 
 > đã merge #35, cập nhật ba PR còn lại
 
+### 2026-12-02 (An) — which pull request Khánh merges next; #38 brought up to date
+
+> mình nên nhờ Khánh merge tiếp pr nào
+
+> cập nhật #38 đi, đang chưa merge được
+
+### 2026-12-02 (An) — G1's package buttons and G11's time row on phones
+
+> Hai chỗ ở G1 (nút chuyển gói nằm xa thẻ gói) và G11 (hai ô giờ mỗi ngày tách hai dòng ở 360px) làm luôn cho mình
+
+(The G11 part is logged on `feature/g11-redesign`, with a pointer to this section.)
+
+### 2026-12-02 (An) — G1: the package buttons back under the photos
+
+> Không đồng ý với G1, chuyển về như cũ cho mình, nút hỏi studio về gói này mới cần chuyển sang phải
+
+### 2026-12-02 (An) — #38 merged; #37 brought up to date
+
+> đã merge #38, cập nhật #37 đi
+
+### 2026-12-02 (Khánh) — G8 preview upload rule check & paired job-booking layout on /cong-viec
+
+> Đọc hết tất cả các rule, và luôn tuần thủ AI-LOG.md, brief.md
+
+> Có 1 thông tin trong staff đó là upload ảnh: 'Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB.' Đây có phải yêu cầu trong rubric không
+
+> Thay đổi lại layout cho đó là cùng 1 GS thì Makeup và booking phải nằm đối diện nhau để có thể check được, chứ hiện tại đang để list hết make up trước rồi tói booking thì không thể hiện đươjc
+
+
+### 2026-12-02 (Khánh) — G8 equal-height paired cards, wider +N grid, and preview lightbox on /cong-viec
+
+> Tôi đang cần hỏi 1 vấn đề đó là có cần phải hiện thị tất cả các ảnh ra hảnh không, hay chỉ cần hiện 3 ảnh sau đó bấm vào thì mới hiện ra hết luôn. Vì tôi muốn kiểu như 2 khung đối diện chiều cao phải bằng nhau nhưng hiện tại có quá nhiều hình nên nó bị dài xuống dưới
+
+> Hãy chỉnh sửa giao diện danh sách công việc và khung ảnh xem trước theo các yêu cầu sau:
+>
+> 1. **Đồng bộ chiều cao:** Hai khung bên trái (thông tin công việc) và bên phải (ảnh booking) phải luôn có cùng chiều cao, kể cả khi booking chưa có ảnh hoặc có nhiều ảnh.
+>
+> 2. **Mở rộng khung ảnh:** Tăng chiều rộng và không gian hiển thị của khung bên phải để chứa được nhiều ảnh hơn. Tối ưu layout dạng grid, ảnh có kích thước đồng đều và không bị méo.
+>
+> 3. **Xử lý nhiều ảnh:** Nếu số ảnh vượt quá số ảnh hiển thị, đặt overlay trên ảnh cuối cùng với biểu tượng `+N` để cho biết còn bao nhiêu ảnh. Có thể nhấn để xem toàn bộ.
+>
+> 4. **Hiệu ứng xem ảnh:** Khi nhấn vào một ảnh, mở giao diện Lightbox/Modal với hiệu ứng phóng to và fade-in mượt mà, tham khảo hình 2. Trong giao diện này:
+>    - Có ảnh lớn ở giữa và danh sách thumbnail phía dưới.
+>    - Có nút chuyển ảnh trước/sau.
+>    - Khi chuyển ảnh, sử dụng hiệu ứng slide hoặc fade mượt mà, không chuyển ảnh đột ngột.
+>    - Có thể đóng bằng nút X hoặc phím Escape.
+>
+> **Lưu ý:** Giữ nguyên logic nghiệp vụ, dữ liệu và các chức năng hiện tại. Chỉ cải thiện layout, trải nghiệm xem ảnh và animation. Đảm bảo responsive và không làm ảnh hưởng đến các thành phần khác.
+
+
+### 2026-12-02 (Khánh) — G8 drag-and-drop upload dropzone and fixed footer on /cong-viec
+
+> Hãy phân tích và chỉnh sửa UI/UX theo các yêu cầu sau:
+>
+> 1. **Khu vực tải ảnh xem trước:** Thay giao diện Choose File mặc định bằng một khu vực Upload hiện đại với khung viền nét đứt (dashed border), bo góc nhẹ, màu sắc tinh tế. Hỗ trợ cả hai thao tác: click để chọn file và kéo thả (drag & drop). Có trạng thái hover, hiển thị icon, hướng dẫn ngắn và preview ảnh sau khi tải lên. Giữ nguyên chức năng upload hiện tại, hỗ trợ JPEG, PNG, WebP và giới hạn 5 MB.
+>
+> 2. **Footer cố định:** Khi chuyển đổi giữa các bộ lọc "Tất cả", "Chưa bắt đầu", "Đang làm", "Hoàn thành", footer hiện đang bị thay đổi vị trí hoặc không được cố định nhất quán. Hãy kiểm tra và xử lý để footer luôn nằm cố định ở cùng một vị trí như giao diện "Tất cả", không bị nhảy lên xuống khi số lượng nội dung thay đổi. Nội dung chính cần cuộn độc lập, không để footer che khuất dữ liệu.
+>
+> **Lưu ý:** Giữ nguyên logic nghiệp vụ và các chức năng hiện có. Ưu tiên giao diện hiện đại, responsive, animation chuyển trạng thái mượt mà và tuân thủ cấu trúc UI hiện tại. Hãy kiểm tra trên cả mobile và desktop sau khi hoàn thành.
+
+
+### 2026-12-02 (Khánh) — G8 right-align preview upload button
+
+> Cho nút tải ảnh xem trước qua lề bên phải
+
+
+### 2026-12-02 (Khánh) — G8 pagination question and multi-file preview upload queue
+
+> Hiện tại có 1 vấn đè đó là nếu 'Tất cả' quá dài thì không đượcc, tôi muốn làm phân trang chỉ là không biết nếu làm phân trang như vậy thì khi chấm bài AI có chấm được hết nội dung không
+
+> Trong phần chọn ảnh, hay drag drog thì cho phép thêm nhiều ảnh 1 lúc.
+
+
+### 2026-12-02 (Khánh) — G8 contain scroll-box overflow so footer stays fixed across all filters
+
+> Footer đang bị lỗi ở các filter khác chỉnh lại giống 'Đang làm' cho các filter còn lại
+
+
+### 2026-12-02 (Khánh) — G8 clarify multi-file limits and raise per-image preview upload limit to 20 MB
+
+> Tôi có 1 câu hỏi là khi thêm nhiều ảnh cùng lúc thì có giới hạn bao nhiêu ảnh không, giới hạn Mb mỗi ảnh là bao nhiêu; hay là tổng tất cả các ảnh phải dưới 5Mb
+
+> Thay đổi chất lượng mỗi ảnh lên thành 20Mb, nếu có liên quan đến các file docs với con số 5Mb cũ thì nâng lên thành 20Mb hết
+
+### 2026-12-02 (An) — reviews of #26, #35 and #40; the fixes go into #40
+
+> Bản approve bù cho PR #24 đã làm rồi
+> pr#26 mình cần review để làm làm các chỗ còn sót
+> pr#35 cũng cần review
+> pr#40 cũng cần review
+> mình nghĩ nên sửa chung các lỗi nếu có vào pr#40 luôn vì các pr kia đã close
+
 ### 2026-12-02 (An) — G6 whole flow checked; the customer's page after a 409
 
 > mình muốn kiểm tra lại toàn luồng G6 hoạt động đúng chưa, trong lúc làm mình thấy có vẻ có chỗ chưa ổn
