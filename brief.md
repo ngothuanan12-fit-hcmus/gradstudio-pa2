@@ -2321,3 +2321,9 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > form trên điện thoại đang quá dài, xem lại trên design
 > G6 có vài nút trên điện thoại bị nằm bên trái hơi ngược tay như nút thu gọn hay bấm thanh toán, kiểm tra lại nên chuyển vài nút sang bên phải
 > xem còn nút nào bên trái hơi gây bất tiện nữa không
+
+### 2026-12-02 (An) — G9 laid out by An's rules, on a branch from main
+
+> push cả hai và Phần sửa G9 theo năm điểm An đã chốt có thể bắt đầu trên một nhánh mới từ main luôn được không
+
+The rules and An's decisions on the five open points are in the `brief.md` sections "2026-12-02 (An) — G9: rules for step 1 and the payment card, checked before fixing" to "2026-12-02 (An) — G9 points 4 and 5 as proposed; …" on `log/main-after-29` (#34).
