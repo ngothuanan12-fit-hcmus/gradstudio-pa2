@@ -4526,3 +4526,12 @@ Kept: only the logs conflicted (main's file, then each branch's lines); no marke
 Changed: `check_g11.py`'s G3 step clicked the first open day on the strip, which is today, and failed once today's last hour had passed (seen on the run before this one); it now skips today. No app code changed.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — G6: the customer's page reloads the conversation after a 409
+Commit: `fe6ced7` (`Conversation.jsx`), on `fix/g6-stale-answer` from `main` at `ab5fd17`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); reading `Conversation.jsx`, `ProposalCard.jsx`, `docs/api/03-conversations.md` and `mock/routes/conversations.mjs`; on `git archive` copies of `2de7204` (before) and `fe6ced7` (after) (NEVER 15): the CI gates and a new private script `check_g6_flow.py` (preview 4239, mock 3108, started and stopped here), plus a probe of the mock's error cases.
+Asked for: the whole-flow check of G6 and then the fix, in the `brief.md` section "2026-12-02 (An) — G6 whole flow checked; the customer's page after a 409".
+Kept: when the answer to a proposal is refused with 409, the page loads the conversation again, so the old card reads "Đã có đề xuất mới" or "Bạn đã đồng ý", the buttons belong to the newest open proposal only (none when the proposal was answered elsewhere) and the status line reads the true status; the API's message stays shown while buttons remain. This is what the product owners wrote (follow-up answer 3, `brief.md`): an old proposal cannot be answered and the screen says it was replaced. The contract and the mock already did this and are unchanged. On the copy of `fe6ced7`: format, lint, `npm test` 22/22, build pass; `check_g6_flow.py` 0 failed (agree, a new proposal voiding an agreement, decline and propose again, a proposal replaced while the page is open, a second tab answering first, 360, 768 and 1280 px). On the copy of `2de7204` the same two stale cases showed the buttons and, in the second, the wrong status.
+Changed: nothing beyond the request. Two points left to An and not changed: the mock accepts a proposal for a past date (the contract has no such rule; a rule would be new policy, NEVER 11) and stamps new messages with 20/10/2026 (a mock choice noted in its README).
+Rejected: nothing.
+By hand: none.

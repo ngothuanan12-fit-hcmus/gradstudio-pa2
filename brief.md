@@ -2864,3 +2864,15 @@ With screenshots at 1280 and 768 px:
 ### 2026-12-02 (An) — pull request #35 merged; #36, #37 and #38 brought up to date
 
 > đã merge #35, cập nhật ba PR còn lại
+
+### 2026-12-02 (An) — G6 whole flow checked; the customer's page after a 409
+
+> mình muốn kiểm tra lại toàn luồng G6 hoạt động đúng chưa, trong lúc làm mình thấy có vẻ có chỗ chưa ổn
+
+After the findings were reported:
+
+> đúng các chỗ trên, mình cũng cần kiểm tra lại contract và mock nữa
+
+After the contract and mock were compared:
+
+> có thể sửa, phần cần hỏi PO mình có thể tự quyết định nhưng giải thích rõ lại cho mình
