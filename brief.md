@@ -2107,3 +2107,9 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 > check pr#26 cho mình
 
 > làm nốt cho mình
+
+### 2.77 Merge order of the open pull requests; PR #33 in the browser (2026-12-02)
+
+> mình đang có vài pr đang open, bạn xem thử nên merge theo thứ nào nào cho an toàn và không ảnh hưởng đến quá trình làm
+
+> kiểm #33 trên trình duyệt trước
