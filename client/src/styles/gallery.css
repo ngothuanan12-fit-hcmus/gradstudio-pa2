@@ -30,10 +30,11 @@
 .choice-over {
   color: var(--danger);
 }
+/* While choosing: 2 photo columns on phones, 4 from 768 px, 5 in the left column from 1280 px, 8 px apart. */
 .preview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: var(--space-12);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
   width: 100%;
   margin: 0;
   padding: 0;
@@ -72,4 +73,937 @@
 .preview-pick:has(input:checked) .preview-frame {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Step 1 folded: only the chosen photos, smaller, read-only, without the accent ring every one of them would have. */
+.preview-grid.is-folded {
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-8);
+}
+.is-folded .preview-pick {
+  cursor: default;
+}
+.is-folded .preview-pick:has(input:checked) .preview-frame {
+  outline: none;
+}
+.is-folded .preview-check {
+  color: var(--ink-muted);
+}
+
+/* A finished step after the stepper's current one moved on: a quiet card, no action. */
+.g-card-past {
+  gap: var(--space-4);
+  background: transparent;
+}
+
+/* The jump targets of the stepper's dots keep a little room above them. */
+.gallery-step .section-heading,
+.g-card .section-heading {
+  margin: 0;
+  scroll-margin-top: var(--space-24);
+}
+/* The cards' titles one size, smaller than a page section's: 24 px on phones, 26 px from 768 px, so both titles fit
+   their card on one line (the 380 px right column included) and the two cards read as a pair. */
+.g-card .section-heading {
+  font-size: 24px;
+  line-height: 32px;
+}
+@media (min-width: 768px) {
+  .g-card .section-heading {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}
+
+/* G9 stepper (GalleryStepper.jsx), after the Minimal Soft UI design's FulfillmentStepper (the team's own design); the
+   CSS is written here from the design's description. Written numbers: a 44 px dot (the tap target; the design's dot
+   is 36 px) with a 2 px ring, one 2 px rail through the dots' centres (22 px down, from the first centre to the last:
+   a sixth of the row in from each side, three equal columns), the current dot's halo 4 px. Motion from the design:
+   the rail fills once in .6s cubic-bezier(.65, 0, .35, 1); a dot changes colour in .3s once the rail reaches it (--d:
+   .3s for the middle dot when the rail runs over both, .6s for the dot the rail ends on, 0 going back); the check is
+   drawn in .35s, .1s after its dot; the new current dot sends one ripple (.85 to 1.45, .7s); a waiting dot has a
+   dashed ring turning once in 8s; a press shrinks a dot to .96 in .15s. The fill is a transform (scaleX), so the
+   layout is not computed again. */
+.g-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-steps::before,
+.g-steps::after {
+  content: '';
+  position: absolute;
+  top: calc(22px - 1px);
+  left: calc(100% / 6);
+  right: calc(100% / 6);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+.g-steps::after {
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.g-steps[data-to='1']::after {
+  transform: scaleX(0.5);
+}
+.g-steps[data-to='2']::after {
+  transform: scaleX(1);
+}
+.g-step {
+  --d: 0s;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  text-align: center;
+}
+.g-steps[data-from='0'][data-to='1'] .g-step:nth-child(2),
+.g-steps[data-from='0'][data-to='2'] .g-step:nth-child(3),
+.g-steps[data-from='1'][data-to='2'] .g-step:nth-child(3) {
+  --d: 0.6s;
+}
+.g-steps[data-from='0'][data-to='2'] .g-step:nth-child(2) {
+  --d: 0.3s;
+}
+.g-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-muted);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.3s ease var(--d),
+    border-color 0.3s ease var(--d),
+    color 0.3s ease var(--d),
+    box-shadow 0.3s ease var(--d),
+    transform 0.15s ease;
+}
+a.g-dot:active {
+  transform: scale(0.96);
+}
+.g-dot:disabled {
+  cursor: default;
+}
+/* The ripple when a dot becomes current, and the turning dashed ring while the studio works. */
+.g-dot::before,
+.g-dot::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.g-dot::before {
+  inset: -2px;
+  border: 2px solid var(--accent);
+}
+.g-dot::after {
+  inset: -6px;
+  border: 2px dashed var(--accent);
+}
+.g-face {
+  display: grid;
+  place-items: center;
+}
+.g-face > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+.g-num,
+.g-wait {
+  transition:
+    opacity 0.2s ease var(--d),
+    transform 0.2s ease var(--d);
+}
+.g-wait {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.g-check .icon,
+.g-wait .icon {
+  width: 20px;
+  height: 20px;
+}
+.g-check .icon {
+  stroke-width: 3;
+}
+.g-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.35s ease-out calc(var(--d) + 0.1s);
+}
+.g-step[data-state='done'] .g-dot {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.g-step[data-state='done'] .g-num,
+.g-step[data-state='wait'] .g-num {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.g-step[data-state='done'] .g-check path {
+  stroke-dashoffset: 0;
+}
+.g-step[data-state='current'] .g-dot,
+.g-step[data-state='wait'] .g-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.g-step[data-state='current'] .g-dot {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.g-step[data-state='current'] .g-dot::before {
+  animation: g-arrive 0.7s ease-out var(--d) 1;
+}
+@keyframes g-arrive {
+  from {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+.g-step[data-state='wait'] .g-dot {
+  background: var(--accent-soft);
+}
+.g-step[data-state='wait'] .g-dot::after {
+  opacity: 1;
+  animation: g-turn 8s linear infinite;
+}
+@keyframes g-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.g-step[data-state='wait'] .g-wait {
+  opacity: 1;
+  transform: none;
+}
+
+/* The bold title's width is kept by a hidden bold copy, so the row never shifts when a step becomes current. */
+.g-title {
+  display: inline-flex;
+  flex-direction: column;
+  margin-top: var(--space-4);
+  color: var(--ink);
+  font-weight: 500;
+  transition: color 0.3s ease var(--d);
+}
+.g-title::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+.g-step[data-state='current'] .g-title,
+.g-step[data-state='wait'] .g-title {
+  font-weight: 600;
+}
+.g-step[data-state='done'] .g-title {
+  color: var(--ink-muted);
+}
+.g-line {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The card under the stepper: what to do, or wait for, now. Waiting for the studio is a dashed accent card. */
+.g-card {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.g-card-wait {
+  border: 2px dashed var(--accent);
+}
+@media (min-width: 768px) {
+  .g-card {
+    padding: var(--space-24);
+  }
+}
+.g-summary {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+.g-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+}
+.g-summary dt {
+  color: var(--ink-muted);
+}
+.g-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.g-summary .g-due {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+.g-summary .g-due dt,
+.g-summary .g-due dd {
+  color: var(--accent);
+  font-weight: 600;
+}
+.g-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.g-track {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-track li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-muted);
+}
+.g-track [data-state='done'] {
+  color: var(--ink);
+}
+.g-track [data-state='done'] .icon {
+  color: var(--free);
+}
+.g-track [data-state='now'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.g-track [data-state='now'] .icon {
+  color: var(--accent);
+}
+.g-card .is-loading,
+.g-confirm .is-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.g-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: g-spin 0.8s linear infinite;
+}
+@keyframes g-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The confirmation before the 70% payment: a modal alert dialog over the dim backdrop. */
+.g-confirm {
+  width: min(calc(100% - 2 * var(--space-16)), 480px);
+  max-width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.g-confirm::backdrop {
+  background: var(--scrim);
+}
+.g-confirm-form {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-24);
+}
+.g-confirm-form h2,
+.g-confirm-form p {
+  margin: 0;
+}
+
+/* Without motion: no ripple, no turning ring, no spinner turn, no transitions; the rail, the checks and every final
+   state show at once. */
+@media (prefers-reduced-motion: reduce) {
+  .g-steps::after,
+  .g-dot,
+  .g-num,
+  .g-wait,
+  .g-check path,
+  .g-title {
+    transition: none;
+  }
+  .g-dot::before,
+  .g-dot::after,
+  .g-spinner {
+    animation: none;
+  }
+  a.g-dot:active {
+    transform: none;
+  }
+}
+
+/* A photo tile: the label (photo, box and name), and the zoom beside it, not inside it (a button in a label is not
+   valid HTML). The zoom is an icon on a dark disc over the photo's top right corner, named "Xem lớn ảnh N"; while step 1
+   is folded or locked it covers the whole photo, so the photo itself opens the viewer. On touch screens the icon is
+   always shown; with a mouse it shows on hover or keyboard focus, with its name in a tooltip and a zoom-in pointer. */
+.preview-tile {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+}
+.g-zoom {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--on-photo);
+  background: transparent;
+  cursor: zoom-in;
+}
+.g-zoom.is-cover {
+  left: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  place-items: start end;
+  border-radius: var(--radius-sm);
+}
+.g-zoom-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: var(--space-4);
+  border-radius: 50%;
+  background: var(--scrim);
+}
+.g-zoom .icon {
+  width: 18px;
+  height: 18px;
+}
+.g-zoom:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.g-zoom::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% - var(--space-4));
+  right: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  background: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.g-zoom.is-cover::after {
+  top: var(--space-48);
+}
+@media (hover: hover) {
+  .g-zoom-mark {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .preview-tile:hover .g-zoom-mark,
+  .g-zoom:focus-visible .g-zoom-mark {
+    opacity: 1;
+  }
+  .g-zoom:hover::after,
+  .g-zoom:focus-visible::after {
+    opacity: 1;
+  }
+}
+.preview-grid.is-folded {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+/* The status filter: three equal parts in one track, the chosen one a step lighter; no accent (design). The radio
+   covers its part, so the part is the tap target (44 px). Counts in tabular figures, so ticking never shifts it. */
+.g-filter {
+  display: grid;
+  gap: var(--space-4);
+  justify-self: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.g-filter-label {
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.g-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 480px;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.g-seg-part {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.g-seg-part input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* The chosen part's edge is drawn inside it (no border), so the radio covers the full 44 px. */
+.g-seg-part:has(input:checked) {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 600;
+}
+.g-seg-part:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.g-seg-count {
+  font-variant-numeric: tabular-nums;
+}
+.g-empty {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: start;
+}
+
+/* The selection bar, stuck to the bottom of the screen while the photos are in view. */
+.g-selbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-8);
+  justify-self: stretch;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.g-selbar-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+}
+.g-save-state {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.g-meter {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.g-meter::-webkit-meter-bar {
+  height: 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.g-meter::-webkit-meter-optimum-value {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.g-meter.is-full::-webkit-meter-optimum-value {
+  background: var(--free);
+}
+.g-meter::-moz-meter-bar {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.g-meter.is-full::-moz-meter-bar {
+  background: var(--free);
+}
+@media (min-width: 768px) {
+  .g-selbar {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 200px) auto;
+    align-items: center;
+  }
+}
+
+/* The viewer: the whole screen, near black in both themes (the scrim over the backdrop's scrim), photo as large as
+   fits, light text and outlined buttons. The page under it does not scroll while it is open. */
+html:has(.g-viewer[open]) {
+  overflow: hidden;
+}
+.g-viewer {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: var(--space-16);
+  border: 0;
+  color: var(--on-photo);
+  background: var(--scrim);
+  backdrop-filter: blur(12px);
+}
+.g-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  gap: var(--space-12);
+}
+.g-viewer::backdrop {
+  background: var(--scrim);
+}
+.g-viewer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+}
+.g-viewer-top form {
+  margin-left: auto;
+}
+.g-viewer-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.g-viewer-count,
+.g-viewer-name,
+.g-viewer-keys {
+  opacity: 0.8;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.g-viewer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  border-color: var(--on-photo);
+  color: var(--on-photo);
+  background: transparent;
+}
+.g-viewer-btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+/* The stage takes the height the rows leave; the photo fits inside it (max sizes, so a percentage has a definite
+   height to refer to: the stage is a flex container stretched to its grid row). */
+.g-viewer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  touch-action: pan-y;
+}
+.g-viewer-stage .preview-frame {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+.g-viewer-stage .preview-loading,
+.g-viewer-stage .preview-missing {
+  width: min(100%, 480px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.g-viewer-stage.is-picked .preview-frame {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Below 768 px the box on its own row, Ảnh trước and Ảnh sau under it; from 768 px all three on one row. */
+.g-viewer-bar {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'pick pick'
+    'prev next';
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-8);
+}
+.g-viewer-prev {
+  grid-area: prev;
+}
+.g-viewer-next {
+  grid-area: next;
+}
+@media (min-width: 768px) {
+  .g-viewer-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'prev pick next';
+  }
+}
+.g-viewer-pick {
+  grid-area: pick;
+  display: grid;
+  justify-items: center;
+}
+.g-viewer-pick p {
+  margin: 0;
+}
+.g-viewer-state {
+  font-variant-numeric: tabular-nums;
+}
+.g-strip {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  overflow-x: auto;
+}
+.g-strip-btn {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.g-strip-btn .preview-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 2px;
+}
+.g-strip-btn[aria-current='true'] {
+  border-color: var(--on-photo);
+}
+.g-strip-btn.is-picked::after {
+  content: '';
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--on-photo);
+}
+.g-viewer-keys {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+}
+/* The key hints only where there is likely a keyboard. */
+@media (max-width: 767px), (hover: none) {
+  .g-viewer-keys {
+    display: none;
+  }
+}
+
+/* Under 768 px a lone action sits at the right, under the thumb of a right hand (Lưu lựa chọn, Thu gọn, Sửa lựa chọn,
+   Thanh toán 70%, …); on wider screens it stays where the text starts. */
+@media (max-width: 767px) {
+  .g-actions {
+    justify-self: stretch;
+    justify-content: flex-end;
+  }
+  .step-form > .btn,
+  .choice-form > .btn,
+  .g-empty > .btn {
+    justify-self: end;
+  }
+}
+
+/* The page's two parts as cards of one style. From 1280 px two columns: the photos left, the step's card right
+   (380 px, sticky while scrolling; while choosing it holds the selection summary). Between 768 and 1279 px one
+   column of cards at most 640 px wide. */
+.g-layout {
+  display: grid;
+  gap: var(--space-24);
+  align-items: start;
+}
+.g-main,
+.g-side {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+}
+.g-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.g-head-btn {
+  flex: none;
+}
+.g-label-short {
+  display: none;
+}
+.g-summary-sub {
+  display: block;
+  font-size: 14px;
+}
+.g-pay {
+  display: grid;
+  gap: var(--space-8);
+}
+.g-confirm-short {
+  margin: 0;
+  color: var(--ink-muted);
+}
+@media (min-width: 768px) {
+  .g-pay {
+    justify-items: end;
+  }
+  .g-pay .field-hint {
+    justify-self: stretch;
+  }
+}
+@media (min-width: 768px) {
+  .preview-grid:not(.is-folded) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .preview-grid:not(.is-folded) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* 768–1279 px: both cards one width, at most 640 px, centred with room on both sides, so their edges line up under
+   the centred stepper and a label stays near its amount. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .g-layout {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .g-layout {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  .g-side {
+    position: sticky;
+    top: var(--space-16);
+  }
+  /* Step 1's card is as tall as the row, its content at the top. While step 1 is folded the right column is as tall
+     too and its last card fills it, so the two cards end on one line; while choosing, the right column keeps its own
+     height and stays sticky beside the long grid. */
+  .g-main {
+    align-self: stretch;
+  }
+  .g-main > .g-card {
+    align-content: start;
+  }
+  .g-side {
+    align-self: start;
+  }
+  .g-layout:not(.is-open) .g-side {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .g-layout:not(.is-open) .g-side > .g-card:last-child {
+    flex: 1;
+    align-content: start;
+  }
+  .g-side .g-pay {
+    justify-items: stretch;
+  }
+  .g-side .g-selbar {
+    position: static;
+    grid-template-columns: none;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* Under 768 px: the pay button takes the full width; while step 1 is folded it is a bar after both cards that sticks
+   to the bottom of the screen, with the lock warning above it, and stops at the end of the gallery (sticky, not
+   fixed, so it never covers the footer); it takes back the page's 16 px side padding to reach the edges. A narrow screen writes Sửa
+   lựa chọn as Sửa. */
+@media (max-width: 767px) {
+  .g-pay .btn {
+    width: 100%;
+  }
+  .g-pay.is-pinned {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-inline: calc(-1 * var(--space-16));
+    padding: var(--space-12) var(--space-16) calc(var(--space-12) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+  }
+}
+@media (max-width: 479px) {
+  .g-label-long {
+    display: none;
+  }
+  .g-label-short {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-zoom-mark {
+    transition: none;
+  }
 }

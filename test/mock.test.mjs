@@ -946,9 +946,15 @@ test('reminders: pending updates in place keeping hoursBefore; sent stays in his
       headers: superadmin,
       body: JSON.stringify({
         openingHours: {
-          weekday: { open: '08:00', close: '18:00' },
-          weekend: { open: '08:00', close: '18:00' },
+          mon: { open: '08:00', close: '18:00' },
+          tue: { open: '08:00', close: '18:00' },
+          wed: { open: '08:00', close: '18:00' },
+          thu: { open: '08:00', close: '18:00' },
+          fri: { open: '08:00', close: '18:00' },
+          sat: { open: '08:00', close: '18:00' },
+          sun: { open: '08:00', close: '18:00' },
         },
+        exceptions: [],
         reminderHoursBefore: 12,
       }),
     });
@@ -1074,9 +1080,15 @@ test('deposit checkout and completion check people and rooms only (checkHours: f
       headers: superadmin,
       body: JSON.stringify({
         openingHours: {
-          weekday: { open: '08:00', close: '18:00' },
-          weekend: { open: '09:00', close: '12:00' },
+          mon: { open: '08:00', close: '18:00' },
+          tue: { open: '08:00', close: '18:00' },
+          wed: { open: '08:00', close: '18:00' },
+          thu: { open: '08:00', close: '18:00' },
+          fri: { open: '08:00', close: '18:00' },
+          sat: { open: '09:00', close: '12:00' },
+          sun: { open: '09:00', close: '12:00' },
         },
+        exceptions: [],
         reminderHoursBefore: 24,
       }),
     });
@@ -1477,27 +1489,101 @@ test('late payment success after booking is Đã hủy records paid status while
   assert.equal(db.reminders.length, 0);
 });
 
+const allWeek = (open, close) =>
+  Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [d, { open, close }]));
+
 test('opening hours: open to visitors, and they follow what the Superadmin saves', async () => {
   const mock = await startMock('normal', 3217);
   try {
     const before = await fetch(`${mock.base}/api/opening-hours`);
     assert.equal(before.status, 200);
-    assert.deepEqual(await before.json(), {
-      weekday: { open: '08:00', close: '18:00' },
-      weekend: { open: '08:00', close: '18:00' },
-    });
+    assert.deepEqual(await before.json(), { days: allWeek('08:00', '18:00'), exceptions: [] });
 
-    const hours = { weekday: { open: '07:30', close: '19:00' }, weekend: { open: '09:00', close: '17:00' } };
+    const days = { ...allWeek('07:30', '19:00'), sat: { open: '09:00', close: '17:00' }, sun: null };
+    const exceptions = [{ date: '2027-01-01', name: 'Tết Dương lịch', closed: true }];
     const saved = await fetch(`${mock.base}/api/settings`, {
       method: 'PUT',
       headers: { Authorization: 'Bearer token-u-superadmin', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ openingHours: hours, reminderHoursBefore: 24 }),
+      body: JSON.stringify({ openingHours: days, exceptions, reminderHoursBefore: 24 }),
     });
     assert.equal(saved.status, 200);
 
     const after = await fetch(`${mock.base}/api/opening-hours`, { headers: { Authorization: 'Bearer token-u-linh' } });
     assert.equal(after.status, 200);
-    assert.deepEqual(await after.json(), hours);
+    assert.deepEqual(await after.json(), { days, exceptions });
+  } finally {
+    await mock.stop();
+  }
+});
+
+test('opening hours: a closed day, a closed exception and an exception window refuse slots; bookings stay and are listed', async () => {
+  const mock = await startMock('normal', 3221);
+  try {
+    const superadmin = { Authorization: 'Bearer token-u-superadmin', 'Content-Type': 'application/json' };
+    const admin = { Authorization: 'Bearer token-u-thao', 'Content-Type': 'application/json' };
+    const days = { ...allWeek('08:00', '18:00'), mon: null, sat: { open: '08:00', close: '12:00' } };
+    const exceptions = [
+      { date: '2027-01-01', name: 'Tết Dương lịch', closed: true },
+      { date: '2026-12-24', name: 'Giờ ngắn', closed: false, open: '08:00', close: '15:00' },
+    ];
+    const res = await fetch(`${mock.base}/api/settings`, {
+      method: 'PUT',
+      headers: superadmin,
+      body: JSON.stringify({ openingHours: days, exceptions, reminderHoursBefore: 24 }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    // Saved by date; the Saturday booking that ends after 12:00 (GS-1020) is listed and stays; GS-1023 (08:00–12:00) fits.
+    assert.deepEqual(
+      body.exceptions.map((e) => e.date),
+      ['2026-12-24', '2027-01-01'],
+    );
+    assert.deepEqual(
+      body.outsideHours.map((o) => [o.bookingId, o.from, o.to, o.reason]),
+      [['GS-1020', '13:00', '16:00', 'Thứ Bảy studio mở 08:00–12:00.']],
+    );
+    const gs1020 = await (await fetch(`${mock.base}/api/bookings/GS-1020`, { headers: admin })).json();
+    assert.equal(gs1020.status, 'Đã đặt lịch');
+
+    const check = async (date, from, to) =>
+      (
+        await (
+          await fetch(`${mock.base}/api/schedule/check`, {
+            method: 'POST',
+            headers: admin,
+            body: JSON.stringify({ date, makeup: null, shoot: { from, to, staffId: 'u-tuan', roomId: 'r-b' } }),
+          })
+        ).json()
+      ).message;
+    assert.equal(await check('2026-11-02', '09:00', '10:00'), 'Thứ Hai studio nghỉ.');
+    assert.equal(await check('2027-01-01', '09:00', '10:00'), 'Ngày 01/01/2027 studio nghỉ (Tết Dương lịch).');
+    assert.equal(await check('2026-12-24', '14:00', '16:00'), 'Ngày 24/12/2026 studio mở 08:00–15:00 (Giờ ngắn).');
+    assert.match(await check('2026-12-24', '09:00', '10:00'), /^Lịch trống/);
+
+    const day = await (await fetch(`${mock.base}/api/schedule?date=2026-11-02`, { headers: admin })).json();
+    assert.equal(day.openingHours, null);
+    assert.equal(day.freeTime, null);
+
+    // A date twice, a closed flag missing, a window the wrong way round.
+    const bad = await fetch(`${mock.base}/api/settings`, {
+      method: 'PUT',
+      headers: superadmin,
+      body: JSON.stringify({
+        openingHours: days,
+        exceptions: [
+          { date: '2027-01-01', name: 'A', closed: true },
+          { date: '2027-01-01', name: 'B' },
+          { date: '2027-01-02', name: 'C', closed: false, open: '15:00', close: '08:00' },
+        ],
+        reminderHoursBefore: 24,
+      }),
+    });
+    assert.equal(bad.status, 400);
+    assert.deepEqual(Object.keys((await bad.json()).error.fields).sort(), [
+      'exceptions.1.closed',
+      'exceptions.1.date',
+      'exceptions.2.close',
+    ]);
   } finally {
     await mock.stop();
   }
@@ -1544,5 +1630,67 @@ test('booking request costumes: a quantity per size, one model, at most the numb
     assert.equal((await one.json()).messages.at(-1).request.extras[0].quantity, 1);
   } finally {
     await mock.stop();
+  }
+});
+
+test('POST /api/auth/register: a customer account, signed in; checks, a taken e-mail, a 500 in error mode', async () => {
+  const mock = await startMock('normal', 3219);
+  const post = (body) =>
+    fetch(`${mock.base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  try {
+    // A role in the body is ignored: a sign-up is always a customer.
+    const res = await post({
+      name: ' Đỗ Quỳnh Anh ',
+      email: 'quynhanh@gradstudio.test',
+      password: 'quynhanh-2026',
+      role: 'admin',
+    });
+    assert.equal(res.status, 201);
+    const { token, user } = await res.json();
+    assert.deepEqual(user, {
+      id: 'u-quynhanh',
+      name: 'Đỗ Quỳnh Anh',
+      email: 'quynhanh@gradstudio.test',
+      role: 'customer',
+    });
+    const me = await fetch(`${mock.base}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    assert.equal((await me.json()).id, 'u-quynhanh');
+    const login = await fetch(`${mock.base}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'quynhanh@gradstudio.test', password: 'quynhanh-2026' }),
+    });
+    assert.equal(login.status, 200);
+    // A new customer starts with no conversation and no booking.
+    const list = await fetch(`${mock.base}/api/conversations`, { headers: { Authorization: `Bearer ${token}` } });
+    assert.deepEqual(await list.json(), []);
+
+    const taken = await post({ name: 'Linh', email: 'LINH@gradstudio.test', password: 'linh-demo-2026' });
+    assert.equal(taken.status, 409);
+    assert.equal((await taken.json()).error.code, 'CONFLICT');
+
+    const bad = await post({ name: '', email: 'quynhanh', password: '123' });
+    assert.equal(bad.status, 400);
+    const { error } = await bad.json();
+    assert.equal(error.code, 'VALIDATION_ERROR');
+    assert.deepEqual(Object.keys(error.fields).sort(), ['email', 'name', 'password']);
+  } finally {
+    await mock.stop();
+  }
+  const broken = await startMock('error', 3220);
+  try {
+    const res = await fetch(`${broken.base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Quỳnh Anh', email: 'qa@gradstudio.test', password: 'quynhanh-2026' }),
+    });
+    assert.equal(res.status, 500);
+    assert.equal((await res.json()).error.code, 'SERVER_ERROR');
+  } finally {
+    await broken.stop();
   }
 });

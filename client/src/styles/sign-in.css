@@ -31,16 +31,16 @@
   gap: var(--space-16);
 }
 .sign-in-note,
-.sign-in-home {
+.sign-in-switch {
   margin: 0;
   color: var(--ink-muted);
 }
-.sign-in-home {
+.sign-in-switch {
   padding-top: var(--space-16);
   border-top: 1px solid var(--line);
 }
 /* A tap target of 44 px, though the link sits inside a sentence. */
-.sign-in-home a {
+.sign-in-switch a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

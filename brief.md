@@ -2088,6 +2088,803 @@ Answers to the assistant's two questions (may the Admin's booking form, G6, and 
 
 > Push và mở PR
 
+### 2026-12-01 (Khánh) — G4 sliding status filter bar
+
+Sent with a reference mockup image of the rounded status filter bar.
+
+> Thiết kế lại thanh lọc trạng thái theo hình ảnh tham khảo, giữ nguyên theme màu be – kem – nâu, phong cách tối giản và bo góc mềm mại.
+>
+> **Yêu cầu chức năng và giao diện:**
+> 1. Hiển thị tối đa 3 tab cùng lúc trong một container bo tròn. Các tab gồm: Tất cả, Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành.
+> 2. Cả 3 tab đang hiển thị đều có thể nhấn để chọn. Tab được chọn có màu nền nổi bật giống thiết kế mẫu.
+> 3. Khi chuyển tab, trạng thái active phải có animation trượt mượt mà giữa các tab, không chuyển đổi đột ngột.
+> 4. Sử dụng icon chevron trái/phải (không có vòng tròn hoặc background bao quanh) để điều hướng danh sách theo chiều ngang.
+> 5. Khi danh sách đang ở vị trí đầu tiên, ẩn mũi tên trái. Khi ở vị trí cuối cùng, ẩn mũi tên phải. Chỉ hiển thị mũi tên khi còn nội dung để trượt theo hướng đó.
+>
+> **Lưu ý:** Giữ nguyên phong cách thiết kế của hình tham khảo, đảm bảo responsive trên mobile và animation mượt mà.
+
+### 2026-12-01 (Khánh) — plain-text inactive tabs and full 5-tab bar on iPad/wide view
+
+Sent with an iPad `768×1024` screenshot showing 3 tabs with empty space on the right and pill borders around inactive tabs.
+
+> Chỉnh tiếp cho tôi 2 lỗi nhỏ sau:
+> 1/ Là nếu chữ nào đang không được chọn thì chĩ để text, bỏ bo tròn xung quanh đi
+> 2/ Ở reponsive của ipad và dài nên để full luôn 5 cái
+
+### 2026-12-01 (Khánh) — question: removing `.interest-banner` and the linked-booking banner under PA#3 rubric
+
+> Hiện tại trong UI của form booking thì đang có chỗ: 'Gói đang quan tâm Chân dung/CV', 'Gói dang quan tâm Kỷ yếu lớp ...' hay là 'Hội thoại này đã gắn với booking GS-1022.'. Hiện tại show ra đang bị thừa tôi muốn hỏi là nếu bỏ đi các UI hay dòng đó đi thì có ảnh hưởng đến flow hay quy tắc chấm của AI trong PA3-rubric không
+
+### 2026-12-01 (Khánh) — remove `.interest-banner` and the linked-booking banner
+
+> Vì không ảnh hưởng đến quy tắc, nên xử lý những cái trên khoải UI đi
+
+### 2026-12-01 (Khánh) — G4/G5 vertical radio package selector
+
+Sent with a reference mockup of the vertical radio-card package list.
+
+> Thiết kế lại khu vực chọn gói dịch vụ theo đúng UI/UX của hình ảnh tham khảo.
+>
+> **Yêu cầu giao diện:**
+> - Hiển thị 3 gói theo dạng danh sách dọc, mỗi gói là một card riêng biệt.
+> - Các card có chiều rộng bằng nhau, bo góc mềm mại, viền mảnh.
+> - Mỗi card gồm: radio button bên trái, tên gói và giá tiền bên phải.
+> - Card được chọn có nền màu be nhạt, viền nâu nổi bật và radio button có màu nâu.
+> - Card chưa chọn có nền trắng, viền xám/be nhẹ.
+> - Giữ nguyên theme màu be – kem – nâu của ứng dụng.
+> - **Không hiển thị badge hoặc text "ĐÃ CHỌN"** trên card đang active. Chỉ sử dụng màu nền, viền và radio button để thể hiện trạng thái được chọn.
+>
+> **Yêu cầu tương tác:**
+> - Cho phép nhấn toàn bộ card để chọn gói.
+> - Tại một thời điểm chỉ được chọn một gói.
+> - Khi chọn gói khác, trạng thái active chuyển sang card mới với animation nhẹ.
+> - Khi thay đổi gói, cập nhật thông tin chi tiết giá bên dưới tương ứng.
+>
+> **Lưu ý:** Ưu tiên tiết kiệm không gian theo chiều dọc vì khu vực hiển thị có chiều rộng hạn chế. Giữ nguyên logic nghiệp vụ hiện tại, chỉ thay đổi UI và bổ sung tương tác cần thiết. Không làm ảnh hưởng đến các khu vực khác.
+
+### 2026-12-01 (Khánh) — question: why `Gói Kỷ yếu lớp` shows `referenceOnly` instead of full deposit/remainder breakdown
+
+Sent with a screenshot of *Tư vấn & Báo giá* for Trần Minh Anh with `Gói Kỷ yếu lớp` selected.
+
+> Tại sao trong gói đâu tiên thì lại không có thông tin bill của 'Chi tiết giá dự kiến' trong khi các gói sau lại có
+
+### 2026-12-01 (Khánh) — clearer per-person `PriceSummary` and quote message
+
+Sent with a screenshot of the plain-text *Báo giá tham khảo Gói Kỷ yếu lớp* bubble and `PriceSummary`.
+
+> Có 1 vấn đề ở chỗ đó là nếu tính theo đàu người như bạn nói thì thông tin đang hiện thị, và khi gửi báo giá nó output ra 1 câu mà thông tin cung cấp rất khó hiểu. Nếu là data bắt buộc trong theo yêu cầu trong rubric hay docs thì không thay đổi, nếu dữ liệu đó được thay đỏi thì chỉnh lại thông tin hiện thị và khi gửi báo giá output ra câu cho nó dễ hiểu hơn
+
+### 2026-12-01 (Khánh) — remove extra note lines from `PriceSummary` and quote card
+
+> Bỏ các thông tin sau: Cách tính 350.000đ × số người, Lưu ýnhân theo số người chốt, Tổng tiền nhân theo số người chốt khi tạo booking. Dịch vụ thêm không tính tiền.
+
+### 2026-12-01 (Khánh) — align `File ảnh` link and `Gửi hóa đơn` button in `InvoicePanel`
+
+Sent with a screenshot of `InvoicePanel` for `GS-1021` showing a right-aligned wrapped URL under `File ảnh` and a 2-line `"Gửi hóa đơn cho khách"` button taller than `"Xem hóa đơn"`.
+
+> Sửa 2 lỗi UI sau, giữ nguyên theme và bố cục hiện tại:
+>
+> 1. **Link File ảnh:** Căn link thẳng hàng với nội dung bên trái, không bị thụt vào hoặc lệch khi xuống dòng. Đảm bảo URL tự động wrap trong phạm vi container, không tràn hoặc làm vỡ layout.
+>
+> 2. **Nút gửi hóa đơn:** Đổi text từ "Gửi hóa đơn cho khách" thành "Gửi hóa đơn". Đảm bảo nút có chiều cao bằng nút "Xem hóa đơn" bên cạnh, hai nút cân đối và nằm thẳng hàng.
+>
+> Chỉ sửa 2 vấn đề trên, không thay đổi logic nghiệp vụ hoặc các thành phần UI khác.
+
+### 2026-12-01 (Khánh) — push and open PR #26
+
+> Tạo pull request comment những gì đã làm và request review tới An
+
+### 2026-12-01 (Khánh) — address PR #26 review from An
+
+Review `PRR_kwDOVmGl5c8AAAABbaS9Bw` (*Changes requested* on `6c18784`): active filter tab out of view after returning from chat at `360 px` / resizing, plus two non-blocking notes (roving `tabIndex` in `PackageSelector` and `"tạm tính"` on per-person estimate deposit).
+
+> Đã có review mới nhất trong pull request, phân tích feedbnack để sửa cho đúng như chỉ dẫn của reviwe
+
+### 2026-12-01 (An) — faces in the package photos; how Nhận ảnh works; blur the three photos
+
+> hình minh họa dùng các gói chụp ở landing page đang để mặt người thật, trong G9 minh họa cũng như vậy, kiểm tra có nên làm mờ không,
+
+> phần nhận ảnh quy trình đang thực hiện thế nào
+
+> làm mờ 3 file cho mình và xem lại fix these kêu không dùng ảnh người thật nên mình vẫn sợ landing page bị vi phạm, xem kỹ lại quy định
+
+Answer to the assistant's question (the blurred files changed size, and `mock/data/previews.json` and two examples in `09-gallery.md` hold the old sizes):
+
+> Cập nhật contract và mock (Recommended)
+
+### 2026-12-02 (An) — main after pull request #26; push and open three pull requests
+
+> Mình vừa merge trên main pr của Khánh, bạn kiểm tra lại trước khi push
+
+Answer to the assistant's proposal (merge the new `main` into each branch, push the three, open three pull requests in the order `fix/blur-faces`, `fix/g7-receive-status`, `feature/g9-stepper`):
+
+> Làm theo ba bước, push và mở PR, khi nào cần Khánh approve và merge ở bước nào thì dừng nào báo mình để merge từng bước và xử lý AI-LOG.md và brief.md cho chính xác
+
+### 2026-12-01 (An) — G9 against the PA#1 proposal; the product owners' answers re-read; the G7 line after the 70%
+
+Sent with the PA#1 proposal (`PROPOSAL.md`, another team's, the class baseline):
+
+> bạn xem lại luồng chính và sơ đồ để kiểm tra lại G9
+
+> đã merge pr của mình, bạn xem có cần pull luôn không rồi mới sửa, xem lại link các câu hỏi và các câu trả lời có khác không thì mới sửa, các câu trả lời mới là cập nhật mới nhất
+
+After the assistant asked An to sign in to Facebook in the app's browser:
+
+> xong
+
+### 2026-12-02 (An) — pull request #27 merged; the other two branches brought up to date
+
+> Đã merge #27, cập nhật hai nhánh còn lại
+
+### 2026-12-01 (An) — G9 from the design's proofing components; the stepper first
+
+> xem xét để áp dụng fulfillment stepper, galleryFilterBar
+> photo Lightbox, proofing Gallery thay cho giao diện G9 hiện tại cho mình, bạn xem có thay thế được không thì báo cho mình, cái nào không được vì sao
+
+After the assistant's answer (what each component keeps and drops, and why):
+
+> muốn lưới justified thì thêm trường vào contract và mock thì có vi phạm gì không
+> Ảnh mờ màu chủ đạo làm chỗ giữ bổ sung dữ liệu màu được không, bạn cần thông tin gì để có dữ liệu màu thì báo mình
+> còn lại áp dụng cách sửa bạn đề xuất
+> làm stepper trước
+
+Sent while the stepper was being written:
+
+> * Máy trạng thái hữu hạn (FSM): cả trang chạy theo một biến `phase` duy nhất (`selecting → awaiting_payment → paying → awaiting_delivery → ready`), không ghép nhiều biến boolean với nhau. Bảng chuyển trạng thái quy định sự kiện nào hợp lệ ở pha nào, ví dụ chỉ được `LOCK` khi đã chọn đủ 30 ảnh. Sự kiện không hợp lệ bị bỏ qua.
+> * Chống bấm trùng và idempotency khi thanh toán:
+>    * Mỗi lần mở hộp xác nhận tạo một mã giao dịch bằng `crypto.randomUUID()`. Thử lại vẫn dùng mã đó, nên server trừ tiền tối đa một lần.
+>    * Nút bị khoá ngay lần bấm đầu, và pha chuyển sang `paying` trước khi gửi request. Cú bấm thứ hai thấy sai pha nên không làm gì.
+>    * Nút hiện `is-loading` với spinner và `aria-busy`, đồng thời khoá "Sửa lựa chọn".
+> * Hộp xác nhận trước bước không hoàn tác: dùng `role="alertdialog"`, bắt buộc tick "Tôi đã kiểm tra kỹ…" thì nút thanh toán mới bật.
+> * Hé lộ dần nội dung và trạng thái chờ rõ ràng: bước đã xong thu gọn thành dấu ✓ kèm dòng "Đã chốt 30/30". Bước chờ studio dùng trạng thái `wait` (đồng hồ cát) cùng thẻ chờ hậu kỳ có các mốc tiến độ và ngày dự kiến, thay vì một nút mờ.
+> * Đường nối liền mạch bằng CSS thuần: mỗi đoạn nối là `::before`/`::after` đặt từ `calc(-50% + 18px)` đến `calc(50% + 18px)` nên chạm sát mép chấm. Phần tô cam dùng `transform: scaleX()` để chỉ ghép layer, không tính lại layout.
+> * Chuyển động có độ trễ so le (port từ prompt #444): render với trạng thái cũ trước, rồi sau hai `requestAnimationFrame` mới đổi sang trạng thái mới, để transition thật sự chạy. Các biến CSS `--d` và `--ld` giữ độ trễ cho từng bước: đường nối tô xong rồi dấu ✓ mới bật ra.
+> * Accessibility:
+>    * Danh sách các bước là `ol`, bước hiện tại có `aria-current="step"`, bước chưa tới bị disabled.
+>    * Phím ← → di chuyển giữa các bước bấm được (roving tabindex).
+>    * Một vùng `role="status"` ẩn đọc cho screen reader biết bước mới.
+> * Reduced motion: tắt vòng sáng nhịp thở và mọi transition, trạng thái cuối vẫn hiện đầy đủ.
+>
+> áp dụng thêm kỹ thuật front-end trên, cái nào không áp dụng được thì báo mình
+
+### 2026-12-01 (An) — G9 steps in order; step 1 folded to the chosen photos
+
+Quoting two open points from the assistant's report:
+
+> * Sau khi trả 70%, trang vẫn hiện cả 5 ảnh, chưa lọc còn các ảnh đã chọn.
+> * Thẻ "2." hoặc "3." nằm trên phần "1. Chọn ảnh". Số bước vẫn khớp stepper, nhưng thứ tự trên trang bị ngược.
+>
+> nên sửa thế nào
+
+Answer to the assistant's question (fold step 1 while the 70% is due, or keep the whole grid open above the payment card):
+
+> Thu gọn bước 1
+
+### 2026-12-01 (An) — G9: one Sửa lựa chọn button
+
+Answer to the assistant's question (drop the Sửa lựa chọn button in the payment card and keep the one in step 1):
+
+> Bỏ nút trong thẻ
+
+### 2026-12-02 (An) — G9: the status filter, the selection bar and the viewer
+
+> thực hiện phần còn lại
+
+### 2026-12-02 (An) — pull request #28 merged; the G9 branch brought up to date
+
+> Đã merge #28, cập nhật nhánh G9
+
+### 2026-12-01 (An) — customer sign-up (đăng ký): is it missing from G2, and how to add it
+
+> bạn xem lại G2 hình như chưa có đăng ký đúng không, có nên làm thêm không
+
+> mình xem lại proposal thì thấy sơ đồ luồng chính có đăng ký nữa, mình xem trong repo của product owner https://github.com/NhatVy177/gradstudio.git
+
+(An pasted the product owners' `PROPOSAL.md` with this message.)
+
+> một nhánh log riêng
+> mình nghĩ nên làm đăng ký luôn, nêu rõ quy trìn làm cho mình
+
+> đăng ký xong tự đăng nhập luôn, theo bạn MOCK_MODE=error thì đăng ký vẫn chạy như đăng nhập hay báo lỗi thì diễn đạt đúng ý nghĩa hơn
+
+### 2026-12-01 (An) — G2 customer sign-up: contract, mock, `/dang-ky`
+
+The questions and decisions before this step (sign-up missing from G2, the product owners' diagram, signed in on success, a 500 in `error` mode) are in the section of the same name on `log/register-question`.
+
+> đồng ý, làm đi
+
+> thực hiện tiếp
+
+The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link was added. Answer chosen in the question dialog:
+
+> Thay dòng cuối (Recommended)
+
+### 2026-12-02 (An) — prepare the sign-up pull request without conflicts
+
+> đang có các pr mới chuẩn bị merge trước, bạn chuẩn bị pr sao cho đừng để bị conflict, kiểm tra lại trước
+
+### 2026-12-02 (An) — merge `main` after pull requests #28 and #29; push and open the sign-up pull request
+
+> đã merge #28 và #29, gộp main rồi push và mở PR
+
+### 2026-12-02 (An) — all parts, one at a time; part 0: the G9 stepper motion
+
+Answer to the assistant's split (part 0: the G9 stepper motion; parts 1–3: G11 on the current contract; part 4: contract and mock for per-day hours and exceptions; part 5: the client on the new contract):
+
+> làm đầy đủ các phần cho mình
+> làm từng phần một
+
+### 2026-12-02 (An) — the add-Admin form too long on phones; lone buttons at the left on phones
+
+With two screenshots at 360 px: the add-Admin dialog filling the screen with empty space, and G9's selection bar and payment card with their buttons at the left.
+
+> form trên điện thoại đang quá dài, xem lại trên design
+> G6 có vài nút trên điện thoại bị nằm bên trái hơi ngược tay như nút thu gọn hay bấm thanh toán, kiểm tra lại nên chuyển vài nút sang bên phải
+> xem còn nút nào bên trái hơi gây bất tiện nữa không
+
+### 2026-12-02 (An) — G11 part 1: the settings shell and its two tab routes
+
+Answer to the assistant's question (push part 0 and open its pull request first, or go on):
+
+> Sang phần 1 luôn cho mình, xong hết các phần rồi nhắc mình push và PR đầy đủ
+
+### 2026-12-02 (An) — the product owners' part II, answer 4, read before part 4
+
+> cho mình link để xem lại phần đó
+
+The answer, pasted from the product owners' post (part II, answer 4 only; answers 5–7 of the same paste are left out here):
+
+> Lịch phải nằm trong giờ mở cửa do Superadmin cài đặt (ngày thường thứ Hai đến thứ Sáu, cuối tuần thứ Bảy và Chủ nhật): giờ bắt đầu không sớm hơn giờ mở, giờ kết thúc không muộn hơn giờ đóng. Khi Admin đề xuất giờ, tạo booking hoặc đổi giờ mà lịch nằm ngoài giờ mở cửa, hệ thống từ chối và nói lý do bằng chữ (ví dụ "Thứ Bảy studio mở 07:30–20:00"), như khi trùng lịch. Giờ khách gửi trong yêu cầu chỉ là mong muốn, không bị chặn. Giờ mở cửa trong dữ liệu mẫu phải bao được lịch của GS-1024 (thứ Bảy 24/10/2026, từ 09:00 đến 16:00).
+>
+> đây là câu trả lời của của PO
+
+### 2026-12-02 (An) — part 4: hours per day and exceptions, the team's decision
+
+Answer to the assistant's question (whether the weekday/weekend grouping was the product owners' or the team's; it was the product owners'):
+
+> làm phần 4 theo quyết định của mình, vẫn đúng nghiệp vụ là được
+
+### 2026-12-02 (An) — part 5: the client on hours per day and exceptions
+
+> Làm phần 5
+
+### 2026-12-02 (An) — the Admin footer, and G11's time, date and copy controls after the design
+
+> cần sửa chân trang cho tài khoản admin
+> chép giờ nên để icon giống trong design, các ô giờ, calendar, clock nên tham khảo lại inviteadmindialog businesshours, controlspopovers
+
+Sent while the assistant was working:
+
+> cả responsive 1280 cũng bị trôi giữa màn hình
+
+
+### 2026-12-02 (An) — pull request #29 merged; main checked
+
+> Đã merge #29, kiểm tra lại main
+
+### 2026-12-02 (An) — G11 redesign checked against the contract and the rules
+
+> mình muốn sửa lại G11 theo cách dưới đây, bạn xem cần thay đổi gì cho phù hợp và đúng quy định
+>
+> 1. Cấu trúc trang & routing
+>
+> * Hai route riêng, mỗi tab một route, ví dụ `/settings/admins` và `/settings/hours`. Trong React dùng React Router: `<NavLink>` gắn sẵn `aria-current="page"` cho route đang mở.
+> * Header gồm logo bên trái và menu tài khoản bên phải (Hồ sơ của tôi, Đăng xuất). Không đặt tab trong header.
+> * Nav dạng pill căn giữa (`.ds-navpills` › `.ds-navpill`). Pill đang chọn có nền cam nhạt, viền cam mờ và chữ cam đậm. Trên điện thoại hai pill chia đôi chiều ngang, nhãn rút gọn "Admin" / "Giờ & nhắc lịch".
+> * Bố cục Polaris 2 cột (`.ds-asec`): tỉ lệ 2 : 5, cột trái là tiêu đề nhóm và mô tả, cột phải là thẻ. Các nhóm ngăn nhau bằng một đường kẻ. Nội dung rộng tối đa 1080px, căn giữa.
+>
+> 2. Responsive bằng container queries
+>
+> * Đặt `container-type: inline-size` trên khung `.ds-app`, rồi đổi bố cục theo chiều rộng thật của khung chứa thay vì theo màn hình:
+>    * ≥ 1000px: 2 cột, bảng admin đầy đủ, thanh lưu thay chỗ header.
+>    * 481–999px: 1 cột, thẻ có lề và bo góc, bảng gộp tên với email, hộp thoại rộng 500px.
+>    * ≤ 480px: thẻ tràn sát mép, mỗi admin một dòng, hộp thoại toàn màn hình, mỗi ngày trong giờ mở cửa hiện thành 2 dòng, thanh lưu ghim ở đáy.
+> * Ưu điểm: component tự thích nghi dù đặt trong khung hẹp như sidebar hay iframe.
+>
+> 3. Theme & design token
+>
+> * Dùng biến CSS: `--bg-000…300`, `--ink`, `--ink-muted`, `--line`, `--line-strong`, `--accent`, `--accent-soft`, `--accent-line`, `--accent-text`, `--on-accent`, `--success`, `--danger`, `--scrim`, `--seg-active`, `--shadow-*`, `--radius-*`, `--space-*`.
+> * Đổi theme qua `data-theme="light|dark"` trên `<html>`. Mặc định theo `prefers-color-scheme`.
+> * Mỗi màn chỉ một nút cam: "Thêm admin" ở tab Admin, "Lưu" ở tab Giờ (chỉ hiện khi có thay đổi). Công tắc từng ngày dùng biến thể trung tính `.ds-switch--neutral` để không tranh màu nhấn.
+> * Font Be Vietnam Pro, đủ dấu tiếng Việt.
+>
+> 4. Tab Tài khoản Admin
+> Danh sách admin
+>
+> * Desktop là `<table>` đầy đủ (tên, email, vai trò, ngày tham gia, "…"). Tablet ẩn cột phụ bằng class `.is-wide`. Điện thoại chuyển mỗi `tr` thành dòng dạng grid.
+> * Nút "…" bọc trong `.ds-rowact` (`position: relative`), vì `position: relative` trên `td` không ổn định giữa các trình duyệt. Nhớ đặt `left: auto` cho menu.
+> * Chống tự khoá:
+>    * Dòng của chính mình có tag "Bạn". Mục đổi vai trò và xoá dùng `aria-disabled` kèm dòng lý do.
+>    * Không cho hạ quyền hay xoá chủ studio cuối cùng.
+>    * Server cũng phải kiểm tra lại các quy tắc này, không chỉ dựa vào giao diện.
+> * Sau mỗi thay đổi: cập nhật danh sách ngay, hiện toast, và dòng mới nháy nền cam nhạt một lần.
+>
+> Hộp thoại thêm admin
+>
+> * Mở bằng dialog, không đặt form cố định dưới danh sách. Trên điện thoại là toàn màn hình, nút ghim ở đáy.
+> * Chống trình duyệt tự điền nhầm tài khoản của admin đang đăng nhập:
+>    * Ô email: `autocomplete="off"`, `name="new-staff-login"`, `autocapitalize="off"`, `spellcheck="false"`.
+>    * Ô mật khẩu: `autocomplete="new-password"`.
+> * Mật khẩu tạm:
+>    * Có nút ẩn/hiện (`aria-pressed`) và thanh đo 4 mức độ mạnh.
+>    * Nút "Tạo ngẫu nhiên" dùng `crypto.getRandomValues`, tạo 12 ký tự có đủ chữ thường, chữ hoa, số, ký tự đặc biệt, bỏ các ký tự dễ nhầm (0/O, 1/l/I).
+> * Kiểm tra khi bấm tạo: bắt buộc có tên, email đúng định dạng, email chưa có tài khoản, mật khẩu từ 8 ký tự và đạt mức "Mạnh". Lỗi hiện dưới từng ô (`aria-invalid` + `aria-describedby`), focus nhảy về ô sai đầu tiên.
+> * Chống bấm trùng: khoá nút kèm spinner ngay khi bấm.
+> * Sau khi tạo thành công:
+>    * Hộp thoại chuyển sang thẻ thông tin đăng nhập, có nút "Sao chép" (`navigator.clipboard.writeText`).
+>    * Nếu trình duyệt chặn sao chép, hiện ô văn bản đã bôi sẵn để nhấn Ctrl+C.
+>    * Mật khẩu không hiện lại sau khi đóng. Mở lại thì form trống.
+>
+> 5. Tab Giờ mở cửa & nhắc lịch
+> Giờ hằng tuần
+>
+> * Không dùng `<input type="time">`, vì nó tự đổi sang AM/PM theo ngôn ngữ hệ điều hành. Thay bằng danh sách 48 mốc `00:00…23:30` trong dropdown thống nhất (mục 6).
+> * Một ngày có thể có nhiều khung giờ ("Thêm khung giờ", nút ✕ để xoá khung thêm).
+> * Chép giờ sang T2–T6 / T7, CN / tất cả các ngày.
+> * Chọn múi giờ ở đầu thẻ.
+>
+> Kiểm tra chéo
+>
+> * Giờ đóng phải sau giờ mở, các khung trong ngày không được chồng nhau. Ô sai có viền đỏ, lỗi hiện ngay dưới ngày đó.
+> * Xung đột với lịch đã đặt: sau mỗi thay đổi, so các lịch hẹn sắp tới với giờ mới và hiện cảnh báo (vẫn cho lưu).
+>
+> Ngày ngoại lệ
+>
+> * Danh sách sắp xếp theo ngày, có nút xoá từng dòng.
+> * Dialog thêm ngày gồm: lịch chọn ngày (chặn ngày đã qua và ngày đã có ngoại lệ), tên, công tắc "Nghỉ cả ngày", hoặc một khung giờ riêng.
+>
+> Nhắc lịch
+>
+> * Ô số có đơn vị "giờ" cố định bên trong. Chặn ký tự `e + - . ,` khi gõ, khi dán chỉ giữ chữ số, tối đa 3 chữ số, ẩn mũi tên tăng/giảm. Giới hạn 1–168.
+> * Bên cạnh hiện quy đổi, ví dụ 48 → "= 2 ngày trước buổi chụp", cùng một dòng xem trước thời điểm nhắc thật.
+> * Lần nhắc 2 phải gần buổi chụp hơn lần 1. Phải chọn ít nhất một kênh gửi.
+> * Ô số kiểm tra ngay tại chỗ, không render lại, để con trỏ không bị nhảy.
+>
+> 6. Dropdown & lịch chọn ngày (`controls.js`)
+>
+> * Tăng cường dần (progressive enhancement): bạn viết `<select>` và `<input type="date">` bình thường, rồi gọi `DSControls.enhance(root)` sau mỗi lần render. Thẻ gốc được giữ ẩn để lưu giá trị và vẫn phát sự kiện `change`. Trong React: gọi trong `useEffect`, hoặc viết lại thành component `<Select>` / `<DatePicker>` theo cùng hành vi.
+> * Popover dùng `position: fixed`, tính vị trí theo nút bấm. Nhờ vậy thoát được khung cuộn của hộp thoại, tự lật lên khi phía dưới hết chỗ, và đóng khi bấm ra ngoài, đổi kích thước hoặc cuộn trang.
+> * Listbox:
+>    * `role="listbox"` với `aria-activedescendant`; phím ↑↓, Home/End, PageUp/PageDown, Enter, Esc.
+>    * Gõ để nhảy (type-ahead): gõ "18" là tới 18:00.
+>    * Mở ra là cuộn sẵn tới giá trị đang chọn bằng cách tự đặt `scrollTop`. Không dùng `scrollIntoView`, vì nó cuộn luôn cả trang và làm popover đóng.
+> * Thanh cuộn nổi: ẩn thanh cuộn gốc (`scrollbar-width: none`), vẽ thumb dạng viên thuốc tối thiểu 24px, tự ẩn, kéo được.
+> * Lịch chọn ngày:
+>    * Tuần bắt đầu từ Thứ Hai, ô chọn hiện dạng "Thứ Bảy, 09/01/2027".
+>    * Ngày không chọn được dùng `aria-disabled` chứ không dùng `disabled`, để phím mũi tên vẫn đi qua được.
+>    * Phím tắt theo mẫu date picker của WAI-ARIA.
+>
+> 7. Trạng thái form & thanh lưu
+>
+> * Theo dõi thay đổi: giữ hai bản `saved` (lấy từ server) và `cur` (đang sửa), coi là đã sửa khi `JSON.stringify(cur) !== JSON.stringify(saved)`. Thực tế nên dùng React Hook Form (`formState.isDirty`) hoặc so sánh sâu.
+> * Thanh lưu "Chưa lưu thay đổi · Huỷ · Lưu" chỉ hiện khi có thay đổi:
+>    * Kèm số lỗi cần sửa, nút Lưu khoá khi còn lỗi.
+>    * Khi đang lưu có spinner và `aria-busy`.
+>    * "Huỷ" đưa form về bản đã lưu.
+> * Chặn rời trang khi chưa lưu:
+>    * Chuyển tab hoặc đăng xuất thì thanh lưu rung lên và mở hộp thoại "Ở lại / Bỏ thay đổi / Lưu rồi đi tiếp". Trong React Router dùng `useBlocker`.
+>    * Đóng hoặc tải lại tab trình duyệt thì dùng `beforeunload`.
+>
+> 8. Accessibility
+>
+> * Dialog dùng `role="dialog"` hoặc `alertdialog` với `aria-modal`. Focus bị giữ trong hộp thoại, Esc để đóng, đóng xong focus quay về nút đã mở. Trang nền bị khoá cuộn.
+> * Menu có `role="menu"`, phím ↑↓, Enter, Esc. Lỗi có `role="alert"`, toast có `role="status"`.
+> * Tôn trọng `prefers-reduced-motion`: tắt hiệu ứng rung, nháy dòng mới và các transition.
+
+Follow-up questions on the assistant's answer:
+
+> Giờ từng ngày, nhiều khung giờ một ngày, chép giờ sang các ngày làm thêm thì có hợp lý hơn không
+> Ngày ngoại lệ (lễ, nghỉ) mình nghĩ nên thêm thì hợp lý với thực tế
+> Lần nhắc thứ 2, chọn kênh gửi: dùng luôn inApp + email được không
+> Date picker: chỉ phục vụ ngày ngoại lệ, mà mục đó thuộc nhóm B là sao
+> chưa làm phần A ngay, các phần mình đề xuất ở trên là trong design, bạn xem thử và trả lời câu hỏi của mình trước đã, phân tích xong hết rồi mới chia nhỏ từng phần làm cho chính xác
+
+Decisions on the assistant's open points, and the design itself:
+
+> Ngày có giờ riêng thay cho giờ của thứ đó: theo quy tắc ở trên, mỗi ngày chỉ một khung.
+> nếu nghỉ các ngày lễ thì mình nghĩ đã có một bộ list ngày trong năm rồi
+> câu từ chối viết theo đề xuất
+> Ngày nghỉ cả ngày thì đề xuất, tạo booking và dời lịch vào ngày đó chắc chắn bị từ chối
+> Booking đã có sẵn vào ngày vừa đặt làm ngày nghỉ thì sao? PO đã chốt "đổi giờ không động vào booking đã có", nên áp dụng giống vậy là hợp lý nhất. Màn hình chỉ cần hiện cảnh báo. đồng ý
+> mình nghĩ là nên thấy Ở G3, khách có thấy ngày nghỉ không? GET /api/opening-hours sẽ trả thêm danh sách này.
+> lưu theo đề xuất
+> bỏ lần nhắc thứ 2
+> mình chưa thấy bạn xem bản minimal soft design của mình
+>
+> xem xong chốt lại rồi báo cho mình, chưa làm ngay
+
+Sent while the assistant was working:
+
+> có đang ghi AI_LOG và brief chưa
+
+> có 1 commit chưa commit nên nhớ làm để commit chung
+
+### 2026-12-02 (An) — the reworked SlotPicker and stepper motion; G11 split into parts
+
+> Mình đã làm lại SlotPicker và chuyển động của stepper thành thiết kế riêng của Minimal Soft UI
+> bạn xem lại có lấy được không
+> các hướng theo đề xuất
+
+Sent while the assistant was working:
+
+> vẫn chưa làm ngay, còn gì hỏi mình nữa không
+
+### 2026-12-02 (An) — the four branches pushed, pull requests opened
+
+> Push và mở PR
+
+### 2026-12-02 (An) — G9: rules for step 1 and the payment card, checked before fixing
+
+> về nhầm lẫn phạm vi hành động (Scope Confusion) ở phần 1 và đứt gãy đường quét mắt (Broken Gaze Path) vẫn còn, bạn xét thử quy tắc dưới đây để chuẩn bị sửa
+
+The rules (pasted): both parts in cards of one style; part 1 titled "1. Ảnh đã chọn · 1/30" with Sửa lựa chọn at its top right; the photo opens the viewer and the Xem lớn button goes; part 2 titled "Thanh toán phần còn lại" without repeating the amount, the deposit as a negative number, no "Ảnh đã chọn" row, the lock warning above the button, the button "Thanh toán 1.260.000đ", a confirmation when fewer photos than the package are chosen; at 360 px one column, 2–3 photo columns 8 px apart, the zoom icon always shown (`hover: none`), long labels with the date on a second line, a full-width pay button that may be pinned with its amount; at 768 px one column, 4 photo columns, the payment card 560–640 px wide, the button at the right under the amounts; at 1280 px two columns (photos about 2/3, the payment card 360–420 px, sticky) or one column with the card 560–640 px, 5–6 photo columns, the zoom icon on hover with `cursor: zoom-in`.
+
+> mình vẫn chưa thấy sửa nhỉ hay do mình đang xem bản cũ
+
+### 2026-12-02 (An) — G9 points 1 and 2 agreed; where the icon rule comes from
+
+> để mình chốt từng điểm
+> 1 2 mình đồng ý
+> 3 quy tắc "icon không đứng một mình" nêu ở đâu và vì sao có nguyên tắc này
+
+### 2026-12-02 (An) — G9 points 4 and 5 as proposed; the same kind of problem elsewhere in An's steps; pull request #31 merged
+
+> theo đề xuất, ngoài ra còn các nút nào trong phần mình làm bị lỗi tương tự nữa không thì nói ở G nào để mình xem xét thêm các điểm đó
+
+> đã merge pr#31
+
+### 2026-12-02 (An) — the three branches pushed after the merge of #31
+
+> Push cả ba
+
+### 2026-12-02 (An) — pull request #32 merged
+
+> đã merge pr#32
+
+### 2026-12-02 (An) — three branches pushed and opened as pull requests; #33 merged
+
+> Push cả ba và mở PR đã merge #33
+
+### 2026-12-01 (Khánh) — redesign My Booking Schedule (/lich-chup) two-column studio layout
+
+Sent with a 2-column booking UI reference image.
+
+> # REDESIGN UI/UX – GRADSTUDIO BOOKING SCHEDULE PAGE
+>
+> Hãy redesign toàn bộ giao diện trang **"Lịch chụp của tôi" (My Booking Schedule)** của GradStudio dựa trên hình ảnh UI mẫu tham khảo được cung cấp.
+>
+> ## 1. Mục tiêu thiết kế
+>
+> Thay đổi hoàn toàn layout hiện tại vì giao diện đang quá đơn điệu, thiếu phân cấp thị giác, thông tin phân tán và sử dụng quá nhiều card không cần thiết.
+>
+> Lấy cảm hứng trực tiếp từ layout của hình mẫu:
+>
+> - Bố cục 2 cột rõ ràng.
+> - Cột trái chiếm khoảng 65–68% chiều rộng, chứa nội dung và lịch trình chính.
+> - Cột phải chiếm khoảng 32–35%, chứa thông tin booking và thanh toán.
+> - Thiết kế theo dạng các section nằm trong một container lớn, phân tách bằng đường viền mảnh.
+> - Giao diện sáng, sạch sẽ, hiện đại, chuyên nghiệp và dễ sử dụng.
+> - Ưu tiên trải nghiệm khách hàng thay vì phong cách dashboard quản trị.
+>
+> ## 2. Cấu trúc layout mới
+>
+> ### HEADER
+> Giữ lại header GradStudio nhưng tinh giản:
+> - Logo GradStudio bên trái.
+> - Navigation ở giữa: Trang chủ, Hội thoại, Lịch chụp của tôi.
+> - Tên khách hàng và nút đăng xuất bên phải.
+> - Background trắng, border-bottom nhẹ, chiều cao hợp lý.
+>
+> ### MAIN CONTENT – TWO COLUMN LAYOUT
+>
+> **CỘT TRÁI – PRIMARY CONTENT**
+>
+> Chia thành các section theo thứ tự:
+>
+> **Section 1: Booking Selector**
+> - Tiêu đề "Lịch chụp của tôi".
+> - Hiển thị các booking dưới dạng tab hoặc selector ngang.
+> - Mỗi booking hiển thị mã booking, ngày chụp và trạng thái.
+> - Booking đang được chọn phải có trạng thái active nổi bật.
+>
+> **Section 2: Select Date / Calendar**
+> - Thiết kế lịch tuần theo dạng các ô ngày ngang giống hình tham khảo.
+> - Hiển thị thứ, ngày và tháng.
+> - Ngày có lịch chụp được đánh dấu bằng màu accent.
+> - Ngày đang chọn có border hoặc background nổi bật.
+> - Không sử dụng calendar quá lớn gây chiếm diện tích.
+>
+> **Section 3: Shooting Schedule**
+> - Tiêu đề "Lịch trình buổi chụp".
+> - Hiển thị timeline trực quan theo giờ.
+> - Các hoạt động được sắp xếp theo thời gian.
+> - Ví dụ:
+>   - 13:00–14:00: Makeup với Mai.
+>   - 14:00–16:00: Chụp với Tuấn – Phòng B.
+> - Phân biệt các hoạt động bằng màu sắc hoặc icon nhẹ.
+> - Thông tin dễ đọc, không nhồi nhét.
+>
+> **Section 4: Shooting Reminder**
+> - Hiển thị thời gian nhắc lịch.
+> - Nội dung thông báo.
+> - Kênh nhắc lịch (trong tài khoản, email).
+> - Trạng thái đã gửi/chưa gửi.
+> - Thiết kế thành một section gọn gàng, không tạo quá nhiều card lồng nhau.
+>
+> ### CỘT PHẢI – BOOKING DETAILS & PAYMENT
+>
+> Cột phải nên có vị trí sticky khi cuộn trang trên desktop.
+>
+> **Section 1: Booking Details**
+> Hiển thị đầy đủ:
+> - Mã booking.
+> - Trạng thái đặt lịch.
+> - Loại buổi chụp.
+> - Tên gói chụp.
+> - Thời lượng và số ảnh chỉnh sửa.
+> - Dịch vụ thêm.
+> - Ngày chụp.
+> - Thời gian makeup.
+> - Thời gian chụp và phòng chụp.
+> - Tổng giá trị gói.
+>
+> Sử dụng layout label/value rõ ràng, các thông tin liên quan được nhóm hợp lý.
+>
+> **Section 2: Payment Summary**
+> Đây là khu vực cần được ưu tiên về mặt thị giác.
+>
+> Hiển thị:
+> - Tổng giá trị gói.
+> - Số tiền đặt cọc 30%.
+> - Số tiền còn lại 70%.
+> - Thanh progress thể hiện tỷ lệ thanh toán.
+> - Trạng thái giao dịch đặt cọc.
+> - Thời gian thanh toán.
+> - Nút CTA "Chọn ảnh & thanh toán 70%".
+>
+> Nút CTA sử dụng màu primary nổi bật, kích thước lớn, dễ nhận biết.
+>
+> Nếu chưa đủ điều kiện thanh toán, phải giữ đúng logic trạng thái hiện tại và hiển thị thông báo giải thích rõ ràng. Không cho phép thanh toán sai thời điểm.
+>
+> **Section 3: Transaction History**
+> - Hiển thị lịch sử giao dịch.
+> - Số tiền, loại giao dịch, thời gian và trạng thái.
+> - Thiết kế gọn, có thể sử dụng accordion nếu lịch sử có nhiều giao dịch.
+>
+> ## 3. Visual Design System
+>
+> Phong cách: Modern Booking UI / Clean Professional / Minimalist.
+>
+> - Background: trắng hoặc trắng ngà rất nhẹ.
+> - Primary color: xanh dương hiện đại hoặc màu nhận diện hiện có của GradStudio.
+> - Secondary color: xám nhạt.
+> - Success: xanh lá.
+> - Warning: vàng cam.
+> - Typography: Inter hoặc font sans-serif hiện đại.
+> - Border radius: 6–10px, đồng nhất.
+> - Border: mảnh, nhẹ.
+> - Box shadow: rất nhẹ, chỉ sử dụng khi cần phân lớp.
+> - Spacing: nhất quán, có khoảng trắng hợp lý.
+> - Icon: sử dụng icon đồng bộ, hạn chế icon trang trí không cần thiết.
+>
+> Tránh:
+> - Card lồng card.
+> - Quá nhiều đường viền đậm.
+> - Gradient và hiệu ứng màu sắc không cần thiết.
+> - Quá nhiều màu accent.
+> - Font size không đồng nhất.
+> - Các thành phần bị dồn sát nhau.
+> - Khoảng trống vô nghĩa.
+> - Giao diện mang cảm giác admin dashboard.
+>
+> ## 4. Responsive Design
+>
+> Desktop:
+> - Sử dụng layout 2 cột theo hình tham khảo.
+> - Main container có max-width hợp lý, khoảng 1100–1200px.
+> - Cột phải có thể sticky.
+> - Nội dung không bị bó hẹp hoặc lệch tâm.
+>
+> Tablet:
+> - Thu hẹp khoảng cách và tỷ lệ 2 cột.
+> - Đảm bảo nội dung không bị tràn.
+>
+> Mobile:
+> - Chuyển thành một cột.
+> - Booking details và payment summary được bố trí hợp lý, không làm mất CTA.
+> - Timeline có thể cuộn hoặc chuyển sang dạng danh sách dọc.
+> - Không xuất hiện horizontal overflow.
+>
+> ## 5. Yêu cầu kỹ thuật và bảo toàn chức năng
+>
+> Đây là yêu cầu redesign giao diện, không phải xây dựng lại hệ thống.
+>
+> - Kiểm tra source code và cấu trúc component hiện tại trước khi chỉnh sửa.
+> - Giữ nguyên toàn bộ backend, API, database và business logic.
+> - Giữ nguyên chức năng chuyển đổi giữa các booking.
+> - Giữ nguyên dữ liệu lịch, timeline và reminder.
+> - Giữ nguyên trạng thái booking và lịch sử giao dịch.
+> - Giữ nguyên logic thanh toán đặt cọc 30% và thanh toán 70% còn lại.
+> - Không hardcode dữ liệu mẫu thay thế dữ liệu thật.
+> - Không xóa bất kỳ chức năng hiện có nào.
+> - Tái sử dụng component nếu phù hợp, refactor khi cần thiết.
+> - Đảm bảo các nút và tương tác vẫn hoạt động chính xác.
+>
+> ## 6. Kết quả mong muốn
+>
+> Tạo ra một trang booking chuyên nghiệp với cấu trúc trực quan tương tự hình tham khảo: nội dung chính ở bên trái, thông tin booking và thanh toán ở bên phải.
+>
+> Khách hàng khi truy cập phải nhanh chóng hiểu được:
+> 1. Mình đã đặt lịch nào?
+> 2. Ngày và giờ chụp là khi nào?
+> 3. Lịch trình trong ngày gồm những hoạt động gì?
+> 4. Gói chụp bao gồm những gì?
+> 5. Đã thanh toán bao nhiêu và còn phải thanh toán bao nhiêu?
+> 6. Mình cần thực hiện hành động gì tiếp theo?
+>
+> **IMPORTANT:** Hãy ưu tiên tái tạo cấu trúc layout, cách phân chia section, tỷ lệ 2 cột, cách trình bày thông tin và trải nghiệm trực quan của hình tham khảo. Không chỉ thay đổi màu sắc hoặc CSS trên layout cũ. Phải thực sự tổ chức lại toàn bộ giao diện theo bố cục mới.
+
+### 2026-12-02 (Khánh) — redesign Date Picker / Chọn ngày compact week strip
+
+Sent with a compact horizontal date picker reference image.
+
+> Hãy redesign component **Date Picker / Chọn ngày** hiện tại của GradStudio dựa trên layout hình mẫu trên.
+>
+> ### Yêu cầu thiết kế
+>
+> 1. **Thu gọn chiều cao và kích thước các ô ngày:** Chuyển các ô ngày lớn hiện tại thành các ô nhỏ, compact, nằm ngang giống mẫu tham khảo. Các ô có kích thước đồng nhất, padding vừa phải, không chiếm quá nhiều diện tích.
+>
+> 2. **Tối giản nội dung:**
+>
+>    - Phía trên chỉ hiển thị: `Chọn ngày · Tháng 10, 2026`.
+>    - Bỏ dòng thông tin tuần `Tuần 12–18/10/2026` nếu không thực sự cần thiết.
+>    - Mỗi ô ngày chỉ giữ 2 thông tin: thứ trong tuần và ngày/tháng (ví dụ: T7 / 17).
+>    - Không lặp lại tháng `T10` bên trong từng ô ngày.
+>    - Loại bỏ các icon, ký hiệu trang trí không cần thiết.
+>
+> 3. **Trạng thái ngày:**
+>
+>    - Ngày đang chọn: sử dụng background màu primary, chữ trắng, dễ nhận diện.
+>    - Ngày có lịch booking: đánh dấu bằng một indicator nhỏ, tinh tế.
+>    - Ngày bình thường: background trắng hoặc neutral nhẹ, border mảnh.
+>    - Hover có hiệu ứng nhẹ nhàng.
+>    - Đảm bảo trạng thái selected và booking marker không bị nhầm lẫn.
+>
+> 4. **Thông tin ngày được chọn:**
+>
+>    - Giữ một dòng thông tin ngắn bên dưới date picker, ví dụ: `Thứ Bảy, 17/10/2026 · Ngày chụp GS-1020`.
+>    - Typography rõ ràng, không quá lớn và không chiếm nhiều không gian.
+>
+> ### Visual Style
+>
+> - Clean, Minimalist, Modern Booking UI.
+> - Background trắng.
+> - Border màu xám nhạt.
+> - Border radius khoảng 6–8px.
+> - Typography gọn gàng, dễ đọc.
+> - Spacing nhất quán.
+> - Màu primary kế thừa từ design system hiện tại.
+> - Hạn chế tối đa shadow và hiệu ứng trang trí.
+>
+> ### Responsive
+>
+> - Desktop: Các ngày hiển thị thành một hàng ngang như hình mẫu.
+> - Mobile: Cho phép cuộn ngang nếu không đủ không gian, không làm vỡ layout.
+>
+> ### Ràng buộc
+>
+> - Chỉ redesign giao diện component Date Picker này.
+> - Giữ nguyên toàn bộ logic chọn ngày, chuyển tuần/tháng, dữ liệu booking và các sự kiện tương tác hiện có.
+> - Không hardcode ngày hoặc dữ liệu mẫu.
+> - Không ảnh hưởng đến các component khác.
+> - Tái sử dụng CSS variables/design tokens hiện tại nếu có.
+>
+> **Mục tiêu:** Tạo Date Picker nhỏ gọn, sạch sẽ, trực quan như hình mẫu thứ 2. Ưu tiên giảm chiều cao, loại bỏ thông tin dư thừa và giúp người dùng nhận biết ngày đang chọn chỉ trong nháy mắt. Không giữ lại thiết kế card ngày lớn của giao diện cũ.
+
+### 2026-12-02 (Khánh) — remove redundant status banner and selector badge on /lich-chup
+
+Sent with a screenshot of the Booking Selector section on `/lich-chup`.
+
+> Có các text tôi thấy thừa như: 'GS-1022 đã đặt lịch ngày 18/10/2026 (14:00–16:00). Chọn ảnh và thanh toán 70% còn lại sau buổi chụp.', hay 'Đã đặt lịch' như vậy không càn thiết, Bạn check xem có phải đó là các thông tin cần thiết phải thể hiện không; nếu không thì bỏ đi dùm tôi
+
+### 2026-12-02 (Khánh) — commit and update AI-LOG.md and brief.md
+
+> Commit, cập nhật AI-LOG.md, brief.md đó là các rule
+
+### 2026-12-02 (Khánh) — keep required statuses (`Đã gửi`, `Đã đặt lịch`) and remove redundant paid-deposit alert in `DepositCard`
+
+> Chuẩn bị sang prompt làm việc, phải tuân thủ các rule. Các text như: 'Đã gửi', 'Đã đặt lịch', hay 'Đã thanh toán cọc 30% lúc 16:00, 12/10/2026.
+>
+> Thanh toán 70% chỉ mở sau khi buổi chụp hoàn thành và bạn lưu danh sách ảnh cần chỉnh.' Có phải là các text trong yêu cầu hay không, nếu không thì hãy bỏ nó đi
+
+### 2026-12-02 (Khánh) — add blurred animated bill modal sheet for mobile and iPad on /lich-chup
+
+> Bây giờ tôi muốn sửa 2 giao diện của mobile và ipad đó là thêm 1 button để hiện bill lên giống với 'Lịch chụp và phòng' kiểu animation lên còn đằng sau blur đi
+
+### 2026-12-02 (Khánh) — switch /lich-chup to dark theme, admin-style logout icon, and top-right bill button
+
+> Đầu tiên là sửa lại nút 'Đăng xuất' cho 3 responsively làm giống component bên 'admin'. Tiếp theo là button hoá đơn ở mobile và app chỉcần đẻ button và để lên góc trên bên phải trong ô block lịch chụp thôi. Và chỉnh lại theme là tối
+
+### 2026-12-02 (Khánh) — make bill trigger icon-only on mobile and iPad
+
+> Button 'Hoá đơn' chỉ đề button thôi không cần chữ 'Hoá đơn' luôn cho cả mobile ipad
+
+### 2026-12-02 (Khánh) — redesign Booking Bill / Payment Details in Payment Record layout (dark theme)
+
+Sent with the Payment Record reference image.
+
+> Hãy redesign giao diện Bill/Payment Details hiện tại theo mẫu Payment Record đính kèm.
+>
+> **Yêu cầu:**
+>
+> - Học theo phong cách tối giản của mẫu: card trắng, nền sáng, bo góc mềm, shadow nhẹ, typography rõ ràng.
+> - Sắp xếp lại bố cục gồm 3 phần chính: **Thông tin booking → Tổng quan thanh toán → Lịch sử giao dịch**.
+> - Làm nổi bật số tiền còn lại 1.260.000đ, tiến độ thanh toán 30% và trạng thái thanh toán.
+> - Giữ nguyên toàn bộ nội dung, dữ liệu và chức năng hiện có, đặc biệt là nút "Chọn ảnh & thanh toán 70%".
+> - Responsive tốt cho Galaxy S21 (360px) và iPad (768px).
+> - Không thay đổi logic nghiệp vụ, API, cách tính tiền hoặc các thành phần không liên quan.
+>
+> Hãy kiểm tra code hiện tại trước khi sửa, tái sử dụng component và design token sẵn có. Sau khi hoàn thành, chạy thử trên cả hai kích thước màn hình và báo cáo những file đã thay đổi.
+>
+> **Lưu ý:** Ưu tiên bám sát phong cách và cách phân cấp thông tin của ảnh tham khảo, không cần sao chép nguyên xi.
+> Giữ theme tối
+
+### 2026-12-02 (Khánh) — boost bill total contrast and trim duplicate non-rubric copy
+
+> Ở trên thanh hoá đơn chỉnh lại độ tương phản của màu của giá tổng giá trị nó đang bị hơi chìm, Trên thanh đó thông tin nào cần thì hiện thị, không cần cũng không yêu cầu trong rubric thì bỏ đi thừa nhiều text quá
+
+### 2026-12-02 (Khánh) — Stack payment status badges cleanly inside rounded lower bill cards
+
+Sắp xếp lại layout cho 2 cụm text là: 'Đã thanh toán', 'Chưa thanh toán'. vì để bên dưới như hiện tại nó đang bị chồng layout. Vè Layout ở khung bên dưới phải được bo tròn giống ở trên
+
+### 2026-12-02 (An) — review of Khánh's pull request #35 and its conflicts with main
+
+> Review và xử lý conflict để merge PR 36 của Khánh, có lỗi gì thì sửa ở pr sau
+
+(Khánh's pull request is #35, `fix/g7-audit`; #36 is An's G9 work.)
+
+> Làm tiếp cho mình
+
+### 2026-12-02 (An) — G9 laid out by An's rules, on a branch from main
+
+> push cả hai và Phần sửa G9 theo năm điểm An đã chốt có thể bắt đầu trên một nhánh mới từ main luôn được không
+
+The rules and An's decisions on the five open points are in the `brief.md` sections "2026-12-02 (An) — G9: rules for step 1 and the payment card, checked before fixing" to "2026-12-02 (An) — G9 points 4 and 5 as proposed; …" on `log/main-after-29` (#34).
+
+### 2026-12-02 (An) — G9 on phones: the pinned pay bar over the footer; the cards unbalanced at 768 and 1280 px
+
+With a 360 px screenshot of the pay bar covering the footer at the page's end:
+
+> bản điện thoại khi bấm thanh toán bị cố định nên tràn xuống thấy chân trang luôn
+
+With screenshots at 1280 and 768 px:
+
+> bố cục card ở responsive 768 và 1280 nhìn không được cân đối
+
+### 2026-12-02 (An) — pull request #35 merged; #36, #37 and #38 brought up to date
+
+> đã merge #35, cập nhật ba PR còn lại
+
+### 2026-12-02 (An) — which pull request Khánh merges next; #38 brought up to date
+
+> mình nên nhờ Khánh merge tiếp pr nào
+
+> cập nhật #38 đi, đang chưa merge được
+
+### 2026-12-02 (An) — G1's package buttons and G11's time row on phones
+
+> Hai chỗ ở G1 (nút chuyển gói nằm xa thẻ gói) và G11 (hai ô giờ mỗi ngày tách hai dòng ở 360px) làm luôn cho mình
+
+(The G11 part is logged on `feature/g11-redesign`, with a pointer to this section.)
+
+### 2026-12-02 (An) — G1: the package buttons back under the photos
+
+> Không đồng ý với G1, chuyển về như cũ cho mình, nút hỏi studio về gói này mới cần chuyển sang phải
+
+### 2026-12-02 (An) — #38 merged; #37 brought up to date
+
+> đã merge #38, cập nhật #37 đi
+
 ### 2.75 First look at PR #24 (2026-11-30)
 
 2.63–2.65 are left for PR #24, whose 2.62–2.64 clash with 2.62 above.
