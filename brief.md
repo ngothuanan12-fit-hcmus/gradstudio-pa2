@@ -2322,6 +2322,42 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > G6 có vài nút trên điện thoại bị nằm bên trái hơi ngược tay như nút thu gọn hay bấm thanh toán, kiểm tra lại nên chuyển vài nút sang bên phải
 > xem còn nút nào bên trái hơi gây bất tiện nữa không
 
+### 2026-12-02 (An) — G11 part 1: the settings shell and its two tab routes
+
+Answer to the assistant's question (push part 0 and open its pull request first, or go on):
+
+> Sang phần 1 luôn cho mình, xong hết các phần rồi nhắc mình push và PR đầy đủ
+
+### 2026-12-02 (An) — the product owners' part II, answer 4, read before part 4
+
+> cho mình link để xem lại phần đó
+
+The answer, pasted from the product owners' post (part II, answer 4 only; answers 5–7 of the same paste are left out here):
+
+> Lịch phải nằm trong giờ mở cửa do Superadmin cài đặt (ngày thường thứ Hai đến thứ Sáu, cuối tuần thứ Bảy và Chủ nhật): giờ bắt đầu không sớm hơn giờ mở, giờ kết thúc không muộn hơn giờ đóng. Khi Admin đề xuất giờ, tạo booking hoặc đổi giờ mà lịch nằm ngoài giờ mở cửa, hệ thống từ chối và nói lý do bằng chữ (ví dụ "Thứ Bảy studio mở 07:30–20:00"), như khi trùng lịch. Giờ khách gửi trong yêu cầu chỉ là mong muốn, không bị chặn. Giờ mở cửa trong dữ liệu mẫu phải bao được lịch của GS-1024 (thứ Bảy 24/10/2026, từ 09:00 đến 16:00).
+>
+> đây là câu trả lời của của PO
+
+### 2026-12-02 (An) — part 4: hours per day and exceptions, the team's decision
+
+Answer to the assistant's question (whether the weekday/weekend grouping was the product owners' or the team's; it was the product owners'):
+
+> làm phần 4 theo quyết định của mình, vẫn đúng nghiệp vụ là được
+
+### 2026-12-02 (An) — part 5: the client on hours per day and exceptions
+
+> Làm phần 5
+
+### 2026-12-02 (An) — the Admin footer, and G11's time, date and copy controls after the design
+
+> cần sửa chân trang cho tài khoản admin
+> chép giờ nên để icon giống trong design, các ô giờ, calendar, clock nên tham khảo lại inviteadmindialog businesshours, controlspopovers
+
+Sent while the assistant was working:
+
+> cả responsive 1280 cũng bị trôi giữa màn hình
+
+
 ### 2026-12-02 (An) — pull request #29 merged; main checked
 
 > Đã merge #29, kiểm tra lại main

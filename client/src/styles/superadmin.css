@@ -1,50 +1,156 @@
-/* Step G11: the Superadmin's screen. Two parts side by side from 1280 px, one under the other below. */
-.superadmin-grid {
+/* Step G11: the Superadmin's settings page, after the Minimal Soft UI design's AdminAccess shell. The layout follows
+   the width of the page's own column (a container query on .qt-app), not the window. Written numbers: content at most
+   1080 px; from a 1000 px column the sections are two columns, 2 : 5 (title and text left, card right); up to 480 px
+   the cards run to the screen's edges (the page's 16 px side padding taken back) and the two pills share the width
+   with their short labels. At the team's test widths: 1280 px gives two columns, 768 px one column of cards, 360 px
+   edge-to-edge. Pills are 44 px tall (tap target). */
+.qt-app {
+  container-type: inline-size;
   display: grid;
   gap: var(--space-24);
-  align-items: start;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
 }
-@media (min-width: 1280px) {
-  .superadmin-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.qt-title {
+  text-align: center;
 }
-.superadmin-part {
-  gap: var(--space-16);
-  scroll-margin-top: var(--space-16);
-}
-.superadmin-sub {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
-}
-.superadmin-form {
-  display: grid;
-  gap: var(--space-16);
-}
-.superadmin-fieldset {
-  margin: 0;
-  padding: var(--space-16);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-.superadmin-fieldset legend {
-  padding-inline: var(--space-4);
-  font-weight: 600;
-}
-.admin-list {
-  display: grid;
+
+/* The tab pills, centred under the title. */
+.qt-pills ul {
+  display: flex;
+  justify-content: center;
   gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.admin-list li {
+.qt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.qt-pill:hover {
+  background: var(--surface-raised);
+}
+.qt-pill[aria-current='page'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.qt-pill-short {
+  display: none;
+}
+
+/* The sections: title and text, then the card; a hairline between two sections. */
+.qt-form {
+  display: grid;
+  gap: var(--space-24);
+}
+.qt-sec {
+  display: grid;
+  gap: var(--space-16);
+  align-items: start;
+}
+.qt-sec + .qt-sec {
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--line);
+}
+.qt-sec-head {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-12) var(--space-16);
+}
+.qt-sec-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.qt-sec-head p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.qt-card {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-24);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.qt-sub {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.qt-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.qt-fieldset {
+  margin: 0;
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.qt-fieldset legend {
+  padding-inline: var(--space-4);
+  font-weight: 600;
+}
+/* The Admin table: name and e-mail; up to 480 px each person is one block (name over e-mail). A new row flashes the
+   accent tint once (1.2s). */
+.qt-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.qt-card-head > .btn {
+  margin-left: auto;
+}
+.qt-count {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.qt-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.qt-table th {
+  padding: var(--space-8) var(--space-12);
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: left;
+}
+.qt-table td {
+  padding: var(--space-12);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.qt-table tr.is-new td {
+  animation: qt-flash 1.2s ease-out 1;
+}
+@keyframes qt-flash {
+  from {
+    background: var(--accent-soft);
+  }
 }
 .admin-name {
   font-weight: 600;
@@ -52,4 +158,652 @@
 .admin-email {
   color: var(--ink-muted);
   overflow-wrap: anywhere;
+}
+
+/* The toast: one line at the bottom of the screen for 4s; the element stays (role="status"), only its text goes. */
+.qt-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-24);
+  z-index: 20;
+  max-width: calc(100% - 2 * var(--space-16));
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  color: var(--surface);
+  background: var(--ink);
+  box-shadow: var(--shadow-panel);
+  transform: translateX(-50%);
+}
+.qt-toast:not(.is-shown) {
+  display: none;
+}
+
+/* The add-Admin dialog: 500 px wide, centred; under 768 px it fills the screen with the actions pinned at the bottom. */
+.qt-dialog {
+  width: min(calc(100% - 2 * var(--space-16)), 500px);
+  max-width: 100%;
+  max-height: calc(100% - 2 * var(--space-16));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.qt-dialog::backdrop {
+  background: var(--scrim);
+}
+html:has(.qt-dialog[open]) {
+  overflow: hidden;
+}
+.qt-dialog-body {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-24);
+}
+.qt-dialog-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+}
+.qt-dialog-text,
+.qt-dialog-status {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.qt-dialog-status:empty {
+  display: none;
+}
+.qt-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-12);
+}
+.qt-dialog-actions form {
+  display: contents;
+}
+.qt-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: var(--space-8);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.125em;
+  animation: qt-spin 0.8s linear infinite;
+}
+@keyframes qt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 767px) {
+  /* Under 768 px the dialogs are a bottom sheet, after the design's phone sheet: full width, as tall as their content
+     (at most 90% of the screen, scrolling inside), rounded top corners with a grab mark, and the actions pinned at its
+     foot; the page shows above it. */
+  .qt-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    border: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+  .qt-dialog::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: var(--space-8) auto 0;
+    border-radius: var(--radius-pill);
+    background: var(--line-strong);
+  }
+  .qt-dialog-body {
+    gap: var(--space-12);
+    padding: var(--space-16);
+  }
+  .qt-dialog-title {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .qt-dialog-actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0 calc(-1 * var(--space-16)) calc(-1 * var(--space-16));
+    padding: var(--space-12) var(--space-16) var(--space-16);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .qt-dialog-actions .btn {
+    flex: 1;
+  }
+  /* In the sheet the calendar opens in the flow, under its field, so the sheet grows or scrolls instead of the
+     calendar being cut off at the sheet's edge. */
+  .qt-dialog .dp-popover,
+  .qt-dialog .dp-popover.is-above {
+    position: static;
+    width: 100%;
+  }
+}
+
+/* The password: Tạo ngẫu nhiên beside the label, the eye inside the input, the four-bar meter under it. */
+.qt-pw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.qt-pw-wrap {
+  position: relative;
+  display: block;
+}
+.qt-pw-wrap .input {
+  display: block;
+  padding-right: 52px;
+}
+.qt-pw-eye {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  background: transparent;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.qt-pw-eye[aria-pressed='true'] {
+  color: var(--accent);
+}
+.qt-pw-eye::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-4));
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  background: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.qt-pw-eye:hover::after,
+.qt-pw-eye:focus-visible::after {
+  opacity: 1;
+}
+.qt-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.qt-meter-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 24px);
+  gap: var(--space-4);
+}
+.qt-meter-bars span {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.qt-meter[data-level='0'] .qt-meter-bars span:nth-child(-n + 1),
+.qt-meter[data-level='1'] .qt-meter-bars span:nth-child(-n + 2),
+.qt-meter[data-level='2'] .qt-meter-bars span:nth-child(-n + 3),
+.qt-meter[data-level='3'] .qt-meter-bars span {
+  background: var(--accent);
+}
+.qt-cred {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+.qt-cred dt {
+  color: var(--ink-muted);
+}
+.qt-cred dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.qt-cred-secret {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.qt-cred-box {
+  resize: none;
+}
+
+/* The hours tab. The reminder input holds its unit inside; the preview counts back from GS-1024. */
+.qt-num {
+  position: relative;
+  display: block;
+  max-width: 200px;
+}
+.qt-num .input {
+  display: block;
+  padding-right: 56px;
+  font-variant-numeric: tabular-nums;
+}
+.qt-num-unit {
+  position: absolute;
+  top: 50%;
+  right: var(--space-16);
+  color: var(--ink-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.qt-preview,
+.qt-channels {
+  margin: 0;
+}
+.qt-preview {
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+.qt-channels {
+  color: var(--ink-muted);
+}
+.qt-pill-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: var(--space-8);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The save bar: only while something is unsaved, held at the bottom of the screen (sticky in the form), message
+   left, Huỷ and Lưu right; under a 480 px column the two buttons share the width. A sign-out tried with unsaved changes
+   shakes it once (.4s, 6 px). */
+.qt-savebar {
+  position: sticky;
+  bottom: var(--space-16);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.qt-savebar.is-shake {
+  animation: qt-shake 0.4s ease-in-out 1;
+}
+@keyframes qt-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+.qt-savebar-msg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font-weight: 600;
+}
+.qt-savebar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.qt-savebar-errors {
+  color: var(--danger);
+}
+.qt-savebar-actions {
+  display: flex;
+  gap: var(--space-12);
+}
+@media (max-width: 767px) {
+  .qt-dialog.qt-dialog-small {
+    width: calc(100% - 2 * var(--space-16));
+    height: auto;
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .qt-dialog-small::before {
+    display: none;
+  }
+  .qt-dialog-small .qt-dialog-actions {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* The seven days, after the design's BusinessHours rows: a neutral switch (ink when on, so the accent stays for Lưu)
+   with the day's name, "Từ … đến …" with the two time pickers (or "Nghỉ"), and the copy icon with its menu. Under a
+   480 px column the times go to a second line. The switch is the day's checkbox drawn as a 40 × 24 px track; its row
+   is the 44 px tap target. */
+.qt-days {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qt-day {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--line);
+}
+.qt-day:last-child {
+  border-bottom: 0;
+}
+.qt-day .check-field input {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  transition: background-color 0.2s;
+}
+.qt-day .check-field input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition: transform 0.2s;
+}
+.qt-day .check-field input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.qt-day .check-field input:checked::after {
+  background: var(--surface);
+  transform: translateX(16px);
+}
+.qt-day .check-field input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.qt-day .check-field label {
+  font-weight: 600;
+}
+.qt-day.is-closed .check-field label,
+.qt-day-closed {
+  color: var(--ink-muted);
+}
+.qt-day-closed {
+  margin: 0;
+}
+.qt-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+}
+.qt-slot .tl {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+
+/* The copy icon (44 px, its name in a tooltip) and its menu of three targets. */
+.qt-copy {
+  position: relative;
+}
+.qt-iconbtn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-muted);
+  background: var(--surface-raised);
+  list-style: none;
+  cursor: pointer;
+}
+.qt-iconbtn::-webkit-details-marker {
+  display: none;
+}
+.qt-iconbtn:hover,
+.qt-copy[open] > .qt-iconbtn {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.qt-iconbtn .icon {
+  width: 20px;
+  height: 20px;
+}
+.qt-iconbtn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-4));
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  background: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.qt-iconbtn:hover::after,
+.qt-iconbtn:focus-visible::after {
+  opacity: 1;
+}
+.qt-copy-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-4));
+  z-index: 25;
+  display: grid;
+  gap: 2px;
+  min-width: 15rem;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.qt-copy-title {
+  margin: 0;
+  padding: var(--space-8) var(--space-12) var(--space-4);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.qt-copy-item {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.qt-copy-item:hover,
+.qt-copy-item:focus-visible {
+  background: var(--surface-raised);
+}
+
+/* The exceptions: date, name and hours, Xoá; the holiday suggestions under them. */
+.qt-exc {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qt-exc li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--line);
+}
+.qt-exc-date {
+  font-weight: 600;
+}
+.qt-exc-hours,
+.qt-empty {
+  color: var(--ink-muted);
+}
+.qt-empty {
+  margin: 0;
+}
+.qt-suggest {
+  display: grid;
+  gap: var(--space-8);
+}
+.qt-suggest-title {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.qt-suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+/* After a save: the message, and the bookings now outside the hours (a warning; nothing changed). */
+.qt-saved {
+  display: grid;
+  gap: var(--space-12);
+}
+.qt-saved:empty {
+  display: none;
+}
+.qt-saved > p {
+  margin: 0;
+}
+.qt-warn {
+  padding: var(--space-16);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+.qt-warn-title {
+  margin: 0 0 var(--space-8);
+  font-weight: 600;
+}
+.qt-warn ul {
+  margin: 0;
+  padding-left: var(--space-24);
+}
+
+@container (min-width: 1000px) {
+  .qt-sec {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    gap: var(--space-32);
+  }
+}
+@container (max-width: 480px) {
+  .qt-pills li {
+    flex: 1;
+  }
+  .qt-pill {
+    width: 100%;
+    padding: 0 var(--space-8);
+  }
+  .qt-pill-long {
+    display: none;
+  }
+  .qt-pill-short {
+    display: inline;
+  }
+  .qt-table thead {
+    display: none;
+  }
+  .qt-table tr {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-12) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .qt-table td {
+    padding: 0;
+    border: 0;
+  }
+  .qt-day {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .qt-day .qt-slot,
+  .qt-day-closed {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .qt-day .qt-copy {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .qt-slot .tl {
+    max-width: none;
+  }
+  .qt-exc li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .qt-exc li .btn {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .qt-savebar-actions {
+    flex: 1 1 100%;
+  }
+  .qt-savebar-actions .btn {
+    flex: 1;
+  }
+  .qt-card {
+    margin-inline: calc(-1 * var(--space-16));
+    padding: var(--space-16);
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qt-table tr.is-new td,
+  .qt-savebar.is-shake,
+  .qt-spinner {
+    animation: none;
+  }
+  .qt-day .check-field input,
+  .qt-day .check-field input::after {
+    transition: none;
+  }
 }

@@ -263,7 +263,7 @@ function monthLabel(first, last) {
 // and the Superadmin). Written for this project, not copied from the design's source. The days are one tab stop: the
 // arrow keys, Home and End move between them, Enter or Space picks one. The tab stop carries the field's name, so a
 // check that fails puts the focus on it.
-function DateStrip({ id, label, name, value, error, onPick }) {
+function DateStrip({ id, label, name, value, error, onPick, closedOn = () => false }) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const [start, setStart] = useState(() => startHolding(value, today));
@@ -324,11 +324,13 @@ function DateStrip({ id, label, name, value, error, onPick }) {
               <button
                 key={iso}
                 type="button"
-                className={iso === todayIso ? 'book-day is-today' : 'book-day'}
+                className={['book-day', iso === todayIso ? 'is-today' : '', closedOn(iso) ? 'is-closed' : '']
+                  .filter(Boolean)
+                  .join(' ')}
                 name={i === stop ? name : undefined}
                 tabIndex={i === stop ? 0 : -1}
                 aria-pressed={iso === value}
-                aria-label={`${WEEKDAY_NAME[d.getDay()]}, ${date}${iso === todayIso ? ', hôm nay' : ''}`}
+                aria-label={`${WEEKDAY_NAME[d.getDay()]}, ${date}${iso === todayIso ? ', hôm nay' : ''}${closedOn(iso) ? ', studio nghỉ' : ''}`}
                 aria-describedby={errorId}
                 onClick={() => {
                   setActive(i);
@@ -353,16 +355,29 @@ function DateStrip({ id, label, name, value, error, onPick }) {
 }
 
 // The wished start times of a day, from the studio's opening hours (GET /api/opening-hours, docs/api/02-catalogue.md):
-// weekday (Monday to Friday) or weekend (Saturday and Sunday) by the day picked; from the opening time, a whole hour
-// apart, the last at least 30 minutes before closing: the start times of the Admin's proposal form
+// the date's exception if it has one, else the hours of its day of the week (`null`: closed); from the opening time, a
+// whole hour apart, the last at least 30 minutes before closing: the start times of the Admin's proposal form
 // (buildStartTimeOptions(openingHours, 60, 30) in ProposalForm.jsx), so the customer wishes for a time the studio
-// can propose. Null until a day is picked.
+// can propose. A closed date has no time. Null until a day is picked.
+const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 function dayTimes(date, opening) {
   if (!opening || !DATE.test(date)) return null;
   const [y, m, d] = date.split('-').map(Number);
-  const weekend = [0, 6].includes(new Date(y, m - 1, d).getDay());
-  const hours = opening[weekend ? 'weekend' : 'weekday'];
-  return { date, weekend, ...hours, times: buildStartTimeOptions(hours, 60, 30).map((o) => o.value) };
+  const exception = (opening.exceptions || []).find((e) => e.date === date);
+  const hours = exception
+    ? exception.closed
+      ? null
+      : { open: exception.open, close: exception.close }
+    : opening.days?.[DAY_KEYS[new Date(y, m - 1, d).getDay()]] || null;
+  const label = exception ? `Ngày ${pad2(d)}/${pad2(m)}/${y}` : WEEKDAY_NAME[new Date(y, m - 1, d).getDay()];
+  return {
+    date,
+    label,
+    note: exception ? exception.name : null,
+    closed: !hours,
+    ...(hours || {}),
+    times: hours ? buildStartTimeOptions(hours, 60, 30).map((o) => o.value) : [],
+  };
 }
 
 const minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
@@ -403,9 +418,10 @@ function HourPicker({ id, label, name, value, day, query, error, onPick }) {
 
   let hint = 'Chọn ngày trước để xem các giờ studio mở cửa.';
   if (query.status === 'loading') hint = 'Đang tải giờ mở cửa…';
+  else if (day?.closed) hint = `${day.label} studio nghỉ${day.note ? ` (${day.note})` : ''}: chọn ngày khác.`;
   else if (day && firstOpen < 0) hint = 'Hôm nay đã qua hết giờ mở cửa: chọn ngày khác.';
   else if (day) {
-    hint = `${day.weekend ? 'Thứ Bảy và Chủ nhật' : 'Thứ Hai đến Thứ Sáu'} studio mở ${day.open}–${day.close}. Chọn giờ bạn muốn bắt đầu; studio đề xuất giờ chụp cụ thể khi trả lời.`;
+    hint = `${day.label} studio mở ${day.open}–${day.close}${day.note ? ` (${day.note})` : ''}. Chọn giờ bạn muốn bắt đầu; studio đề xuất giờ chụp cụ thể khi trả lời.`;
   }
 
   return (
@@ -627,7 +643,7 @@ export default function Conversations({ view = 'list' }) {
   }
 
   // A day picked on the strip; a time picked before stays only if that day offers it and it has not passed (the day's
-  // hours may differ, weekday or weekend), else it is cleared and the field asks again.
+  // hours may differ from day to day, or the studio may be closed), else it is cleared and the field asks again.
   function pickDate(iso) {
     form.setValue('request.date', iso);
     const time = v['request.time'];
@@ -696,6 +712,7 @@ export default function Conversations({ view = 'list' }) {
         value={v['request.date']}
         error={rfield('request.date').error}
         onPick={pickDate}
+        closedOn={(iso) => Boolean(dayTimes(iso, openingHours.data)?.closed)}
       />
       <HourPicker
         id="new-time"
