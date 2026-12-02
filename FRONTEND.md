@@ -65,6 +65,8 @@ One row per route, as the browser shows it (`BrowserRouter`). A route that exist
 | `/quan-tri/gio-nhac-lich` (tab *Giờ mở cửa & nhắc lịch*) | Superadmin (protected) | G11 | `GET /api/settings`, `PUT /api/settings` |
 | any other path | anyone | not-found screen | — |
 
+G11 follows the Minimal Soft UI design (AdminAccess, InviteAdminDialog, BusinessHours) within the contract, and leaves out what the contract or the product owners do not have: roles, editing or deleting an Admin, "Hồ sơ của tôi", a time-zone picker, several windows a day, a second reminder and a choice of channels (the product owners set the account and e-mail). Times are native 24-hour `<select>`s and the unsaved hours are kept across the two tabs, in place of the design's own listbox and its leave-the-tab guard.
+
 A protected route opened while signed out goes to `/dang-nhap` (step G2) and back after sign-in; opened with another role it is turned away with a link to that role's home. Homes: customer `/lich-chup`, admin `/quan-ly`, staff `/cong-viec`, Superadmin `/quan-tri`. Booking and payment ids sit in the path, never in the query (CLAUDE.md, NEVER 4).
 
 ## 5. Product owner decisions
