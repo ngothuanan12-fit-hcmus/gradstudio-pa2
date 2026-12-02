@@ -4329,3 +4329,12 @@ Kept: under 768 px the add-Admin and exception dialogs are a bottom sheet after 
 Changed: with the sheet, the calendar opened above its field (no room below) and was cut off by the sheet's edge, so `check_g11.py` could not press Tháng sau at 360 px; `b9f7943` puts it in the flow. The script's sign-out check read the shake class as soon as the dialog appeared, one render before the class arrives, which is why two full runs before had reported no shake; it now waits up to 2s for it.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — G11 hours on phones: a day's two times on one line
+Commit: `19f2366` (`superadmin.css`), on `feature/g11-redesign`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `19f2366` (NEVER 15): the CI gates and `check_g11.py` (a new check of the row).
+Asked for: the G11 part of the request in the `brief.md` section "2026-12-02 (An) — G1's package buttons and G11's time row on phones" (logged on `fix/g1-package-nav`).
+Kept: in a column up to 480 px the "Từ" and "đến" pickers share the line under the day, half each, the label beside a narrower button (8 px padding, 4 px gaps, the clock kept); the second picker's list opens from the right edge so it stays on the screen. The week takes 14 lines instead of 21 at 360 px (the tab 2636 px tall instead of 3028). On the copy: format, lint, `npm test` 22/22, build pass; `check_g11.py` 0 failed, with a new check that Monday's two times share a line at 360, 768 and 1280 px.
+Changed: nothing.
+Rejected: hiding the clock in the narrow buttons (both times fit with it).
+By hand: none.
