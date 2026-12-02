@@ -11,6 +11,12 @@ const TABS = [
   { to: '/quan-tri/gio-nhac-lich', long: 'Giờ mở cửa & nhắc lịch', short: 'Giờ & nhắc lịch' },
 ];
 
+// Opens a <dialog> as modal when it mounts. A module-level function, so React calls it once: an inline ref callback is
+// called again on every render, and after close() it would open the dialog again.
+function showModalOnMount(dialog) {
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
 // Step G11, the Superadmin's settings page, after the Minimal Soft UI design's AdminAccess shell: the title, the tab
 // pills (router links; NavLink marks the open one with aria-current="page") and the open tab. /quan-tri itself opens
 // the first tab (App.jsx).
@@ -74,9 +80,7 @@ export default function QuanTri() {
           role="alertdialog"
           aria-labelledby="leave-title"
           aria-describedby="leave-text"
-          ref={(d) => {
-            if (d && !d.open) d.showModal();
-          }}
+          ref={showModalOnMount}
           onClose={() => setLeaving(false)}
         >
           <div className="qt-dialog-body">

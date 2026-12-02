@@ -109,6 +109,12 @@ function TimeSelect({ id, label, name, value, error, onChange }) {
   );
 }
 
+// Opens a <dialog> as modal when it mounts. A module-level function, so React calls it once: an inline ref callback is
+// called again on every render, and after close() it would open the dialog again.
+function showModalOnMount(dialog) {
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
 const EMPTY_EXCEPTION = { date: '', name: '', closed: true, open: '08:00', close: '12:00' };
 
 // The add-exception dialog (after the design's date-override dialog): a date, a name, closed all day or one window.
@@ -144,14 +150,7 @@ function ExceptionDialog({ taken, onAdd, onClose }) {
   }
 
   return (
-    <dialog
-      className="qt-dialog"
-      aria-labelledby="exc-title"
-      ref={(d) => {
-        if (d && !d.open) d.showModal();
-      }}
-      onClose={onClose}
-    >
+    <dialog className="qt-dialog" aria-labelledby="exc-title" ref={showModalOnMount} onClose={onClose}>
       <form className="qt-dialog-body" noValidate onSubmit={add}>
         <h2 id="exc-title" className="qt-dialog-title">
           Thêm ngày ngoại lệ

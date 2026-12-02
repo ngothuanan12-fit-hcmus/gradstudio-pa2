@@ -61,6 +61,12 @@ function strength(password) {
   return Math.min(3, (password.length >= 12 ? 1 : 0) + (kinds >= 3 ? 1 : 0) + (kinds === 4 ? 1 : 0));
 }
 
+// Opens a <dialog> as modal when it mounts (focus goes to its first field, the name). A module-level function, so React calls it once: an inline ref callback is
+// called again on every render, and after close() it would open the dialog again.
+function showModalOnMount(dialog) {
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
 const EMPTY = { staffName: '', staffLogin: '', staffPassword: '' };
 
 // The add-Admin dialog (after the design's InviteAdminDialog): a native <dialog> opened with showModal, so focus stays
@@ -71,7 +77,6 @@ function AddAdminDialog({ admins, onCreated, onClose }) {
   const [shown, setShown] = useState(false);
   const [created, setCreated] = useState(null);
   const [copy, setCopy] = useState('idle');
-  const nameRef = useRef(null);
   const copyBoxRef = useRef(null);
 
   const form = useForm({
@@ -99,13 +104,6 @@ function AddAdminDialog({ admins, onCreated, onClose }) {
     ? `Trang đăng nhập: ${window.location.origin}/dang-nhap\nE-mail: ${created.email}\nMật khẩu tạm: ${created.password}`
     : '';
 
-  function open(dialog) {
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-      nameRef.current?.focus();
-    }
-  }
-
   function generate() {
     form.setValue('staffPassword', randomPassword());
     setShown(true);
@@ -125,7 +123,7 @@ function AddAdminDialog({ admins, onCreated, onClose }) {
   return (
     <dialog
       className="qt-dialog"
-      ref={open}
+      ref={showModalOnMount}
       aria-labelledby="add-admin-title"
       onCancel={(event) => {
         if (form.busy) event.preventDefault();
@@ -186,7 +184,7 @@ function AddAdminDialog({ admins, onCreated, onClose }) {
               {form.formError}
             </p>
           ) : null}
-          <TextField id="staff-name" label="Họ và tên" autoComplete="off" ref={nameRef} {...form.field('staffName')} />
+          <TextField id="staff-name" label="Họ và tên" autoComplete="off" {...form.field('staffName')} />
           <TextField
             id="staff-login"
             label="E-mail đăng nhập"
