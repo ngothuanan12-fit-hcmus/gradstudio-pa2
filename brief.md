@@ -2414,3 +2414,13 @@ Sent while the assistant was working:
 > có đang ghi AI_LOG và brief chưa
 
 > có 1 commit chưa commit nên nhớ làm để commit chung
+
+### 2026-12-02 (An) — the reworked SlotPicker and stepper motion; G11 split into parts
+
+> Mình đã làm lại SlotPicker và chuyển động của stepper thành thiết kế riêng của Minimal Soft UI
+> bạn xem lại có lấy được không
+> các hướng theo đề xuất
+
+Sent while the assistant was working:
+
+> vẫn chưa làm ngay, còn gì hỏi mình nữa không
