@@ -472,6 +472,123 @@ html:has(.qt-dialog[open]) {
   }
 }
 
+/* The seven days: the day's box and name, its two times (or "Nghỉ"), and the copy menu; one row each, the times
+   under the name in a narrow column. */
+.qt-days {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qt-day {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--line);
+}
+.qt-day:last-child {
+  border-bottom: 0;
+}
+.qt-day .check-field label {
+  font-weight: 600;
+}
+.qt-day-closed {
+  align-self: center;
+  margin: 0;
+  color: var(--ink-muted);
+}
+.qt-copy {
+  position: relative;
+}
+.qt-copy summary {
+  list-style: none;
+  cursor: pointer;
+}
+.qt-copy summary::-webkit-details-marker {
+  display: none;
+}
+.qt-copy-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-4));
+  z-index: 5;
+  display: grid;
+  gap: var(--space-8);
+  min-width: 14rem;
+  padding: var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+/* The exceptions: date, name and hours, Xoá; the holiday suggestions under them. */
+.qt-exc {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qt-exc li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--line);
+}
+.qt-exc-date {
+  font-weight: 600;
+}
+.qt-exc-hours,
+.qt-empty {
+  color: var(--ink-muted);
+}
+.qt-empty {
+  margin: 0;
+}
+.qt-suggest {
+  display: grid;
+  gap: var(--space-8);
+}
+.qt-suggest-title {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.qt-suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+/* After a save: the message, and the bookings now outside the hours (a warning; nothing changed). */
+.qt-saved {
+  display: grid;
+  gap: var(--space-12);
+}
+.qt-saved:empty {
+  display: none;
+}
+.qt-saved > p {
+  margin: 0;
+}
+.qt-warn {
+  padding: var(--space-16);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+.qt-warn-title {
+  margin: 0 0 var(--space-8);
+  font-weight: 600;
+}
+.qt-warn ul {
+  margin: 0;
+  padding-left: var(--space-24);
+}
+
 @container (min-width: 1000px) {
   .qt-sec {
     grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
@@ -504,6 +621,25 @@ html:has(.qt-dialog[open]) {
   .qt-table td {
     padding: 0;
     border: 0;
+  }
+  .qt-day {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .qt-day .qt-row,
+  .qt-day-closed {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .qt-day .qt-copy {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .qt-exc li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .qt-exc li .btn {
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
   .qt-savebar-actions {
     flex: 1 1 100%;
