@@ -2332,3 +2332,12 @@ Answer to the assistant's question (whether the weekday/weekend grouping was the
 ### 2026-12-02 (An) — part 5: the client on hours per day and exceptions
 
 > Làm phần 5
+
+### 2026-12-02 (An) — the Admin footer, and G11's time, date and copy controls after the design
+
+> cần sửa chân trang cho tài khoản admin
+> chép giờ nên để icon giống trong design, các ô giờ, calendar, clock nên tham khảo lại inviteadmindialog businesshours, controlspopovers
+
+Sent while the assistant was working:
+
+> cả responsive 1280 cũng bị trôi giữa màn hình
