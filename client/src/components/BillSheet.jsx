@@ -15,6 +15,7 @@ const FOCUSABLE_SELECTOR = [
 // Accessible modal sheet on mobile & iPad (<1280px) presenting BookingSummary and DepositCard over a blurred backdrop.
 export default function BillSheet({ open, onClose, triggerRef, booking, paymentsQuery }) {
   const backdropRef = useRef(null);
+  const pressedOnBackdrop = useRef(false);
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
 
@@ -71,7 +72,13 @@ export default function BillSheet({ open, onClose, triggerRef, booking, payments
       ref={backdropRef}
       className="bill-backdrop"
       onMouseDown={(event) => {
-        if (event.target === backdropRef.current) onClose();
+        pressedOnBackdrop.current = event.target === backdropRef.current;
+      }}
+      onClick={(event) => {
+        // Closed on the click, not on the press: the browser moves focus to <body> on the press, after the effect below
+        // has put it back on the button that opened the sheet. A drag that starts in the sheet does not close it.
+        if (pressedOnBackdrop.current && event.target === backdropRef.current) onClose();
+        pressedOnBackdrop.current = false;
       }}
     >
       <div
