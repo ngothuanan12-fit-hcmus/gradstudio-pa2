@@ -2996,3 +2996,15 @@ With screenshots at 1280 and 768 px:
 ### 2026-12-02 (An) — #40 merged; the log branch brought together with main
 
 > đã merge #40, gộp nhánh log vào main rồi push
+
+### 2026-12-02 (An) — raise the total a little; check the DOM and W3C thoroughly
+
+With pull requests #42 and #43 not mergeable yet:
+
+> pr 42 43 chưa merge được, bạn xem nâng tổng điểm lên xíu được không, cần cải thiện gì thì cải thiện
+
+While the checks ran:
+
+> kiểm tra kỹ lại dom và w3c
+
+> phiên sau nhắc mình kiểm tra độ tương phản, cỡ chữ, ...
