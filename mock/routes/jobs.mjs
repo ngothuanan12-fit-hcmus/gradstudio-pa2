@@ -9,7 +9,7 @@ import { roomName, userName } from './schedule.mjs';
 const PHOTOS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/public/photos');
 const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const ROLE_LABEL = { makeup: 'Makeup', shoot: 'Chụp', edit: 'Chỉnh ảnh' };
 
 const previewBytes = new Map();
@@ -259,7 +259,7 @@ async function uploadPreview({ req, db, params }) {
     return fail(409, 'CONFLICT', 'Chỉ tải ảnh xem trước cho booking đã đặt lịch.');
   }
   if (parsed.tooLarge || (parsed.file && parsed.file.data.length > MAX_UPLOAD_BYTES)) {
-    return fail(413, 'PAYLOAD_TOO_LARGE', 'Ảnh xem trước tối đa 5 MB.');
+    return fail(413, 'PAYLOAD_TOO_LARGE', 'Ảnh xem trước tối đa 20 MB.');
   }
   if (parsed.invalidType || parsed.missing || !parsed.file || parsed.file.data.length === 0) {
     return invalid({ file: 'Chọn ảnh xem trước.' });
