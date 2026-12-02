@@ -2328,3 +2328,7 @@ The answer, pasted from the product owners' post (part II, answer 4 only; answer
 Answer to the assistant's question (whether the weekday/weekend grouping was the product owners' or the team's; it was the product owners'):
 
 > làm phần 4 theo quyết định của mình, vẫn đúng nghiệp vụ là được
+
+### 2026-12-02 (An) — part 5: the client on hours per day and exceptions
+
+> Làm phần 5
