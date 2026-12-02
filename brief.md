@@ -2274,6 +2274,46 @@ Answer to the assistant's question (drop the Sửa lựa chọn button in the pa
 
 > Đã merge #28, cập nhật nhánh G9
 
+### 2026-12-01 (An) — customer sign-up (đăng ký): is it missing from G2, and how to add it
+
+> bạn xem lại G2 hình như chưa có đăng ký đúng không, có nên làm thêm không
+
+> mình xem lại proposal thì thấy sơ đồ luồng chính có đăng ký nữa, mình xem trong repo của product owner https://github.com/NhatVy177/gradstudio.git
+
+(An pasted the product owners' `PROPOSAL.md` with this message.)
+
+> một nhánh log riêng
+> mình nghĩ nên làm đăng ký luôn, nêu rõ quy trìn làm cho mình
+
+> đăng ký xong tự đăng nhập luôn, theo bạn MOCK_MODE=error thì đăng ký vẫn chạy như đăng nhập hay báo lỗi thì diễn đạt đúng ý nghĩa hơn
+
+### 2026-12-01 (An) — G2 customer sign-up: contract, mock, `/dang-ky`
+
+The questions and decisions before this step (sign-up missing from G2, the product owners' diagram, signed in on success, a 500 in `error` mode) are in the section of the same name on `log/register-question`.
+
+> đồng ý, làm đi
+
+> thực hiện tiếp
+
+The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link was added. Answer chosen in the question dialog:
+
+> Thay dòng cuối (Recommended)
+
+### 2026-12-02 (An) — prepare the sign-up pull request without conflicts
+
+> đang có các pr mới chuẩn bị merge trước, bạn chuẩn bị pr sao cho đừng để bị conflict, kiểm tra lại trước
+
+### 2026-12-02 (An) — merge `main` after pull requests #28 and #29; push and open the sign-up pull request
+
+> đã merge #28 và #29, gộp main rồi push và mở PR
+
+### 2026-12-02 (An) — all parts, one at a time; part 0: the G9 stepper motion
+
+Answer to the assistant's split (part 0: the G9 stepper motion; parts 1–3: G11 on the current contract; part 4: contract and mock for per-day hours and exceptions; part 5: the client on the new contract):
+
+> làm đầy đủ các phần cho mình
+> làm từng phần một
+
 ### 2026-12-02 (An) — pull request #29 merged; main checked
 
 > Đã merge #29, kiểm tra lại main

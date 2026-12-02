@@ -1546,3 +1546,65 @@ test('booking request costumes: a quantity per size, one model, at most the numb
     await mock.stop();
   }
 });
+
+test('POST /api/auth/register: a customer account, signed in; checks, a taken e-mail, a 500 in error mode', async () => {
+  const mock = await startMock('normal', 3219);
+  const post = (body) =>
+    fetch(`${mock.base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  try {
+    // A role in the body is ignored: a sign-up is always a customer.
+    const res = await post({
+      name: ' Đỗ Quỳnh Anh ',
+      email: 'quynhanh@gradstudio.test',
+      password: 'quynhanh-2026',
+      role: 'admin',
+    });
+    assert.equal(res.status, 201);
+    const { token, user } = await res.json();
+    assert.deepEqual(user, {
+      id: 'u-quynhanh',
+      name: 'Đỗ Quỳnh Anh',
+      email: 'quynhanh@gradstudio.test',
+      role: 'customer',
+    });
+    const me = await fetch(`${mock.base}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    assert.equal((await me.json()).id, 'u-quynhanh');
+    const login = await fetch(`${mock.base}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'quynhanh@gradstudio.test', password: 'quynhanh-2026' }),
+    });
+    assert.equal(login.status, 200);
+    // A new customer starts with no conversation and no booking.
+    const list = await fetch(`${mock.base}/api/conversations`, { headers: { Authorization: `Bearer ${token}` } });
+    assert.deepEqual(await list.json(), []);
+
+    const taken = await post({ name: 'Linh', email: 'LINH@gradstudio.test', password: 'linh-demo-2026' });
+    assert.equal(taken.status, 409);
+    assert.equal((await taken.json()).error.code, 'CONFLICT');
+
+    const bad = await post({ name: '', email: 'quynhanh', password: '123' });
+    assert.equal(bad.status, 400);
+    const { error } = await bad.json();
+    assert.equal(error.code, 'VALIDATION_ERROR');
+    assert.deepEqual(Object.keys(error.fields).sort(), ['email', 'name', 'password']);
+  } finally {
+    await mock.stop();
+  }
+  const broken = await startMock('error', 3220);
+  try {
+    const res = await fetch(`${broken.base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Quỳnh Anh', email: 'qa@gradstudio.test', password: 'quynhanh-2026' }),
+    });
+    assert.equal(res.status, 500);
+    assert.equal((await res.json()).error.code, 'SERVER_ERROR');
+  } finally {
+    await broken.stop();
+  }
+});

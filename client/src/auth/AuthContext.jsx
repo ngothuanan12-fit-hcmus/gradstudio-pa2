@@ -75,6 +75,13 @@ export function AuthProvider({ children }) {
         setState({ status: 'signed-in', user, error: null });
         return user;
       },
+      // A customer's sign-up (POST /api/auth/register): the answer signs them in, as signIn does.
+      async signUp(name, email, password) {
+        const { token, user } = await api('/auth/register', { method: 'POST', body: { name, email, password } });
+        keepToken(token);
+        setState({ status: 'signed-in', user, error: null });
+        return user;
+      },
       signOut() {
         keepToken(null);
         setState({ status: 'signed-out', user: null, error: null });
