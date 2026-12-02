@@ -4329,3 +4329,93 @@ Kept: under 768 px the add-Admin and exception dialogs are a bottom sheet after 
 Changed: with the sheet, the calendar opened above its field (no room below) and was cut off by the sheet's edge, so `check_g11.py` could not press Tháng sau at 360 px; `b9f7943` puts it in the flow. The script's sign-out check read the shake class as soon as the dialog appeared, one render before the class arrives, which is why two full runs before had reported no shake; it now waits up to 2s for it.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — main after pull requests #27, #28 and #29
+Commit: none for code (`main` at `6c21371`, the merge of #29); the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `gh pr view 29`, `gh run list --branch main`; on a `git archive` copy of `6c21371` (NEVER 15): the CI gates and the private scripts `check_g7_receive.py` and `check_g9_stepper.py`.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull request #29 merged; main checked".
+Kept: `main`'s tree equals `feature/g9-stepper` at `978afb9`, whose merge with `main` (`4b5d8dc`, the same files but for its own log entry) passed the full set the step before (gates, contract check 171/171, the blur, G7, G9, costume and old G9 scripts). Neither log has a conflict marker or a heading twice. On `6c21371`: format, lint, `npm test` 20/20 and build pass; the G7 line after the 70% and the G9 stepper pass, 0 failed. GitHub's CI on `main` passed after each of the three merges (#27, #28, #29).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — G11 redesign: what fits the contract and the rules
+Commit: none for code (analysis only, no file of the app changed); the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); read `docs/api/10-admin.md`, `04-schedule.md`, `07-reminders.md`, `FRONTEND.md` sections 4 and 5, `CLAUDE.md`, `QuanTri.jsx`, `superadmin.css`, `AdminLayout.jsx`, `tokens.css`, `App.jsx`; read the design artifact "Admin settings demo — Minimal Soft UI".
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — G11 redesign checked against the contract and the rules".
+Kept: within the current contract: one route per tab under `/quan-tri` with router links and `aria-current`; header with the logo and the account menu (sign-out only); pill nav; two-column sections, at most 1080 px; container queries at the team's 768 and 1280 px; the add-Admin dialog (no autofill of the signed-in account, show/hide, random 12-character password from `crypto.getRandomValues`, errors under each field, the credentials card with Copy and a selected-text fallback); a native `<select>` of 48 half-hour times in place of `type="time"`; the reminder field as digits only, 1–168, with the conversion and a preview from the GS-1024 example; the save bar (changes, error count, Huỷ, Lưu with `aria-busy`), the draft kept across the two tabs, `beforeunload`, a confirm before sign-out; dialogs, alerts, toasts and reduced motion as specified. Decided by An for a later contract change (contract, then mock, then client; Khánh reviews the clash-check part): opening hours per day, one window a day; dated exceptions (closed, or one window that replaces the day's); a proposal, a booking or a reschedule on a closed date refused, worded "Ngày 01/01/2027 studio nghỉ (Tết Dương lịch)."; existing bookings on a new closed date stay and only a warning shows; `GET /api/opening-hours` lists the exceptions so G3 shows them; exceptions saved with the save bar; one reminder only; channels fixed to `inApp` and `email` as the product owners decided.
+Changed: the assistant's first two answers judged the spec from its text only and did not open the design artifact; An pointed it out ("mình chưa thấy bạn xem bản minimal soft design của mình"). Reading it added: the demo's reminder channels are Email, SMS and Zalo (the product owners set `inApp` + `email`); its sample hours (08:00–12:00 and 13:30–18:00 on weekdays, 07:00–19:00 Saturday, 07:00–17:00 Sunday, 24/12 08:00–15:00) and its "Nghỉ Tết Nguyên đán" on 2027-02-16 have no source (NEVER 11), so the contract's 08:00–18:00 samples stay; two of its blocks are marked as adapted from an outside MIT-licensed prompt site (the slot picker, and the stepper motion), which NEVER 12 rules out, so G11 takes nothing from them; it uses inline styles, `innerHTML` templates and its own token set and dark default, which become CSS classes, JSX and the existing `studio` tokens.
+Rejected: role, join date, demote, delete and the last-owner guard (no field or endpoint; the product owners said no editing or deleting); "Hồ sơ của tôi" (no screen or endpoint); the time-zone picker (the contract is `+07:00` only); several windows a day (each one needs a new rule for the clash check); the second reminder and the channel picker; `controls.js` enhancing the DOM under React and the drawn scrollbar (native `<select>`, and an own React date picker for exceptions); React Hook Form (NEVER 10); `useBlocker` (needs a data router, the app uses `BrowserRouter`); blocking a password that is not "Mạnh" (the contract allows 8–128 characters; the meter only advises); a warning against upcoming bookings before saving (the Superadmin gets `403` from `GET /api/bookings`).
+By hand: none.
+
+### 2026-12-02 — the reworked design components, and the G9 stepper on main
+Commit: none for code (analysis only); the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); read the design system artifact "Minimal Soft UI" (`README.md`, `bundle.css`, and the `SlotPicker`, `FulfillmentStepper`, `BusinessHours`, `AdminAccess`, `InviteAdminDialog`, `ControlsPopovers` components), the updated "Photo proofing demo", and the earlier copy of "Admin settings demo"; compared them with `client/src/styles/gallery.css` and `GalleryStepper.jsx` on `main`.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — the reworked SlotPicker and stepper motion; G11 split into parts".
+Kept: the reworked design no longer holds the blocks marked as adapted from the outside prompt site: no "Lucian" line and no `ds-slot__` class remain in `bundle.css`, the proofing demo or the SlotPicker preview. The new stepper is a different construction (one rail behind all dots filled by `scaleX(var(--p))` over .6s `cubic-bezier(.65, 0, .35, 1)`, a drawn check with `pathLength="1"`, one arrival ripple, a slowly turning dashed ring while waiting, press at .96), and the new SlotPicker is too (day cards with a capacity bar, a 3-column time grid with seats left, one shared confirm bar). Both can be used as the team's design. An agreed with the proposed directions: holiday suggestions limited to the four fixed solar dates of the Labour Code 2019, article 112, served by the API and never closing the studio by themselves; the warning about held bookings outside new hours or on a new closed date returned by `PUT /api/settings` after saving.
+Changed: the G9 stepper merged in #29 (`gallery.css`, the comment above `.g-steps`) takes its motion values from the earlier design: line fill .32s `cubic-bezier(.5, 0, .4, 1)`, the check from scale .2 and -30deg on `cubic-bezier(.3, 1.8, .5, 1)`, hover/press 1.07/.9, a halo breathing at 1.12 and half opacity, one connector per step. These are the values of the block that design marked as adapted from the outside prompt site (#444), which NEVER 12 rules out; the assistant took them over in the G9 work without catching the mark, and the review of the earlier design artifact for G11 is what caught it. Proposed as the first part to fix, before G11. The SlotPicker needs per-day capacity, seats per slot and a 15-minute hold, none of which is in the contract (the product owners do not block a customer's wished time), so it does not fit G3 now and is not part of G11.
+Rejected: nothing new; the design system's `BusinessHours`, `AdminAccess` and `InviteAdminDialog` still describe several windows a day, a time-zone picker, a second reminder, Email/SMS/Zalo, roles and "Hồ sơ của tôi", which G11 leaves out as decided in the entry before.
+By hand: none.
+
+### 2026-12-02 — four pull requests opened
+Commit: none for code; the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); `git push -u` of the four branches; `gh pr create` with Khánh (`JamesHenso`) as reviewer.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — the four branches pushed, pull requests opened".
+Kept: [#31](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/31) `fix/g9-stepper-motion` (part 0), [#32](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/32) `fix/mobile-button-side` (buttons at the right on phones), [#33](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/33) `feature/g11-redesign` (G11 parts 1–5, the contract and mock change, the follow-ups), [#34](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/34) `log/main-after-29` (logs only), all against `main` at `5d5f901`. The descriptions are in English and carry no generated-by or co-author line. Each branch ends in its own lines of `AI-LOG.md` and `brief.md`, so after each merge the others need `main` merged in with both sides kept.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — G9 step 1 and payment card: the rules checked against the contract and the team rules
+Commit: none for code; the commit that adds this entry, on `log/main-after-29` (not pushed).
+Tool: Claude Code (Claude Opus 5.5); read `Gallery.jsx` and `gallery.css` on `main`, `06-payments.md` and `09-gallery.md`.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — G9: rules for step 1 and the payment card, checked before fixing".
+Kept: what An saw at 1280 px is `main`, where none of this is changed: pull request #32 only moves lone buttons under 768 px and is not merged. The rules fit the contract: the amounts come from `pricing.total`, `pricing.deposit`, `pricing.remainder` and `payment.depositPaidAt`; a choice of 1 to `limit` photos may be paid (`09-gallery.md`), so a shortfall is a fact to state, not a rule to add. Open points raised with An: the step title against the stepper's "Thanh toán 70%" (the course feedback asks the stepper, step titles and buttons to match); the photo as the viewer's target only while the choice is folded or locked (while choosing, a tap ticks the photo); a zoom icon with no visible word on touch screens against "icons never stand alone"; the confirmation, which today opens before every payment because paying locks the choice; what the right column holds at 1280 px while choosing; a pinned pay bar on phones never at the same time as the selection bar. The work waits for #31 and #32, which change the same files.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — the "icon never alone" rule traced
+Commit: none for code; the commit that adds this entry, on `log/main-after-29` (not pushed).
+Tool: Claude Code (Claude Opus 5.5); `git grep` over the repository, the course `CLAUDE.md` and `FEEDBACK.md`.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — G9 points 1 and 2 agreed; where the icon rule comes from".
+Kept: points 1 (step 2 titled "2. Thanh toán 70% còn lại", no amount) and 2 (the photo opens the viewer only while the choice is folded or locked) agreed. The rule is in no team or course rule file: it is the comment at the top of `client/src/components/Icon.jsx` (icons drawn "beside a word (never alone), so a status keeps its shape in greyscale"), written for status icons, and it was carried into the assistant's own working notes as if it were a team rule. The team already chose icon-only buttons with a name and a desktop tooltip on 2026-11-30 (brief section 2.65: Đăng xuất, Gửi, Mở booking, Quay lại hội thoại).
+Changed: the assistant's point 3 treated an icon-only zoom as a breach of a team rule; it is not one, and the zoom can follow the 2026-11-30 pattern.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — An's steps checked for actions far from their scope; main (pull request #31) merged into the three open branches
+Commit: `2a8c72e` (merge into `fix/mobile-button-side`), `d25b1bf` (into `feature/g11-redesign`), `576d6dc` (into `log/main-after-29`); the commit that adds this entry. Not pushed.
+Tool: Claude Code (Claude Opus 5.5); screenshots and button boxes of G1, G3, G6 and G11 at 360 and 1280 px (preview 4235, mock 3108, both stopped); `git merge origin/main` and the private `union_logs.py`; on `git archive` copies of `2a8c72e` and `d25b1bf` (NEVER 15): the CI gates, `check_g9_stepper.py`, `check_g9_rest.py`, `check_g11.py`, the 360 px button probe.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — G9 points 4 and 5 as proposed; the same kind of problem elsewhere in An's steps; pull request #31 merged".
+Kept: G9 points 4 (the confirmation before every payment, with a line when fewer photos than the package are chosen) and 5 (at 1280 px a sticky right column holding the selection summary while choosing and the step card after; on phones the pay button pinned with its amount only while step 1 is folded, never with the selection bar) agreed. Found in An's other steps: G1, the package carousel's Gói trước / Gói sau sit under the photos at 1280 px while the package they change is read in the card on the right, and Hỏi studio về gói này sits at the card's left on phones; G11 at 360 px, each day's "Từ" and "đến" pickers take a line each (21 lines for the week) and the holiday suggestions are a left-aligned stack of buttons of different widths. G3's composer and booking sheet keep their actions at the right; G6's agree and decline could not be seen, the fresh mock has no proposal waiting for this customer. The merges: only the appended ends of the two logs conflicted, resolved as main's file followed by each branch's own lines; no marker, no heading twice. On the copies: format, lint, `npm test` 21/21 and 22/22, build pass; G9's stepper and rest pass on both; `check_g11.py` 0 failed; the probe lists no lone left button on the button branch.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — the three branches pushed after the merge of #31
+Commit: none for code; the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); `git push`.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — the three branches pushed after the merge of #31".
+Kept: `fix/mobile-button-side` at `2a8c72e` (#32), `feature/g11-redesign` at `d25b1bf` (#33) and `log/main-after-29` (#34) pushed, each with `main` at `3ed805f` merged in and tested as the entry before says.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — main (pull request #32) merged into #33 and #34
+Commit: `3c8a350` and `4fbc77d` on `feature/g11-redesign`, `dac7076` on `log/main-after-29`; the commit that adds this entry. Not pushed.
+Tool: Claude Code (Claude Opus 5.5); `git merge origin/main` (`dc1aa0e`) and the private `union_logs.py`; on a `git archive` copy of `4fbc77d` (NEVER 15): the CI gates, `check_g11.py`, `check_g9_stepper.py`, `check_g9_rest.py`, the 360 px button probe.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull request #32 merged".
+Kept: besides the two logs, `client/src/styles/ui.css` conflicted: both branches had appended a block at its end (the time listbox, the error state's Thử lại at the right on phones); both kept, in that order. On the copy: format, lint, `npm test` 22/22, build pass; G11, the G9 stepper and the rest of G9 pass, 0 failed; the probe lists no lone left button.
+Changed: after the merge `brief.md` held the section "the add-Admin form too long on phones; lone buttons at the left on phones" twice, because the assistant had written that prompt on both branches it served (#32 and #33); the two copies were identical and `4fbc77d` keeps the one #32 brought into `main`. A prompt that serves two branches now goes on one of them, with the other entry pointing to it.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — #36, #37 and #38 opened after #33 was merged
+Commit: merges of `main` at `5f30541` (#33) into `feature/g9-layout` (`7d8a010`), `fix/g1-package-nav` (`7933a47`) and `fix/g11-time-row` (`871b012`), and into `log/main-after-29`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git merge` and the private `union_logs.py`; on `git archive` copies of the three merges (NEVER 15): the CI gates, `check_g9_layout.py`, `check_g9_stepper.py`, `check_g9_rest.py`, `check_g1_pkgnav.py`, `check_g11.py`; `git push -u`; `gh pr create` with Khánh (`JamesHenso`) as reviewer.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — three branches pushed and opened as pull requests; #33 merged".
+Kept: #33 was merged before its last two commits (the G11 time row and its log) were pushed, so they went out as `fix/g11-time-row`, a new name for that tip with `main` merged in. [#36](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/36) `feature/g9-layout`, [#37](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/37) `fix/g1-package-nav` (only Hỏi studio về gói này at the right on phones), [#38](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/38) `fix/g11-time-row`. Only the logs conflicted in the merges, resolved as main's file followed by each branch's lines; no marker, no heading twice. On the copies: format, lint, `npm test` 22/22, build pass; G9 layout, stepper and rest, the G1 package check and G11 pass, 0 failed. Descriptions in English with no generated-by or co-author line.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
