@@ -2956,3 +2956,43 @@ With screenshots at 1280 and 768 px:
 > pr#35 cũng cần review
 > pr#40 cũng cần review
 > mình nghĩ nên sửa chung các lỗi nếu có vào pr#40 luôn vì các pr kia đã close
+
+### 2.75 First look at PR #24 (2026-11-30)
+
+2.63–2.65 are left for PR #24, whose 2.62–2.64 clash with 2.62 above.
+
+> kiểm tra pr#24
+
+> đăng review request changes lên PR #24
+
+> khánh đã sửa xong, review lại PR #24
+
+> đăng review request changes lên PR #24
+
+> khánh đã sửa xong, review lại PR #24
+
+### 2.76 First look at PR #26 (2026-12-01)
+
+> check pr#26 cho mình
+
+> làm nốt cho mình
+
+### 2.77 Merge order of the open pull requests; PR #33 in the browser (2026-12-02)
+
+> mình đang có vài pr đang open, bạn xem thử nên merge theo thứ nào nào cho an toàn và không ảnh hưởng đến quá trình làm
+
+> kiểm #33 trên trình duyệt trước
+
+### 2.78 #37 merged; the log branch brought up to date and pushed (2026-12-02)
+
+> đã merge #37, gộp nhánh log vào main rồi push
+
+### 2026-12-02 (An) — PR #40 approved
+
+> merge được luôn không cần Khánh sửa gì à
+
+> đăng approve lên #40
+
+### 2026-12-02 (An) — #40 merged; the log branch brought together with main
+
+> đã merge #40, gộp nhánh log vào main rồi push
