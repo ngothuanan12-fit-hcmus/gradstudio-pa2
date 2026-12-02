@@ -361,6 +361,7 @@ html:has(.staff-lightbox[open]) {
 
 .staff-lightbox[open] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--space-12);
   animation: staff-lightbox-in 220ms var(--ease-out);
@@ -376,6 +377,7 @@ html:has(.staff-lightbox[open]) {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
+  min-width: 0;
 }
 
 .staff-lightbox-info {
@@ -402,6 +404,7 @@ html:has(.staff-lightbox[open]) {
 .staff-lightbox-close,
 .staff-lightbox-nav {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   min-width: var(--control-height-sm);
@@ -518,9 +521,10 @@ html:has(.staff-lightbox[open]) {
 .staff-lightbox-strip {
   display: flex;
   gap: var(--space-8);
-  width: max-content;
-  max-width: 100%;
-  margin: 0 auto;
+  justify-content: safe center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
   padding: var(--space-4);
   list-style: none;
   overflow-x: auto;
