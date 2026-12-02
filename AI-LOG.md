@@ -4306,3 +4306,13 @@ Kept: advised that client-side pagination risks hiding older bookings (`GS-1022`
 Changed: nothing.
 Rejected: modifying `POST /api/bookings/:id/previews` in `docs/api/08-jobs.md` and `mock/` for multipart array upload (`CLAUDE.md` NEVER 2: kept the contract's single-file `file` field unchanged and sent sequential requests).
 By hand: none.
+
+
+### 2026-12-02 — G8: contain `.admin-page-scroll` so footer stays fixed across all status filters
+Commit: `3221cd1` (`client/src/styles/admin.css`) on `g8-audit`; the commit that adds this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `git diff -- docs/api mock` (empty), `npm run format:check`, `npm run lint` (`--max-warnings 0`), `npm test` (21/21), `npm run build` (196 modules); on `git archive` copies of `4f17642` (before) and `3221cd1` (after, NEVER 15) with isolated mock (`PORT=3123`) and `vite preview` (`4223`) stopped via task kill (NEVER 14): Playwright MCP scroll-containment and footer measurements across all 4 filters at `1280x720` and `360x800`.
+Asked for: the request in `brief.md` `"2026-12-02 (Khánh) — G8 contain scroll-box overflow so footer stays fixed across all filters"`.
+Kept: added `position: relative;` and `scrollbar-gutter: stable;` to `.admin-page-scroll` in `client/src/styles/admin.css`. Gate runs passed (`format:check`, `lint`, `npm test` 21/21, `build`, `git diff -- docs/api mock` empty). Playwright checks on `3221cd1` confirmed `document.documentElement.scrollHeight === document.documentElement.clientHeight` (`720` at `1280x720`, `800` at `360x800`), `window.scrollY === 0` after `window.scrollTo(0, 300)`, `footer.width === 1280`, and consistent `footerTop` (`675` at `1280x720`, `735` at `360x800`) across all 4 filters (`Tất cả`, `Chưa bắt đầu`, `Đang làm`, `Hoàn thành`), while `.admin-page-scroll` scrolls independently (`scrollTop: 400`, footer stays at `675`).
+Changed: Playwright diagnostics on `4f17642` (`1280x720`) showed why `"Đang làm"` worked while `"Tất cả"`, `"Chưa bắt đầu"`, and `"Hoàn thành"` failed: when `.admin-page-scroll` had `position: static`, positioned `.staff-dropzone`/`.staff-preview-btn` descendants inside `BookingPreviewsCard` propagated their height to `document.documentElement.scrollHeight` (`2413` on `Tất cả`, `1723` on `Hoàn thành`), creating a second outer window scrollbar that pushed `footer.page-footer` upward (`top: 375` at `window.scrollY = 300`). Setting `position: relative;` on `.admin-page-scroll` trapped the scroll container cleanly (`docScrollH` dropped to `720`).
+Rejected: adding `overflow: hidden` globally to `html`/`body` (scoping `position: relative` to `.admin-page-scroll` keeps all other routes untouched).
+By hand: none.

@@ -2374,3 +2374,8 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > Hiện tại có 1 vấn đè đó là nếu 'Tất cả' quá dài thì không đượcc, tôi muốn làm phân trang chỉ là không biết nếu làm phân trang như vậy thì khi chấm bài AI có chấm được hết nội dung không
 
 > Trong phần chọn ảnh, hay drag drog thì cho phép thêm nhiều ảnh 1 lúc.
+
+
+### 2026-12-02 (Khánh) — G8 contain scroll-box overflow so footer stays fixed across all filters
+
+> Footer đang bị lỗi ở các filter khác chỉnh lại giống 'Đang làm' cho các filter còn lại
