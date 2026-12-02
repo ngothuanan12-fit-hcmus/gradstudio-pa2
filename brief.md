@@ -2870,3 +2870,17 @@ With screenshots at 1280 and 768 px:
 > mình nên nhờ Khánh merge tiếp pr nào
 
 > cập nhật #38 đi, đang chưa merge được
+
+### 2026-12-02 (An) — G1's package buttons and G11's time row on phones
+
+> Hai chỗ ở G1 (nút chuyển gói nằm xa thẻ gói) và G11 (hai ô giờ mỗi ngày tách hai dòng ở 360px) làm luôn cho mình
+
+(The G11 part is logged on `feature/g11-redesign`, with a pointer to this section.)
+
+### 2026-12-02 (An) — G1: the package buttons back under the photos
+
+> Không đồng ý với G1, chuyển về như cũ cho mình, nút hỏi studio về gói này mới cần chuyển sang phải
+
+### 2026-12-02 (An) — #38 merged; #37 brought up to date
+
+> đã merge #38, cập nhật #37 đi

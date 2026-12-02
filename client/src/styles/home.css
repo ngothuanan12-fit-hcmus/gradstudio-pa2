@@ -1365,3 +1365,10 @@
     transition: none;
   }
 }
+
+/* Under 768 px the package card's Hỏi studio về gói này sits at the card's right, under the thumb. */
+@media (max-width: 767px) {
+  .pkg-detail > .btn {
+    justify-self: end;
+  }
+}
