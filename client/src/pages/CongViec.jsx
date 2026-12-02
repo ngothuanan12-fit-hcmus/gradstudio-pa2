@@ -275,6 +275,7 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
   const previewsQuery = useApi(`/bookings/${bookingId}/previews`);
   const uploadAction = useAction();
   const fileInputRef = useRef(null);
+  const queueRef = useRef(null);
   const lastTriggerRef = useRef(null);
   const dragDepthRef = useRef(0);
   const nextQueueIdRef = useRef(1);
@@ -314,7 +315,11 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
+  // Removing a photo takes its button away, so focus would fall to <body>: it goes to the next photo's remove button
+  // (the previous one at the end of the queue), and to the file input when the queue is empty.
   function removeQueuedItem(itemId) {
+    const index = selectedItemsRef.current.findIndex((item) => item.id === itemId);
+    const remaining = selectedItemsRef.current.length - 1;
     setSelectedItems((prev) => {
       const target = prev.find((item) => item.id === itemId);
       if (target) URL.revokeObjectURL(target.url);
@@ -323,6 +328,11 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
       return next;
     });
     setFileError(null);
+    requestAnimationFrame(() => {
+      const buttons = queueRef.current?.querySelectorAll('.staff-queue-remove');
+      if (remaining > 0 && buttons?.length) buttons[Math.min(index, buttons.length - 1)].focus();
+      else fileInputRef.current?.focus();
+    });
   }
 
   function addPickedFiles(fileList, { append }) {
@@ -636,7 +646,7 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
           </div>
 
           {selectedItems.length ? (
-            <ul className="staff-upload-queue" aria-label="Ảnh chờ tải lên">
+            <ul ref={queueRef} className="staff-upload-queue" aria-label="Ảnh chờ tải lên">
               {selectedItems.map((item) => (
                 <li key={item.id} className="staff-queue-item">
                   <img className="staff-dropzone-thumb" src={item.url} alt="" />
