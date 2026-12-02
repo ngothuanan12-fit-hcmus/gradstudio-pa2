@@ -16,6 +16,7 @@ export default function AdminLayout({
   scheduleOpen = false,
   onOpenSchedule,
   scheduleTriggerRef,
+  signOutGuard,
   children,
 }) {
   usePageMeta(title, 'studio');
@@ -73,7 +74,7 @@ export default function AdminLayout({
               Trang khách
             </Link>
           </nav>
-          <AccountBar iconOnly />
+          <AccountBar iconOnly guard={signOutGuard} />
         </header>
         <main className="admin-workspace-main">{children}</main>
         <footer className="admin-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>
@@ -126,7 +127,7 @@ export default function AdminLayout({
           </ul>
         </nav>
       ) : null}
-      <AccountBar iconOnly />
+      <AccountBar iconOnly guard={signOutGuard} />
     </header>
   );
 
@@ -142,11 +143,13 @@ export default function AdminLayout({
     );
   }
 
+  // The page variant: header, main and footer in a column at least a screen tall, so on a short page (the Admin tab of
+  // /quan-tri) the footer sits at the bottom of the screen instead of halfway up it.
   return (
-    <>
+    <div className="page-shell page-shell-short">
       {pageHeader}
       <main className="page-main admin-main">{children}</main>
       <footer className="page-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>
-    </>
+    </div>
   );
 }

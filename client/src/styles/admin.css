@@ -1,5 +1,11 @@
 /* Admin Management Workspace (G4–G6). Built strictly with tokens from tokens.css. */
 
+/* The studio pages (AdminLayout, page variant) sit in a column at least a screen tall so the footer stays at the
+   bottom; the main part starts its rows at the top instead of spreading them over the extra height. */
+.admin-main {
+  align-content: start;
+}
+
 body.modal-open {
   overflow: hidden;
 }
@@ -115,31 +121,6 @@ body.modal-open {
 .admin-header .account-bar .btn {
   min-height: var(--control-height-sm);
   padding: var(--space-4) var(--space-16);
-}
-
-.account-logout-btn {
-  position: relative;
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: var(--control-height-sm);
-  height: var(--control-height-sm);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.account-logout-btn:hover {
-  background: var(--surface-raised);
-  border-color: var(--line-strong);
-}
-
-.account-logout-btn .panel-tooltip {
-  z-index: 40;
 }
 
 /* Workspace Main & 3-Column Grid */
@@ -753,23 +734,6 @@ body.modal-open {
   border-color: var(--line-strong);
 }
 
-.panel-tooltip {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  padding: var(--space-4) var(--space-8);
-  border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: var(--surface);
-  font: 500 14px/20px var(--font-sans);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-2px);
-  transition: opacity 150ms var(--ease-out);
-  z-index: 20;
-}
-
 .panel-tooltip-left {
   left: 0;
   right: auto;
@@ -785,8 +749,7 @@ body.modal-open {
   .panel-toggle:focus-visible .panel-tooltip,
   .chat-back-link:focus-visible .panel-tooltip,
   .inspector-back-btn:focus-visible .panel-tooltip,
-  .btn.chat-send-btn:focus-visible .panel-tooltip,
-  .account-logout-btn:focus-visible .panel-tooltip {
+  .btn.chat-send-btn:focus-visible .panel-tooltip {
     opacity: 1;
   }
 }
@@ -795,8 +758,7 @@ body.modal-open {
   .panel-toggle:hover .panel-tooltip,
   .chat-back-link:hover .panel-tooltip,
   .inspector-back-btn:hover .panel-tooltip,
-  .btn.chat-send-btn:hover .panel-tooltip,
-  .account-logout-btn:hover .panel-tooltip {
+  .btn.chat-send-btn:hover .panel-tooltip {
     opacity: 1;
   }
 }
@@ -1992,6 +1954,13 @@ body.modal-open {
 
 .dp-day.is-selected.has-event::after {
   background: var(--on-accent);
+}
+
+/* A date that cannot be picked (unavailableDates): faded and struck through, still reachable with the arrow keys. */
+.dp-day.is-unavailable {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
 }
 
 .dp-footer {

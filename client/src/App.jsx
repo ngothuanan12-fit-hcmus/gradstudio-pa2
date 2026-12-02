@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import RequireRole from './auth/RequireRole.jsx';
 import CongViec from './pages/CongViec.jsx';
 import Conversation from './pages/Conversation.jsx';
@@ -13,6 +13,8 @@ import QuanLy from './pages/QuanLy.jsx';
 import QuanLyBookingDetail from './pages/QuanLyBookingDetail.jsx';
 import QuanLyBookings from './pages/QuanLyBookings.jsx';
 import QuanTri from './pages/QuanTri.jsx';
+import QuanTriAdmin from './pages/QuanTriAdmin.jsx';
+import QuanTriGio from './pages/QuanTriGio.jsx';
 import SignIn from './pages/SignIn.jsx';
 import SignUp from './pages/SignUp.jsx';
 
@@ -127,7 +129,11 @@ export default function App() {
             <QuanTri />
           </RequireRole>
         }
-      />
+      >
+        <Route index element={<Navigate to="admin" replace />} />
+        <Route path="admin" element={<QuanTriAdmin />} />
+        <Route path="gio-nhac-lich" element={<QuanTriGio />} />
+      </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
