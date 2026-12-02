@@ -2330,3 +2330,24 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > Có 1 thông tin trong staff đó là upload ảnh: 'Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB.' Đây có phải yêu cầu trong rubric không
 
 > Thay đổi lại layout cho đó là cùng 1 GS thì Makeup và booking phải nằm đối diện nhau để có thể check được, chứ hiện tại đang để list hết make up trước rồi tói booking thì không thể hiện đươjc
+
+
+### 2026-12-02 (Khánh) — G8 equal-height paired cards, wider +N grid, and preview lightbox on /cong-viec
+
+> Tôi đang cần hỏi 1 vấn đề đó là có cần phải hiện thị tất cả các ảnh ra hảnh không, hay chỉ cần hiện 3 ảnh sau đó bấm vào thì mới hiện ra hết luôn. Vì tôi muốn kiểu như 2 khung đối diện chiều cao phải bằng nhau nhưng hiện tại có quá nhiều hình nên nó bị dài xuống dưới
+
+> Hãy chỉnh sửa giao diện danh sách công việc và khung ảnh xem trước theo các yêu cầu sau:
+>
+> 1. **Đồng bộ chiều cao:** Hai khung bên trái (thông tin công việc) và bên phải (ảnh booking) phải luôn có cùng chiều cao, kể cả khi booking chưa có ảnh hoặc có nhiều ảnh.
+>
+> 2. **Mở rộng khung ảnh:** Tăng chiều rộng và không gian hiển thị của khung bên phải để chứa được nhiều ảnh hơn. Tối ưu layout dạng grid, ảnh có kích thước đồng đều và không bị méo.
+>
+> 3. **Xử lý nhiều ảnh:** Nếu số ảnh vượt quá số ảnh hiển thị, đặt overlay trên ảnh cuối cùng với biểu tượng `+N` để cho biết còn bao nhiêu ảnh. Có thể nhấn để xem toàn bộ.
+>
+> 4. **Hiệu ứng xem ảnh:** Khi nhấn vào một ảnh, mở giao diện Lightbox/Modal với hiệu ứng phóng to và fade-in mượt mà, tham khảo hình 2. Trong giao diện này:
+>    - Có ảnh lớn ở giữa và danh sách thumbnail phía dưới.
+>    - Có nút chuyển ảnh trước/sau.
+>    - Khi chuyển ảnh, sử dụng hiệu ứng slide hoặc fade mượt mà, không chuyển ảnh đột ngột.
+>    - Có thể đóng bằng nút X hoặc phím Escape.
+>
+> **Lưu ý:** Giữ nguyên logic nghiệp vụ, dữ liệu và các chức năng hiện tại. Chỉ cải thiện layout, trải nghiệm xem ảnh và animation. Đảm bảo responsive và không làm ảnh hưởng đến các thành phần khác.
