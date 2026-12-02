@@ -238,3 +238,117 @@
   border-radius: var(--radius-sm);
   background: var(--free-soft);
 }
+
+/* TimeListbox (components/TimeListbox.jsx), after the design's ControlsPopovers: a 48 px button with a clock, the time
+   and a chevron; the list under it (above when there is no room), at most 280 px tall, the chosen time in the accent
+   text with a check, the active one on the raised surface. `.is-inline` puts the label beside the button. */
+.tl-wrap {
+  position: relative;
+}
+.tl-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-width: 120px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface-raised);
+  font: 400 16px/24px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.tl-trigger .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-muted);
+}
+.tl-value {
+  flex: 1;
+  text-align: left;
+}
+.tl-trigger[aria-expanded='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.tl-trigger[aria-expanded='true'] .icon:last-child {
+  transform: rotate(180deg);
+}
+.tl-trigger[aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+.tl-list {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-width: 140px;
+  max-height: 280px;
+  margin: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.tl-list.is-above {
+  top: auto;
+  bottom: calc(100% + var(--space-4));
+}
+.tl-list:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.tl-list li.is-active,
+.tl-list li:hover {
+  background: var(--surface-raised);
+}
+.tl-list li[aria-selected='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tl-list li .icon {
+  width: 16px;
+  height: 16px;
+}
+.tl.is-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.tl.is-inline .field-label {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.tl.is-inline .tl-wrap {
+  flex: 1 1 120px;
+}
+.tl.is-inline .field-error {
+  flex-basis: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-trigger .icon {
+    transition: none;
+  }
+}

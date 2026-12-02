@@ -81,8 +81,10 @@ export default function AdminLayout({
     );
   }
 
+  // The page variant: header, main and footer in a column at least a screen tall, so on a short page (the Admin tab of
+  // /quan-tri) the footer sits at the bottom of the screen instead of halfway up it.
   return (
-    <>
+    <div className="page-shell page-shell-short">
       <header className="page-header admin-page-header">
         <div className="admin-header-left">
           <Link className="page-brand" to="/">
@@ -131,6 +133,6 @@ export default function AdminLayout({
       </header>
       <main className="page-main admin-main">{children}</main>
       <footer className="page-footer">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</footer>
-    </>
+    </div>
   );
 }

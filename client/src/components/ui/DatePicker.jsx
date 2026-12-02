@@ -8,9 +8,12 @@ import {
   monthGridDates,
   todayStudioIso,
   vnDateLong,
+  vnWeekday,
 } from '../../utils/date.js';
 
 // Custom accessible Vietnamese calendar date picker displaying dd/MM/yyyy and emitting YYYY-MM-DD.
+// Optional: `unavailableDates` (YYYY-MM-DD) are struck through and cannot be picked, yet stay focusable with the arrow
+// keys (aria-disabled, not disabled); `showWeekday` writes the trigger as "Thứ Năm, 24/12/2026".
 export default function DatePicker({
   id,
   label,
@@ -23,6 +26,8 @@ export default function DatePicker({
   hint,
   placeholder = 'Chọn ngày',
   compact = false,
+  unavailableDates = null,
+  showWeekday = false,
 }) {
   const autoId = useId();
   const fieldId = id || autoId;
@@ -57,6 +62,7 @@ export default function DatePicker({
   }
 
   function pickDate(iso) {
+    if (unavailableDates?.includes(iso)) return;
     onChange(iso);
     setOpen(false);
     triggerRef.current?.focus();
@@ -146,7 +152,7 @@ export default function DatePicker({
           onClick={() => (open ? setOpen(false) : openCalendar())}
         >
           <span className={isValidIsoDate(value) ? 'dp-value' : 'dp-placeholder'}>
-            {isValidIsoDate(value) ? vnDateLong(value) : placeholder}
+            {isValidIsoDate(value) ? (showWeekday ? `${vnWeekday(value)}, ` : '') + vnDateLong(value) : placeholder}
           </span>
           <span className="dp-icon" aria-hidden="true">
             <Icon name="calendar" />
@@ -196,12 +202,14 @@ export default function DatePicker({
                 const isFocused = cell.date === focusedDate;
                 const isToday = cell.date === today;
                 const hasEvent = highlightDates ? highlightDates.has(cell.date) : false;
+                const isUnavailable = unavailableDates ? unavailableDates.includes(cell.date) : false;
                 return (
                   <button
                     key={cell.date}
                     type="button"
-                    className={`dp-day${cell.inMonth ? '' : ' is-outside'}${isSelected ? ' is-selected' : ''}${isFocused ? ' is-focused' : ''}${isToday ? ' is-today' : ''}${hasEvent ? ' has-event' : ''}`}
-                    aria-label={vnDateLong(cell.date)}
+                    className={`dp-day${cell.inMonth ? '' : ' is-outside'}${isSelected ? ' is-selected' : ''}${isFocused ? ' is-focused' : ''}${isToday ? ' is-today' : ''}${hasEvent ? ' has-event' : ''}${isUnavailable ? ' is-unavailable' : ''}`}
+                    aria-label={`${vnDateLong(cell.date)}${isUnavailable ? ', không chọn được' : ''}`}
+                    aria-disabled={isUnavailable ? 'true' : undefined}
                     aria-pressed={isSelected}
                     onClick={() => pickDate(cell.date)}
                   >

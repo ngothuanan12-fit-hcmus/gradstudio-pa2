@@ -472,8 +472,10 @@ html:has(.qt-dialog[open]) {
   }
 }
 
-/* The seven days: the day's box and name, its two times (or "Nghỉ"), and the copy menu; one row each, the times
-   under the name in a narrow column. */
+/* The seven days, after the design's BusinessHours rows: a neutral switch (ink when on, so the accent stays for Lưu)
+   with the day's name, "Từ … đến …" with the two time pickers (or "Nghỉ"), and the copy icon with its menu. Under a
+   480 px column the times go to a second line. The switch is the day's checkbox drawn as a 40 × 24 px track; its row
+   is the 44 px tap target. */
 .qt-days {
   display: grid;
   margin: 0;
@@ -482,46 +484,152 @@ html:has(.qt-dialog[open]) {
 }
 .qt-day {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr) auto;
-  align-items: end;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--space-12);
-  padding: var(--space-12) 0;
+  padding: var(--space-8) 0;
   border-bottom: 1px solid var(--line);
 }
 .qt-day:last-child {
   border-bottom: 0;
 }
+.qt-day .check-field input {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  transition: background-color 0.2s;
+}
+.qt-day .check-field input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition: transform 0.2s;
+}
+.qt-day .check-field input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.qt-day .check-field input:checked::after {
+  background: var(--surface);
+  transform: translateX(16px);
+}
+.qt-day .check-field input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .qt-day .check-field label {
   font-weight: 600;
 }
+.qt-day.is-closed .check-field label,
 .qt-day-closed {
-  align-self: center;
-  margin: 0;
   color: var(--ink-muted);
 }
+.qt-day-closed {
+  margin: 0;
+}
+.qt-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+}
+.qt-slot .tl {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+
+/* The copy icon (44 px, its name in a tooltip) and its menu of three targets. */
 .qt-copy {
   position: relative;
 }
-.qt-copy summary {
+.qt-iconbtn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-muted);
+  background: var(--surface-raised);
   list-style: none;
   cursor: pointer;
 }
-.qt-copy summary::-webkit-details-marker {
+.qt-iconbtn::-webkit-details-marker {
   display: none;
+}
+.qt-iconbtn:hover,
+.qt-copy[open] > .qt-iconbtn {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.qt-iconbtn .icon {
+  width: 20px;
+  height: 20px;
+}
+.qt-iconbtn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-4));
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  background: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.qt-iconbtn:hover::after,
+.qt-iconbtn:focus-visible::after {
+  opacity: 1;
 }
 .qt-copy-menu {
   position: absolute;
   right: 0;
   top: calc(100% + var(--space-4));
-  z-index: 5;
+  z-index: 25;
   display: grid;
-  gap: var(--space-8);
-  min-width: 14rem;
-  padding: var(--space-8);
+  gap: 2px;
+  min-width: 15rem;
+  padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
+}
+.qt-copy-title {
+  margin: 0;
+  padding: var(--space-8) var(--space-12) var(--space-4);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.qt-copy-item {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.qt-copy-item:hover,
+.qt-copy-item:focus-visible {
+  background: var(--surface-raised);
 }
 
 /* The exceptions: date, name and hours, Xoá; the holiday suggestions under them. */
@@ -625,7 +733,7 @@ html:has(.qt-dialog[open]) {
   .qt-day {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .qt-day .qt-row,
+  .qt-day .qt-slot,
   .qt-day-closed {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -633,6 +741,9 @@ html:has(.qt-dialog[open]) {
   .qt-day .qt-copy {
     grid-column: 2;
     grid-row: 1;
+  }
+  .qt-slot .tl {
+    max-width: none;
   }
   .qt-exc li {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -660,5 +771,9 @@ html:has(.qt-dialog[open]) {
   .qt-savebar.is-shake,
   .qt-spinner {
     animation: none;
+  }
+  .qt-day .check-field input,
+  .qt-day .check-field input::after {
+    transition: none;
   }
 }

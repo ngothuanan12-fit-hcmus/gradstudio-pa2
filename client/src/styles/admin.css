@@ -1965,6 +1965,13 @@ body.modal-open {
   background: var(--on-accent);
 }
 
+/* A date that cannot be picked (unavailableDates): faded and struck through, still reachable with the arrow keys. */
+.dp-day.is-unavailable {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
 .dp-footer {
   display: flex;
   justify-content: space-between;

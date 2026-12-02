@@ -4,7 +4,9 @@ import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
 import CheckField from '../components/CheckField.jsx';
 import DataState from '../components/DataState.jsx';
+import Icon from '../components/Icon.jsx';
 import TextField from '../components/TextField.jsx';
+import TimeListbox from '../components/TimeListbox.jsx';
 import DatePicker from '../components/ui/DatePicker.jsx';
 import useApi from '../hooks/useApi.js';
 import { isValidIsoDate, todayStudioIso, vnDateLong, vnWeekday } from '../utils/date.js';
@@ -95,17 +97,21 @@ function nextDate(monthDay, today) {
   return thisYear >= today ? thisYear : `${year + 1}-${monthDay}`;
 }
 
-// A time <select> labelled like TextField; a time the API holds that is not on the half hour stays in the list.
-function TimeSelect({ id, label, name, value, error, onChange }) {
+// A time picker (TimeListbox, after the design's ControlsPopovers); a time the API holds that is not on the half hour
+// stays in its list. Called with an event-like { target: { value } }, as the other fields are.
+function TimeSelect({ id, label, name, value, error, onChange, inline = false }) {
   const options = TIMES.includes(value) || !value ? TIMES : [...TIMES, value].sort();
   return (
-    <TextField as="select" id={id} label={label} name={name} value={value} error={error} onChange={onChange}>
-      {options.map((t) => (
-        <option key={t} value={t}>
-          {t}
-        </option>
-      ))}
-    </TextField>
+    <TimeListbox
+      id={id}
+      label={label}
+      name={name}
+      value={value}
+      options={options}
+      error={error}
+      inline={inline}
+      onChange={(time) => onChange({ target: { value: time } })}
+    />
   );
 }
 
@@ -156,7 +162,15 @@ function ExceptionDialog({ taken, onAdd, onClose }) {
           Thêm ngày ngoại lệ
         </h2>
         <p className="qt-dialog-text">Ngày nghỉ hoặc giờ khác thường, thay cho giờ của thứ đó.</p>
-        <DatePicker id="exc-date" label="Ngày" value={v.date} onChange={(iso) => set('date', iso)} error={shown.date} />
+        <DatePicker
+          id="exc-date"
+          label="Ngày"
+          value={v.date}
+          onChange={(iso) => set('date', iso)}
+          error={shown.date}
+          unavailableDates={taken}
+          showWeekday
+        />
         <TextField
           id="exc-name"
           name="exc-name"
@@ -352,7 +366,7 @@ function SettingsForm({ settings, onSaved }) {
               {DAYS.map(({ key, name }) => {
                 const d = values.days[key];
                 return (
-                  <li key={key} className="qt-day">
+                  <li key={key} className={d.on ? 'qt-day' : 'qt-day is-closed'}>
                     <CheckField
                       id={`day-${key}`}
                       label={name}
@@ -360,27 +374,32 @@ function SettingsForm({ settings, onSaved }) {
                       onChange={(e) => setDay(key, { on: e.target.checked })}
                     />
                     {d.on ? (
-                      <div className="qt-row">
-                        <TimeSelect id={`settings-${key}-open`} label="Mở cửa" {...dayField(key, 'open')} />
-                        <TimeSelect id={`settings-${key}-close`} label="Đóng cửa" {...dayField(key, 'close')} />
+                      <div className="qt-slot">
+                        <TimeSelect id={`settings-${key}-open`} label="Từ" inline {...dayField(key, 'open')} />
+                        <TimeSelect id={`settings-${key}-close`} label="đến" inline {...dayField(key, 'close')} />
                       </div>
                     ) : (
                       <p className="qt-day-closed">Nghỉ</p>
                     )}
                     <details className="qt-copy">
-                      <summary className="btn btn-secondary">Chép giờ {name}</summary>
+                      <summary className="qt-iconbtn" aria-label={`Chép giờ ${name}`} data-tooltip="Chép giờ">
+                        <Icon name="copy" />
+                      </summary>
                       <div className="qt-copy-menu">
+                        <p className="qt-copy-title">Chép giờ {name} sang</p>
                         {COPY_TO.map((c) => (
                           <button
                             key={c.label}
                             type="button"
-                            className="btn btn-secondary"
+                            className="qt-copy-item"
                             onClick={(e) => {
                               copyDay(key, c.keys);
-                              e.currentTarget.closest('details').open = false;
+                              const menu = e.currentTarget.closest('details');
+                              menu.open = false;
+                              menu.querySelector('summary').focus();
                             }}
                           >
-                            Sang {c.label}
+                            {c.label}
                           </button>
                         ))}
                       </div>
