@@ -4544,6 +4544,33 @@ Changed: nothing.
 Rejected: updating #37 in the same step; it conflicts again once #38 is merged, so it waits for #38.
 By hand: Khánh reviews and merges #38, because An opened it. Then #37 is brought up to date.
 
+### 2026-12-02 — G1: the package buttons head the package's card
+Commit: `06aa245` (`PackageCarousel.jsx`, `home.css`), on `fix/g1-package-nav` from `main` at `dc1aa0e`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `06aa245` (NEVER 15): the CI gates and a new private script `check_g1_pkgnav.py` (preview 4237, mock 3108).
+Asked for: the G1 part of the request in the `brief.md` section "2026-12-02 (An) — G1's package buttons and G11's time row on phones".
+Kept: Gói trước, the count and Gói sau (with the progress line) move out of the turntable's column into a new `.pkg-side` column with the package's card, above it: from 768 px they span the card's width (previous at its left edge, next at its right edge) beside the turntable, so the eye goes from the buttons straight into the package they change; under 768 px the column follows the photos, so the buttons stay centred right under them as before. Under 768 px the card's Hỏi studio về gói này sits at its right. Drag, swipe and the keys on the turntable are unchanged. On the copy: format, lint, `npm test` 21/21, build pass; `check_g1_pkgnav.py` 0 failed at 360, 768 and 1280 px (the nav above the card in its column, spanning it from 768 px and beside the turntable at 1280 px, centred under the photos at 360 px, Gói sau turning the count and the card, Hỏi studio at the right at 360 px, no sideways scroll).
+Changed: the older home scripts (`check_carousel.py`, `check_home.py`, …) read an API on another port and returned only 500s on this copy, so they say nothing about this change; the new script replaces them for it.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — G1: the package buttons back where they were; only Hỏi studio moves
+Commit: `f0a63a8` (`PackageCarousel.jsx`, `home.css`), on `fix/g1-package-nav`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git revert --no-commit 06aa245`; on a `git archive` copy of `f0a63a8` (NEVER 15): the CI gates and `check_g1_pkgnav.py` (now checking the old place).
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — G1: the package buttons back under the photos".
+Kept: `06aa245`'s move of Gói trước / Gói sau into the card's column is reverted (An turned it down); against `main` the branch now only adds, under 768 px, `justify-self: end` for the card's Hỏi studio về gói này, so it sits at the card's right. Wider screens keep the button where it was. On the copy: format, lint, `npm test` 21/21, build pass; `check_g1_pkgnav.py` 0 failed at 360, 768 and 1280 px (the buttons centred under the photos, Gói sau turning, Hỏi studio at the right only at 360 px, no sideways scroll).
+Changed: the move of the turning buttons, proposed by the assistant as a broken gaze path, was not wanted.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — #38 merged; `main` merged into `fix/g1-package-nav` (PR #37)
+Commit: the merge commit `82030eb` and the commit that adds this entry with `brief.md`, on `fix/g1-package-nav`; pushed to the open pull request #37.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 38`, `git merge origin/main` in a separate worktree, gates on a `git archive` copy of `82030eb` (`format:check`, lint, `npm test` 22/22, build), Playwright script `check_pr37.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204, `git push`.
+Asked for: the last prompt of `brief.md` under "#38 merged; #37 brought up to date": #38 is merged; bring #37 up to date.
+Kept: #38 was merged as `73f4f3c`. `origin/main` was merged into `fix/g1-package-nav` as `82030eb`. `AI-LOG.md` and `brief.md` conflicted because both sides append, and `main`'s lines were kept first; `git diff origin/main` now shows only this branch's added lines (18 in `AI-LOG.md`, 10 in `brief.md`) and the 7 lines of `home.css`. The gates pass. On the home page, **Hỏi studio về gói này** is at the card's right at 320, 360 and 767 px, at the left from 768 px, 48 px high, with no sideways scroll and no console errors.
+Changed: nothing.
+Rejected: nothing.
+By hand: Khánh reviews and merges #37, because An opened it.
+
 ### 2026-12-02 — G8: pair each staff job beside its booking preview card on /cong-viec
 Commit: `2fdee1d` (`client/src/pages/CongViec.jsx`, `client/src/styles/admin-pages.css`) on `g8-audit`; the commit that adds this entry.
 Tool: Antigravity (Gemini 4 Hydrogen); `codegraph explore`, `grep`, `git diff -- docs/api mock` (empty), `npm run format:check`, `npm run lint` (`--max-warnings 0`), `npm test` (21/21), `npm run build` (196 modules); on a `git archive` copy of `2fdee1d` (NEVER 15) with isolated mock (`PORT=3123`) and `vite preview` (`4223`) stopped via task kill (NEVER 14): Playwright MCP verification as `mai@gradstudio.test` at `1280x900`, `768x1024`, and `360x800` across `normal`, `empty`, and `error` -> `Retry` (`normal`), plus status filter checks (`Chưa bắt đầu`, `Đang làm`, `Tất cả`).
