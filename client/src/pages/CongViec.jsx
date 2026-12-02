@@ -315,70 +315,71 @@ export default function CongViec() {
       <DataState query={jobsQuery} emptyText="Bạn chưa được giao công việc nào." loadingLabel="Đang tải công việc…">
         {(jobs) => {
           const filteredJobs = statusFilter === 'all' ? jobs : jobs.filter((j) => j.status === statusFilter);
-          const bookingEntries = [];
-          const seenBookings = new Set();
-          for (const j of jobs) {
-            if (!seenBookings.has(j.bookingId)) {
-              seenBookings.add(j.bookingId);
-              bookingEntries.push({
+          const bookingGroups = [];
+          const groupByBooking = new Map();
+          for (const j of filteredJobs) {
+            let group = groupByBooking.get(j.bookingId);
+            if (!group) {
+              group = {
                 bookingId: j.bookingId,
                 bookingStatus: j.bookingStatus,
                 customerName: j.customerName,
                 packageName: j.packageName,
-              });
+                jobs: [],
+              };
+              groupByBooking.set(j.bookingId, group);
+              bookingGroups.push(group);
             }
+            group.jobs.push(j);
           }
 
           return (
-            <div className="staff-sections">
-              <section className="staff-section" aria-labelledby="jobs-list-heading">
-                <div className="section-bar">
-                  <h2 id="jobs-list-heading" className="heading">
-                    Công việc được giao
-                  </h2>
-                  <div className="filter-group" role="group" aria-label="Lọc công việc theo trạng thái">
-                    {STATUS_FILTERS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        className="filter-pill"
-                        aria-pressed={statusFilter === opt.id}
-                        onClick={() => setStatusFilter(opt.id)}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {filteredJobs.length ? (
-                  <div className="cards-grid">
-                    {filteredJobs.map((job) => (
-                      <JobCard key={job.id} job={job} onJobUpdated={handleJobUpdated} />
-                    ))}
-                  </div>
-                ) : (
-                  <EmptyState>Không có công việc nào ở trạng thái "{statusFilter}".</EmptyState>
-                )}
-              </section>
-
-              <section className="staff-section" aria-labelledby="previews-upload-heading">
-                <h2 id="previews-upload-heading" className="heading">
-                  Ảnh xem trước theo booking
+            <section className="staff-section" aria-labelledby="jobs-list-heading">
+              <div className="section-bar">
+                <h2 id="jobs-list-heading" className="heading">
+                  Công việc được giao
                 </h2>
-                <div className="cards-stack">
-                  {bookingEntries.map((entry) => (
-                    <BookingPreviewsCard
-                      key={entry.bookingId}
-                      bookingId={entry.bookingId}
-                      bookingStatus={entry.bookingStatus}
-                      customerName={entry.customerName}
-                      packageName={entry.packageName}
-                    />
+                <div className="filter-group" role="group" aria-label="Lọc công việc theo trạng thái">
+                  {STATUS_FILTERS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className="filter-pill"
+                      aria-pressed={statusFilter === opt.id}
+                      onClick={() => setStatusFilter(opt.id)}
+                    >
+                      {opt.label}
+                    </button>
                   ))}
                 </div>
-              </section>
-            </div>
+              </div>
+
+              {bookingGroups.length ? (
+                <div className="staff-booking-pairs">
+                  {bookingGroups.map((group) => (
+                    <section
+                      key={group.bookingId}
+                      className="staff-booking-pair"
+                      aria-label={`Booking ${group.bookingId} · ${group.customerName}`}
+                    >
+                      <div className="staff-pair-jobs">
+                        {group.jobs.map((job) => (
+                          <JobCard key={job.id} job={job} onJobUpdated={handleJobUpdated} />
+                        ))}
+                      </div>
+                      <BookingPreviewsCard
+                        bookingId={group.bookingId}
+                        bookingStatus={group.bookingStatus}
+                        customerName={group.customerName}
+                        packageName={group.packageName}
+                      />
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState>Không có công việc nào ở trạng thái "{statusFilter}".</EmptyState>
+              )}
+            </section>
           );
         }}
       </DataState>

@@ -1,6 +1,5 @@
 /* Shared styles for Staff (/cong-viec) and Admin Booking (/quan-ly/booking, /quan-ly/booking/:id) pages. */
 
-.staff-sections,
 .bookings-page,
 .booking-detail-stack {
   display: grid;
@@ -11,6 +10,31 @@
 .staff-section {
   display: grid;
   gap: var(--space-16);
+  min-width: 0;
+}
+
+.staff-booking-pairs {
+  display: grid;
+  gap: var(--space-24);
+  min-width: 0;
+}
+
+.staff-booking-pair {
+  display: grid;
+  gap: var(--space-16);
+  align-items: start;
+  min-width: 0;
+}
+
+.staff-booking-pair + .staff-booking-pair {
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--line);
+}
+
+.staff-pair-jobs {
+  display: grid;
+  gap: var(--space-16);
+  align-content: start;
   min-width: 0;
 }
 
@@ -55,12 +79,6 @@
   cursor: not-allowed;
 }
 
-.cards-grid {
-  display: grid;
-  gap: var(--space-16);
-}
-
-.cards-stack,
 .bookings-grid {
   display: grid;
   gap: var(--space-16);
@@ -70,7 +88,7 @@
 }
 
 @media (min-width: 1280px) {
-  .cards-grid {
+  .staff-booking-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
