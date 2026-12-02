@@ -1,266 +1,214 @@
-/* Customer schedule page. Shared primitives live in ui.css. */
+/* Customer schedule page (/lich-chup) + shared payment/alert primitives for PaymentGateway & PaymentResult. */
 
-/* WeekCalendar: a strip of seven days, then the shoot day as a bar (overview) and a list (the readable record). */
-.week-strip {
+/* ==========================================================================
+   Main Two-Column Unified Container Layout
+   ========================================================================== */
+
+.schedule-state-shell {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: var(--space-16);
 }
-.week-cell {
-  position: relative;
+
+.schedule-layout {
   display: grid;
-  justify-items: center;
-  padding: var(--space-8) 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  min-width: 0;
+}
+
+.schedule-main,
+.schedule-side {
+  min-width: 0;
+}
+
+.schedule-container {
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  overflow: clip;
+  min-width: 0;
 }
-.week-cell time {
+
+.schedule-section {
   display: grid;
-  justify-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  min-width: 0;
 }
-.week-cell.is-shoot {
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
+
+.schedule-section + .schedule-section {
+  border-top: 1px solid var(--line);
 }
-.week-cell.is-shoot.is-off {
-  border: 2px dashed var(--danger);
-  background: var(--danger-soft);
+
+.schedule-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-12);
+  min-width: 0;
 }
-.week-cell.is-shoot.is-off .week-mark {
-  color: var(--danger);
+
+.schedule-page-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 500;
+  color: var(--ink);
 }
-.week-dow {
+
+.schedule-selector-header {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.schedule-subtitle {
+  margin: 0;
   color: var(--ink-muted);
   font-size: 16px;
   line-height: 24px;
-  font-weight: 600;
-}
-.week-num {
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 28px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.week-mark {
-  color: var(--accent);
-  line-height: 16px;
-}
-.week-shoot-line {
-  color: var(--accent);
-  font-weight: 600;
-}
-.week-shoot-line.is-off {
-  color: var(--danger);
 }
 
-.day-title {
-  margin-top: var(--space-8);
+.schedule-section-title {
   font-size: 18px;
-  line-height: 28px;
-}
-.day-bar {
-  display: grid;
-  gap: var(--space-4);
-}
-.day-axis {
-  position: relative;
-  height: 24px;
-}
-.day-axis span {
-  position: absolute;
-  top: 0;
-  left: calc(var(--at) * 1%);
-  transform: translateX(-50%);
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-.day-axis span:first-child {
-  transform: none;
-}
-.day-axis span:last-child {
-  transform: translateX(-100%);
-}
-/* At 360 px only the first, middle and last hours fit without touching. */
-.day-axis span:nth-child(2),
-.day-axis span:nth-child(4),
-.day-axis span:nth-child(5) {
-  display: none;
-}
-.day-track {
-  position: relative;
-  height: 32px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%), var(--surface-raised);
-}
-.day-block {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: calc(var(--at) * 1%);
-  width: calc(var(--len) * 1%);
-  border-radius: 4px;
-  background: var(--accent);
-}
-.day-block.is-off {
-  background: repeating-linear-gradient(135deg, var(--danger) 0 3px, transparent 3px 7px);
-  border: 1px solid var(--danger);
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.day-agenda {
-  display: grid;
-  gap: var(--space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.schedule-section-meta {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
 }
-.day-item {
-  display: grid;
-  grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr);
-  gap: var(--space-12);
-  align-items: start;
-  padding: var(--space-8) var(--space-12);
+
+.schedule-date-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--surface-raised);
-  overflow-wrap: anywhere;
-}
-.day-item.is-off {
-  border-left: 4px solid var(--danger);
-  background: repeating-linear-gradient(135deg, var(--danger-soft) 0 6px, var(--surface-raised) 6px 12px);
-}
-.day-time {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.day-time s {
-  color: var(--danger);
-  text-decoration-thickness: 2px;
-}
-.day-what {
-  font-weight: 600;
-}
-.day-where {
   color: var(--ink-muted);
-}
-.day-item.is-off .day-where {
-  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
 }
 
-@media (min-width: 768px) {
-  .day-axis span:nth-child(n) {
-    display: inline;
+.schedule-top-head {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-8);
+}
+
+.bill-trigger-btn {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .bill-trigger-btn:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface));
   }
 }
 
-/* BookingSummary on this page: label and value side by side in two columns, so a long value wraps under itself
-   instead of breaking the row; the package's duration sits under its name. */
-.schedule-side .summary-row {
-  display: grid;
-  grid-template-columns: 7em minmax(0, 1fr);
-  gap: var(--space-12);
-}
-.schedule-side .summary-row dd {
-  overflow-wrap: anywhere;
-}
-.summary-sub {
-  display: block;
-  color: var(--ink-muted);
-  font-weight: 400;
-}
-/* DepositCard */
-.deposit {
-  align-content: start;
-}
-.deposit-list {
-  display: grid;
-  gap: var(--space-8);
-}
-.deposit-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-16);
-}
-.deposit-row dt {
-  color: var(--ink-muted);
-}
-.deposit-row dd {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.deposit-row-primary dd {
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 40px;
-  font-weight: 500;
-}
-.deposit-note {
-  color: var(--ink-muted);
+@media (prefers-reduced-motion: reduce) {
+  .bill-trigger-btn {
+    transition: none;
+  }
 }
 
-/* Page layout: one column at 360, the deposit beside the calendar at 1280. */
-.schedule-layout {
-  display: grid;
-  gap: var(--space-24);
-  min-width: 0;
-}
-.schedule-main,
-.schedule-side {
-  display: grid;
-  align-content: start;
-  gap: var(--space-24);
-  min-width: 0;
+@media (min-width: 768px) {
+  .schedule-section {
+    padding: var(--space-24);
+  }
+
+  .schedule-page-title {
+    font-size: 32px;
+    line-height: 40px;
+  }
 }
 
 @media (min-width: 1280px) {
   .schedule-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-    align-items: start;
+    grid-template-columns: minmax(0, 1.95fr) minmax(320px, 1fr);
+    gap: var(--space-24);
   }
+
   .schedule-side {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .schedule-main {
-    grid-column: 1;
-    grid-row: 1;
+    position: sticky;
+    top: var(--space-24);
   }
 }
 
-/* Multi-booking switcher (e.g. customer2) */
+/* ==========================================================================
+   Section 1 (Left): Booking Selector
+   ========================================================================== */
+
 .booking-switcher {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
 }
+
 .booking-switch-btn {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-4);
   min-height: var(--control-height-sm);
-  padding: var(--space-8) var(--space-16);
+  padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--ink);
-  font: 600 16px/22px var(--font-sans);
+  font: 500 16px/22px var(--font-sans);
   cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
 }
+
+@media (hover: hover) {
+  .booking-switch-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+}
+
 .booking-switch-btn[aria-pressed='true'] {
+  padding: calc(var(--space-8) - 1px) calc(var(--space-12) - 1px);
   border: 2px solid var(--accent);
   background: var(--accent-soft);
+}
+
+.booking-switch-id {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.booking-switch-btn[aria-pressed='true'] .booking-switch-id {
   color: var(--accent);
 }
+
 .booking-switch-meta {
   font-size: 14px;
   line-height: 20px;
@@ -268,22 +216,876 @@
   color: var(--ink-muted);
 }
 
-/* Schedule alerts & deposit sections */
-.deposit-form,
-.deposit-state-actions,
-.deposit-history-block,
-.gateway-action-box {
-  display: grid;
+@media (prefers-reduced-motion: reduce) {
+  .booking-switch-btn {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Section 2 (Left): Select Date / Compact Week Strip
+   ========================================================================== */
+
+.week-section {
   gap: var(--space-12);
 }
-.deposit-history-block {
+
+.week-title-month {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(52px, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.week-cell {
+  position: relative;
+  display: grid;
+  place-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.week-cell time {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 54px;
+  min-width: 0;
+  padding: var(--space-8) var(--space-4);
+}
+
+.week-cell-btn {
+  display: block;
+  width: 100%;
+  min-height: var(--control-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .week-cell:not(.is-shoot):hover {
+    border-color: var(--line-strong);
+    background: var(--surface-raised);
+  }
+
+  .week-cell.is-other-booking:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+.week-cell.is-other-booking {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.week-booking-indicator {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.week-cell.is-shoot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.week-cell.is-shoot .week-dow,
+.week-cell.is-shoot .week-num {
+  color: var(--on-accent);
+}
+
+.week-cell.is-shoot.is-off {
+  border: 2px dashed var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.week-cell.is-shoot.is-off .week-dow,
+.week-cell.is-shoot.is-off .week-num {
+  color: var(--danger);
+}
+
+.week-dow {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.week-num {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.week-shoot-line {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.week-shoot-line.is-off {
+  color: var(--danger);
+}
+
+@media (min-width: 768px) {
+  .week-strip {
+    grid-template-columns: repeat(7, minmax(46px, 64px));
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .week-strip {
+    grid-template-columns: repeat(7, minmax(56px, 68px));
+    gap: var(--space-12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week-cell {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Section 3 (Left): Shooting Schedule Timeline
+   ========================================================================== */
+
+.day-bar {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.day-axis {
+  position: relative;
+  height: 24px;
+}
+
+.day-axis span {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 1%);
+  transform: translateX(-50%);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-axis span:first-child {
+  transform: none;
+}
+
+.day-axis span:last-child {
+  transform: translateX(-100%);
+}
+
+/* At 360 px only the first, middle and last hours fit without touching. */
+.day-axis span:nth-child(2),
+.day-axis span:nth-child(4),
+.day-axis span:nth-child(5) {
+  display: none;
+}
+
+.day-track {
+  position: relative;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%), var(--surface-raised);
+}
+
+.day-block {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: calc(var(--at) * 1%);
+  width: calc(var(--len) * 1%);
+  border-radius: 4px;
+}
+
+.day-block.is-makeup {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+}
+
+.day-block.is-shoot-slot {
+  background: var(--accent);
+}
+
+.day-block.is-off {
+  background: repeating-linear-gradient(135deg, var(--danger) 0 3px, transparent 3px 7px);
+  border: 1px solid var(--danger);
+}
+
+.day-agenda {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  overflow-wrap: anywhere;
+}
+
+.day-item.is-makeup {
+  border-left: 4px solid var(--chalk);
+}
+
+.day-item.is-shoot-slot {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.day-item.is-off {
+  border-color: var(--danger);
+  border-left: 4px solid var(--danger);
+  background: repeating-linear-gradient(135deg, var(--danger-soft) 0 6px, var(--surface-raised) 6px 12px);
+}
+
+.day-time-col {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.day-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.day-time s {
+  color: var(--danger);
+  text-decoration-thickness: 2px;
+}
+
+.day-kind-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.day-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.day-what {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.day-what-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.day-item.is-makeup .day-what-icon {
+  color: var(--chalk);
+}
+
+.day-item.is-off .day-what-icon,
+.day-item.is-off .day-where {
+  color: var(--danger);
+}
+
+.day-where {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (min-width: 768px) {
+  .day-axis span:nth-child(n) {
+    display: inline;
+  }
+
+  .day-item {
+    grid-template-columns: minmax(0, 8em) minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+
+  .day-time-col {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+}
+
+/* ==========================================================================
+   Section 4 (Left): Shooting Reminders (Flat Section, No Nested Cards)
+   ========================================================================== */
+
+.reminder-list {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reminder-item {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.reminder-item + .reminder-item {
   padding-top: var(--space-12);
   border-top: 1px solid var(--line);
 }
+
+.reminder-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-12);
+}
+
+.reminder-due {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.reminder-due .icon {
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.reminder-due .meta-line {
+  font-weight: 400;
+}
+
+.reminder-msg {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.reminder-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-12);
+}
+
+.reminder-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.reminder-channel-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.reminder-meta {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Right Column / Bill Sheet Section 1: Thông tin booking (Payment Record)
+   ========================================================================== */
+
+.bill-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+  margin: 0;
+}
+
+.bill-meta-item {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bill-meta-item dt {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bill-meta-item dd {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.summary-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.bill-inner-card {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+
+.bill-line-list {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.bill-line-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4) var(--space-12);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--line);
+}
+
+.bill-line-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.bill-line-row dt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bill-line-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.bill-line-sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.bill-line-row dd {
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.bill-line-row dd.gs-tnum {
+  white-space: nowrap;
+}
+
+.bill-inner-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--line-strong);
+}
+
+.bill-inner-total span {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.bill-inner-total strong {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Right Column / Bill Sheet Section 2: Tổng quan thanh toán
+   ========================================================================== */
+
+.pay-pct-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-pct-pill.is-full {
+  border-color: var(--free);
+  background: var(--free-soft);
+  color: var(--free);
+}
+
+.pay-progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--busy);
+  accent-color: var(--accent);
+  overflow: hidden;
+}
+
+.pay-progress::-webkit-progress-bar {
+  background: var(--busy);
+  border-radius: var(--radius-pill);
+}
+
+.pay-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.pay-progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.pay-progress.is-full::-webkit-progress-value {
+  background: var(--free);
+}
+
+.pay-progress.is-full::-moz-progress-bar {
+  background: var(--free);
+}
+
+.pay-ledger {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+}
+
+.pay-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4) var(--space-12);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-ledger-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pay-ledger-row dt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pay-ledger-row dd {
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pay-inline-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--busy);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.pay-inline-status.is-paid {
+  background: var(--free-soft);
+  color: var(--free);
+}
+
+.bill-hero-amount {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+
+.bill-hero-label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.bill-hero-value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.bill-hero-amount.is-accent .bill-hero-label {
+  color: var(--accent);
+}
+
+.bill-hero-amount.is-free .bill-hero-label,
+.bill-hero-amount.is-free .bill-hero-value {
+  color: var(--free);
+}
+
+.bill-hero-amount.is-muted .bill-hero-value {
+  color: var(--ink-muted);
+}
+
+.pay-cta-full {
+  width: 100%;
+}
+
+.deposit-note {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.schedule-alert-body {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* ==========================================================================
+   Right Column Section 3: Transaction History (Accordion when > 1)
+   ========================================================================== */
+
+.tx-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
 .deposit-history-title {
   font-size: 18px;
   line-height: 26px;
   font-weight: 600;
+  color: var(--ink);
+}
+
+.tx-accordion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-height-sm);
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: 500 14px/20px var(--font-sans);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tx-accordion-btn:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+.tx-collapsed-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.schedule-pay-list {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-pay-item {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.schedule-pay-item + .schedule-pay-item {
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.schedule-pay-top,
+.schedule-pay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-12);
+}
+
+.schedule-pay-amount {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.schedule-pay-meta,
+.schedule-pay-note {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.tx-status {
+  font-weight: 600;
+}
+
+.tx-status-succeeded {
+  color: var(--free);
+}
+
+.tx-status-failed {
+  color: var(--danger);
+}
+
+.tx-status-pending {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Shared Primitives Kept for PaymentGateway.jsx & PaymentResult.jsx
+   ========================================================================== */
+
+.deposit-list {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.deposit-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+}
+
+.deposit-row dt {
+  color: var(--ink-muted);
+}
+
+.deposit-row dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.deposit-row-primary dd {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+}
+
+.deposit-form,
+.deposit-state-actions,
+.gateway-action-box {
+  display: grid;
+  gap: var(--space-12);
 }
 
 .schedule-alert {
@@ -296,85 +1098,184 @@
   background: var(--surface-raised);
   color: var(--ink);
 }
+
 .schedule-alert .icon {
   margin-top: 3px;
 }
+
 .schedule-alert.is-free {
   background: var(--free-soft);
   border-color: var(--free);
 }
+
 .schedule-alert.is-free .icon {
   color: var(--free);
 }
+
 .schedule-alert.is-danger {
   background: var(--danger-soft);
   border: 2px solid var(--danger);
 }
+
 .schedule-alert.is-danger .icon {
   color: var(--danger);
 }
+
 .schedule-alert.is-notice {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
+
 .schedule-alert.is-notice .icon {
   color: var(--accent);
 }
+
 .schedule-alert.is-neutral {
   background: var(--busy);
   border-color: var(--line-strong);
-}
-
-.schedule-pay-list,
-.reminder-list {
-  display: grid;
-  gap: var(--space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.schedule-pay-item,
-.reminder-item {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-12);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-}
-.schedule-pay-top,
-.schedule-pay-meta,
-.reminder-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-12);
-}
-.schedule-pay-meta,
-.schedule-pay-note,
-.reminder-meta {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-muted);
-}
-.reminder-due {
-  font-weight: 600;
-}
-.reminder-msg {
-  overflow-wrap: anywhere;
 }
 
 .payment-gateway-grid {
   display: grid;
   gap: var(--space-24);
 }
+
 .gateway-booking-meta {
   padding-top: var(--space-12);
   border-top: 1px solid var(--line);
 }
+
 .payment-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
+}
+
+/* ==========================================================================
+   Mobile & iPad (<1280px) Bill Modal Sheet with Backdrop Blur & Slide-Up
+   ========================================================================== */
+
+body.modal-open {
+  overflow: hidden;
+}
+
+@keyframes bill-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bill-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bill-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0;
+  background: color-mix(in srgb, var(--ground) 68%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: bill-backdrop-in var(--motion-fast) var(--ease-out);
+}
+
+.bill-dialog {
+  width: 100%;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--shadow-panel);
+  overflow: clip;
+  animation: bill-slide-up 240ms var(--ease-out);
+}
+
+.bill-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.bill-sheet-title {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-sheet-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .bill-sheet-close:hover {
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
+  }
+}
+
+.bill-sheet-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 768px) {
+  .bill-backdrop {
+    place-items: center;
+    padding: var(--space-24);
+  }
+
+  .bill-dialog {
+    width: min(100%, 540px);
+    max-height: calc(100dvh - 48px);
+    border-radius: 12px;
+  }
+
+  .bill-sheet-header {
+    padding: var(--space-16) var(--space-24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bill-backdrop,
+  .bill-dialog,
+  .bill-sheet-close {
+    animation: none;
+    transition: none;
+  }
 }
