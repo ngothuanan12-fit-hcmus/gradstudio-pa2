@@ -102,6 +102,18 @@
   margin: 0;
   scroll-margin-top: var(--space-24);
 }
+/* The cards' titles one size, smaller than a page section's: 24 px on phones, 26 px from 768 px, so both titles fit
+   their card on one line (the 380 px right column included) and the two cards read as a pair. */
+.g-card .section-heading {
+  font-size: 24px;
+  line-height: 32px;
+}
+@media (min-width: 768px) {
+  .g-card .section-heading {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}
 
 /* G9 stepper (GalleryStepper.jsx), after the Minimal Soft UI design's FulfillmentStepper (the team's own design); the
    CSS is written here from the design's description. Written numbers: a 44 px dot (the tap target; the design's dot
@@ -860,7 +872,7 @@ html:has(.g-viewer[open]) {
 
 /* The page's two parts as cards of one style. From 1280 px two columns: the photos left, the step's card right
    (380 px, sticky while scrolling; while choosing it holds the selection summary). Between 768 and 1279 px one
-   column, the step's card at most 640 px so a label and its amount stay close. */
+   column of cards at most 640 px wide. */
 .g-layout {
   display: grid;
   gap: var(--space-24);
@@ -914,8 +926,9 @@ html:has(.g-viewer[open]) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+/* 768–1279 px: both cards one width, at most 640 px, so their edges line up and a label stays near its amount. */
 @media (min-width: 768px) and (max-width: 1279px) {
-  .g-side > .g-card {
+  .g-layout {
     max-width: 640px;
   }
 }
@@ -926,6 +939,17 @@ html:has(.g-viewer[open]) {
   .g-side {
     position: sticky;
     top: var(--space-16);
+  }
+  /* Step 1's card is as tall as the row, so beside a taller step card the two end on one line; its content stays at
+     the top. The right column keeps its own height to stay sticky. */
+  .g-main {
+    align-self: stretch;
+  }
+  .g-main > .g-card {
+    align-content: start;
+  }
+  .g-side {
+    align-self: start;
   }
   .g-side .g-pay {
     justify-items: stretch;
