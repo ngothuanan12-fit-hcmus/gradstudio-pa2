@@ -97,14 +97,29 @@ export default function Conversation() {
 
   // Agree or decline the open proposal; the screen shows the API's answer. The two buttons go away with the open
   // proposal, so the focus moves to the conversation's status line, which now reads the new status.
+  // A 409 means the page was out of date (the studio replaced the proposal, or another tab answered it): the
+  // conversation is loaded again, so the cards, the buttons and the status line say what is true now, and the API's
+  // message stays shown (docs/api/03-conversations.md; product owners, follow-up answer 3).
   function reply(proposal, choice) {
     answer.run(async () => {
-      const updated = await api(`/conversations/${id}/proposals/${proposal.id}/answer`, {
-        method: 'POST',
-        body: { answer: choice },
-      });
-      show(updated);
-      statusLine.current?.focus();
+      try {
+        const updated = await api(`/conversations/${id}/proposals/${proposal.id}/answer`, {
+          method: 'POST',
+          body: { answer: choice },
+        });
+        show(updated);
+        statusLine.current?.focus();
+      } catch (err) {
+        if (err.status === 409) {
+          try {
+            show(await api(`/conversations/${id}`));
+            statusLine.current?.focus();
+          } catch {
+            // The message of the 409 is still shown; the page can be reloaded by hand.
+          }
+        }
+        throw err;
+      }
     });
   }
 
