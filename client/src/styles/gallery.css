@@ -102,24 +102,49 @@
   scroll-margin-top: var(--space-24);
 }
 
-/* G9 stepper (GalleryStepper.jsx), after the Minimal Soft UI design's FulfillmentStepper; the CSS is written here,
-   from the design's description. Written numbers: a 44 px dot (the tap target; the design's dot is 36 px, so the
-   line offsets are 22 px, half the dot), a 3 px line, the halo 6 px out; the motion values come from the design:
-   line fill .32s cubic-bezier(.5, 0, .4, 1), .26s later per step going forward and x.6 going back, dot colour .25s
-   cubic-bezier(.2, .8, .2, 1), press/hover .45s cubic-bezier(.34, 1.7, .5, 1) at .9/1.07, the check .5s
-   cubic-bezier(.3, 1.8, .5, 1) from .2 and -30deg once its line has filled, the halo 2s at 1.12 and half opacity.
-   The fill is a transform (scaleX), so only layers are composited, the layout is not computed again. */
+/* G9 stepper (GalleryStepper.jsx), after the Minimal Soft UI design's FulfillmentStepper (the team's own design); the
+   CSS is written here from the design's description. Written numbers: a 44 px dot (the tap target; the design's dot
+   is 36 px) with a 2 px ring, one 2 px rail through the dots' centres (22 px down, from the first centre to the last:
+   a sixth of the row in from each side, three equal columns), the current dot's halo 4 px. Motion from the design:
+   the rail fills once in .6s cubic-bezier(.65, 0, .35, 1); a dot changes colour in .3s once the rail reaches it (--d:
+   .3s for the middle dot when the rail runs over both, .6s for the dot the rail ends on, 0 going back); the check is
+   drawn in .35s, .1s after its dot; the new current dot sends one ripple (.85 to 1.45, .7s); a waiting dot has a
+   dashed ring turning once in 8s; a press shrinks a dot to .96 in .15s. The fill is a transform (scaleX), so the
+   layout is not computed again. */
 .g-steps {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.g-steps::before,
+.g-steps::after {
+  content: '';
+  position: absolute;
+  top: calc(22px - 1px);
+  left: calc(100% / 6);
+  right: calc(100% / 6);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+.g-steps::after {
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.g-steps[data-to='1']::after {
+  transform: scaleX(0.5);
+}
+.g-steps[data-to='2']::after {
+  transform: scaleX(1);
+}
 .g-step {
-  --ld: 0s;
+  --d: 0s;
   position: relative;
-  isolation: isolate;
   display: grid;
   justify-items: center;
   align-content: start;
@@ -127,44 +152,23 @@
   padding: 0 var(--space-4);
   text-align: center;
 }
-.g-step:nth-child(3) {
-  --ld: 0.26s;
+.g-steps[data-from='0'][data-to='1'] .g-step:nth-child(2),
+.g-steps[data-from='0'][data-to='2'] .g-step:nth-child(3),
+.g-steps[data-from='1'][data-to='2'] .g-step:nth-child(3) {
+  --d: 0.6s;
 }
-.g-steps.is-back .g-step:nth-child(2) {
-  --ld: 0.156s;
-}
-.g-steps.is-back .g-step:nth-child(3) {
-  --ld: 0s;
-}
-/* The line into a step runs from the previous dot's edge to this dot's edge: grey underneath, the accent on top. */
-.g-step + .g-step::before,
-.g-step + .g-step::after {
-  content: '';
-  position: absolute;
-  top: calc(22px - 1.5px);
-  left: calc(-50% + 22px);
-  right: calc(50% + 22px);
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--line-strong);
-}
-.g-step + .g-step::after {
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.32s cubic-bezier(0.5, 0, 0.4, 1) var(--ld);
-}
-.g-step + .g-step:not([data-state='todo'])::after {
-  transform: scaleX(1);
+.g-steps[data-from='0'][data-to='2'] .g-step:nth-child(2) {
+  --d: 0.3s;
 }
 .g-dot {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 3px solid var(--line-strong);
+  border: 2px solid var(--line-strong);
   border-radius: 50%;
   color: var(--ink-muted);
   background: var(--surface);
@@ -172,29 +176,34 @@
   font-weight: 600;
   text-decoration: none;
   transition:
-    background-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
-}
-a.g-dot:hover {
-  transform: scale(1.07);
+    background-color 0.3s ease var(--d),
+    border-color 0.3s ease var(--d),
+    color 0.3s ease var(--d),
+    box-shadow 0.3s ease var(--d),
+    transform 0.15s ease;
 }
 a.g-dot:active {
-  transform: scale(0.9);
+  transform: scale(0.96);
 }
 .g-dot:disabled {
   cursor: default;
 }
-/* The breathing halo behind the current dot. */
+/* The ripple when a dot becomes current, and the turning dashed ring while the studio works. */
+.g-dot::before,
 .g-dot::after {
   content: '';
   position: absolute;
-  inset: -6px;
-  z-index: -1;
   border-radius: 50%;
-  background: var(--accent-soft);
   opacity: 0;
+  pointer-events: none;
+}
+.g-dot::before {
+  inset: -2px;
+  border: 2px solid var(--accent);
+}
+.g-dot::after {
+  inset: -6px;
+  border: 2px dashed var(--accent);
 }
 .g-face {
   display: grid;
@@ -204,19 +213,29 @@ a.g-dot:active {
   grid-area: 1 / 1;
   display: grid;
   place-items: center;
-  transition:
-    opacity 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
-.g-check,
+.g-num,
+.g-wait {
+  transition:
+    opacity 0.2s ease var(--d),
+    transform 0.2s ease var(--d);
+}
 .g-wait {
   opacity: 0;
-  transform: scale(0.2) rotate(-30deg);
+  transform: scale(0.6);
 }
 .g-check .icon,
 .g-wait .icon {
   width: 20px;
   height: 20px;
+}
+.g-check .icon {
+  stroke-width: 3;
+}
+.g-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.35s ease-out calc(var(--d) + 0.1s);
 }
 .g-step[data-state='done'] .g-dot {
   border-color: var(--accent);
@@ -226,36 +245,49 @@ a.g-dot:active {
 .g-step[data-state='done'] .g-num,
 .g-step[data-state='wait'] .g-num {
   opacity: 0;
-  transform: scale(0.4);
+  transform: scale(0.6);
 }
-.g-step[data-state='done'] .g-check {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(var(--ld) + 0.32s);
+.g-step[data-state='done'] .g-check path {
+  stroke-dashoffset: 0;
 }
 .g-step[data-state='current'] .g-dot,
 .g-step[data-state='wait'] .g-dot {
   border-color: var(--accent);
   color: var(--accent);
 }
+.g-step[data-state='current'] .g-dot {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.g-step[data-state='current'] .g-dot::before {
+  animation: g-arrive 0.7s ease-out var(--d) 1;
+}
+@keyframes g-arrive {
+  from {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
 .g-step[data-state='wait'] .g-dot {
   background: var(--accent-soft);
+}
+.g-step[data-state='wait'] .g-dot::after {
+  opacity: 1;
+  animation: g-turn 8s linear infinite;
+}
+@keyframes g-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .g-step[data-state='wait'] .g-wait {
   opacity: 1;
   transform: none;
 }
-.g-step[data-state='current'] .g-dot::after,
-.g-step[data-state='wait'] .g-dot::after {
-  opacity: 1;
-  animation: g-breathe 2s ease-in-out infinite;
-}
-@keyframes g-breathe {
-  50% {
-    transform: scale(1.12);
-    opacity: 0.5;
-  }
-}
+
 /* The bold title's width is kept by a hidden bold copy, so the row never shifts when a step becomes current. */
 .g-title {
   display: inline-flex;
@@ -263,6 +295,7 @@ a.g-dot:active {
   margin-top: var(--space-4);
   color: var(--ink);
   font-weight: 500;
+  transition: color 0.3s ease var(--d);
 }
 .g-title::after {
   content: attr(data-text);
@@ -405,19 +438,22 @@ a.g-dot:active {
   margin: 0;
 }
 
-/* Without motion: no halo, no spinner turn, no transitions; every final state (fills, checks) still shows. */
+/* Without motion: no ripple, no turning ring, no spinner turn, no transitions; the rail, the checks and every final
+   state show at once. */
 @media (prefers-reduced-motion: reduce) {
-  .g-step + .g-step::after,
+  .g-steps::after,
   .g-dot,
-  .g-face > span {
+  .g-num,
+  .g-wait,
+  .g-check path,
+  .g-title {
     transition: none;
   }
-  .g-step[data-state='current'] .g-dot::after,
-  .g-step[data-state='wait'] .g-dot::after,
+  .g-dot::before,
+  .g-dot::after,
   .g-spinner {
     animation: none;
   }
-  a.g-dot:hover,
   a.g-dot:active {
     transform: none;
   }
