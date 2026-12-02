@@ -2948,3 +2948,11 @@ With screenshots at 1280 and 768 px:
 > Tôi có 1 câu hỏi là khi thêm nhiều ảnh cùng lúc thì có giới hạn bao nhiêu ảnh không, giới hạn Mb mỗi ảnh là bao nhiêu; hay là tổng tất cả các ảnh phải dưới 5Mb
 
 > Thay đổi chất lượng mỗi ảnh lên thành 20Mb, nếu có liên quan đến các file docs với con số 5Mb cũ thì nâng lên thành 20Mb hết
+
+### 2026-12-02 (An) — reviews of #26, #35 and #40; the fixes go into #40
+
+> Bản approve bù cho PR #24 đã làm rồi
+> pr#26 mình cần review để làm làm các chỗ còn sót
+> pr#35 cũng cần review
+> pr#40 cũng cần review
+> mình nghĩ nên sửa chung các lỗi nếu có vào pr#40 luôn vì các pr kia đã close
