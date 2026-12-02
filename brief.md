@@ -2307,6 +2307,13 @@ The assistant asked how to keep `/dang-nhap` to one screen once the sign-up link
 
 > đã merge #28 và #29, gộp main rồi push và mở PR
 
+### 2026-12-02 (An) — all parts, one at a time; part 0: the G9 stepper motion
+
+Answer to the assistant's split (part 0: the G9 stepper motion; parts 1–3: G11 on the current contract; part 4: contract and mock for per-day hours and exceptions; part 5: the client on the new contract):
+
+> làm đầy đủ các phần cho mình
+> làm từng phần một
+
 ### 2026-12-02 (An) — G11 part 1: the settings shell and its two tab routes
 
 Answer to the assistant's question (push part 0 and open its pull request first, or go on):

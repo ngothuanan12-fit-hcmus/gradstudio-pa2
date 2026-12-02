@@ -4239,6 +4239,15 @@ Changed: nothing.
 Rejected: nothing.
 By hand: none. An merged #28 and #29 on GitHub.
 
+### 2026-12-02 — G9 stepper motion redrawn after the reworked design (part 0)
+Commit: `c70d287` (`GalleryStepper.jsx`, `gallery.css`), on `fix/g9-stepper-motion` from `main` at `5d5f901`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `c70d287` (NEVER 15): the CI gates and the private scripts `check_g9_stepper.py` (updated for the rail), `check_g9_rest.py`, `check_gallery.py`, `check_g7_receive.py`.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — all parts, one at a time; part 0: the G9 stepper motion".
+Kept: the stepper's states, links, roving tab stop, `aria-current` and hidden status line stay as they were; only the drawing and the motion change, written from the reworked design's description of FulfillmentStepper: one 2 px rail through the dots' centres (from a sixth of the row in on each side), filled by `scaleX` 0, .5 or 1 from `data-to` in .6s `cubic-bezier(.65, 0, .35, 1)`; each dot changes colour once the rail reaches it (`--d` from `data-from`/`data-to` in the stylesheet, no inline style: .3s for the middle dot when the rail runs over both, .6s for the dot it ends on, 0 going back); the check is drawn by `stroke-dashoffset` with `pathLength="1"` in .35s; the new current dot sends one ripple (.85 to 1.45, .7s); a waiting dot has a dashed ring turning in 8s; a press shrinks a dot to .96. The 44 px dot (tap target) stays, with a 2 px ring and a 4 px halo. Reduced motion: no transition, no ripple, no turning; the rail and the checks show at once. On the copy: format, lint, `npm test` 21/21 and build pass; the G9 stepper (reduced motion now also checks the rail at full and the checks drawn), the rest of G9, the gallery at 360/768/1280 px and the G7 line pass, 0 failed.
+Changed: the previous stepper's values (.32s line per step, the check from .2 and -30deg, hover 1.07 and press .9, the breathing halo, one connector per step) were taken from the earlier design's block marked as adapted from an outside prompt site (#444); all of them are gone. The private script still read the old per-step connector for the fill, which no longer exists and would have passed with nothing to check; it now reads `.g-steps::after`. On the first run the script stopped on a Windows console encoding error, not on the page; rerun with UTF-8 output.
+Rejected: a CSS custom property set from React (`style="--p: …"`), as in the design's markup: NEVER 7 forbids inline style for appearance, and three steps need only three rail values, so data attributes and stylesheet rules do it.
+By hand: none.
+
 ### 2026-12-02 — G11 part 1: two tab routes, pills and two-column sections
 Commit: `302c675` (`App.jsx`, `QuanTri.jsx`, new `QuanTriAdmin.jsx` and `QuanTriGio.jsx`, `SignIn.jsx`, `superadmin.css`, `FRONTEND.md`), on `feature/g11-redesign` from `main` at `5d5f901`; the commit that adds this entry.
 Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `302c675` (NEVER 15): the CI gates and a new private script `check_g11.py` (preview 4231, mock 3108).

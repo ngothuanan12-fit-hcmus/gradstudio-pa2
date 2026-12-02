@@ -1,15 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import Icon from './Icon.jsx';
 
 // The three steps of G9 (Chọn ảnh → Thanh toán 70% → Nhận ảnh) as one indicator, after the Minimal Soft UI design's
 // FulfillmentStepper. Each step is { title, line, state, target }: state is todo, current, wait (the studio is
 // working) or done; target is the id of the heading the step's dot jumps to, or null (the dot is then disabled).
 // The dots show the steps one render late: the new states are applied two animation frames after the old ones have
-// been painted, so the line fill and the check really transition. The list, aria-current and the hidden status line
-// use the real states at once.
+// been painted, so the rail fill and the check really transition. The list, aria-current and the hidden status line
+// use the real states at once. The rail's progress is the index of the step the customer is at (all done: the last),
+// given as data-from and data-to, so the CSS can delay each dot until the rail reaches it.
 const WORD = { todo: 'chưa tới', current: 'đang ở bước này', wait: 'đang chờ studio', done: 'đã xong' };
-const SCORE = { todo: 0, current: 1, wait: 1, done: 2 };
-const reached = (states) => states.reduce((sum, state) => sum + SCORE[state], 0);
+
+function progress(states) {
+  const at = states.findIndex((state) => state === 'current' || state === 'wait');
+  if (at >= 0) return at;
+  return states.every((state) => state === 'done') ? states.length - 1 : 0;
+}
+
+function Check() {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" />
+    </svg>
+  );
+}
 
 function Hourglass() {
   return (
@@ -22,19 +34,19 @@ function Hourglass() {
 export default function GalleryStepper({ steps }) {
   const key = steps.map((step) => step.state).join(' ');
   const [shown, setShown] = useState(() => steps.map(() => 'todo'));
-  const [back, setBack] = useState(false);
+  const [from, setFrom] = useState(0);
   const applied = useRef(shown);
   const [stop, setStop] = useState(null);
   const dots = useRef([]);
 
   useEffect(() => {
     const next = key.split(' ');
-    const goingBack = reached(next) < reached(applied.current);
+    const before = progress(applied.current);
     let second = 0;
     const first = requestAnimationFrame(() => {
       second = requestAnimationFrame(() => {
         applied.current = next;
-        setBack(goingBack);
+        setFrom(before);
         setShown(next);
       });
     });
@@ -68,14 +80,14 @@ export default function GalleryStepper({ steps }) {
 
   return (
     <div className="g-flow">
-      <ol className={back ? 'g-steps is-back' : 'g-steps'} aria-label="Các bước nhận ảnh">
+      <ol className="g-steps" data-from={from} data-to={progress(shown)} aria-label="Các bước nhận ảnh">
         {steps.map((step, i) => {
           const label = `Bước ${i + 1}: ${step.title}, ${WORD[step.state]}`;
           const face = (
             <span className="g-face" aria-hidden="true">
               <span className="g-num">{i + 1}</span>
               <span className="g-check">
-                <Icon name="check" />
+                <Check />
               </span>
               <span className="g-wait">
                 <Hourglass />
