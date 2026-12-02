@@ -2379,3 +2379,10 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 ### 2026-12-02 (Khánh) — G8 contain scroll-box overflow so footer stays fixed across all filters
 
 > Footer đang bị lỗi ở các filter khác chỉnh lại giống 'Đang làm' cho các filter còn lại
+
+
+### 2026-12-02 (Khánh) — G8 clarify multi-file limits and raise per-image preview upload limit to 20 MB
+
+> Tôi có 1 câu hỏi là khi thêm nhiều ảnh cùng lúc thì có giới hạn bao nhiêu ảnh không, giới hạn Mb mỗi ảnh là bao nhiêu; hay là tổng tất cả các ảnh phải dưới 5Mb
+
+> Thay đổi chất lượng mỗi ảnh lên thành 20Mb, nếu có liên quan đến các file docs với con số 5Mb cũ thì nâng lên thành 20Mb hết
