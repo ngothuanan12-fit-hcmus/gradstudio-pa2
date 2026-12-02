@@ -2436,3 +2436,9 @@ Sent while the assistant was working:
 The rules (pasted): both parts in cards of one style; part 1 titled "1. Ảnh đã chọn · 1/30" with Sửa lựa chọn at its top right; the photo opens the viewer and the Xem lớn button goes; part 2 titled "Thanh toán phần còn lại" without repeating the amount, the deposit as a negative number, no "Ảnh đã chọn" row, the lock warning above the button, the button "Thanh toán 1.260.000đ", a confirmation when fewer photos than the package are chosen; at 360 px one column, 2–3 photo columns 8 px apart, the zoom icon always shown (`hover: none`), long labels with the date on a second line, a full-width pay button that may be pinned with its amount; at 768 px one column, 4 photo columns, the payment card 560–640 px wide, the button at the right under the amounts; at 1280 px two columns (photos about 2/3, the payment card 360–420 px, sticky) or one column with the card 560–640 px, 5–6 photo columns, the zoom icon on hover with `cursor: zoom-in`.
 
 > mình vẫn chưa thấy sửa nhỉ hay do mình đang xem bản cũ
+
+### 2026-12-02 (An) — G9 points 1 and 2 agreed; where the icon rule comes from
+
+> để mình chốt từng điểm
+> 1 2 mình đồng ý
+> 3 quy tắc "icon không đứng một mình" nêu ở đâu và vì sao có nguyên tắc này

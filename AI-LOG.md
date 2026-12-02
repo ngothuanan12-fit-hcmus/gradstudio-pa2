@@ -4229,3 +4229,12 @@ Kept: what An saw at 1280 px is `main`, where none of this is changed: pull requ
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — the "icon never alone" rule traced
+Commit: none for code; the commit that adds this entry, on `log/main-after-29` (not pushed).
+Tool: Claude Code (Claude Opus 5.5); `git grep` over the repository, the course `CLAUDE.md` and `FEEDBACK.md`.
+Asked for: the requests in the `brief.md` section "2026-12-02 (An) — G9 points 1 and 2 agreed; where the icon rule comes from".
+Kept: points 1 (step 2 titled "2. Thanh toán 70% còn lại", no amount) and 2 (the photo opens the viewer only while the choice is folded or locked) agreed. The rule is in no team or course rule file: it is the comment at the top of `client/src/components/Icon.jsx` (icons drawn "beside a word (never alone), so a status keeps its shape in greyscale"), written for status icons, and it was carried into the assistant's own working notes as if it were a team rule. The team already chose icon-only buttons with a name and a desktop tooltip on 2026-11-30 (brief section 2.65: Đăng xuất, Gửi, Mở booking, Quay lại hội thoại).
+Changed: the assistant's point 3 treated an icon-only zoom as a breach of a team rule; it is not one, and the zoom can follow the 2026-11-30 pattern.
+Rejected: nothing.
+By hand: none.
