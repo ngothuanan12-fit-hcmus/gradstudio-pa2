@@ -17,7 +17,7 @@ import '../styles/admin-pages.css';
 const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
 const STATUS_FILTERS = [{ id: 'all', label: 'Tất cả' }, ...JOB_STATUSES.map((s) => ({ id: s, label: s }))];
 const ALLOWED_PREVIEW_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_PREVIEW_BYTES = 5 * 1024 * 1024;
+const MAX_PREVIEW_BYTES = 20 * 1024 * 1024;
 const MAX_VISIBLE_PREVIEWS = 8;
 const LIGHTBOX_STRIP_WINDOW = 11;
 
@@ -30,7 +30,7 @@ function formatFileSize(bytes) {
 function validatePreviewFile(file) {
   if (!file || file.size === 0) return 'Chọn ảnh xem trước.';
   if (!ALLOWED_PREVIEW_MIME.has(file.type)) return 'Chỉ chấp nhận ảnh JPEG, PNG hoặc WebP.';
-  if (file.size > MAX_PREVIEW_BYTES) return 'Ảnh xem trước tối đa 5 MB.';
+  if (file.size > MAX_PREVIEW_BYTES) return 'Ảnh xem trước tối đa 20 MB.';
   return null;
 }
 
@@ -630,7 +630,7 @@ function BookingPreviewsCard({ bookingId, bookingStatus, customerName, packageNa
                       : 'Nhấn để chọn nhiều ảnh hoặc kéo thả vào đây'}
               </span>
               <span className="staff-dropzone-hint" id={`${fileInputId}-hint`}>
-                Chấp nhận JPEG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh.
+                Chấp nhận JPEG, PNG hoặc WebP, tối đa 20 MB mỗi ảnh.
               </span>
             </span>
           </div>
