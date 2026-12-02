@@ -8,14 +8,40 @@ import Icon from './Icon.jsx';
 // Đăng xuất is a router link to the home page (moving between screens is a link, CLAUDE.md NEVER 5) that also signs out.
 // The sign-out runs in a transition, like the router's own navigation, so both land in one render: otherwise a protected
 // screen would see 'signed-out' first and send the user to sign-in instead of home.
-export default function AccountBar({ iconOnly = false, guard }) {
+// A screen with unsaved edits may pass `guard`: it gets the click first, and returning false keeps the user signed in.
+function useSignOut(guard) {
   const auth = useAuth();
-  const { pathname } = useLocation();
-  // A screen with unsaved edits may pass `guard`: it gets the click first, and returning false keeps the user signed in.
-  const signOut = (event) => {
+  return (event) => {
     if (guard && guard(event) === false) return;
     startTransition(auth.signOut);
   };
+}
+
+// Đăng xuất as the last item of the folded menu below 1280 px (CustomerLayout, AdminLayout): the same link as the
+// header's icon, which the stylesheet hides there, so the menu holds every way out of the page as words.
+export function SignOutItem({ guard, onDone }) {
+  const auth = useAuth();
+  const signOut = useSignOut(guard);
+  if (auth.status !== 'signed-in') return null;
+  return (
+    <li className="nav-signout">
+      <Link
+        to="/"
+        onClick={(event) => {
+          signOut(event);
+          if (!event.defaultPrevented) onDone?.();
+        }}
+      >
+        Đăng xuất
+      </Link>
+    </li>
+  );
+}
+
+export default function AccountBar({ iconOnly = false, guard }) {
+  const auth = useAuth();
+  const { pathname } = useLocation();
+  const signOut = useSignOut(guard);
   if (auth.status === 'signed-in') {
     // The Superadmin's display name is the role's own name: say it once.
     const role = ROLE_NAME[auth.user.role];

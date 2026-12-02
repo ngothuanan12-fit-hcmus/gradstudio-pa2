@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import useAuth from '../auth/useAuth.js';
-import AccountBar from '../components/AccountBar.jsx';
+import AccountBar, { SignOutItem } from '../components/AccountBar.jsx';
 import Icon from '../components/Icon.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
+import useFoldMenu from './useFoldMenu.js';
 
 // Customer screens, dark theme. Includes the header, menu and footer landmarks. The main part grows, so the footer
 // stays at the foot of the screen. /dang-nhap and /dang-ky are kept to one screen: a short header, the card, and only the footer's
@@ -26,24 +26,9 @@ export default function CustomerLayout({
   let shellClass = 'page-shell';
   if (signIn) shellClass = 'page-shell page-shell-short';
   else if (workspace) shellClass = 'page-shell customer-shell';
-  // Below 1280 px the menu folds under a Menu button. It is open only for the page it was opened on, so moving to
-  // another page closes it without an effect; a link click and Escape close it too.
-  const [openOn, setOpenOn] = useState(null);
-  const open = openOn === pathname;
-  const toggleRef = useRef(null);
-  const close = () => setOpenOn(null);
-
-  // Escape closes the open menu from anywhere on the page and puts the focus back on the Menu button.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event) => {
-      if (event.key !== 'Escape') return;
-      setOpenOn(null);
-      toggleRef.current?.focus();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  // Below 1280 px the menu folds under a Menu button (useFoldMenu.js), with Đăng xuất as its last item.
+  const menu = useFoldMenu();
+  const { open, close } = menu;
 
   const bottomLine = <p className="site-footer-bottom">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</p>;
 
@@ -66,15 +51,7 @@ export default function CustomerLayout({
           <Link className="page-brand" to="/">
             GradStudio
           </Link>
-          <button
-            type="button"
-            className="nav-toggle"
-            ref={toggleRef}
-            aria-expanded={open}
-            aria-controls="customer-nav"
-            aria-label={open ? 'Đóng menu' : 'Mở menu'}
-            onClick={() => setOpenOn(open ? null : pathname)}
-          >
+          <button type="button" className="nav-toggle" aria-controls="customer-nav" {...menu.toggleProps}>
             <Icon name={open ? 'close' : 'menu'} />
           </button>
           <nav id="customer-nav" className="page-nav" aria-label="Trang khách" data-open={open ? 'true' : 'false'}>
@@ -94,6 +71,7 @@ export default function CustomerLayout({
                   Lịch chụp của tôi
                 </NavLink>
               </li>
+              <SignOutItem onDone={close} />
             </ul>
           </nav>
           <AccountBar iconOnly />

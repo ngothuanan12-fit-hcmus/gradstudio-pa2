@@ -1,13 +1,16 @@
 import { Link, useLocation } from 'react-router';
 import { ROLE_NAME } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
-import AccountBar from '../components/AccountBar.jsx';
+import AccountBar, { SignOutItem } from '../components/AccountBar.jsx';
+import Icon from '../components/Icon.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
+import useFoldMenu from './useFoldMenu.js';
 import '../styles/admin.css';
 
 // The studio's screens (Admin, staff, Superadmin), light theme. Access is checked by RequireRole on the route; this is
 // only the layout. Admin routes show Hội thoại + Booking in both workspace and page variants; staff and superadmin
-// never see Admin links.
+// never see Admin links. Below 1280 px the Admin's menu folds under a Menu button, as the customer's does
+// (useFoldMenu.js), and Đăng xuất is its last item, in words; from 1280 px the menu is a row and Đăng xuất the icon.
 export default function AdminLayout({
   title = 'Quản lý booking: GradStudio',
   sections = [],
@@ -27,52 +30,76 @@ export default function AdminLayout({
   const isBookingRoute = pathname === '/quan-ly/booking' || pathname.startsWith('/quan-ly/booking/');
   const role = auth.user ? ROLE_NAME[auth.user.role] : null;
   const roleLabel = auth.user ? (auth.user.name === role ? role : `${role} · ${auth.user.name}`) : null;
+  const menu = useFoldMenu();
+  const { open, close } = menu;
+  const toggle = isAdmin ? (
+    <button type="button" className="nav-toggle" aria-controls="admin-nav" {...menu.toggleProps}>
+      <Icon name={open ? 'close' : 'menu'} />
+    </button>
+  ) : null;
 
   if (variant === 'workspace') {
     return (
       <div className="admin-shell">
-        <header className="admin-header">
+        <header className={isAdmin ? 'admin-header has-menu' : 'admin-header'}>
           <div className="admin-header-left">
             <Link className="page-brand" to="/">
               GradStudio
             </Link>
             <span className="page-role">{roleLabel || 'Admin'}</span>
           </div>
-          <nav className="admin-nav" aria-label="Điều hướng quản lý">
-            {isAdmin ? (
-              <>
-                <Link
-                  to="/quan-ly"
-                  className={isConvRoute ? 'admin-nav-link is-active' : 'admin-nav-link'}
-                  aria-current={isConvRoute ? 'page' : undefined}
-                >
-                  Hội thoại
+          {toggle}
+          <nav id="admin-nav" className="admin-nav" aria-label="Điều hướng quản lý" data-open={open ? 'true' : 'false'}>
+            <ul>
+              {isAdmin ? (
+                <>
+                  <li>
+                    <Link
+                      to="/quan-ly"
+                      className={isConvRoute ? 'admin-nav-link is-active' : 'admin-nav-link'}
+                      aria-current={isConvRoute ? 'page' : undefined}
+                      onClick={close}
+                    >
+                      Hội thoại
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/quan-ly/booking"
+                      className={isBookingRoute ? 'admin-nav-link is-active' : 'admin-nav-link'}
+                      aria-current={isBookingRoute ? 'page' : undefined}
+                      onClick={close}
+                    >
+                      Booking
+                    </Link>
+                  </li>
+                </>
+              ) : null}
+              {onOpenSchedule ? (
+                <li>
+                  <button
+                    ref={scheduleTriggerRef}
+                    type="button"
+                    className="page-nav-btn"
+                    aria-haspopup="dialog"
+                    aria-expanded={scheduleOpen}
+                    aria-controls={scheduleOpen ? 'schedule-sheet' : undefined}
+                    onClick={() => {
+                      close();
+                      onOpenSchedule();
+                    }}
+                  >
+                    Lịch thợ và phòng
+                  </button>
+                </li>
+              ) : null}
+              <li>
+                <Link className="admin-nav-link" to="/" onClick={close}>
+                  Trang khách
                 </Link>
-                <Link
-                  to="/quan-ly/booking"
-                  className={isBookingRoute ? 'admin-nav-link is-active' : 'admin-nav-link'}
-                  aria-current={isBookingRoute ? 'page' : undefined}
-                >
-                  Booking
-                </Link>
-              </>
-            ) : null}
-            {onOpenSchedule ? (
-              <button
-                ref={scheduleTriggerRef}
-                type="button"
-                className="page-nav-btn"
-                aria-haspopup="dialog"
-                aria-expanded={scheduleOpen}
-                aria-controls={scheduleOpen ? 'schedule-sheet' : undefined}
-                onClick={onOpenSchedule}
-              >
-                Lịch thợ và phòng
-              </button>
-            ) : null}
-            <Link className="admin-nav-link" to="/">
-              Trang khách
-            </Link>
+              </li>
+              {isAdmin ? <SignOutItem guard={signOutGuard} onDone={close} /> : null}
+            </ul>
           </nav>
           <AccountBar iconOnly guard={signOutGuard} />
         </header>
@@ -83,21 +110,23 @@ export default function AdminLayout({
   }
 
   const pageHeader = (
-    <header className="page-header admin-page-header">
+    <header className={isAdmin ? 'page-header admin-page-header has-menu' : 'page-header admin-page-header'}>
       <div className="admin-header-left">
         <Link className="page-brand" to="/">
           GradStudio
         </Link>
         {roleLabel ? <span className="page-role">{roleLabel}</span> : null}
       </div>
+      {toggle}
       {isAdmin ? (
-        <nav className="page-nav" aria-label="Điều hướng quản lý">
+        <nav id="admin-nav" className="page-nav" aria-label="Điều hướng quản lý" data-open={open ? 'true' : 'false'}>
           <ul>
             <li>
               <Link
                 to="/quan-ly"
                 className={isConvRoute ? 'is-active' : undefined}
                 aria-current={isConvRoute ? 'page' : undefined}
+                onClick={close}
               >
                 Hội thoại
               </Link>
@@ -107,13 +136,17 @@ export default function AdminLayout({
                 to="/quan-ly/booking"
                 className={isBookingRoute ? 'is-active' : undefined}
                 aria-current={isBookingRoute ? 'page' : undefined}
+                onClick={close}
               >
                 Booking
               </Link>
             </li>
             <li>
-              <Link to="/">Trang khách</Link>
+              <Link to="/" onClick={close}>
+                Trang khách
+              </Link>
             </li>
+            <SignOutItem guard={signOutGuard} onDone={close} />
           </ul>
         </nav>
       ) : sections.length ? (

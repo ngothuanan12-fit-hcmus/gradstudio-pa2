@@ -3039,3 +3039,13 @@ With a screenshot of the grown box, the note and send buttons beside its first l
 After the check:
 
 > Giữ nguyên
+
+### 2026-12-02 (An) — the Admin's menu on phones as the customer's; Đăng xuất in the menu
+
+With screenshots of the Admin's header at 360, 768 and 1280 px, the customer's logout icon and Menu button, and the customer's open menu:
+
+> trang admin ở kích thước điện thoại chưa có menu như trang khách, bạn xem trang khách để sửa lại cho đồng bộ, mình nghĩ logout ở 360 768 nên để vào trong menu luôn và nên để chữ cho đồng bộ cấu trúc của menu được không
+
+### 2026-12-02 (An) — push and open the two pull requests; a retest plan and a self-assessment before hand-in
+
+> push và mở PR, chuẩn bị kế hoạch test lại toàn bộ để chuẩn bị nộp, đánh giá thử theo thang điểm
