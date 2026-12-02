@@ -2363,3 +2363,13 @@ Sent while the assistant was working:
 > push cả hai và Phần sửa G9 theo năm điểm An đã chốt có thể bắt đầu trên một nhánh mới từ main luôn được không
 
 The rules and An's decisions on the five open points are in the `brief.md` sections "2026-12-02 (An) — G9: rules for step 1 and the payment card, checked before fixing" to "2026-12-02 (An) — G9 points 4 and 5 as proposed; …" on `log/main-after-29` (#34).
+
+### 2026-12-02 (An) — G9 on phones: the pinned pay bar over the footer; the cards unbalanced at 768 and 1280 px
+
+With a 360 px screenshot of the pay bar covering the footer at the page's end:
+
+> bản điện thoại khi bấm thanh toán bị cố định nên tràn xuống thấy chân trang luôn
+
+With screenshots at 1280 and 768 px:
+
+> bố cục card ở responsive 768 và 1280 nhìn không được cân đối
