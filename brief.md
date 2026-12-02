@@ -3049,3 +3049,15 @@ With screenshots of the Admin's header at 360, 768 and 1280 px, the customer's l
 ### 2026-12-02 (An) — push and open the two pull requests; a retest plan and a self-assessment before hand-in
 
 > push và mở PR, chuẩn bị kế hoạch test lại toàn bộ để chuẩn bị nộp, đánh giá thử theo thang điểm
+
+### 2026-12-02 (An) — raise the total a little; check the DOM and W3C thoroughly
+
+With pull requests #42 and #43 not mergeable yet:
+
+> pr 42 43 chưa merge được, bạn xem nâng tổng điểm lên xíu được không, cần cải thiện gì thì cải thiện
+
+While the checks ran:
+
+> kiểm tra kỹ lại dom và w3c
+
+> phiên sau nhắc mình kiểm tra độ tương phản, cỡ chữ, ...

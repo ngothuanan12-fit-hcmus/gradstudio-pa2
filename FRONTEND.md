@@ -121,6 +121,8 @@ No CSS framework (plain CSS with the tokens in `client/src/styles/tokens.css`) a
 
 Built on the API: G1–G11 (every screen in the main flow). Not built yet: none.
 
-Waiting on the product owners' 2026-11-28 and 2026-11-29 decisions (section 5), to follow contract first: the Admin choosing a person for each job when creating a booking, and the edit job created with the others when the booking becomes *Đã đặt lịch* (`05-bookings.md`, `08-jobs.md`); the final link only after the 70% and a finished edit job (`05-bookings.md`, `09-gallery.md`); the 15-minute payment limit (`06-payments.md`).
+The product owners' 2026-11-28 and 2026-11-29 decisions (section 5) are built, contract first: the Admin choosing a person for each job when creating a booking, and the edit job created with the others when the booking becomes *Đã đặt lịch* (`05-bookings.md`, `08-jobs.md`); the final link only after the 70% and a finished edit job (`05-bookings.md`, `09-gallery.md`); the 15-minute payment limit (`06-payments.md`).
+
+No live update between two browsers: each screen loads once and then shows the API's answer to its own actions (`brief.md` rule 5, one request per thing loaded); a message sent from another browser shows after a reload. The contract has no push or polling endpoint.
 
 Known issue, left on purpose: below 1280 px on `/quan-ly/hoi-thoai/:id`, **Quay lại hội thoại** links to the same path, so React Router replaces the booking entry with a second chat entry. After using it, the first press of the browser's Back changes nothing on screen, and the second goes to the list. A clean fix steps back in history from the button (`navigate(-1)` in an `onClick`), which `CLAUDE.md` NEVER 5 does not allow (review of PR #16, 2026-11-30).
