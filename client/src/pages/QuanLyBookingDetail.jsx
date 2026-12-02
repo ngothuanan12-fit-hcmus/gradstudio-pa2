@@ -1037,7 +1037,7 @@ function BookingDetailBody({
             <p className="form-done" role="status">
               {fileDone}
             </p>
-            <div>
+            <div className="detail-form-actions">
               <Button
                 variant="primary"
                 type="submit"
@@ -1062,7 +1062,7 @@ function BookingDetailBody({
           </p>
           {!canCancel ? (
             <>
-              <div>
+              <div className="detail-form-actions">
                 <Button variant="secondary" type="button" aria-disabled="true" aria-describedby="bd-cancel-why">
                   Hủy booking
                 </Button>
@@ -1078,7 +1078,7 @@ function BookingDetailBody({
               <p className="meta-line">
                 Hủy booking sẽ chuyển sang trạng thái Đã hủy, giải phóng thợ và phòng chụp, đồng thời xóa nhắc lịch.
               </p>
-              <div>
+              <div className="detail-form-actions">
                 <Button
                   ref={cancelStartButtonRef}
                   variant="secondary"

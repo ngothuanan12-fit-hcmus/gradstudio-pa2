@@ -238,3 +238,10 @@
   border-radius: var(--radius-sm);
   background: var(--free-soft);
 }
+
+/* Under 768 px the error state's Thử lại sits at the right, under the thumb. */
+@media (max-width: 767px) {
+  .state-error > .btn {
+    justify-self: end;
+  }
+}

@@ -261,3 +261,15 @@
   line-height: 26px;
   font-weight: 600;
 }
+
+/* Under 768 px the actions of a card or a form sit at the right, under the thumb (Chi tiết & quản lý, Kiểm tra lịch
+   trống, Lưu thay đổi, Lưu link file ảnh, Hủy booking, Tải ảnh xem trước). */
+@media (max-width: 767px) {
+  .booking-card-actions,
+  .detail-form-actions {
+    justify-content: flex-end;
+  }
+  .upload-form > .btn {
+    justify-self: end;
+  }
+}
