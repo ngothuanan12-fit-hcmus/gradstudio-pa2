@@ -33,7 +33,9 @@ const PAGES = [
   [/^\/quan-ly\/booking$/, () => 'Quản lý booking'],
   [/^\/quan-ly(\/|$)/, () => 'Quản lý hội thoại'],
   [/^\/cong-viec$/, () => 'Việc của tôi'],
-  [/^\/quan-tri$/, () => 'Quản trị hệ thống'],
+  [/^\/quan-tri\/admin$/, () => 'Tài khoản Admin'],
+  [/^\/quan-tri\/gio-nhac-lich$/, () => 'Giờ mở cửa & nhắc lịch'],
+  [/^\/quan-tri$/, () => 'Cài đặt studio'],
 ];
 function pageName(from) {
   const path = from.split(/[?#]/)[0];

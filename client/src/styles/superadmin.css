@@ -1,36 +1,118 @@
-/* Step G11: the Superadmin's screen. Two parts side by side from 1280 px, one under the other below. */
-.superadmin-grid {
+/* Step G11: the Superadmin's settings page, after the Minimal Soft UI design's AdminAccess shell. The layout follows
+   the width of the page's own column (a container query on .qt-app), not the window. Written numbers: content at most
+   1080 px; from a 1000 px column the sections are two columns, 2 : 5 (title and text left, card right); up to 480 px
+   the cards run to the screen's edges (the page's 16 px side padding taken back) and the two pills share the width
+   with their short labels. At the team's test widths: 1280 px gives two columns, 768 px one column of cards, 360 px
+   edge-to-edge. Pills are 44 px tall (tap target). */
+.qt-app {
+  container-type: inline-size;
   display: grid;
   gap: var(--space-24);
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+.qt-title {
+  text-align: center;
+}
+
+/* The tab pills, centred under the title. */
+.qt-pills ul {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.qt-pill:hover {
+  background: var(--surface-raised);
+}
+.qt-pill[aria-current='page'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.qt-pill-short {
+  display: none;
+}
+
+/* The sections: title and text, then the card; a hairline between two sections. */
+.qt-form {
+  display: grid;
+  gap: var(--space-24);
+}
+.qt-sec {
+  display: grid;
+  gap: var(--space-16);
   align-items: start;
 }
-@media (min-width: 1280px) {
-  .superadmin-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.qt-sec + .qt-sec {
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--line);
 }
-.superadmin-part {
-  gap: var(--space-16);
-  scroll-margin-top: var(--space-16);
+.qt-sec-head {
+  display: grid;
+  gap: var(--space-4);
 }
-.superadmin-sub {
+.qt-sec-head h2 {
+  margin: 0;
   font-size: 20px;
   line-height: 28px;
   font-weight: 600;
 }
-.superadmin-form {
+.qt-sec-head p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.qt-card {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.qt-sub {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.qt-form-grid {
   display: grid;
   gap: var(--space-16);
 }
-.superadmin-fieldset {
+.qt-fieldset {
   margin: 0;
   padding: var(--space-16);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
 }
-.superadmin-fieldset legend {
+.qt-fieldset legend {
   padding-inline: var(--space-4);
   font-weight: 600;
+}
+.qt-actions {
+  display: grid;
+  gap: var(--space-12);
+  justify-items: start;
 }
 .admin-list {
   display: grid;
@@ -52,4 +134,33 @@
 .admin-email {
   color: var(--ink-muted);
   overflow-wrap: anywhere;
+}
+
+@container (min-width: 1000px) {
+  .qt-sec {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    gap: var(--space-32);
+  }
+}
+@container (max-width: 480px) {
+  .qt-pills li {
+    flex: 1;
+  }
+  .qt-pill {
+    width: 100%;
+    padding: 0 var(--space-8);
+  }
+  .qt-pill-long {
+    display: none;
+  }
+  .qt-pill-short {
+    display: inline;
+  }
+  .qt-card {
+    margin-inline: calc(-1 * var(--space-16));
+    padding: var(--space-16);
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }

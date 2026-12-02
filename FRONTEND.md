@@ -60,7 +60,9 @@ One row per route, as the browser shows it (`BrowserRouter`). A route that exist
 | `/quan-ly/booking` | admin (protected) | G10 | `GET /api/bookings` |
 | `/quan-ly/booking/:id` (e.g. `/quan-ly/booking/GS-1022`; `/quan-ly/booking/GS-1024` after G6) | admin (protected) | G10 | `GET /api/bookings/:id`, `GET /api/jobs`, `GET /api/staff`, `GET /api/rooms`, `GET /api/extras`, `GET /api/payments`, `POST /api/schedule/check`, `PATCH /api/bookings/:id`, `PUT /api/bookings/:id/file-link`, `POST /api/bookings/:id/cancel` |
 | `/cong-viec` | staff (protected) | G8 | `GET /api/jobs`, `PATCH /api/jobs/:id`, `GET /api/bookings/:id/previews`, `GET /api/previews/:id` (each photo), `POST /api/bookings/:id/previews` |
-| `/quan-tri` | Superadmin (protected) | G11 | `GET /api/admins`, `POST /api/admins`, `GET /api/settings`, `PUT /api/settings` |
+| `/quan-tri` (opens `/quan-tri/admin`) | Superadmin (protected) | G11 | — |
+| `/quan-tri/admin` (tab *Tài khoản Admin*) | Superadmin (protected) | G11 | `GET /api/admins`, `POST /api/admins` |
+| `/quan-tri/gio-nhac-lich` (tab *Giờ mở cửa & nhắc lịch*) | Superadmin (protected) | G11 | `GET /api/settings`, `PUT /api/settings` |
 | any other path | anyone | not-found screen | — |
 
 A protected route opened while signed out goes to `/dang-nhap` (step G2) and back after sign-in; opened with another role it is turned away with a link to that role's home. Homes: customer `/lich-chup`, admin `/quan-ly`, staff `/cong-viec`, Superadmin `/quan-tri`. Booking and payment ids sit in the path, never in the query (CLAUDE.md, NEVER 4).
