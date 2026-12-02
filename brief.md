@@ -2314,6 +2314,14 @@ Answer to the assistant's split (part 0: the G9 stepper motion; parts 1–3: G11
 > làm đầy đủ các phần cho mình
 > làm từng phần một
 
+### 2026-12-02 (An) — the add-Admin form too long on phones; lone buttons at the left on phones
+
+With two screenshots at 360 px: the add-Admin dialog filling the screen with empty space, and G9's selection bar and payment card with their buttons at the left.
+
+> form trên điện thoại đang quá dài, xem lại trên design
+> G6 có vài nút trên điện thoại bị nằm bên trái hơi ngược tay như nút thu gọn hay bấm thanh toán, kiểm tra lại nên chuyển vài nút sang bên phải
+> xem còn nút nào bên trái hơi gây bất tiện nữa không
+
 ### 2026-12-02 (An) — G11 part 1: the settings shell and its two tab routes
 
 Answer to the assistant's question (push part 0 and open its pull request first, or go on):

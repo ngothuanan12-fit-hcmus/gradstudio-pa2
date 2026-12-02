@@ -4248,6 +4248,15 @@ Changed: the previous stepper's values (.32s line per step, the check from .2 an
 Rejected: a CSS custom property set from React (`style="--p: …"`), as in the design's markup: NEVER 7 forbids inline style for appearance, and three steps need only three rail values, so data attributes and stylesheet rules do it.
 By hand: none.
 
+### 2026-12-02 — lone buttons at the right on phones (G9, G10, G8, the error state)
+Commit: `0fd76cf`, `389f3ea` (`gallery.css`, `admin-pages.css`, `ui.css`, `QuanLyBookingDetail.jsx`), on `fix/mobile-button-side` from `main` at `5d5f901`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); a one-off probe at 360 px over every screen (preview 4233, mock 3108, both stopped by it) listing visible buttons narrower than 60% of the screen that start in its left quarter with more than a third of it free on their right and nothing else on their line; on `git archive` copies of `0fd76cf` and `389f3ea` (NEVER 15): the CI gates, the probe again, `check_g9_stepper.py`, `check_g9_rest.py`, `check_gallery.py`, `check_g7_receive.py`, `check_all_routes.py`.
+Asked for: the second and third requests in the `brief.md` section "2026-12-02 (An) — the add-Admin form too long on phones; lone buttons at the left on phones".
+Kept: the probe found, besides list rows, filter chips and the photo's own Xem lớn: G9's Lưu lựa chọn, Thu gọn, Sửa lựa chọn and Thanh toán 70%; G10's Chi tiết & quản lý on each card, Kiểm tra lịch trống, Lưu thay đổi, Lưu link file ảnh and Hủy booking; G8's Tải ảnh xem trước; the error state's Thử lại (G7's payment page). Under 768 px each now sits at the right (`justify-content: flex-end` on their action rows, `justify-self: end` for a button alone in a grid form); the G10 wrappers that had no class get `detail-form-actions`; at 768 px and wider nothing moves. On the copy of `389f3ea`: format, lint, build pass; the probe lists none of them any more; G9's stepper and rest, the gallery and the G7 line pass, 0 failed; `check_all_routes.py` adds only flags for `/quan-tri/admin` and `/quan-tri/gio-nhac-lich`, which this branch from `main` does not have yet (they come with `feature/g11-redesign`).
+Changed: the first version left Sửa lựa chọn at the left when step 1 is folded: its row shrank to the button inside a grid that starts items at the left, so there was no room to move it; `389f3ea` stretches the row. A first run of the routes script shared the mock's port with a G11 run started at the same time; it was run again alone.
+Rejected: full-width buttons (An asked for the right side); moving list rows, filter chips and the photo overlay, which are not lone actions.
+By hand: none.
+
 ### 2026-12-02 — G11 part 1: two tab routes, pills and two-column sections
 Commit: `302c675` (`App.jsx`, `QuanTri.jsx`, new `QuanTriAdmin.jsx` and `QuanTriGio.jsx`, `SignIn.jsx`, `superadmin.css`, `FRONTEND.md`), on `feature/g11-redesign` from `main` at `5d5f901`; the commit that adds this entry.
 Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `302c675` (NEVER 15): the CI gates and a new private script `check_g11.py` (preview 4231, mock 3108).

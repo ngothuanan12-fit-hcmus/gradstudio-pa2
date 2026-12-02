@@ -796,3 +796,17 @@ html:has(.g-viewer[open]) {
     display: none;
   }
 }
+
+/* Under 768 px a lone action sits at the right, under the thumb of a right hand (Lưu lựa chọn, Thu gọn, Sửa lựa chọn,
+   Thanh toán 70%, …); on wider screens it stays where the text starts. */
+@media (max-width: 767px) {
+  .g-actions {
+    justify-self: stretch;
+    justify-content: flex-end;
+  }
+  .step-form > .btn,
+  .choice-form > .btn,
+  .g-empty > .btn {
+    justify-self: end;
+  }
+}
