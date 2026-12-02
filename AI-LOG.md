@@ -4256,3 +4256,12 @@ Kept: the probe found, besides list rows, filter chips and the photo's own Xem l
 Changed: the first version left Sửa lựa chọn at the left when step 1 is folded: its row shrank to the button inside a grid that starts items at the left, so there was no room to move it; `389f3ea` stretches the row. A first run of the routes script shared the mock's port with a G11 run started at the same time; it was run again alone.
 Rejected: full-width buttons (An asked for the right side); moving list rows, filter chips and the photo overlay, which are not lone actions.
 By hand: none.
+
+### 2026-12-02 — G1: the package buttons head the package's card
+Commit: `06aa245` (`PackageCarousel.jsx`, `home.css`), on `fix/g1-package-nav` from `main` at `dc1aa0e`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `06aa245` (NEVER 15): the CI gates and a new private script `check_g1_pkgnav.py` (preview 4237, mock 3108).
+Asked for: the G1 part of the request in the `brief.md` section "2026-12-02 (An) — G1's package buttons and G11's time row on phones".
+Kept: Gói trước, the count and Gói sau (with the progress line) move out of the turntable's column into a new `.pkg-side` column with the package's card, above it: from 768 px they span the card's width (previous at its left edge, next at its right edge) beside the turntable, so the eye goes from the buttons straight into the package they change; under 768 px the column follows the photos, so the buttons stay centred right under them as before. Under 768 px the card's Hỏi studio về gói này sits at its right. Drag, swipe and the keys on the turntable are unchanged. On the copy: format, lint, `npm test` 21/21, build pass; `check_g1_pkgnav.py` 0 failed at 360, 768 and 1280 px (the nav above the card in its column, spanning it from 768 px and beside the turntable at 1280 px, centred under the photos at 360 px, Gói sau turning the count and the card, Hỏi studio at the right at 360 px, no sideways scroll).
+Changed: the older home scripts (`check_carousel.py`, `check_home.py`, …) read an API on another port and returned only 500s on this copy, so they say nothing about this change; the new script replaces them for it.
+Rejected: nothing.
+By hand: none.

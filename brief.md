@@ -2321,3 +2321,9 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > form trên điện thoại đang quá dài, xem lại trên design
 > G6 có vài nút trên điện thoại bị nằm bên trái hơi ngược tay như nút thu gọn hay bấm thanh toán, kiểm tra lại nên chuyển vài nút sang bên phải
 > xem còn nút nào bên trái hơi gây bất tiện nữa không
+
+### 2026-12-02 (An) — G1's package buttons and G11's time row on phones
+
+> Hai chỗ ở G1 (nút chuyển gói nằm xa thẻ gói) và G11 (hai ô giờ mỗi ngày tách hai dòng ở 360px) làm luôn cho mình
+
+(The G11 part is logged on `feature/g11-redesign`, with a pointer to this section.)
