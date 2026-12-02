@@ -2860,3 +2860,7 @@ With a 360 px screenshot of the pay bar covering the footer at the page's end:
 With screenshots at 1280 and 768 px:
 
 > bố cục card ở responsive 768 và 1280 nhìn không được cân đối
+
+### 2026-12-02 (An) — pull request #35 merged; #36, #37 and #38 brought up to date
+
+> đã merge #35, cập nhật ba PR còn lại

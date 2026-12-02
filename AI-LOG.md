@@ -4517,3 +4517,12 @@ Kept: the pay bar was `position: fixed`, so at the page's end it lay over the fo
 Changed: the assistant's fixed bar of the step before covered the footer (An's screenshot); the first balance fix made step 1 fill the row but left the step card 13 px shorter once its title shrank, which the new check caught (`1120764` lets the right column fill the row too); the first 768 px fix aligned the widths but left both cards against the left edge (`b6c7ae2` centres them).
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — main (pull request #35) merged into #36, #37 and #38
+Commit: `46bb26f` (`feature/g9-layout`), `e1b30b1` (`fix/g1-package-nav`), `c64796a` (`fix/g11-time-row`), merges of `main` at `2de7204`; the commit that adds this entry, on `feature/g9-layout` only (one entry for the three).
+Tool: Claude Code (Claude Sonnet 5.5; the session's model was changed from Opus 5.5 during this work); `git merge` and the private `union_logs.py`; on `git archive` copies of the three merges (NEVER 15): the CI gates, `check_g9_layout.py`, `check_g9_stepper.py`, `check_g9_rest.py`, `check_g1_pkgnav.py`, `check_g11.py`.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull request #35 merged; #36, #37 and #38 brought up to date".
+Kept: only the logs conflicted (main's file, then each branch's lines); no marker, no heading twice. On the copies: format, lint, `npm test` 22/22, build pass; G9 layout, stepper and rest pass on #36, the G1 package check on #37, `check_g11.py` on #38, 0 failed.
+Changed: `check_g11.py`'s G3 step clicked the first open day on the strip, which is today, and failed once today's last hour had passed (seen on the run before this one); it now skips today. No app code changed.
+Rejected: nothing.
+By hand: none.
