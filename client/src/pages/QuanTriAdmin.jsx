@@ -234,7 +234,11 @@ function AddAdminDialog({ admins, onCreated, onClose }) {
                 <Icon name={shown ? 'eye-off' : 'eye'} />
               </button>
             </span>
-            <span className="qt-meter" id="staff-password-strength" data-level={level}>
+            <span
+              className="qt-meter"
+              id="staff-password-strength"
+              data-level={form.values.staffPassword ? level : undefined}
+            >
               <span className="qt-meter-bars" aria-hidden="true">
                 {LEVELS.map((name) => (
                   <span key={name} />
@@ -243,7 +247,7 @@ function AddAdminDialog({ admins, onCreated, onClose }) {
               {form.values.staffPassword ? `Độ mạnh: ${LEVELS[level]}` : 'Độ mạnh: chưa có mật khẩu'}
             </span>
             <span className="field-hint" id="staff-password-hint">
-              Từ 8 đến 128 ký tự. Người được tạo tài khoản nên đổi mật khẩu ở lần đăng nhập đầu.
+              Từ 8 đến 128 ký tự. Gửi riêng cho người được tạo tài khoản.
             </span>
             {form.errors.staffPassword ? (
               <span className="field-error" id="staff-password-error">
