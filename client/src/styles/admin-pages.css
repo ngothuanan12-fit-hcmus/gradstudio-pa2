@@ -302,6 +302,7 @@
 .upload-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-12);
   width: 100%;
 }
@@ -798,8 +799,7 @@ html:has(.staff-lightbox[open]) {
    trống, Lưu thay đổi, Lưu link file ảnh, Hủy booking, Tải ảnh xem trước). */
 @media (max-width: 767px) {
   .booking-card-actions,
-  .detail-form-actions,
-  .upload-actions {
+  .detail-form-actions {
     justify-content: flex-end;
   }
   .upload-form > .btn {
