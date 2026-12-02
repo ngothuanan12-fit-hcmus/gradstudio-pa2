@@ -139,6 +139,8 @@ function ExceptionDialog({ taken, onAdd, onClose }) {
         ? { date: v.date, name, closed: true }
         : { date: v.date, name, closed: false, open: v.open, close: v.close },
     );
+    // Closed first, then gone: onClose puts focus back on the button that opened it, once the page is not inert.
+    event.currentTarget.closest('dialog').close();
   }
 
   return (
@@ -562,8 +564,6 @@ function SettingsForm({ settings, onSaved }) {
           onAdd={(e) => {
             setExceptions([...values.exceptions, e]);
             setDone(`Đã thêm ngày ngoại lệ ${vnDateLong(e.date)}; bấm Lưu để áp dụng.`);
-            setAdding(false);
-            addRef.current?.focus();
           }}
           onClose={() => {
             setAdding(false);
