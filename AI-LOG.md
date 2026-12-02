@@ -4570,3 +4570,12 @@ Kept: #38 was merged as `73f4f3c`. `origin/main` was merged into `fix/g1-package
 Changed: nothing.
 Rejected: nothing.
 By hand: Khánh reviews and merges #37, because An opened it.
+
+### 2026-12-02 — the Admin's header folds its menu below 1280 px; Đăng xuất as the menu's last item
+Commit: `6a0cb6e` (new `useFoldMenu.js`; `AdminLayout.jsx`, `CustomerLayout.jsx`, `AccountBar.jsx`, `base.css`, `admin.css`), on `fix/menu-phones` from `main` at `1a9427e`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `6a0cb6e` (NEVER 15): the CI gates, a new private script `check_menu_fold.py` and `check_g11.py` (preview 4240, mock 3108, started and stopped here).
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — the Admin's menu on phones as the customer's; Đăng xuất in the menu".
+Kept: below 1280 px the Admin's header (the workspace of `/quan-ly` and the page header of `/quan-ly/booking/…`) has the customer's Menu button at the row's right; the menu folds out under it as a column of full-width soft pills, the current page in the accent, with Hội thoại, Booking, Lịch thợ và phòng (the workspace's sheet, the menu closing as it opens), Trang khách; Escape and a link close it and the focus returns to the button. In both the customer's and the Admin's menus Đăng xuất is the last item, in words, under a rule, and the logout icon is hidden below 1280 px; it is the same link, with the page's guard (`/quan-tri`'s unsaved hours). From 1280 px nothing changes (the row menu and the icon). Staff and the Superadmin have no menu and keep the icon. The menu's open state and Escape moved from `CustomerLayout.jsx` into `useFoldMenu.js` for both layouts. On the copy: format, lint, `npm test` 22/22, build pass; `check_menu_fold.py` 0 failed (360 and 768 px: the Menu button, no icon, the menu folded at first, the items in order with Đăng xuất last, the current page marked, full-width pills, every target 44 px, Escape, the schedule sheet from the menu, Đăng xuất signing out to home; 1280 px: the row and the icon as before; `/cong-viec` unchanged); `check_g11.py` 0 failed.
+Changed: nothing beyond the request.
+Rejected: nothing.
+By hand: none.
