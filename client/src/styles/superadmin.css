@@ -95,8 +95,9 @@
   line-height: 28px;
   font-weight: 600;
 }
-.qt-form-grid {
+.qt-row {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-16);
 }
 .qt-fieldset {
@@ -108,11 +109,6 @@
 .qt-fieldset legend {
   padding-inline: var(--space-4);
   font-weight: 600;
-}
-.qt-actions {
-  display: grid;
-  gap: var(--space-12);
-  justify-items: start;
 }
 /* The Admin table: name and e-mail; up to 480 px each person is one block (name over e-mail). A new row flashes the
    accent tint once (1.2s). */

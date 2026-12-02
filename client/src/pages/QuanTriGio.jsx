@@ -199,7 +199,7 @@ function SettingsForm({ settings, onSaved }) {
           {HOUR_PARTS.map((part) => (
             <fieldset className="qt-fieldset" key={part.id}>
               <legend>{part.legend}</legend>
-              <div className="field-row">
+              <div className="qt-row">
                 <TimeSelect id={`settings-${part.id}-open`} label="Mở cửa" {...field(`openingHours.${part.id}.open`)} />
                 <TimeSelect
                   id={`settings-${part.id}-close`}
