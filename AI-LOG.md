@@ -4310,3 +4310,12 @@ Kept: G9 points 4 (the confirmation before every payment, with a line when fewer
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — the three branches pushed after the merge of #31
+Commit: none for code; the commit that adds this entry, on `log/main-after-29`.
+Tool: Claude Code (Claude Opus 5.5); `git push`.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — the three branches pushed after the merge of #31".
+Kept: `fix/mobile-button-side` at `2a8c72e` (#32), `feature/g11-redesign` at `d25b1bf` (#33) and `log/main-after-29` (#34) pushed, each with `main` at `3ed805f` merged in and tested as the entry before says.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
