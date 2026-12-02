@@ -30,10 +30,11 @@
 .choice-over {
   color: var(--danger);
 }
+/* While choosing: 2 photo columns on phones, 4 from 768 px, 5 in the left column from 1280 px, 8 px apart. */
 .preview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: var(--space-12);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
   width: 100%;
   margin: 0;
   padding: 0;
@@ -100,6 +101,18 @@
 .g-card .section-heading {
   margin: 0;
   scroll-margin-top: var(--space-24);
+}
+/* The cards' titles one size, smaller than a page section's: 24 px on phones, 26 px from 768 px, so both titles fit
+   their card on one line (the 380 px right column included) and the two cards read as a pair. */
+.g-card .section-heading {
+  font-size: 24px;
+  line-height: 32px;
+}
+@media (min-width: 768px) {
+  .g-card .section-heading {
+    font-size: 26px;
+    line-height: 34px;
+  }
 }
 
 /* G9 stepper (GalleryStepper.jsx), after the Minimal Soft UI design's FulfillmentStepper (the team's own design); the
@@ -459,40 +472,86 @@ a.g-dot:active {
   }
 }
 
-/* A photo tile: the label (photo, box and name), and Xem lớn beside it, not inside it (a button in a label is not
-   valid HTML): over the photo's top right corner on a dark disc while choosing, under the photo when folded. */
+/* A photo tile: the label (photo, box and name), and the zoom beside it, not inside it (a button in a label is not
+   valid HTML). The zoom is an icon on a dark disc over the photo's top right corner, named "Xem lớn ảnh N"; while step 1
+   is folded or locked it covers the whole photo, so the photo itself opens the viewer. On touch screens the icon is
+   always shown; with a mouse it shows on hover or keyboard focus, with its name in a tooltip and a zoom-in pointer. */
 .preview-tile {
   position: relative;
   display: grid;
   gap: var(--space-4);
 }
-.preview-grid:not(.is-folded) .g-zoom {
+.g-zoom {
   position: absolute;
-  top: var(--space-8);
-  right: var(--space-8);
-  border-color: transparent;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: var(--on-photo);
+  background: transparent;
+  cursor: zoom-in;
+}
+.g-zoom.is-cover {
+  left: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  place-items: start end;
+  border-radius: var(--radius-sm);
+}
+.g-zoom-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: var(--space-4);
+  border-radius: 50%;
   background: var(--scrim);
 }
-.is-folded .g-zoom {
-  justify-self: start;
+.g-zoom .icon {
+  width: 18px;
+  height: 18px;
 }
-.g-zoom {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: 44px;
-  padding: 0 var(--space-12);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  color: var(--ink);
-  background: transparent;
-  font: inherit;
+.g-zoom:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.g-zoom::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% - var(--space-4));
+  right: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  color: var(--surface);
+  background: var(--ink);
   font-size: 14px;
-  cursor: pointer;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
 }
-.g-zoom:hover {
-  border-color: var(--accent);
+.g-zoom.is-cover::after {
+  top: var(--space-48);
+}
+@media (hover: hover) {
+  .g-zoom-mark {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .preview-tile:hover .g-zoom-mark,
+  .g-zoom:focus-visible .g-zoom-mark {
+    opacity: 1;
+  }
+  .g-zoom:hover::after,
+  .g-zoom:focus-visible::after {
+    opacity: 1;
+  }
 }
 .preview-grid.is-folded {
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
@@ -808,5 +867,143 @@ html:has(.g-viewer[open]) {
   .choice-form > .btn,
   .g-empty > .btn {
     justify-self: end;
+  }
+}
+
+/* The page's two parts as cards of one style. From 1280 px two columns: the photos left, the step's card right
+   (380 px, sticky while scrolling; while choosing it holds the selection summary). Between 768 and 1279 px one
+   column of cards at most 640 px wide. */
+.g-layout {
+  display: grid;
+  gap: var(--space-24);
+  align-items: start;
+}
+.g-main,
+.g-side {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+}
+.g-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.g-head-btn {
+  flex: none;
+}
+.g-label-short {
+  display: none;
+}
+.g-summary-sub {
+  display: block;
+  font-size: 14px;
+}
+.g-pay {
+  display: grid;
+  gap: var(--space-8);
+}
+.g-confirm-short {
+  margin: 0;
+  color: var(--ink-muted);
+}
+@media (min-width: 768px) {
+  .g-pay {
+    justify-items: end;
+  }
+  .g-pay .field-hint {
+    justify-self: stretch;
+  }
+}
+@media (min-width: 768px) {
+  .preview-grid:not(.is-folded) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .preview-grid:not(.is-folded) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* 768–1279 px: both cards one width, at most 640 px, centred with room on both sides, so their edges line up under
+   the centred stepper and a label stays near its amount. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .g-layout {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .g-layout {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  .g-side {
+    position: sticky;
+    top: var(--space-16);
+  }
+  /* Step 1's card is as tall as the row, its content at the top. While step 1 is folded the right column is as tall
+     too and its last card fills it, so the two cards end on one line; while choosing, the right column keeps its own
+     height and stays sticky beside the long grid. */
+  .g-main {
+    align-self: stretch;
+  }
+  .g-main > .g-card {
+    align-content: start;
+  }
+  .g-side {
+    align-self: start;
+  }
+  .g-layout:not(.is-open) .g-side {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .g-layout:not(.is-open) .g-side > .g-card:last-child {
+    flex: 1;
+    align-content: start;
+  }
+  .g-side .g-pay {
+    justify-items: stretch;
+  }
+  .g-side .g-selbar {
+    position: static;
+    grid-template-columns: none;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* Under 768 px: the pay button takes the full width; while step 1 is folded it is a bar after both cards that sticks
+   to the bottom of the screen, with the lock warning above it, and stops at the end of the gallery (sticky, not
+   fixed, so it never covers the footer); it takes back the page's 16 px side padding to reach the edges. A narrow screen writes Sửa
+   lựa chọn as Sửa. */
+@media (max-width: 767px) {
+  .g-pay .btn {
+    width: 100%;
+  }
+  .g-pay.is-pinned {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-inline: calc(-1 * var(--space-16));
+    padding: var(--space-12) var(--space-16) calc(var(--space-12) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
+  }
+}
+@media (max-width: 479px) {
+  .g-label-long {
+    display: none;
+  }
+  .g-label-short {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-zoom-mark {
+    transition: none;
   }
 }
