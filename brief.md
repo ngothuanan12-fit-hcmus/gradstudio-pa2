@@ -2884,3 +2884,9 @@ With screenshots at 1280 and 768 px:
 ### 2026-12-02 (An) — #38 merged; #37 brought up to date
 
 > đã merge #38, cập nhật #37 đi
+
+### 2026-12-02 (An) — PR #40 approved
+
+> merge được luôn không cần Khánh sửa gì à
+
+> đăng approve lên #40

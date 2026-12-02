@@ -4570,3 +4570,12 @@ Kept: #38 was merged as `73f4f3c`. `origin/main` was merged into `fix/g1-package
 Changed: nothing.
 Rejected: nothing.
 By hand: Khánh reviews and merges #37, because An opened it.
+
+### 2026-12-02 — PR #40 approved
+Commit: the commit that adds this entry, on `log/pr40-approve`; not pushed. It is kept off `g8-audit` so that the head the approval was given on stays the head of the pull request.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 40` (checks, mergeability, reviews), `gh pr review 40 --approve --body-file`, in English with no pronouns.
+Asked for: the two prompts of `brief.md` under "PR #40 approved": can #40 be merged at once without Khánh changing anything, then post the approval.
+Kept: #40 was `MERGEABLE/CLEAN` on `448edc4`, with both CI runs green and `main` (`da11543`) already inside. It is Khánh's pull request, so An reviews and merges it. The approval (`PRR_kwDOVmGl5c8AAAABboztcQ`) lists what was checked in the entry "Reviews of #26, #35 and #40" (its `brief.md` section is the one before this one), the three fixes added to the branch, and the "per user request" line in `08-jobs.md` left for Khánh. Khánh has to `git pull` `g8-audit` before adding anything to it.
+Changed: nothing.
+Rejected: nothing.
+By hand: An merges #40. After that, this branch is brought up to date with `main`, pushed, and a pull request opened.
