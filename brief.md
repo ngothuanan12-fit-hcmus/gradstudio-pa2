@@ -2362,3 +2362,8 @@ With two screenshots at 360 px: the add-Admin dialog filling the screen with emp
 > 2. **Footer cố định:** Khi chuyển đổi giữa các bộ lọc "Tất cả", "Chưa bắt đầu", "Đang làm", "Hoàn thành", footer hiện đang bị thay đổi vị trí hoặc không được cố định nhất quán. Hãy kiểm tra và xử lý để footer luôn nằm cố định ở cùng một vị trí như giao diện "Tất cả", không bị nhảy lên xuống khi số lượng nội dung thay đổi. Nội dung chính cần cuộn độc lập, không để footer che khuất dữ liệu.
 >
 > **Lưu ý:** Giữ nguyên logic nghiệp vụ và các chức năng hiện có. Ưu tiên giao diện hiện đại, responsive, animation chuyển trạng thái mượt mà và tuân thủ cấu trúc UI hiện tại. Hãy kiểm tra trên cả mobile và desktop sau khi hoàn thành.
+
+
+### 2026-12-02 (Khánh) — G8 right-align preview upload button
+
+> Cho nút tải ảnh xem trước qua lề bên phải

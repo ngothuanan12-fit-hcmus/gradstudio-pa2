@@ -4286,3 +4286,13 @@ Kept: added `upload` icon in `Icon.jsx`; added opt-in `fixedShell` prop on `Admi
 Changed: nothing.
 Rejected: changing `AdminLayout.jsx` `variant="page"` globally without an opt-in prop (kept `QuanLyBookings`, `QuanLyBookingDetail`, and `QuanTri` unchanged as requested).
 By hand: none.
+
+
+### 2026-12-02 — G8: right-align preview upload actions across all viewports
+Commit: `776b96b` (`client/src/styles/admin-pages.css`) on `g8-audit`; the commit that adds this entry.
+Tool: Antigravity (Gemini 4 Hydrogen); `git diff -- docs/api mock` (empty), `npm run format:check`, `npm run lint` (`--max-warnings 0`), `npm test` (21/21), `npm run build` (196 modules); on a `git archive` copy of `776b96b` (NEVER 15) with isolated mock (`PORT=3123`) and `vite preview` (`4223`) stopped via task kill (NEVER 14): Playwright MCP screenshot and bounding-box check at `1280x900`, `768x1024`, and `360x800`.
+Asked for: the request in `brief.md` `"2026-12-02 (Khánh) — G8 right-align preview upload button"`.
+Kept: added `justify-content: flex-end;` directly to `.upload-actions` in `client/src/styles/admin-pages.css` (and removed the redundant `.upload-actions` selector from `@media (max-width: 767px)`) so `"Tải ảnh xem trước"` (and `"Bỏ chọn"` when visible) aligns to the right edge of `.upload-form` across desktop, tablet, and mobile. Gate runs passed (`format:check`, `lint`, `npm test` 21/21, `build`, `git diff -- docs/api mock` empty). Playwright checks on the `git archive` build confirmed `alignedRight: true` at `1280x900` (`right: 1185`), `768x1024` (`right: 697`), and `360x800` (`right: 297`).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
