@@ -4553,3 +4553,12 @@ Kept: the answer to the question: no rule in `CLAUDE.md`, `brief.md`, `FRONTEND.
 Changed: the script's first run reached An's own preview, still open on 4239 from the steps above, and tested the old build; moved to 4240 (An's process left running, NEVER 14). Headless Chrome hides scrollbars, so the screenshot run turns that off to show the styled bar.
 Rejected: nothing. Not done: the Admin's box (`AdminChatWindow.jsx`, Khánh's), left for An and Khánh to decide.
 By hand: none.
+
+### 2026-12-02 — the chat box's note and send buttons stay at its foot
+Commit: `3aad924` (`chat.css`), on `fix/g6-stale-answer`; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); on a `git archive` copy of `3aad924` (NEVER 15): the CI gates and `check_chat_box.py` (preview 4240, mock 3108), with a new check of the buttons' foot.
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — the chat box's buttons at its foot".
+Kept: the note and send buttons are aligned to the end of the box's row instead of its start, so they stay by the last line while the box grows (one line: no change). On the copy: format, lint, `npm test` 22/22, build pass; `check_chat_box.py` 0 failed, the buttons' bottom equal to the box's at 30 lines at 1280, 768 and 360 px.
+Changed: the assistant's change of `4093140` grew the box but left both buttons aligned to the row's start, which An's screenshot showed; the script had no check of their place.
+Rejected: nothing.
+By hand: none.

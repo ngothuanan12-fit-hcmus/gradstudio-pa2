@@ -2893,3 +2893,9 @@ With the preview's proxy error pasted:
 With a screenshot of a chat composer whose box has grown over several lines with a thin scrollbar:
 
 > sửa lại làm theo kiểu enter thì gửi và nội dung tin nhắn dài thì mở rộng như ảnh sao cho tối đa chỉ chiếm 1/3 main chat, nếu hơn thì dùng thanh trượt theo thiết kế chứ không phải mặc định, tham khảo cách như ảnh
+
+### 2026-12-02 (An) — the chat box's buttons at its foot
+
+With a screenshot of the grown box, the note and send buttons beside its first line:
+
+> nút gửi vẫn phải bám ở phía dưới chứ, giờ nó lại bị nhảy lên trên theo
