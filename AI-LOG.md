@@ -4525,6 +4525,7 @@ Asked for: the request in the `brief.md` section "2026-12-02 (An) — pull reque
 Kept: only the logs conflicted (main's file, then each branch's lines); no marker, no heading twice. On the copies: format, lint, `npm test` 22/22, build pass; G9 layout, stepper and rest pass on #36, the G1 package check on #37, `check_g11.py` on #38, 0 failed.
 Changed: `check_g11.py`'s G3 step clicked the first open day on the strip, which is today, and failed once today's last hour had passed (seen on the run before this one); it now skips today. No app code changed.
 Rejected: nothing.
+By hand: none.
 
 ### 2026-12-02 — G11 hours on phones: a day's two times on one line
 Commit: `19f2366` (`superadmin.css`), on `feature/g11-redesign`; the commit that adds this entry.
