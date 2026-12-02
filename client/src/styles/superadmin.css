@@ -281,6 +281,13 @@ html:has(.qt-dialog[open]) {
   .qt-dialog-actions .btn {
     flex: 1;
   }
+  /* In the sheet the calendar opens in the flow, under its field, so the sheet grows or scrolls instead of the
+     calendar being cut off at the sheet's edge. */
+  .qt-dialog .dp-popover,
+  .qt-dialog .dp-popover.is-above {
+    position: static;
+    width: 100%;
+  }
 }
 
 /* The password: Tạo ngẫu nhiên beside the label, the eye inside the input, the four-bar meter under it. */
