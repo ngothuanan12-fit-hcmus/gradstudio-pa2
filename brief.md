@@ -2992,3 +2992,7 @@ With screenshots at 1280 and 768 px:
 > merge được luôn không cần Khánh sửa gì à
 
 > đăng approve lên #40
+
+### 2026-12-02 (An) — #40 merged; the log branch brought together with main
+
+> đã merge #40, gộp nhánh log vào main rồi push

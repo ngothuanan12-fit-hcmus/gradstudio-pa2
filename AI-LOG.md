@@ -4745,3 +4745,12 @@ Kept: #40 was `MERGEABLE/CLEAN` on `448edc4`, with both CI runs green and `main`
 Changed: nothing.
 Rejected: nothing.
 By hand: An merges #40. After that, this branch is brought up to date with `main`, pushed, and a pull request opened.
+
+### 2026-12-02 — #40 merged; `main` and the branch of #39 merged into `log/pr40-approve`; pushed, pull request opened
+Commit: the merge commits `593bcc9` (`main`) and `c8518b9` (`log/pr24-review`), and the commit that adds this entry, on `log/pr40-approve`; pushed, and a pull request opened into `main`.
+Tool: Claude Code (Claude Sonnet 5.5); `git fetch`, `gh pr view 40` and `gh pr list`, `git merge` in a separate worktree, `git push`, `gh pr create`.
+Asked for: the last prompt of `brief.md` under "#40 merged; the log branch brought together with main": #40 is merged; bring the log branch together with `main`, and push. "Into `main`" is read as the pull request flow of the team (How we work 3).
+Kept: #40 was merged as `dbb2258`. Pull request #39 (the log branch of the reviews of #24, #26 and #33) was still open, and so this branch would have conflicted with it in the last lines of `AI-LOG.md` and `brief.md` as soon as one of them was merged. So `origin/main` was merged first, and then `origin/log/pr24-review`. Both conflicts were both sides appending: `main`'s lines first, then the entries of #39 (older), then the approval of #40 (newest). Against `main` the branch only adds lines. Merging this pull request brings in everything of #39 too, and GitHub then shows #39 as merged.
+Changed: nothing.
+Rejected: nothing.
+By hand: Khánh reviews and merges this pull request, because An opens it.
