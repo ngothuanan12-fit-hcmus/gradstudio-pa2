@@ -2836,3 +2836,11 @@ Sent with the Payment Record reference image.
 ### 2026-12-02 (Khánh) — Stack payment status badges cleanly inside rounded lower bill cards
 
 Sắp xếp lại layout cho 2 cụm text là: 'Đã thanh toán', 'Chưa thanh toán'. vì để bên dưới như hiện tại nó đang bị chồng layout. Vè Layout ở khung bên dưới phải được bo tròn giống ở trên
+
+### 2026-12-02 (An) — review of Khánh's pull request #35 and its conflicts with main
+
+> Review và xử lý conflict để merge PR 36 của Khánh, có lỗi gì thì sửa ở pr sau
+
+(Khánh's pull request is #35, `fix/g7-audit`; #36 is An's G9 work.)
+
+> Làm tiếp cho mình
