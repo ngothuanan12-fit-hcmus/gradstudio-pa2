@@ -1,5 +1,11 @@
 /* Admin Management Workspace (G4–G6). Built strictly with tokens from tokens.css. */
 
+/* The studio pages (AdminLayout, page variant) sit in a column at least a screen tall so the footer stays at the
+   bottom; the main part starts its rows at the top instead of spreading them over the extra height. */
+.admin-main {
+  align-content: start;
+}
+
 body.modal-open {
   overflow: hidden;
 }
