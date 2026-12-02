@@ -4653,6 +4653,108 @@ Changed: a mock that was not started by these runs was listening on port 3108 (a
 Rejected: editing `docs/api/08-jobs.md` to change "per user request" to "the team's decision" in its `## Changes` line (`CLAUDE.md` NEVER 2: not unless asked); it is left for Khánh. Not checked: the `slow` mode, and the lightbox with images that fail to load.
 By hand: Khánh pulls `g8-audit` before adding anything, reviews and merges #40, because the three fixes are An's. An posted the approval of PR #24.
 
+### 2026-11-30 — First run of PR #24 (G6 Admin booking form, icon buttons, header) on `6631be7`
+Commit: the commit that adds this entry, on `log/pr24-review`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24`, `git merge-tree`, gates on a `git archive` copy of `6631be7` (`format:check`, lint, `npm test` 18/18, build), Playwright scripts `check_pr24.py` and `check_pr24_form.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204; `c-anh` made *Đã chốt lịch* through that mock as in `docs/api/04`.
+Asked for: `brief.md` 2.66: check PR #24.
+Kept: the G6 form points work: errors and focus on the first wrong field, each error cleared by its own field, rows aligned with an error showing, costume quantity limited to 1–200, a failed `POST /api/schedule/check` locks **Tạo booking** until **Thử lại** recovers, a failed `GET /api/staff` shows `ErrorState` with **Thử lại**. Icon buttons have names and 44 px or more; tooltips only at 1280 px. Review draft with changes requested on three points:
+- (1) shoot start times are hard-coded 06:00–20:00 (NEVER 11). On a Tuesday (08:00–18:00), 06:00 gets the check's "Thứ Ba studio mở 08:00–18:00." while the hint under **Tạo booking** says the slot overlaps a held one;
+- (2) at 360 px on `/quan-ly/booking` the sign-out icon drops to its own row at the left with no name or role, not at the right of the first row as the PR says;
+- (3) conflict with `main` in `AI-LOG.md` and `brief.md`; `brief.md` 2.62–2.64 clash with `main`'s 2.62.
+Changed: my form script first ticked **Makeup** instead of **Trang phục** (it took the first extra), so the costume errors were empty; its own output caught it, and the rerun picks `bf-extra-trang-phuc`. The first header run used `/quan-ly/lich`, which is not a route; rerun on `/quan-ly/booking`, where point (2) showed in the screenshot.
+Rejected: nothing.
+By hand: posting the review on PR #24 stays with An.
+
+### 2026-11-30 — Changes requested on PR #24
+Commit: the commit that adds this entry, on `log/pr24-review`, after `d55829e`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr review 24 --request-changes --body-file`, in English with no pronouns.
+Asked for: the last prompt of `brief.md` 2.66: post the review with changes requested.
+Kept: the draft of the previous entry, posted as An's review (`PRR_kwDOVmGl5c8AAAABbIaUPA`); the PR now shows *Changes requested* on the three points: hard-coded shoot times, the sign-out icon at 360 px outside the workspace, and the log conflict with `brief.md` renumbered to 2.63–2.65.
+Changed: "Screenshot attached." removed from point 2, because `gh pr review` cannot attach an image.
+Rejected: nothing.
+By hand: none; Khánh fixes the three points and asks for a second review.
+
+### 2026-11-30 — Second run of PR #24 on `dc10262`
+Commit: the commit that adds this entry, on `log/pr24-review`, after `e84f7a9`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24`, `git merge-base`, `git merge-tree`, gates on a `git archive` copy of `dc10262` (`format:check`, lint, `npm test` 18/18, build), Playwright scripts `check_pr24_r2.py` and `check_pr24_r2_form.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204, W3C Nu checker.
+Asked for: the last prompt of `brief.md` 2.66: Khánh has fixed PR #24; review it again.
+Kept: the three points are fixed:
+- (1) Shoot times come from the opening hours. With the weekend set to 09:00–17:00 through the copy's mock, Saturday shows 09:00–16:00 plus the agreed 08:00, and the hint for 08:00 says the slot is outside opening hours.
+- (2) At 360 px, the sign-out icon is at the right of the first row on `/quan-ly/booking`, `/cong-viec` and `/quan-tri`, with one role label. W3C finds 0 errors.
+- (3) `main` (`3b7472c`) is merged, and the branch's sections are 2.64, 2.65, 2.67 and 2.68.
+Review draft with changes requested on one point: compared with `6631be7`, the `Commit:` and `Changed:` lines of the branch's first three AI-LOG entries were rewritten (How we work 4). One point is not blocking: when make-up cannot fit before opening, it is left where it was. The check then went out with make-up 13:00–14:00 after a 09:00 shoot, and the form has no make-up time fields to correct it.
+Changed: the form script's field-error step pressed **Tạo booking** while it was disabled (the agreed 08:00 is outside the new hours) and waited out the timeout; its traceback caught it. The step was removed; the first run covered those errors, and this change does not touch them. The note under `brief.md` 2.66, "2.63–2.65 are left for PR #24", is out of date: PR #23 took 2.63, and PR #24 uses 2.64, 2.65, 2.67 and 2.68.
+Rejected: nothing.
+By hand: posting the review on PR #24 stays with An.
+
+### 2026-11-30 — Changes requested again on PR #24
+Commit: the commit that adds this entry, on `log/pr24-review`, after `506b9c5`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `git ls-remote` (the branch was still at `dc10262`), `gh pr review 24 --request-changes --body-file`, in English with no pronouns.
+Asked for: the last prompt of `brief.md` 2.66: post the second review with changes requested.
+Kept: the draft of the previous entry, posted unchanged as An's review (`PRR_kwDOVmGl5c8AAAABbI1MqA`). The one required point: restore the rewritten `Changed:` lines of the branch's first three AI-LOG entries. The make-up point is not blocking.
+Changed: nothing.
+Rejected: approving with the AI-LOG point as a note. It was offered; An chose to request changes.
+By hand: none; Khánh restores the lines and asks for a third look.
+
+### 2026-11-30 — Third run of PR #24 on `5592fa1`
+Commit: the commit that adds this entry, on `log/pr24-review`, after `7bc6c68`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24`, `git merge-base`, a Python `difflib` comparison of the branch's first three AI-LOG entries at `6631be7` and `5592fa1`, gates on a `git archive` copy of `5592fa1` (`format:check`, lint, `npm test` 18/18, build), Playwright script `check_pr24_r3_form.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204.
+Asked for: the last prompt of `brief.md` 2.66: Khánh has fixed PR #24 again; review it.
+Kept: the restored entries differ from `6631be7` only in their `brief.md` numbers, and the correction is in the new entry (2.69). Make-up now always ends at the shoot's start. At 09:00 on a Saturday opening at 09:00, the check is sent with make-up 08:00–09:00, the new hint says make-up starts before opening, and **Tạo booking** stays locked. The second run's results are unchanged. Review draft: approve, with one point that does not block. The numbers of entries 1 and 3 are swapped: the G6 audit says 2.67 for prompts that are in 2.64, and the role-label entry says 2.64 for prompts that are in 2.67. A line in the next entry is enough.
+Changed: nothing.
+Rejected: asking for the swapped numbers to be edited in place; that would rewrite the entries a second time.
+By hand: posting the review on PR #24 stays with An.
+
+### 2026-12-01 — `main` merged into `log/pr24-review`; first run of PR #26 on `6c18784`
+Commit: the merge commit `b313936` and the commit that adds this entry, on `log/pr24-review`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 24` and `26`, `git merge-base`, `git merge-tree`, `git merge origin/main` in a separate worktree, gates on a `git archive` copy of `6c18784` (`format:check`, lint, `npm test` 20/20, build), Playwright script `check_pr26.py` (private checks folder) with the copy's own mock on 3108 and preview on 4204, W3C Nu checker.
+Asked for: `brief.md` 2.76: check PR #26, then finish the step.
+Kept:
+- PR #24 was merged as `fbaef52` by An's account. Its last reviews on record are the two *Changes requested*; the third-run approval drafted in the previous entry was not posted.
+- `origin/main` (`94fb504`) was merged into this branch. `AI-LOG.md` and `brief.md` conflicted because both sides append, and `main`'s lines were kept first. `main` now has `brief.md` 2.64, 2.65 and 2.67 twice (PR #24 and PR #25) and its own 2.66. This branch's "2.66 First look at PR #24" became 2.75 while resolving the conflict; the earlier entries of this branch that cite `brief.md` 2.66 mean that section.
+- PR #26 passes the gates, leaves `docs/api` and `mock` unchanged, and merges without a conflict. W3C finds 0 errors on `/quan-ly` at 360 px and `/quan-ly/hoi-thoai/c-uyen` at 1280 px. Review draft with changes requested on one point: at 360 px, after **Hoàn thành** is picked and the user opens a conversation and comes back, the list is still filtered but the bar shows **Tất cả** and **Chưa trả lời**, with the active tab and highlight out of view (`windowStart` starts at 0). Two points are not blocking: every package radio has `tabIndex` 0, and the per-person quote message dropped the line that the deposit is settled on the confirmed head count.
+Changed: `brief.md` and `AI-LOG.md` were first written back with CRLF line endings by the conflict script; Git's warning caught it, and the files were rewritten with LF before the merge commit.
+Rejected: nothing.
+By hand: posting the review on PR #26 stays with An.
+
+### 2026-12-02 — Merge order of the open pull requests; PR #33 checked in the browser on `4fbc77d`
+Commit: the commit that adds this entry, on `log/pr24-review`, after `bd88287`; not pushed.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr list` and `gh pr view`, `git merge-tree` (also on a temporary merge of `main` and PR #33), `git archive` of `4fbc77d`, gates (`format:check`, lint, `npm test` 22/22 with the contract-check inside, build), Playwright scripts `check_pr33.py`, `check_pr33_b4.py` and `check_pr33_c.py` (private checks folder) with the copy's own mocks (3108, 3109, and 3110 in `error` mode) and previews (4204, 4205), W3C Nu checker.
+Asked for: `brief.md` 2.77: the order in which to merge the open pull requests, then check PR #33 in the browser first.
+Kept:
+- Order #33, then #34, then #35. #33 is clean and carries the contract change; every branch appends to the end of `AI-LOG.md` and `brief.md`, so #34 needs `main` merged after #33; #35 (Khánh's) already conflicts with `main` in `LichChup.jsx` and `DepositCard.jsx` because of `fafa2e7`, and also changes `client/vite.config.js`. Merging #33 first adds no conflict to #35 or #34's code.
+- PR #33 passes. API on a fresh mock: `GET /api/opening-hours`, `GET` and `PUT /api/settings` (403 for Thảo; 400 for a missing day, close before open, a date twice, a bad exception, reminder 0), a closed Monday and a closed exception date refused ("Thứ Hai studio nghỉ.", "Ngày 03/11/2026 studio nghỉ (Nghỉ thử)."), a window exception and a Sunday window honoured, `openingHours` and `freeTime` null on a closed date, a proposal on a closed day gives 409, `outsideHours` lists the bookings left outside the new hours. Browser as Superadmin at 360, 768 and 1280 px: `/quan-tri` opens the Admin tab, one `h1`, no sideways scroll, targets of 44 px, footer at the bottom of the short page, 0 W3C errors on the Admin tab, the hours tab and the dialog at 360 px; the Thêm admin dialog (focus, Esc, errors, 12-character password, listed e-mail caught, credentials card, bottom sheet at 360 px); the hours tab (seven days, 24-hour list with type-ahead, copy menu, exception dialog, holiday suggestions, reminder 0 and 200 refused, edits kept across the tabs, sign-out guard, save, saved values after a reload, the warning list); the customer's booking form shows closed days and a window exception at 360 and 1280 px; the error mode shows the sign-in check's message with **Thử lại**.
+Changed: my first customer-form step used selectors that matched nothing (0 day buttons); its output caught it, and `check_pr33_b4.py` opens the form with its note button first. No fault found in PR #33.
+Rejected: nothing.
+By hand: Khánh reviews and merges PR #33, because An opened it. Not checked: the `slow` and `empty` modes, the hours tab's interactions at 360 px beyond the shell, the exception calendar on a phone, and `beforeunload`.
+
+### 2026-12-02 — #37 merged; `main` merged into `log/pr24-review`; pushed, pull request opened
+Commit: the merge commit `09b1228` and the commit that adds this entry, on `log/pr24-review`; pushed, and a pull request opened into `main`.
+Tool: Claude Code (Claude Sonnet 5.5); `git fetch`, `gh pr view 37` and `gh pr list`, `git merge origin/main` in a separate worktree, `git push`, `gh pr create`.
+Asked for: `brief.md` 2.78: #37 is merged; bring the log branch together with `main`, and push it. "Merge into `main`" is read as the pull request flow of the team (How we work 3): the branch is pushed and a pull request opened, and Khánh merges it.
+Kept: #37 was merged as `da11543`, and no other pull request is open. `origin/main` was merged into this branch. `AI-LOG.md` and `brief.md` conflicted because both sides append, and `main`'s lines were kept first. `brief.md` 2.75 to 2.77 are unique in the merged file; `main`'s own 2.64, 2.65 and 2.67 appear twice (PR #24 and PR #25) and are left as they are. The entries of this branch that say "not pushed" were true when written; this entry is the one that pushes.
+Changed: nothing.
+Rejected: pushing to `main` directly; `main` only takes pull requests.
+By hand: Khánh reviews and merges this pull request, because An opens it.
+
+### 2026-12-02 — PR #40 approved
+Commit: the commit that adds this entry, on `log/pr40-approve`; not pushed. It is kept off `g8-audit` so that the head the approval was given on stays the head of the pull request.
+Tool: Claude Code (Claude Sonnet 5.5); `gh pr view 40` (checks, mergeability, reviews), `gh pr review 40 --approve --body-file`, in English with no pronouns.
+Asked for: the two prompts of `brief.md` under "PR #40 approved": can #40 be merged at once without Khánh changing anything, then post the approval.
+Kept: #40 was `MERGEABLE/CLEAN` on `448edc4`, with both CI runs green and `main` (`da11543`) already inside. It is Khánh's pull request, so An reviews and merges it. The approval (`PRR_kwDOVmGl5c8AAAABboztcQ`) lists what was checked in the entry "Reviews of #26, #35 and #40" (its `brief.md` section is the one before this one), the three fixes added to the branch, and the "per user request" line in `08-jobs.md` left for Khánh. Khánh has to `git pull` `g8-audit` before adding anything to it.
+Changed: nothing.
+Rejected: nothing.
+By hand: An merges #40. After that, this branch is brought up to date with `main`, pushed, and a pull request opened.
+
+### 2026-12-02 — #40 merged; `main` and the branch of #39 merged into `log/pr40-approve`; pushed, pull request opened
+Commit: the merge commits `593bcc9` (`main`) and `c8518b9` (`log/pr24-review`), and the commit that adds this entry, on `log/pr40-approve`; pushed, and a pull request opened into `main`.
+Tool: Claude Code (Claude Sonnet 5.5); `git fetch`, `gh pr view 40` and `gh pr list`, `git merge` in a separate worktree, `git push`, `gh pr create`.
+Asked for: the last prompt of `brief.md` under "#40 merged; the log branch brought together with main": #40 is merged; bring the log branch together with `main`, and push. "Into `main`" is read as the pull request flow of the team (How we work 3).
+Kept: #40 was merged as `dbb2258`. Pull request #39 (the log branch of the reviews of #24, #26 and #33) was still open, and so this branch would have conflicted with it in the last lines of `AI-LOG.md` and `brief.md` as soon as one of them was merged. So `origin/main` was merged first, and then `origin/log/pr24-review`. Both conflicts were both sides appending: `main`'s lines first, then the entries of #39 (older), then the approval of #40 (newest). Against `main` the branch only adds lines. Merging this pull request brings in everything of #39 too, and GitHub then shows #39 as merged.
+Changed: nothing.
+Rejected: nothing.
+By hand: Khánh reviews and merges this pull request, because An opens it.
+
 ### 2026-12-02 — G6: the customer's page reloads the conversation after a 409
 Commit: `fe6ced7` (`Conversation.jsx`), on `fix/g6-stale-answer` from `main` at `ab5fd17`; the commit that adds this entry.
 Tool: Claude Code (Claude Sonnet 5.5); reading `Conversation.jsx`, `ProposalCard.jsx`, `docs/api/03-conversations.md` and `mock/routes/conversations.mjs`; on `git archive` copies of `2de7204` (before) and `fe6ced7` (after) (NEVER 15): the CI gates and a new private script `check_g6_flow.py` (preview 4239, mock 3108, started and stopped here), plus a probe of the mock's error cases.
