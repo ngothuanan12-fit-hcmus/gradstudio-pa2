@@ -4535,3 +4535,21 @@ Kept: when the answer to a proposal is refused with 409, the page loads the conv
 Changed: nothing beyond the request. Two points left to An and not changed: the mock accepts a proposal for a past date (the contract has no such rule; a rule would be new policy, NEVER 11) and stamps new messages with 20/10/2026 (a mock choice noted in its README).
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — G6 by hand: steps, and the preview's ECONNREFUSED
+Commit: none (an explanation); the commit that adds this entry, on `fix/g6-stale-answer`.
+Tool: Claude Code (Claude Sonnet 5.5); `netstat` on the two ports.
+Asked for: the first two requests in the `brief.md` section "2026-12-02 (An) — G6 by hand; the chat box: Enter sends, the box grows to a third of the chat".
+Kept: the steps on the built copy of `fe6ced7` (its mock on 3108, `vite preview` on 4239, a normal and a private window for the Admin and the customer, the seed accounts of `mock/data/users.json`): a proposal, agree, the Admin's *Tạo booking*, the two stale-page cases of the fix, 360 px. For the error: 4239 was listening and 3108 was not, so the preview's proxy had no mock behind it; the mock's window must stay open, checked with `GET /api/services`, and the page opened at `localhost` (the preview listened on `::1` only).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-02 — the customer's chat box: Enter sends; the box grows to a third of the chat, then scrolls
+Commit: `4093140` (new `useChatBox.js`; `Conversation.jsx`, `Conversations.jsx`, `chat.css`), on `fix/g6-stale-answer`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5 for the question, Claude Opus 5.5 for the change; the session's model was changed in between); on a `git archive` copy of `4093140` (NEVER 15): the CI gates and a new private script `check_chat_box.py` (preview 4240, mock 3108, started and stopped here).
+Asked for: the last two requests in the `brief.md` section "2026-12-02 (An) — G6 by hand; the chat box: Enter sends, the box grows to a third of the chat".
+Kept: the answer to the question: no rule in `CLAUDE.md`, `brief.md`, `FRONTEND.md` or contract 03 says what Enter does; the customer's box was a `textarea` (Enter a new line) and the Admin's an `input` (Enter sends), and the bubbles dropped the new lines a customer typed. The change, on the customer's two boxes (`/tu-van/:id`, `/tu-van/moi`): Enter sends the form and Shift+Enter starts a line, not while an input method is composing and not on a touch-only screen (no Shift+Enter there: Enter is a line, the button sends); the box starts at one line and grows with its text up to a third of the chat panel from 1280 px (where it has a fixed height) or of the window below, then scrolls inside with the chat's own styled scrollbar (the 6 px pill of the messages area, no resize handle); the height is a CSS variable set by the hook, as `ReviewSlider` does; a message's text keeps its lines (`white-space: pre-wrap`). On the copy: format, lint, `npm test` 22/22, build pass; `check_chat_box.py` 0 failed at 1280, 768 and 360 px (an empty Enter sends nothing, Shift+Enter keeps a line and the box grows, Enter sends and the bubble shows two lines, the box back to 48 px, 30 lines stop at a third: 226 px of a 680 px panel at 1280, 300 px of a 900 px window below, and scroll; `/tu-van/moi` sends with Enter; a touch-only phone keeps Enter as a line).
+Changed: the script's first run reached An's own preview, still open on 4239 from the steps above, and tested the old build; moved to 4240 (An's process left running, NEVER 14). Headless Chrome hides scrollbars, so the screenshot run turns that off to show the styled bar.
+Rejected: nothing. Not done: the Admin's box (`AdminChatWindow.jsx`, Khánh's), left for An and Khánh to decide.
+By hand: none.
