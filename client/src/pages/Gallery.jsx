@@ -7,6 +7,7 @@ import CheckField from '../components/CheckField.jsx';
 import DataState from '../components/DataState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import GalleryStepper from '../components/GalleryStepper.jsx';
+import useMediaQuery from '../components/useMediaQuery.js';
 import Icon from '../components/Icon.jsx';
 import PreviewImage from '../components/PreviewImage.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
@@ -110,6 +111,9 @@ export default function Gallery() {
   const pay = useAction();
   const receive = useAction();
   const statusLine = useRef(null);
+  // 1280 px and up: two columns, the photos left and the step's card right. Under 768 px: the pay button pinned.
+  const wide = useMediaQuery('(min-width: 1280px)');
+  const phone = useMediaQuery('(max-width: 767px)');
 
   function setPending(value) {
     pendingNow.current = value;
@@ -155,6 +159,19 @@ export default function Gallery() {
                     ? filter === 'all' || pinned.has(p.id) || (filter === 'chosen') === chosen.includes(p.id)
                     : chosen.includes(p.id),
                 );
+              // Step 1's corner button acts on step 1 only: Sửa lựa chọn / Thu gọn, or, once locked, the whole set.
+              const headLabel = g.locked
+                ? open
+                  ? 'Chỉ xem ảnh đã chọn'
+                  : `Xem cả ${g.previews.length} ảnh`
+                : open
+                  ? 'Thu gọn'
+                  : 'Sửa lựa chọn';
+              const headShort = !g.locked && !open ? 'Sửa' : null;
+              const headTitle = open && !g.locked ? '1. Chọn ảnh để chỉnh sửa' : `1. Ảnh đã chọn · ${kept}`;
+              // Under 768 px the pay button is pinned to the bottom of the screen while step 1 is folded; never with
+              // the selection bar, which takes the same place while choosing.
+              const pinPay = phone && !open;
               const at = viewing ? shown.findIndex((p) => p.id === viewing) : -1;
               const view = at >= 0 ? shown[at] : null;
 
@@ -250,6 +267,50 @@ export default function Gallery() {
                 });
               }
 
+              // The selection bar (design: ProofingGallery's): the count, whether it is saved, how full the package
+              // is, and Lưu. Under 1280 px it is stuck to the bottom of the screen inside step 1; from 1280 px it is
+              // the right column's card while choosing.
+              const selbar = canToggle ? (
+                <div className="g-selbar">
+                  <div className="g-selbar-text">
+                    <p
+                      className={tooMany ? 'choice-count choice-over' : 'choice-count'}
+                      id="choice-count"
+                      aria-live="polite"
+                    >
+                      Đã chọn {chosen.length}
+                      {g.limit !== null ? `/${g.limit}` : ''} ảnh
+                      {tooMany ? `: bỏ bớt ${chosen.length - g.limit} ảnh` : ''}
+                    </p>
+                    <span className="g-save-state">
+                      {dirty
+                        ? 'Có thay đổi chưa lưu'
+                        : g.savedAt
+                          ? `Đã lưu lúc ${formatMoment(g.savedAt)}`
+                          : 'Chưa lưu lựa chọn nào'}
+                    </span>
+                  </div>
+                  {g.limit !== null ? (
+                    <meter
+                      className={chosen.length === g.limit ? 'g-meter is-full' : 'g-meter'}
+                      min={0}
+                      max={g.limit}
+                      value={Math.min(chosen.length, g.limit)}
+                      aria-labelledby="choice-count"
+                    />
+                  ) : null}
+                  <div className="g-actions">
+                    <Button
+                      type="submit"
+                      form="choice-form"
+                      aria-disabled={!dirty || tooMany || chosen.length === 0 || save.busy ? 'true' : undefined}
+                    >
+                      {save.busy ? 'Đang lưu…' : `Lưu lựa chọn (${chosen.length} ảnh)`}
+                    </Button>
+                  </div>
+                </div>
+              ) : null;
+
               return (
                 <>
                   <p className="conv-status-line" ref={statusLine} tabIndex={-1}>
@@ -267,308 +328,276 @@ export default function Gallery() {
                     />
                   )}
 
-                  <section className="gallery-step" aria-labelledby="step-choose">
-                    <h2 className="section-heading" id="step-choose">
-                      1. Chọn ảnh để chỉnh sửa
-                    </h2>
-                    <p className="step-note">
-                      {g.limit === null
-                        ? 'Gói này chưa có số ảnh chỉnh, studio sẽ báo lại.'
-                        : g.locked
-                          ? `Đã chốt ${kept} ảnh. Studio chỉnh đúng các ảnh này.`
-                          : open
-                            ? `Chọn từ 1 đến ${g.limit} ảnh. Đổi được cho tới khi thanh toán 70%.`
-                            : `Đã lưu ${kept} ảnh. Đổi được cho tới khi thanh toán 70%.`}
-                    </p>
-                    {g.previews.length === 0 ? (
-                      <EmptyState>Studio chưa tải ảnh xem trước lên.</EmptyState>
-                    ) : (
-                      <form className="choice-form" noValidate onSubmit={saveChoice}>
-                        {/* The status filter (design: GalleryFilterBar, without the album tabs: a preview has no
-                            album). Native radios, so ←/→ move between them; the choice stays in the page, not in
-                            the URL (NEVER 4). */}
-                        {open ? (
-                          <fieldset className="g-filter">
-                            <legend className="g-filter-label">Lọc ảnh</legend>
-                            <div className="g-seg">
-                              {FILTERS.map((f) => (
-                                <label key={f.id} className="g-seg-part">
-                                  <input
-                                    type="radio"
-                                    name="photo-filter"
-                                    value={f.id}
-                                    checked={filter === f.id}
-                                    onChange={() => changeFilter(f.id)}
-                                  />
-                                  <span>
-                                    {f.label} <span className="g-seg-count">· {counts[f.id]}</span>
-                                  </span>
-                                </label>
-                              ))}
-                            </div>
-                          </fieldset>
-                        ) : null}
-                        {save.error ? (
-                          <p className="form-error" role="alert">
-                            {save.error}
-                          </p>
-                        ) : null}
-                        {/* Folded, the same list keeps only the chosen photos, smaller and without boxes: those stay
-                            mounted (no photo loaded twice); the others are loaded when the step opens. */}
-                        <ul className={open ? 'preview-grid' : 'preview-grid is-folded'} id="choice-grid" ref={grid}>
-                          {shown.map((p) => (
-                            <li key={p.id} className="preview-tile">
-                              <label className="preview-pick" htmlFor={`pick-${p.id}`}>
-                                <PreviewImage url={p.url} alt={`Ảnh xem trước ${p.n}`} />
-                                <span className="preview-check">
-                                  <input
-                                    id={`pick-${p.id}`}
-                                    type="checkbox"
-                                    checked={chosen.includes(p.id)}
-                                    disabled={!canToggle}
-                                    hidden={!open}
-                                    onChange={() => toggle(p.id)}
-                                  />
-                                  Ảnh {p.n}
-                                </span>
-                              </label>
-                              <button type="button" className="g-zoom" onClick={() => setViewing(p.id)}>
-                                <Icon name="eye" />
-                                Xem lớn<span className="sr-only"> ảnh {p.n}</span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                        {shown.length === 0 ? (
-                          <div className="g-empty">
-                            <p className="step-note">
-                              {filter === 'chosen' ? 'Bạn chưa chọn ảnh nào.' : 'Bạn đã chọn hết các ảnh.'}
-                            </p>
-                            <Button variant="secondary" onClick={() => changeFilter('all')}>
-                              Xem tất cả ảnh
-                            </Button>
-                          </div>
-                        ) : null}
-                        {canToggle ? (
-                          // The selection bar (design: ProofingGallery's), stuck to the bottom of the screen while
-                          // the photos are in view: the count, whether it is saved, how full the package is.
-                          <div className="g-selbar">
-                            <div className="g-selbar-text">
-                              <p
-                                className={tooMany ? 'choice-count choice-over' : 'choice-count'}
-                                id="choice-count"
-                                aria-live="polite"
-                              >
-                                Đã chọn {chosen.length}
-                                {g.limit !== null ? `/${g.limit}` : ''} ảnh
-                                {tooMany ? `: bỏ bớt ${chosen.length - g.limit} ảnh` : ''}
-                              </p>
-                              <span className="g-save-state">
-                                {dirty
-                                  ? 'Có thay đổi chưa lưu'
-                                  : g.savedAt
-                                    ? `Đã lưu lúc ${formatMoment(g.savedAt)}`
-                                    : 'Chưa lưu lựa chọn nào'}
-                              </span>
-                            </div>
-                            {g.limit !== null ? (
-                              <meter
-                                className={chosen.length === g.limit ? 'g-meter is-full' : 'g-meter'}
-                                min={0}
-                                max={g.limit}
-                                value={Math.min(chosen.length, g.limit)}
-                                aria-labelledby="choice-count"
-                              />
-                            ) : null}
-                            <div className="g-actions">
-                              <Button
-                                type="submit"
-                                aria-disabled={
-                                  !dirty || tooMany || chosen.length === 0 || save.busy ? 'true' : undefined
-                                }
-                              >
-                                {save.busy ? 'Đang lưu…' : `Lưu lựa chọn (${chosen.length} ảnh)`}
-                              </Button>
-                              {foldable ? (
-                                <Button
-                                  variant="secondary"
-                                  aria-expanded="true"
-                                  aria-controls="choice-grid"
-                                  onClick={() => setChooseOpen(false)}
-                                >
-                                  Thu gọn
-                                </Button>
-                              ) : null}
-                            </div>
-                          </div>
-                        ) : foldable ? (
-                          <div className="g-actions">
+                  <div className={pinPay ? 'g-layout has-pinned' : 'g-layout'}>
+                    <div className="g-main">
+                      <section className="g-card gallery-step" aria-labelledby="step-choose">
+                        <div className="g-card-head">
+                          <h2 className="section-heading" id="step-choose">
+                            {headTitle}
+                          </h2>
+                          {foldable && g.previews.length > 0 ? (
                             <Button
                               variant="secondary"
+                              className="g-head-btn"
                               aria-expanded={open}
                               aria-controls="choice-grid"
+                              aria-label={headShort ? headLabel : undefined}
                               disabled={paying}
                               onClick={() => (open ? setChooseOpen(false) : openChoice())}
                             >
-                              {g.locked
-                                ? open
-                                  ? 'Chỉ xem ảnh đã chọn'
-                                  : `Xem cả ${g.previews.length} ảnh xem trước`
-                                : 'Sửa lựa chọn'}
+                              <span className={headShort ? 'g-label-long' : undefined}>{headLabel}</span>
+                              {headShort ? (
+                                <span className="g-label-short" aria-hidden="true">
+                                  {headShort}
+                                </span>
+                              ) : null}
                             </Button>
-                          </div>
-                        ) : null}
-                      </form>
-                    )}
-                  </section>
-
-                  {phase === 'awaiting_payment' || paying ? (
-                    <section className="g-card" aria-labelledby="step-pay">
-                      <h2
-                        className="section-heading"
-                        id="step-pay"
-                        tabIndex={-1}
-                        ref={(el) => {
-                          if (el && focusNext.current === 'pay') {
-                            focusNext.current = null;
-                            el.focus();
-                          }
-                        }}
-                      >
-                        2. Thanh toán 70% còn lại: {formatVND(b.pricing.remainder)}
-                      </h2>
-                      <dl className="g-summary">
-                        <div>
-                          <dt>Tổng gói</dt>
-                          <dd>{formatVND(b.pricing.total)}</dd>
+                          ) : null}
                         </div>
-                        <div>
-                          <dt>
-                            Đã cọc 30%
-                            {b.payment.depositPaidAt ? ` ngày ${vnDate(b.payment.depositPaidAt)}` : ''}
-                          </dt>
-                          <dd>{formatVND(b.pricing.deposit)}</dd>
-                        </div>
-                        <div>
-                          <dt>Ảnh đã chọn</dt>
-                          <dd>{kept}</dd>
-                        </div>
-                        <div className="g-due">
-                          <dt>Cần trả bây giờ (70%)</dt>
-                          <dd>{formatVND(b.pricing.remainder)}</dd>
-                        </div>
-                      </dl>
-                      <form className="step-form" noValidate onSubmit={openConfirm}>
-                        <Button
-                          type="submit"
-                          aria-disabled={payWhy || paying ? 'true' : undefined}
-                          aria-describedby={payWhy ? 'pay-why' : undefined}
-                        >
-                          Thanh toán 70%
-                        </Button>
-                        {payWhy ? (
-                          <span className="field-hint" id="pay-why">
-                            {payWhy}
-                          </span>
+                        <p className="step-note">
+                          {g.limit === null
+                            ? 'Gói này chưa có số ảnh chỉnh, studio sẽ báo lại.'
+                            : g.locked
+                              ? `Đã chốt ${kept} ảnh. Studio chỉnh đúng các ảnh này.`
+                              : open
+                                ? `Chọn từ 1 đến ${g.limit} ảnh. Đổi được cho tới khi thanh toán 70%.`
+                                : `Đã lưu ${kept} ảnh. Đổi được cho tới khi thanh toán 70%.`}
+                        </p>
+                        {g.previews.length === 0 ? (
+                          <EmptyState>Studio chưa tải ảnh xem trước lên.</EmptyState>
                         ) : (
-                          <span className="field-hint">
-                            Sau khi thanh toán, {g.selected.length} ảnh đã chọn được khoá và không đổi được nữa.
-                          </span>
+                          <form className="choice-form" id="choice-form" noValidate onSubmit={saveChoice}>
+                            {/* The status filter (design: GalleryFilterBar, without the album tabs: a preview has no
+                            album). Native radios, so ←/→ move between them; the choice stays in the page, not in
+                            the URL (NEVER 4). */}
+                            {open ? (
+                              <fieldset className="g-filter">
+                                <legend className="g-filter-label">Lọc ảnh</legend>
+                                <div className="g-seg">
+                                  {FILTERS.map((f) => (
+                                    <label key={f.id} className="g-seg-part">
+                                      <input
+                                        type="radio"
+                                        name="photo-filter"
+                                        value={f.id}
+                                        checked={filter === f.id}
+                                        onChange={() => changeFilter(f.id)}
+                                      />
+                                      <span>
+                                        {f.label} <span className="g-seg-count">· {counts[f.id]}</span>
+                                      </span>
+                                    </label>
+                                  ))}
+                                </div>
+                              </fieldset>
+                            ) : null}
+                            {save.error ? (
+                              <p className="form-error" role="alert">
+                                {save.error}
+                              </p>
+                            ) : null}
+                            {/* Folded, the same list keeps only the chosen photos, smaller and without boxes: those stay
+                            mounted (no photo loaded twice); the others are loaded when the step opens. */}
+                            <ul
+                              className={open ? 'preview-grid' : 'preview-grid is-folded'}
+                              id="choice-grid"
+                              ref={grid}
+                            >
+                              {shown.map((p) => (
+                                <li key={p.id} className="preview-tile">
+                                  <label className="preview-pick" htmlFor={`pick-${p.id}`}>
+                                    <PreviewImage url={p.url} alt={`Ảnh xem trước ${p.n}`} />
+                                    <span className="preview-check">
+                                      <input
+                                        id={`pick-${p.id}`}
+                                        type="checkbox"
+                                        checked={chosen.includes(p.id)}
+                                        disabled={!canToggle}
+                                        hidden={!open}
+                                        onChange={() => toggle(p.id)}
+                                      />
+                                      Ảnh {p.n}
+                                    </span>
+                                  </label>
+                                  <button
+                                    type="button"
+                                    className={open ? 'g-zoom' : 'g-zoom is-cover'}
+                                    aria-label={`Xem lớn ảnh ${p.n}`}
+                                    data-tooltip="Xem lớn"
+                                    onClick={() => setViewing(p.id)}
+                                  >
+                                    <span className="g-zoom-mark">
+                                      <Icon name="eye" />
+                                    </span>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                            {shown.length === 0 ? (
+                              <div className="g-empty">
+                                <p className="step-note">
+                                  {filter === 'chosen' ? 'Bạn chưa chọn ảnh nào.' : 'Bạn đã chọn hết các ảnh.'}
+                                </p>
+                                <Button variant="secondary" onClick={() => changeFilter('all')}>
+                                  Xem tất cả ảnh
+                                </Button>
+                              </div>
+                            ) : null}
+                            {!wide ? selbar : null}
+                          </form>
                         )}
-                      </form>
-                    </section>
-                  ) : null}
+                      </section>
+                    </div>
 
-                  {paid ? (
-                    <section className="g-card g-card-past" aria-labelledby="step-pay">
-                      <h2 className="section-heading" id="step-pay">
-                        2. Thanh toán 70%: đã thanh toán
-                      </h2>
-                      <p className="step-note">
-                        {formatVND(b.pricing.remainder)}
-                        {b.payment.remainderPaidAt ? ` ngày ${vnDate(b.payment.remainderPaidAt)}` : ''}. Đã thanh toán
-                        đủ 100%.
-                      </p>
-                    </section>
-                  ) : null}
-
-                  {phase === 'awaiting_delivery' ? (
-                    <section className="g-card g-card-wait" aria-labelledby="step-receive">
-                      <h2 className="section-heading" id="step-receive">
-                        3. Nhận ảnh: studio đang chỉnh {g.selected.length} ảnh của bạn
-                      </h2>
-                      <p className="step-note">
-                        Bạn không cần làm gì thêm. Khi studio gửi link ảnh, nút Nhận ảnh sẽ hiện ở đây.
-                      </p>
-                      <ol className="g-track">
-                        <li data-state="done">
-                          <Icon name="check" />
-                          Đã thanh toán 70%
-                          {b.payment.remainderPaidAt ? ` ngày ${vnDate(b.payment.remainderPaidAt)}` : ''}
-                        </li>
-                        <li data-state="now" aria-current="step">
-                          <Icon name="clock" />
-                          Studio chỉnh {g.selected.length} ảnh bạn đã chọn
-                        </li>
-                        <li data-state="next">
-                          <Icon name="circle" />
-                          Studio gửi link ảnh
-                        </li>
-                        <li data-state="next">
-                          <Icon name="circle" />
-                          Bạn bấm Nhận ảnh, booking chuyển Hoàn thành
-                        </li>
-                      </ol>
-                    </section>
-                  ) : null}
-
-                  {phase === 'ready' || receiving ? (
-                    <section className="g-card" aria-labelledby="step-receive">
-                      <h2 className="section-heading" id="step-receive">
-                        3. Nhận ảnh
-                      </h2>
-                      <p className="step-note">
-                        Studio đã gửi link {g.selected.length} ảnh đã chỉnh. Bấm Nhận ảnh để xác nhận: booking chuyển
-                        Hoàn thành và link ảnh hiện ở đây.
-                      </p>
-                      <form className="step-form" noValidate onSubmit={receivePhotos}>
-                        {receive.error ? (
-                          <p className="form-error" role="alert">
-                            {receive.error}
-                          </p>
-                        ) : null}
-                        <Button
-                          type="submit"
-                          className={receiving ? 'is-loading' : ''}
-                          aria-busy={receiving ? 'true' : undefined}
-                          aria-disabled={receiving ? 'true' : undefined}
-                        >
-                          {receiving ? (
-                            <>
-                              <span className="g-spinner" aria-hidden="true" />
-                              Đang xác nhận…
-                            </>
-                          ) : (
-                            'Nhận ảnh'
-                          )}
-                        </Button>
-                      </form>
-                    </section>
-                  ) : null}
-
-                  {phase === 'received' ? (
-                    <section className="g-card g-card-done" aria-labelledby="step-receive">
-                      <h2 className="section-heading" id="step-receive">
-                        3. Nhận ảnh: đã nhận
-                      </h2>
-                      <p className="step-note">Booking đã hoàn thành.</p>
-                      {b.fileLink ? (
-                        <a className="file-link" href={b.fileLink}>
-                          Mở link ảnh đã chỉnh
-                        </a>
+                    <div className="g-side">
+                      {wide ? selbar : null}
+                      {phase === 'awaiting_payment' || paying ? (
+                        <section className="g-card" aria-labelledby="step-pay">
+                          <h2
+                            className="section-heading"
+                            id="step-pay"
+                            tabIndex={-1}
+                            ref={(el) => {
+                              if (el && focusNext.current === 'pay') {
+                                focusNext.current = null;
+                                el.focus();
+                              }
+                            }}
+                          >
+                            2. Thanh toán 70% còn lại
+                          </h2>
+                          <dl className="g-summary">
+                            <div>
+                              <dt>Tổng gói</dt>
+                              <dd>{formatVND(b.pricing.total)}</dd>
+                            </div>
+                            <div>
+                              <dt>
+                                Đã cọc 30%
+                                {b.payment.depositPaidAt ? (
+                                  <span className="g-summary-sub">ngày {vnDate(b.payment.depositPaidAt)}</span>
+                                ) : null}
+                              </dt>
+                              <dd>−{formatVND(b.pricing.deposit)}</dd>
+                            </div>
+                            <div className="g-due">
+                              <dt>Cần trả bây giờ (70%)</dt>
+                              <dd>{formatVND(b.pricing.remainder)}</dd>
+                            </div>
+                          </dl>
+                          <form className={pinPay ? 'g-pay is-pinned' : 'g-pay'} noValidate onSubmit={openConfirm}>
+                            {payWhy ? (
+                              <span className="field-hint" id="pay-why">
+                                {payWhy}
+                              </span>
+                            ) : (
+                              <span className="field-hint g-pay-lock" id="pay-lock">
+                                Sau khi thanh toán, {g.selected.length} ảnh đã chọn được khoá và không đổi được nữa.
+                              </span>
+                            )}
+                            <Button
+                              type="submit"
+                              aria-disabled={payWhy || paying ? 'true' : undefined}
+                              aria-describedby={payWhy ? 'pay-why' : 'pay-lock'}
+                            >
+                              Thanh toán {formatVND(b.pricing.remainder)}
+                            </Button>
+                          </form>
+                        </section>
                       ) : null}
-                    </section>
-                  ) : null}
+
+                      {paid ? (
+                        <section className="g-card g-card-past" aria-labelledby="step-pay">
+                          <h2 className="section-heading" id="step-pay">
+                            2. Thanh toán 70%: đã thanh toán
+                          </h2>
+                          <p className="step-note">
+                            {formatVND(b.pricing.remainder)}
+                            {b.payment.remainderPaidAt ? ` ngày ${vnDate(b.payment.remainderPaidAt)}` : ''}. Đã thanh
+                            toán đủ 100%.
+                          </p>
+                        </section>
+                      ) : null}
+
+                      {phase === 'awaiting_delivery' ? (
+                        <section className="g-card g-card-wait" aria-labelledby="step-receive">
+                          <h2 className="section-heading" id="step-receive">
+                            3. Nhận ảnh: studio đang chỉnh {g.selected.length} ảnh của bạn
+                          </h2>
+                          <p className="step-note">
+                            Bạn không cần làm gì thêm. Khi studio gửi link ảnh, nút Nhận ảnh sẽ hiện ở đây.
+                          </p>
+                          <ol className="g-track">
+                            <li data-state="done">
+                              <Icon name="check" />
+                              Đã thanh toán 70%
+                              {b.payment.remainderPaidAt ? ` ngày ${vnDate(b.payment.remainderPaidAt)}` : ''}
+                            </li>
+                            <li data-state="now" aria-current="step">
+                              <Icon name="clock" />
+                              Studio chỉnh {g.selected.length} ảnh bạn đã chọn
+                            </li>
+                            <li data-state="next">
+                              <Icon name="circle" />
+                              Studio gửi link ảnh
+                            </li>
+                            <li data-state="next">
+                              <Icon name="circle" />
+                              Bạn bấm Nhận ảnh, booking chuyển Hoàn thành
+                            </li>
+                          </ol>
+                        </section>
+                      ) : null}
+
+                      {phase === 'ready' || receiving ? (
+                        <section className="g-card" aria-labelledby="step-receive">
+                          <h2 className="section-heading" id="step-receive">
+                            3. Nhận ảnh
+                          </h2>
+                          <p className="step-note">
+                            Studio đã gửi link {g.selected.length} ảnh đã chỉnh. Bấm Nhận ảnh để xác nhận: booking
+                            chuyển Hoàn thành và link ảnh hiện ở đây.
+                          </p>
+                          <form className="step-form" noValidate onSubmit={receivePhotos}>
+                            {receive.error ? (
+                              <p className="form-error" role="alert">
+                                {receive.error}
+                              </p>
+                            ) : null}
+                            <Button
+                              type="submit"
+                              className={receiving ? 'is-loading' : ''}
+                              aria-busy={receiving ? 'true' : undefined}
+                              aria-disabled={receiving ? 'true' : undefined}
+                            >
+                              {receiving ? (
+                                <>
+                                  <span className="g-spinner" aria-hidden="true" />
+                                  Đang xác nhận…
+                                </>
+                              ) : (
+                                'Nhận ảnh'
+                              )}
+                            </Button>
+                          </form>
+                        </section>
+                      ) : null}
+
+                      {phase === 'received' ? (
+                        <section className="g-card g-card-done" aria-labelledby="step-receive">
+                          <h2 className="section-heading" id="step-receive">
+                            3. Nhận ảnh: đã nhận
+                          </h2>
+                          <p className="step-note">Booking đã hoàn thành.</p>
+                          {b.fileLink ? (
+                            <a className="file-link" href={b.fileLink}>
+                              Mở link ảnh đã chỉnh
+                            </a>
+                          ) : null}
+                        </section>
+                      ) : null}
+                    </div>
+                  </div>
 
                   {/* The viewer (design: PhotoLightbox): a modal dialog, so the focus stays inside, Esc closes it and
                       the focus goes back to the Xem lớn pressed. ←/→ or a swipe change photo; Space ticks it while the
@@ -710,6 +739,12 @@ export default function Gallery() {
                           Sau khi thanh toán, <strong>lựa chọn {kept} ảnh không đổi được nữa</strong>; studio chỉnh đúng
                           các ảnh này.
                         </p>
+                        {g.limit !== null && g.selected.length < g.limit ? (
+                          <p className="g-confirm-short">
+                            Bạn mới chọn {kept} ảnh. Gói cho chọn tối đa {g.limit} ảnh; nếu muốn chọn thêm, bấm Xem lại
+                            ảnh.
+                          </p>
+                        ) : null}
                         <CheckField
                           id="pay-ack"
                           label={`Tôi đã kiểm tra kỹ ${g.selected.length} ảnh đã chọn`}
