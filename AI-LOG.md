@@ -4562,3 +4562,12 @@ Kept: the note and send buttons are aligned to the end of the box's row instead 
 Changed: the assistant's change of `4093140` grew the box but left both buttons aligned to the row's start, which An's screenshot showed; the script had no check of their place.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-02 — the other browser needs a reload to see a new message: not a bug, kept
+Commit: none (a check and an explanation); the commit that adds this entry, on `fix/g6-stale-answer`.
+Tool: Claude Code (Claude Sonnet 5.5); a search of the client, `docs/api/`, `brief.md`, `FRONTEND.md` and `CLAUDE.md` for polling, timers, push and "refresh".
+Asked for: the request in the `brief.md` section "2026-12-02 (An) — no refresh between two browsers: kept as designed".
+Kept: the answer that it is the design. No screen polls or listens (no interval, WebSocket or event source), the contract has plain REST endpoints only, G3 asks that what was sent appears in the sender's conversation, and `brief.md` rule 5 says one request per thing loaded, which polling would break. The two options offered (a "load new messages" button calling the existing `GET /api/conversations/:id`, or polling) were both declined by An: nothing changed. The assistant's steps for testing G6 by hand did not say that the other window needs F5 after a send; that is why it looked like a fault.
+Changed: nothing.
+Rejected: polling (against rule 5, not asked by the rubric); the button (not needed).
+By hand: none.

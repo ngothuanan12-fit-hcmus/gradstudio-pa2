@@ -2899,3 +2899,11 @@ With a screenshot of a chat composer whose box has grown over several lines with
 With a screenshot of the grown box, the note and send buttons beside its first line:
 
 > nút gửi vẫn phải bám ở phía dưới chứ, giờ nó lại bị nhảy lên trên theo
+
+### 2026-12-02 (An) — no refresh between two browsers: kept as designed
+
+> mình còn thắc mắc là khi test bằng cách mở hai trình duyệt thì khi nhắn tin và gửi thì phải refresh mới thấy tin nhắn thì có phải lỗi không, kiểm tra
+
+After the check:
+
+> Giữ nguyên
