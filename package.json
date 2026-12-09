@@ -7,7 +7,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0 && npm --prefix client run lint",
-    "test": "node --test",
+    "test": "node --test test/",
     "build": "npm --prefix client run build"
   },
   "devDependencies": {
