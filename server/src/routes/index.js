@@ -1,10 +1,11 @@
 // Every resource router under /api, one module per file of docs/api/. Each is added by its own pull request, after
 // its tests (CLAUDE.md, How we work 6). Owner by the PA#3 contract files: An 01, 02, 03, 09, 10; Khánh 04-08.
 import { Router } from 'express';
+import authRoutes from './auth.js';
 
 // A router module exports `default function (deps) => Router`, where deps = { config, pool }.
 const RESOURCES = [
-  // './auth.js'         01-auth.md          An
+  authRoutes, //        01-auth.md          An
   // './catalogue.js'    02-catalogue.md     An
   // './conversations.js' 03-conversations.md An
   // './schedule.js'     04-schedule.md      Khánh
