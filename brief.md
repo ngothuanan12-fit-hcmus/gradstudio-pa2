@@ -101,3 +101,5 @@ After Khánh merged pull request #45:
 
 > viết review cho Khánh làm tiếp trước, mình cần check lại test đăng nhập của mình đã
 > mình đã thêm đủ nội dung trong .env, bạn cần thì test thử xem hoạt động chưa
+
+> Không nêu cách sửa, chỉ nêu vấn đề để Khánh tự giải quyết

@@ -4874,3 +4874,12 @@ Kept: the answer that the rubric only asks for a rule's test commit before its c
 Changed: the first mock run counted the S5 tests and R4's expiry step as failures; they read `server.config.uploadDir` and restart without a seed, which the review-only helper cannot give: not counted as findings.
 Rejected: merging #46 with red tests now; writing the VNPay values anywhere but An's `server/.env` (they go in `marking.env` beside the zip at hand-in).
 By hand: An registered the VNPay sandbox and put its values in `server/.env`.
+
+### 2026-12-09 — the review of #46 rewritten to state the problems only
+Commit: none in the code (the review on #46 edited through the GitHub API, still "changes requested"); the commit that adds this entry, on `feature/pa4-auth`.
+Tool: Claude Code (Claude Opus 5.5); `gh api` (`PUT …/pulls/46/reviews/6256719427`).
+Asked for: "Không nêu cách sửa, chỉ nêu vấn đề để Khánh tự giải quyết" (`brief.md`, the same section as the entry above).
+Kept: the review now lists four problems with their evidence and no remedy: the unsigned `/result` confirmations against R8 (17 calls in six files), the `201` assumed from `POST /api/conversations` against `03-conversations.md` (the six lines, and the two tests that got `200` on the mock), the red output caused by the missing sign-in rather than the 04–08 routes, and the red `server` job; plus what matched the contract on the mock.
+Changed: the assistant's first review (entry above) also told Khánh how to fix each problem, the order of work and the merge method; An asked for the problems only, so Khánh decides the fixes himself. Removed.
+Rejected: nothing.
+By hand: none.
