@@ -4,3 +4,7 @@ dist/
 PA2-rubric-responsive-prototype.pdf
 
 .codegraph/
+
+# PA#4 server: secrets and uploaded files never go to git
+.env
+server/uploads/

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "makeup",
+    "name": "Makeup",
+    "kind": "makeup",
+    "note": "Ghi vào yêu cầu để studio xếp thợ makeup. Không tính thêm tiền: giá booking là giá gói.",
+    "models": []
+  },
+  {
+    "id": "trang-phuc",
+    "name": "Thuê trang phục",
+    "kind": "costume",
+    "note": "Chọn mẫu và size để studio chuẩn bị trang phục. Không tính thêm tiền: giá booking là giá gói.",
+    "models": [
+      { "id": "ao-cu-nhan", "name": "Áo cử nhân", "sizes": ["S", "M", "L", "XL"] },
+      { "id": "ao-dai-trang", "name": "Áo dài trắng", "sizes": ["S", "M", "L"] }
+    ]
+  }
+]

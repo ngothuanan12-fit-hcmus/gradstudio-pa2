@@ -37,3 +37,47 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # The PA#4 server, run the way the course marks it: npm ci --ignore-scripts, an empty PostgreSQL 17, npm test, then
+  # npm run seed on it. JWT_SECRET is made for each run, never stored.
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: gradstudio
+          POSTGRES_DB: gradstudio
+          # Only inside this throw-away CI machine: no password, so no connection string with one in the repository.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gradstudio" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    env:
+      DATABASE_URL: postgres://gradstudio@localhost:5432/gradstudio
+      APP_NOW: 2026-10-23T14:00:00+07:00
+      UPLOAD_DIR: uploads
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install, without install scripts
+        run: npm ci --ignore-scripts
+
+      - name: A JWT secret for this run only
+        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Tests on the empty database
+        run: npm test
+
+      - name: Seed twice
+        run: npm run seed && npm run seed
