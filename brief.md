@@ -79,3 +79,7 @@ Each holds for a request sent straight to the API. Hiding a button is not enforc
 ### 2026-12-09 (An) — the foundation, then a pull request to split the work with Khánh
 
 > máy mình có docker rồi, có cả bản desktop, bạn xây phần móng trước đi rồi chuẩn bị mở pr để chia việc cho Khánh
+
+While the foundation was built:
+
+> giao việc qua pr nhớ giữ đúng cách viết pr của các pr cũ
