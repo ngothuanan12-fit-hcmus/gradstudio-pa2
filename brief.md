@@ -164,3 +164,13 @@ While the foundation was built:
 > 2. **`brief.md`** (thêm vào cuối `## Part 2 — prompts as given`, **không sửa Part 1 hay các entry cũ**):
 >    - Đặt heading đúng định dạng không đánh số: `### YYYY-MM-DD (Khánh) — <tiêu đề ngắn>`
 >    - Dán nguyên văn prompt này (theo đúng ngôn ngữ đã gửi) vào dưới heading đó.
+
+### 2026-12-09 (Khánh) — create PR #46 and inspect failing CI checks
+
+> Tạo pull request những gì vừa làm và request review tới An
+
+> Đang có 2 process CI fail
+
+### 2026-12-09 (Khánh) — address lead review on PR #46
+
+> Đã có review từ lead trong pull request, hãy pull về và phân tích sau đó fix theo hướng chỉ dẫn của comment
