@@ -89,3 +89,15 @@ While the foundation was built:
 After Khánh merged pull request #45:
 
 > Khánh đã merge #45, bắt đầu phần 01-auth
+
+### 2026-12-09 (An) — whether a pull request with only red tests can be merged; the VNPay sandbox
+
+> chưa push, bạn xem pr mới nhất trước đã, mới làm test bị bị đỏ thì merge có được không, xem rồi báo lại cho mình
+
+> đã có sandbox
+> pr đăng nhập mới có test thôi đúng không
+> vậy nghĩa là Khánh vừa phải viết test vừa code luôn đúng không, mình sửa contract 06 hay để Khánh sửa luôn
+> mình nên để tài khoản VNPay vào như thế nào
+
+> viết review cho Khánh làm tiếp trước, mình cần check lại test đăng nhập của mình đã
+> mình đã thêm đủ nội dung trong .env, bạn cần thì test thử xem hoạt động chưa
