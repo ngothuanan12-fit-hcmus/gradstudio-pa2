@@ -83,3 +83,84 @@ Each holds for a request sent straight to the API. Hiding a button is not enforc
 While the foundation was built:
 
 > giao việc qua pr nhớ giữ đúng cách viết pr của các pr cũ
+
+### 2026-12-09 (Khánh) — test-first suite for Khánh's PA#4 backend scope
+
+> Hãy thực hiện task **viết test-first cho phần backend PA#4 của Khánh** trên repository `gradstudio-pa2` (nhánh mới tách từ `main` sau PR #45 `f8422b9`).
+>
+> ### 1. Tài liệu BẮT BUỘC phải đọc và tuân thủ trước khi làm
+> Đọc kỹ các file sau trước khi viết bất kỳ dòng test nào:
+> - `CLAUDE.md` và `AGENTS.md`: quy tắc nhóm, How we work #6 (test-first), NEVER 1–21 (tuyệt đối không `Co-Authored-By` / `Generated with`, không sửa test/seed/contract để pass, không dùng SQL nối
+> chuỗi, không thêm dependency có install script).
+> - `brief.md`: Part 1 (hand-over PA#4, bảng R1–R9, S1–S5, Constraints) và Part 2 (cách ghi lại prompt).
+> - `BACKEND.md`: môi trường chạy PostgreSQL 17, 7 tài khoản demo, data model 19 bảng, bảng phân công *Rules and checks*.
+> - `FRONTEND.md` (đặc biệt Mục 5 — Product owner decisions): các nghiệp vụ bắt buộc như hủy/dời lịch, nhắc lịch, hết hạn thanh toán 15 phút, khóa `edit` job, khung giờ `[from, to)`, v.v.
+> - `docs/api/README.md` và **5 file contract của Khánh**:
+>   - `docs/api/04-schedule.md`
+>   - `docs/api/05-bookings.md`
+>   - `docs/api/06-payments.md`
+>   - `docs/api/07-reminders.md`
+>   - `docs/api/08-jobs.md`
+> - `mock/data/README.md`, `server/src/db/schema.sql`, `server/src/errors.js`, `server/test/helpers.js`, `server/test/foundation.test.js`, `server/test/s2-secrets.test.js`.
+>
+> ### 2. Phạm vi task viết test của Khánh
+> Chỉ viết test trong `server/test/` cho phần việc được chia ở PR #45 (chưa viết code cài đặt ở `server/src/` trong các commit test):
+> - **Endpoints**: `04-schedule`, `05-bookings`, `06-payments` (luồng/nghiệp vụ payment & R4; phần chữ ký VNPay sandbox R8 là của An), `07-reminders`, `08-jobs`.
+> - **Rules**: **R1, R2, R3, R4, R7, R9**.
+> - **Security flaws**: **S5** (upload preview ở `08-jobs`) và **S4** (kiểm tra quyền sở hữu & role trên toàn bộ endpoint thuộc `04`–`08`).
+>
+> ### 3. Yêu cầu chi tiết cho từng nhóm test (bắt buộc đúng tên & quy ước)
+> Mọi test dùng `node:test`, `node:assert/strict` và chỉ dùng các helper cố định trong `server/test/helpers.js` (`startServer`, `api`, `login`, `assertError`, `DEMO`). Không sửa `helpers.js`,
+> `seed.js`, `docs/api/` hay `mock/` (nếu phát hiện contract thiếu hoặc mâu thuẫn thì **dừng lại và báo**, không tự sửa).
+>
+> 1. **Đặt tên test bắt đầu bằng mã rule/flaw**: ví dụ `'R1 ...'`, `'R2 ...'`, `'R3 ...'`, `'R4 ...'`, `'R7 ...'`, `'R9 ...'`, `'S4 ...'`, `'S5 ...'`.
+> 2. **Mỗi test phải gửi HTTP request thật qua `api(...)` và phải có cả trường hợp thành công (must-succeed) lẫn trường hợp bị từ chối** trong cùng test (để test không thể pass giả khi endpoint chưa
+> tồn tại và trả `404`).
+> 3. **Các nội dung tối thiểu phải phủ**:
+>    - **R1 (`04-schedule`)**: ngày 24/10/2026 make-up với `u-mai` lúc `09:00` (`08:00–09:00` / `09:00–10:00`) bị trùng `GS-1023`, trả `available: false`, nêu tên `Mai` và khoảng `08:00–12:00` +
+>    `freeTime`; khung `13:00–14:00` với `u-mai` và chụp `14:00–16:00` với `u-tuan` ở `r-b` thì `available: true`; booking ở `Chờ cọc 30%` không chặn lịch, chỉ `Đã đặt lịch` mới chặn; kiểm tra ngoài
+>    giờ mở cửa trả conflict `kind: "hours"`; khung nối tiếp `[from, to)` như `13:00–14:00` rồi `14:00–16:00` không trùng.
+>    - **R2 (`05-bookings`)**: tạo booking từ hội thoại chưa đồng ý (`c-uyen`) bị từ chối `409`; từ hội thoại đã có booking (`c-customer2`) bị `409`; từ hội thoại đã đồng ý (`Đã chốt lịch`, chưa có
+>    booking) thành công `201`, liên kết `conversationId` và ở trạng thái `Chờ cọc 30%`.
+>    - **R3 (`05-bookings`, `06-payments`)**: giá, cọc 30% (`540000`), còn lại 70% (`1260000`) cho `tot-nghiep-premium` (và `people * 350000` cho `ky-yeu-lop`) do server tính từ gói; các giá trị
+>    giá/số tiền gửi sai hoặc giả mạo từ client bị từ chối hoặc bỏ qua; extras không cộng thêm tiền; khóa sửa `people` sau khi đã trả cọc (`409`).
+>    - **R4 (`06-payments`, `07-reminders`)**: cọc 30% thất bại (`fail`) giữ nguyên `Chờ cọc 30%`, không giữ slot, cho thử lại; cọc thành công kiểm tra lại người & phòng -> nếu trống chuyển `Đã đặt
+>    lịch`, giữ slot, tự tạo `jobs` (`makeup`, `shoot`, `edit`) và tạo `reminder` trước mốc sớm nhất đúng `reminderHoursBefore` (24h nếu chưa đổi); nếu slot đã bị đặt trước đó thì thanh toán vẫn
+>    `succeeded`/`paid` nhưng booking giữ `Chờ cọc 30%` và nêu lý do; kiểm tra luật hết hạn 15 phút (`APP_NOW`).
+>    - **R7 (`05-bookings`)**: Admin dời lịch `PATCH /api/bookings/:id` chạy lại kiểm tra R1 tại giờ mới (trùng -> `409` kèm lý do, trống -> cập nhật booking, jobs, reminder; bỏ qua chính booking
+>    đang sửa; khóa dời lịch khi `shoot` đang làm/hoàn thành); hủy booking `POST /api/bookings/:id/cancel` chuyển `Đã hủy`, giải phóng người & phòng, xóa reminder (không hủy được `Hoàn thành` ->
+>    `409`).
+>    - **R9 (`07-reminders` + cơ chế gửi mail SMTP)**: reminder sau R4 có trong `GET /api/reminders` của customer đúng nội dung (mã booking, ngày, giờ, nhân sự, phòng); chạy cơ chế gửi reminder 2 lần
+>    không gửi trùng; booking đã hủy không gửi reminder; kiểm tra qua SMTP giả lập / cấu hình offline trong test (không gọi ra internet).
+>    - **S4 (ownership & role trên `04`–`08`)**:
+>      - Không token -> `401`; sai role -> `403`.
+>      - `customer2` không đọc/thanh toán/xem reminder/xem preview của `linh` (`403` hoặc `404` theo contract).
+>      - `staff3` không sửa job của `GS-1024` và không upload/đọc preview của `GS-1024` (`403`); `GET /api/jobs` chỉ trả job của chính nhân viên đó.
+>      - `linh` (customer) không gọi được endpoint của admin (`POST /api/schedule/check`, `POST/PATCH /api/bookings`, `cancel`, `file-link` -> `403`).
+>      - Tất cả đều phải kèm request hợp lệ từ đúng chủ/role để chứng minh endpoint tồn tại.
+>    - **S5 (`08-jobs` upload `POST /api/bookings/:id/previews` & `GET /api/previews/:id`)**:
+>      - File vượt quá 20 MB (vượt 1 byte) bị từ chối `413` (đúng error shape) và không lưu file.
+>      - File HTML giả mạo tên `photo.jpg` và `Content-Type: image/jpeg` bị từ chối `400` (kiểm tra magic bytes) và không lưu file.
+>      - File ảnh hợp lệ đặt tên `../../index.js` được chấp nhận `201`, lưu trong `UPLOAD_DIR` dưới tên do server tự sinh (không path traversal), và `GET /api/previews/:id` trả đúng `Content-Type`
+>      ảnh (không bao giờ trả `text/html`).
+>    - **Validation & Error shape chung**: mọi body/query/path sai (thiếu trường, sai kiểu, sai ngày/giờ, ID không tồn tại) trả `400`/`404` đúng 1 error shape `{ error: { code, message, fields? } }`,
+>    không lộ stack trace.
+>
+> ### 4. Quy tắc chạy, kiểm tra và chia commit
+> - **Chạy kiểm tra**:
+>   - Ở `server/`: `npm test` (chạy offline với `--test-concurrency=1` trên DB Postgres 17 trong `DATABASE_URL`). Ở thời điểm hiện tại trước khi có code route (và `01-auth`), chạy test phải **thất
+>   bại (đỏ) đúng lý do** (thiếu endpoint / `404`), **không được sửa hoặc làm yếu test**.
+>   - Ở root repo: `npm run format:check` và `npm run lint` phải pass (0 warnings).
+> - **Quy tắc commit**:
+>   - Chia commit rõ ràng theo từng rule/nhóm (ví dụ mỗi rule hoặc cặp rule liên quan 1 commit chỉ chứa file test).
+>   - Sau khi commit file test, **tuyệt đối không sửa lại assertion cũ** về sau (nếu cần bổ sung chỉ thêm `test(...)` mới). Luôn kiểm tra `git diff -- server/test docs/api mock`.
+>   - Commit đứng tên Khánh (`git config user.name` / `user.email`), không có `Co-Authored-By` hay `Generated with`.
+>
+> ### 5. BẮT BUỘC CẬP NHẬT 2 FILE SAU MỖI BƯỚC: `AI-LOG.md` và `brief.md`
+> Sau khi hoàn thành mỗi bước / trước khi kết thúc, bắt buộc phải cập nhật đầy đủ 2 file sau:
+> 1. **`AI-LOG.md`** (thêm entry mới ở cuối dưới mục `## PA#4`, **không sửa các entry cũ**):
+>    - Ghi rõ: ngày, tiêu đề bước, `Commit` (hash hoặc mô tả commit trên nhánh hiện tại), `Tool`, `Asked for`, `Kept`, `Changed` (ghi rõ **output chạy test đỏ** với từng file/test và bất kỳ lỗi nào
+>    check phát hiện), `Rejected`, `By hand`.
+> 2. **`brief.md`** (thêm vào cuối `## Part 2 — prompts as given`, **không sửa Part 1 hay các entry cũ**):
+>    - Đặt heading đúng định dạng không đánh số: `### YYYY-MM-DD (Khánh) — <tiêu đề ngắn>`
+>    - Dán nguyên văn prompt này (theo đúng ngôn ngữ đã gửi) vào dưới heading đó.
