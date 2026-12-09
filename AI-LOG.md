@@ -4827,3 +4827,23 @@ Kept: #42 and #43 were not mergeable because `main` had two new log commits; `ma
 Changed: (1) `check_all_routes.py` flagged repeated requests in `slow` mode on each role's home routes: the script signs in, waits 2.5 s while the role's home page is still loading at 2 s a request, then opens the route, so the home page's requests are counted with the route's; not an app fault, noted in the report. (2) `check_calls_vs_readme.py` first read only `api()` calls and listed eight endpoints as never called; with `useApi()` read too, five remained, each found by a search to be called through `useApi('/…')` with a literal path. (3) `check_forms_g5g6g10.py` stopped at G10's file link, which is locked until the 70% is paid (by design); the G5 proposal form and the G6 booking form were not reached in time, so criterion 4 stays at 8. (4) `check_dom_w3c.py` could not open the G5 proposal panel by its button name, nor the bill sheet at 1280 px (the bill is on the page there).
 Rejected: claiming 9 for forms and 92 in total without the G5 and G6 forms walked field by field.
 By hand: none.
+
+### 2026-12-02 — the PA#3 zip: `client/dist/` built from a copy, and an `npm ci` that removed `client/node_modules` (written 2026-12-09)
+Commit: none (the hand-in build and zip of `main` at `7567235`); this entry is written on 2026-12-09, in the first commit of PA#4, because adding it on 2026-12-02 would have made the zip differ from `main`.
+Tool: Claude Code (Claude Opus 5.5); `git`, `npm`, `vite build` on a `git archive` copy of `7567235`, Windows `tar.exe`.
+Asked for: "cho mình đường dẫn file zip để nộp cho chính xác" (the path of the zip to hand in).
+Kept: `client/dist/` built on a `git archive` copy of `7567235` whose `package.json` and `package-lock.json` match the `node_modules` it used, copied into `PA2/client/dist/`; the zip `23120206-24120340_90.zip` made from the `PA2` folder without `node_modules`, then listed: `.git/HEAD` on `main`, `client/dist/index.html`, `SELF_ASSESSMENT_REPORT.md`, `FRONTEND.md`, `mock/server.mjs` present, no `node_modules`. The older `_91` zip kept, not deleted.
+Changed: the assistant first ran `npm ci` in `PA2/client` while An's own `vite` dev server ran from it; `npm ci` deleted most of `client/node_modules` and stopped on `EPERM` at `esbuild.exe`, held by that server. Caught by the error and a process list; An's server was left running (NEVER 14), and An was asked to stop it and run `npm ci` after handing in. `CLAUDE.md` gains NEVER 21 for this.
+Rejected: nothing.
+By hand: An handed in the zip.
+
+## PA#4
+
+### 2026-12-02 and 2026-12-09 — PA#4 planning: the rubric read, the lab checked, the test-first workflow and the split with Khánh
+Commit: none (explanations and a plan); the commit that adds this entry, on `feature/pa4-foundation` from `main` at `7567235`.
+Tool: Claude Code (Claude Opus 5.5); the PA#4 rubric (all 12 pages), the lab repository's log and README.
+Asked for: the requests in the `brief.md` sections "2026-12-02 (An) — starting PA#4" and "2026-12-09 (An) — the test plan, the split with Khánh, the workflow".
+Kept: the lab (`gradstudio-lab`, last commit 2026-11-18) holds only PA#2-era interface specs and nothing for PA#4; it stays out of the hand-in repository. An's reading of the test rule corrected against criterion 7: a rule's test comes before the code for that rule (not every test before any code); each test file is run as first committed against the final code, so cases are added and never edited in, and a rule that changes needs a `## Changes` line and a log entry; a test that passes only on a missing endpoint does not count, so each test also sends a request that must succeed; the test helpers, the app's entry and the variable names are fixed first so the first versions keep running. The workflow: one foundation pull request with no rule in it, then per rule a commit with only its test (failing, output in the log) and a later commit with the code, reviewed by the other member. The split by contract file written in PA#3: An `01`, `02`, `03`, `09`, `10`, R5, R6, R8, S1, S2, S3, S4 on those files; Khánh `04`–`08`, R1, R2, R3, R4, R7, R9, S5, S4 on those files. PostgreSQL 17 (in Docker on each machine, bound to `127.0.0.1`) over MongoDB, and Express rather than NestJS (the rubric asks for Express; NestJS kept as a long-term answer for the oral).
+Changed: nothing.
+Rejected: NestJS for PA#4 (the rubric names Express; a build step and a new framework in seven days).
+By hand: An's decisions: Docker Desktop for the database, the foundation first.
