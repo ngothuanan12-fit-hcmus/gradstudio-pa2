@@ -138,79 +138,51 @@ function runReminderSender(env) {
   });
 }
 
-async function createPaidBooking(customerToken, thaoToken, { date, makeup, shoot }) {
-  const conv = await api(server, 'POST', '/api/conversations', {
-    token: customerToken,
-    body: {
-      text: `Đặt lịch ${date}`,
-      request: {
-        serviceId: 'tot-nghiep',
-        packageId: 'tot-nghiep-premium',
-        date,
-        time: shoot.from,
-        people: 1,
-        extras: makeup ? [{ extraId: 'makeup' }] : [],
-      },
-    },
-  });
-  assert.equal(conv.status, 201);
-  const prop = await api(server, 'POST', `/api/conversations/${conv.body.id}/proposals`, {
-    token: thaoToken,
-    body: { date, makeup, shoot },
-  });
-  assert.equal(prop.status, 201);
-  const proposalId = prop.body.messages.at(-1).proposal.id;
-  const ans = await api(server, 'POST', `/api/conversations/${conv.body.id}/proposals/${proposalId}/answer`, {
-    token: customerToken,
-    body: { answer: 'agree' },
-  });
-  assert.equal(ans.status, 200);
-
-  const booking = await api(server, 'POST', '/api/bookings', {
-    token: thaoToken,
-    body: {
-      conversationId: conv.body.id,
-      serviceId: 'tot-nghiep',
-      packageId: 'tot-nghiep-premium',
-      people: 1,
-      makeupStaffId: makeup ? makeup.staffId : null,
-      shootStaffId: shoot.staffId,
-      editStaffId: 'u-tuan',
-      extras: makeup ? [{ extraId: 'makeup' }] : [],
-    },
-  });
-  assert.equal(booking.status, 201);
-
-  const pay = await api(server, 'POST', '/api/payments', {
-    token: customerToken,
-    body: { bookingId: booking.body.id, kind: 'deposit' },
-  });
-  assert.equal(pay.status, 201);
-  const paid = await api(server, 'POST', `/api/payments/${pay.body.id}/result`, {
-    token: customerToken,
-    body: { result: 'success' },
-  });
-  assert.equal(paid.status, 200);
-  return paid.body.booking;
-}
-
 test('R9 GET /api/reminders shows booking details, SMTP sends due reminders once, skips cancelled & future', async () => {
   const thao = await login(server, 'thao');
-  const linh = await login(server, 'linh');
+  const tuan = await login(server, 'tuan');
+  const customer2 = await login(server, 'customer2');
 
-  // 1. Due booking on 2026-10-24 (dueAt 2026-10-23T13:00:00+07:00 <= APP_NOW 14:00).
-  const dueBooking = await createPaidBooking(linh, thao, {
-    date: '2026-10-24',
-    makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
-    shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+  // 1. Reschedule GS-1020 (u-customer2) to 2026-10-24 (13:00-14:00 Mai, 14:00-16:00 Tuấn Phòng B),
+  //    creating a due pending reminder at 2026-10-23T13:00:00+07:00 (<= APP_NOW 14:00).
+  assert.equal(
+    (
+      await api(server, 'PATCH', '/api/jobs/job-gs-1020-shoot', {
+        token: tuan,
+        body: { status: 'Chưa bắt đầu' },
+      })
+    ).status,
+    200,
+  );
+  const dueBooking = await api(server, 'PATCH', '/api/bookings/GS-1020', {
+    token: thao,
+    body: {
+      date: '2026-10-24',
+      makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
+      shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+    },
   });
+  assert.equal(dueBooking.status, 200);
 
-  // 2. Future booking on 2026-10-30 (dueAt 2026-10-29T14:00:00+07:00 > APP_NOW).
-  const futureBooking = await createPaidBooking(linh, thao, {
-    date: '2026-10-30',
-    makeup: null,
-    shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+  // 2. Reschedule GS-1022 (u-customer2) to 2026-10-30 so its new pending reminder is in the future (2026-10-29T13:00).
+  assert.equal(
+    (
+      await api(server, 'PATCH', '/api/jobs/job-gs-1022-shoot', {
+        token: tuan,
+        body: { status: 'Chưa bắt đầu' },
+      })
+    ).status,
+    200,
+  );
+  const futureBooking = await api(server, 'PATCH', '/api/bookings/GS-1022', {
+    token: thao,
+    body: {
+      date: '2026-10-30',
+      makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
+      shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+    },
   });
+  assert.equal(futureBooking.status, 200);
 
   // 3. Cancel GS-1023 (whose seed reminder was due at 2026-10-23T08:00:00+07:00) so it must NOT be emailed.
   const cancelled = await api(server, 'POST', '/api/bookings/GS-1023/cancel', {
@@ -219,15 +191,14 @@ test('R9 GET /api/reminders shows booking details, SMTP sends due reminders once
   });
   assert.equal(cancelled.status, 200);
 
-  const linhRems = await api(server, 'GET', '/api/reminders', { token: linh });
-  assert.equal(linhRems.status, 200);
-  const dueRem = linhRems.body.find((r) => r.bookingId === dueBooking.id);
+  const custRems = await api(server, 'GET', '/api/reminders', { token: customer2 });
+  assert.equal(custRems.status, 200);
+  const dueRem = custRems.body.find((r) => r.bookingId === 'GS-1020' && r.emailStatus === 'pending');
   assert.ok(dueRem);
   assert.equal(dueRem.dueAt, '2026-10-23T13:00:00+07:00');
   assert.equal(dueRem.hoursBefore, 24);
-  assert.equal(dueRem.emailStatus, 'pending');
   assert.equal(dueRem.emailSentAt, null);
-  assert.match(dueRem.message, new RegExp(dueBooking.id));
+  assert.match(dueRem.message, /GS-1020/);
   assert.match(dueRem.message, /24\/10\/2026/);
   assert.match(dueRem.message, /13:00/);
   assert.match(dueRem.message, /Mai/);
@@ -252,9 +223,9 @@ test('R9 GET /api/reminders shows booking details, SMTP sends due reminders once
     const run1 = await runReminderSender(senderEnv);
     assert.equal(run1.code, 0, `first reminder run failed (${run1.code}): ${run1.out}`);
     assert.equal(smtp.sent.length, 1, `expected 1 email on first run, got ${smtp.sent.length}`);
-    assert.ok(smtp.sent[0].rcptTo.some((r) => r.includes('linh@gradstudio.test')));
+    assert.ok(smtp.sent[0].rcptTo.some((r) => r.includes('customer2@gradstudio.test')));
     const emailText = decodeEmailBody(smtp.sent[0].raw);
-    assert.match(emailText, new RegExp(dueBooking.id));
+    assert.match(emailText, /GS-1020/);
     assert.match(emailText, /24\/10\/2026/);
     assert.match(emailText, /13:00/);
     assert.match(emailText, /Phòng B/);
@@ -267,29 +238,17 @@ test('R9 GET /api/reminders shows booking details, SMTP sends due reminders once
     await smtp.close();
   }
 
-  const afterSend = await api(server, 'GET', `/api/reminders?bookingId=${dueBooking.id}`, { token: linh });
+  const afterSend = await api(server, 'GET', '/api/reminders?bookingId=GS-1020', { token: customer2 });
   assert.equal(afterSend.status, 200);
-  assert.equal(afterSend.body[0].emailStatus, 'sent');
-  assert.ok(afterSend.body[0].emailSentAt);
+  const sentNow = afterSend.body.find((r) => r.id === dueRem.id);
+  assert.ok(sentNow);
+  assert.equal(sentNow.emailStatus, 'sent');
+  assert.ok(sentNow.emailSentAt);
 
-  const futureAfter = await api(server, 'GET', `/api/reminders?bookingId=${futureBooking.id}`, { token: linh });
+  const futureAfter = await api(server, 'GET', '/api/reminders?bookingId=GS-1022', { token: customer2 });
   assert.equal(futureAfter.status, 200);
-  assert.equal(futureAfter.body[0].emailStatus, 'pending');
-  assert.equal(futureAfter.body[0].emailSentAt, null);
-
-  // Rescheduling after sent preserves the sent record and creates a new pending reminder.
-  const moved = await api(server, 'PATCH', `/api/bookings/${dueBooking.id}`, {
-    token: thao,
-    body: {
-      date: '2026-10-29',
-      makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
-      shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
-    },
-  });
-  assert.equal(moved.status, 200);
-  const remHistory = await api(server, 'GET', `/api/reminders?bookingId=${dueBooking.id}`, { token: linh });
-  assert.equal(remHistory.status, 200);
-  assert.equal(remHistory.body.length, 2);
-  assert.ok(remHistory.body.some((r) => r.emailStatus === 'sent'));
-  assert.ok(remHistory.body.some((r) => r.emailStatus === 'pending' && r.dueAt === '2026-10-28T13:00:00+07:00'));
+  const futurePending = futureAfter.body.find((r) => r.dueAt === '2026-10-29T13:00:00+07:00');
+  assert.ok(futurePending);
+  assert.equal(futurePending.emailStatus, 'pending');
+  assert.equal(futurePending.emailSentAt, null);
 });

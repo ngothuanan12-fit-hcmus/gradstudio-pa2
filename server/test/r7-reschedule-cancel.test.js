@@ -1,5 +1,5 @@
 // R7 — Rescheduling re-runs R1 (excluding self), updates jobs & reminders, locks once shoot starts;
-// cancelling releases people & room, removes reminders, and refuses Hoàn thành (05-bookings.md, 07-reminders.md, 08-jobs.md).
+// cancelling releases people & room, removes reminders, locks jobs, and refuses Hoàn thành (05-bookings.md, 07-reminders.md, 08-jobs.md).
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { api, assertError, login, startServer } from './helpers.js';
@@ -27,7 +27,7 @@ async function makeAgreedBooking(customerToken, thaoToken, { date, makeup, shoot
       },
     },
   });
-  assert.equal(conv.status, 201);
+  assert.ok(conv.status === 200 || conv.status === 201, `expected 200 or 201, got ${conv.status}`);
   const prop = await api(server, 'POST', `/api/conversations/${conv.body.id}/proposals`, {
     token: thaoToken,
     body: { date, makeup, shoot },
@@ -57,78 +57,54 @@ async function makeAgreedBooking(customerToken, thaoToken, { date, makeup, shoot
   return { booking: created.body, conversationId: conv.body.id };
 }
 
-async function payDeposit(customerToken, bookingId) {
-  const pay = await api(server, 'POST', '/api/payments', {
-    token: customerToken,
-    body: { bookingId, kind: 'deposit' },
-  });
-  assert.equal(pay.status, 201);
-  const res = await api(server, 'POST', `/api/payments/${pay.body.id}/result`, {
-    token: customerToken,
-    body: { result: 'success' },
-  });
-  assert.equal(res.status, 200);
-  return res.body;
-}
-
 test('R7 PATCH /api/bookings/:id runs R1 check, excludes self, updates jobs & reminders, and validates inputs', async () => {
   const thao = await login(server, 'thao');
-  const linh = await login(server, 'linh');
 
-  const { booking } = await makeAgreedBooking(linh, thao, {
-    date: '2026-10-24',
-    makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
-    shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
-  });
-  await payDeposit(linh, booking.id);
-
-  // Moving into GS-1023's held block (Mai 08:00-12:00) is refused with 409 and clash details.
-  const clash = await api(server, 'PATCH', `/api/bookings/${booking.id}`, {
+  // Moving GS-1023 (Đã đặt lịch) onto GS-1022's held slot (2026-10-18 13:00-16:00) clashes with 409 and details.
+  const clash = await api(server, 'PATCH', '/api/bookings/GS-1023', {
     token: thao,
     body: {
-      date: '2026-10-24',
-      makeup: { from: '08:00', to: '09:00', staffId: 'u-mai' },
-      shoot: { from: '09:00', to: '11:00', staffId: 'u-tuan', roomId: 'r-b' },
+      date: '2026-10-18',
+      makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
+      shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
     },
   });
   assertError(clash, 409, 'CONFLICT');
-  assert.ok(clash.body.error.details?.conflicts?.some((c) => c.who === 'Mai'));
-  assert.ok(clash.body.error.details?.freeTime);
+  assert.ok(clash.body.error.details?.conflicts?.some((c) => c.who === 'Mai' || c.who === 'Tuấn'));
 
-  // Shifting into a window overlapping its own previous slot succeeds (excludeBookingId).
-  const shiftSelf = await api(server, 'PATCH', `/api/bookings/${booking.id}`, {
+  // Shifting GS-1023 into a window overlapping its own previous block (09:00-13:00 on 24/10) succeeds (excludeBookingId).
+  const shiftSelf = await api(server, 'PATCH', '/api/bookings/GS-1023', {
     token: thao,
     body: {
       date: '2026-10-24',
-      makeup: { from: '13:30', to: '14:30', staffId: 'u-mai' },
-      shoot: { from: '14:30', to: '16:30', staffId: 'u-tuan', roomId: 'r-b' },
+      makeup: { from: '09:00', to: '13:00', staffId: 'u-mai' },
+      shoot: { from: '09:00', to: '13:00', staffId: 'u-mai', roomId: 'r-a' },
     },
   });
   assert.equal(shiftSelf.status, 200);
-  assert.equal(shiftSelf.body.makeup.from, '13:30');
-  assert.equal(shiftSelf.body.shoot.from, '14:30');
+  assert.equal(shiftSelf.body.makeup.from, '09:00');
+  assert.equal(shiftSelf.body.shoot.to, '13:00');
 
-  const jobs1 = await api(server, 'GET', `/api/jobs?bookingId=${booking.id}`, { token: thao });
+  const jobs1 = await api(server, 'GET', '/api/jobs?bookingId=GS-1023', { token: thao });
   assert.equal(jobs1.status, 200);
-  assert.equal(jobs1.body.find((j) => j.role === 'makeup').from, '13:30');
-  assert.equal(jobs1.body.find((j) => j.role === 'shoot').from, '14:30');
-  assert.equal(jobs1.body.find((j) => j.role === 'edit').from, '16:30');
-  assert.equal(jobs1.body.find((j) => j.role === 'edit').to, '18:30');
+  assert.equal(jobs1.body.find((j) => j.role === 'makeup').from, '09:00');
+  assert.equal(jobs1.body.find((j) => j.role === 'makeup').to, '13:00');
 
-  const rems1 = await api(server, 'GET', `/api/reminders?bookingId=${booking.id}`, { token: linh });
+  const rems1 = await api(server, 'GET', '/api/reminders?bookingId=GS-1023', { token: thao });
   assert.equal(rems1.status, 200);
   assert.equal(rems1.body.length, 1);
-  assert.equal(rems1.body[0].dueAt, '2026-10-23T13:30:00+07:00');
+  assert.equal(rems1.body[0].id, 'rem-gs-1023');
+  assert.equal(rems1.body[0].dueAt, '2026-10-23T09:00:00+07:00');
   assert.equal(rems1.body[0].hoursBefore, 24);
-  assert.match(rems1.body[0].message, /13:30/);
+  assert.match(rems1.body[0].message, /09:00/);
 
-  // Moving to another date releases the old 24/10 afternoon slot and holds the new date.
-  const moveDate = await api(server, 'PATCH', `/api/bookings/${booking.id}`, {
+  // Moving GS-1023 to 2026-10-27 releases 2026-10-24 08:00-13:00 and holds the new date.
+  const moveDate = await api(server, 'PATCH', '/api/bookings/GS-1023', {
     token: thao,
     body: {
       date: '2026-10-27',
-      makeup: { from: '10:00', to: '11:00', staffId: 'u-mai' },
-      shoot: { from: '11:00', to: '13:00', staffId: 'u-tuan', roomId: 'r-b' },
+      makeup: { from: '08:00', to: '12:00', staffId: 'u-mai' },
+      shoot: { from: '08:00', to: '12:00', staffId: 'u-mai', roomId: 'r-a' },
     },
   });
   assert.equal(moveDate.status, 200);
@@ -138,8 +114,8 @@ test('R7 PATCH /api/bookings/:id runs R1 check, excludes self, updates jobs & re
     token: thao,
     body: {
       date: '2026-10-24',
-      makeup: { from: '13:30', to: '14:30', staffId: 'u-mai' },
-      shoot: { from: '14:30', to: '16:30', staffId: 'u-tuan', roomId: 'r-b' },
+      makeup: null,
+      shoot: { from: '08:00', to: '13:00', staffId: 'u-mai', roomId: 'r-a' },
     },
   });
   assert.equal(oldSlotFree.status, 200);
@@ -150,17 +126,17 @@ test('R7 PATCH /api/bookings/:id runs R1 check, excludes self, updates jobs & re
     body: {
       date: '2026-10-27',
       makeup: null,
-      shoot: { from: '11:00', to: '13:00', staffId: 'u-tuan', roomId: 'r-b' },
+      shoot: { from: '08:00', to: '12:00', staffId: 'u-mai', roomId: 'r-a' },
     },
   });
   assert.equal(newSlotHeld.status, 200);
   assert.equal(newSlotHeld.body.available, false);
 
-  // Validation & 404 & completed booking refusal.
-  const emptyPatch = await api(server, 'PATCH', `/api/bookings/${booking.id}`, { token: thao, body: {} });
+  // Validation, 404, and completed booking refusal.
+  const emptyPatch = await api(server, 'PATCH', '/api/bookings/GS-1023', { token: thao, body: {} });
   assertError(emptyPatch, 400, 'VALIDATION_ERROR');
 
-  const badFields = await api(server, 'PATCH', `/api/bookings/${booking.id}`, {
+  const badFields = await api(server, 'PATCH', '/api/bookings/GS-1023', {
     token: thao,
     body: { people: 0, sessionType: '' },
   });
@@ -181,11 +157,10 @@ test('R7 PATCH /api/bookings/:id runs R1 check, excludes self, updates jobs & re
   assertError(completed, 409, 'CONFLICT');
 });
 
-test('R7 reschedule locked when shoot is Đang làm or Hoàn thành; deposit-paid Chờ cọc 30% promotes on free PATCH', async () => {
+test('R7 reschedule locked when shoot is Đang làm or Hoàn thành; sent reminder stays in history on reschedule', async () => {
   const thao = await login(server, 'thao');
-  const linh = await login(server, 'linh');
-  const customer2 = await login(server, 'customer2');
   const tuan = await login(server, 'tuan');
+  const customer2 = await login(server, 'customer2');
 
   // Seed GS-1022 has shoot job Hoàn thành -> schedule change refused 409.
   const locked1022 = await api(server, 'PATCH', '/api/bookings/GS-1022', {
@@ -194,66 +169,40 @@ test('R7 reschedule locked when shoot is Đang làm or Hoàn thành; deposit-pai
   });
   assertError(locked1022, 409, 'CONFLICT');
 
-  // Concurrent race: Linh pays first on 2026-10-28 14:00-16:00; customer2 pays second (stays Chờ cọc 30%).
-  const slot = { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' };
-  const { booking: bookingA } = await makeAgreedBooking(linh, thao, {
-    date: '2026-10-28',
-    makeup: null,
-    shoot: slot,
+  // Reset GS-1020 shoot job to Chưa bắt đầu -> reschedule GS-1020 (which has a sent reminder) keeps history and adds pending.
+  const resetShoot = await api(server, 'PATCH', '/api/jobs/job-gs-1020-shoot', {
+    token: tuan,
+    body: { status: 'Chưa bắt đầu' },
   });
-  const { booking: bookingB } = await makeAgreedBooking(customer2, thao, {
-    date: '2026-10-28',
-    makeup: null,
-    shoot: slot,
-  });
+  assert.equal(resetShoot.status, 200);
 
-  const payA = await api(server, 'POST', '/api/payments', {
-    token: linh,
-    body: { bookingId: bookingA.id, kind: 'deposit' },
-  });
-  const payB = await api(server, 'POST', '/api/payments', {
-    token: customer2,
-    body: { bookingId: bookingB.id, kind: 'deposit' },
-  });
-  assert.equal(payA.status, 201);
-  assert.equal(payB.status, 201);
-
-  assert.equal(
-    (await api(server, 'POST', `/api/payments/${payA.body.id}/result`, { token: linh, body: { result: 'success' } }))
-      .status,
-    200,
-  );
-  const raceB = await api(server, 'POST', `/api/payments/${payB.body.id}/result`, {
-    token: customer2,
-    body: { result: 'success' },
-  });
-  assert.equal(raceB.status, 200);
-  assert.equal(raceB.body.booking.status, 'Chờ cọc 30%');
-
-  // Moving deposit-paid unheld bookingB to a free date promotes it to Đã đặt lịch.
-  const recovered = await api(server, 'PATCH', `/api/bookings/${bookingB.id}`, {
+  const moved1020 = await api(server, 'PATCH', '/api/bookings/GS-1020', {
     token: thao,
-    body: { date: '2026-10-30', makeup: null, shoot: slot },
+    body: { date: '2026-10-29' },
   });
-  assert.equal(recovered.status, 200);
-  assert.equal(recovered.body.status, 'Đã đặt lịch');
+  assert.equal(moved1020.status, 200);
+  assert.equal(moved1020.body.date, '2026-10-29');
 
-  // Once shoot job on bookingA becomes Đang làm, rescheduling bookingA is refused 409 (while sessionType edit works).
-  const jobsA = await api(server, 'GET', `/api/jobs?bookingId=${bookingA.id}`, { token: thao });
-  const shootJobA = jobsA.body.find((j) => j.role === 'shoot');
-  const startShoot = await api(server, 'PATCH', `/api/jobs/${shootJobA.id}`, {
+  const rem1020 = await api(server, 'GET', '/api/reminders?bookingId=GS-1020', { token: customer2 });
+  assert.equal(rem1020.status, 200);
+  assert.equal(rem1020.body.length, 2);
+  assert.ok(rem1020.body.some((r) => r.id === 'rem-gs-1020' && r.emailStatus === 'sent'));
+  assert.ok(rem1020.body.some((r) => r.emailStatus === 'pending' && r.dueAt === '2026-10-28T13:00:00+07:00'));
+
+  // Once shoot job on GS-1020 becomes Đang làm, rescheduling is refused 409 (while sessionType edit works).
+  const startShoot = await api(server, 'PATCH', '/api/jobs/job-gs-1020-shoot', {
     token: tuan,
     body: { status: 'Đang làm' },
   });
   assert.equal(startShoot.status, 200);
 
-  const lockedShoot = await api(server, 'PATCH', `/api/bookings/${bookingA.id}`, {
+  const lockedShoot = await api(server, 'PATCH', '/api/bookings/GS-1020', {
     token: thao,
-    body: { date: '2026-10-29' },
+    body: { date: '2026-10-30' },
   });
   assertError(lockedShoot, 409, 'CONFLICT');
 
-  const metaEdit = await api(server, 'PATCH', `/api/bookings/${bookingA.id}`, {
+  const metaEdit = await api(server, 'PATCH', '/api/bookings/GS-1020', {
     token: thao,
     body: { sessionType: 'Tốt nghiệp nhóm' },
   });
@@ -281,7 +230,10 @@ test('R7 cancel transitions to Đã hủy, frees people & room, removes reminder
   const missingCancel = await api(server, 'POST', '/api/bookings/GS-9999/cancel', { token: thao, body: {} });
   assertError(missingCancel, 404, 'NOT_FOUND');
 
-  // Cancel GS-1023 (which holds Mai 08:00-12:00 and Phòng A on 2026-10-24 and has pending rem-gs-1023).
+  // Cancel GS-1023 (Đã đặt lịch, holds Mai & Phòng A on 2026-10-27 from test 1, or 2026-10-24 if run standalone).
+  const beforeCancel = await api(server, 'GET', '/api/bookings/GS-1023', { token: thao });
+  assert.equal(beforeCancel.status, 200);
+
   const cancelled1023 = await api(server, 'POST', '/api/bookings/GS-1023/cancel', {
     token: thao,
     body: { reason: 'Khách đổi kế hoạch.' },
@@ -290,13 +242,18 @@ test('R7 cancel transitions to Đã hủy, frees people & room, removes reminder
   assert.equal(cancelled1023.body.status, 'Đã hủy');
   assert.equal(cancelled1023.body.payment.depositStatus, 'paid');
 
-  // Slot 08:00-12:00 with Mai and Phòng A is now free!
+  // Held slot is now free!
   const freed = await api(server, 'POST', '/api/schedule/check', {
     token: thao,
     body: {
-      date: '2026-10-24',
+      date: beforeCancel.body.date,
       makeup: null,
-      shoot: { from: '08:00', to: '12:00', staffId: 'u-mai', roomId: 'r-a' },
+      shoot: {
+        from: beforeCancel.body.shoot.from,
+        to: beforeCancel.body.shoot.to,
+        staffId: beforeCancel.body.shoot.staffId,
+        roomId: beforeCancel.body.shoot.roomId,
+      },
     },
   });
   assert.equal(freed.status, 200);

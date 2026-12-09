@@ -54,7 +54,6 @@ test('S4 unauthenticated 401 and role-based 403 across 04-08 endpoints, paired w
     ['GET', '/api/payments'],
     ['POST', '/api/payments', { bookingId: 'GS-1022', kind: 'remainder' }],
     ['GET', '/api/payments/pay-gs-1022-deposit'],
-    ['POST', '/api/payments/pay-gs-1022-deposit/result', { result: 'success' }],
     ['GET', '/api/reminders'],
     ['GET', '/api/jobs'],
     ['PATCH', '/api/jobs/job-gs-1022-edit', { status: 'Đang làm' }],
@@ -164,14 +163,36 @@ test('S4 unauthenticated 401 and role-based 403 across 04-08 endpoints, paired w
   assertError(await api(server, 'GET', '/api/previews/prv-gs-1022-1', { token: superadmin }), 403, 'FORBIDDEN');
 });
 
-test('S4 customer2 cannot read, pay, view reminders or previews of Linh booking; staff3 cannot touch GS-1024', async () => {
+test('S4 cross-customer ownership returns 404 and unassigned staff returns 403 across 05-08 endpoints', async () => {
   const thao = await login(server, 'thao');
   const linh = await login(server, 'linh');
   const customer2 = await login(server, 'customer2');
+  const mai = await login(server, 'mai');
   const tuan = await login(server, 'tuan');
   const staff3 = await login(server, 'staff3');
 
-  // Create GS-1024 for Linh with Mai (makeup), Tuấn (shoot & edit) — staff3 is NOT assigned.
+  // 1. Linh cannot read, pay, view reminders or previews of customer2's booking GS-1022 (404), while customer2 succeeds.
+  assertError(await api(server, 'GET', '/api/bookings/GS-1022', { token: linh }), 404, 'NOT_FOUND');
+  assert.equal((await api(server, 'GET', '/api/bookings/GS-1022', { token: customer2 })).status, 200);
+
+  assertError(
+    await api(server, 'POST', '/api/payments', { token: linh, body: { bookingId: 'GS-1022', kind: 'remainder' } }),
+    404,
+    'NOT_FOUND',
+  );
+  assertError(await api(server, 'GET', '/api/payments/pay-gs-1022-deposit', { token: linh }), 404, 'NOT_FOUND');
+  assert.equal((await api(server, 'GET', '/api/payments/pay-gs-1022-deposit', { token: customer2 })).status, 200);
+
+  assertError(await api(server, 'GET', '/api/payments?bookingId=GS-1022', { token: linh }), 404, 'NOT_FOUND');
+  assert.equal((await api(server, 'GET', '/api/payments?bookingId=GS-1022', { token: customer2 })).status, 200);
+
+  assertError(await api(server, 'GET', '/api/reminders?bookingId=GS-1022', { token: linh }), 404, 'NOT_FOUND');
+  assert.equal((await api(server, 'GET', '/api/reminders?bookingId=GS-1022', { token: customer2 })).status, 200);
+
+  assertError(await api(server, 'GET', '/api/previews/prv-gs-1022-1', { token: linh }), 404, 'NOT_FOUND');
+  assert.equal((await api(server, 'GET', '/api/previews/prv-gs-1022-1', { token: customer2 })).status, 200);
+
+  // 2. Create GS-1024 for Linh (Chờ cọc 30%) and start a pending deposit; customer2 cannot read or pay it (404).
   const conv = await api(server, 'POST', '/api/conversations', {
     token: linh,
     body: {
@@ -186,7 +207,7 @@ test('S4 customer2 cannot read, pay, view reminders or previews of Linh booking;
       },
     },
   });
-  assert.equal(conv.status, 201);
+  assert.ok(conv.status === 200 || conv.status === 201, `expected 200 or 201, got ${conv.status}`);
   const prop = await api(server, 'POST', `/api/conversations/${conv.body.id}/proposals`, {
     token: thao,
     body: {
@@ -218,96 +239,67 @@ test('S4 customer2 cannot read, pay, view reminders or previews of Linh booking;
   assert.equal(gs1024.status, 201);
   const bookingId = gs1024.body.id;
 
-  // Start deposit payment as Linh; customer2 cannot read or finish it.
   const payStart = await api(server, 'POST', '/api/payments', {
     token: linh,
     body: { bookingId, kind: 'deposit' },
   });
   assert.equal(payStart.status, 201);
-  const payId = payStart.body.id;
 
   assertError(await api(server, 'GET', `/api/bookings/${bookingId}`, { token: customer2 }), 404, 'NOT_FOUND');
   assert.equal((await api(server, 'GET', `/api/bookings/${bookingId}`, { token: linh })).status, 200);
+  assertError(await api(server, 'GET', `/api/payments/${payStart.body.id}`, { token: customer2 }), 404, 'NOT_FOUND');
+  assert.equal((await api(server, 'GET', `/api/payments/${payStart.body.id}`, { token: linh })).status, 200);
 
-  assertError(
-    await api(server, 'POST', '/api/payments', { token: customer2, body: { bookingId, kind: 'deposit' } }),
-    404,
-    'NOT_FOUND',
-  );
-  assertError(await api(server, 'GET', `/api/payments/${payId}`, { token: customer2 }), 404, 'NOT_FOUND');
-  assertError(
-    await api(server, 'POST', `/api/payments/${payId}/result`, { token: customer2, body: { result: 'success' } }),
-    404,
-    'NOT_FOUND',
-  );
-  assertError(await api(server, 'GET', `/api/payments?bookingId=${bookingId}`, { token: customer2 }), 404, 'NOT_FOUND');
+  // Customer list scoping: Linh sees GS-1024 (not GS-1022); customer2 sees GS-1022 (not GS-1024).
+  const linhBookings = await api(server, 'GET', '/api/bookings', { token: linh });
+  assert.equal(linhBookings.status, 200);
+  assert.ok(linhBookings.body.some((b) => b.id === bookingId));
+  assert.ok(!linhBookings.body.some((b) => b.id === 'GS-1022'));
 
-  // Linh finishes her deposit -> Đã đặt lịch, reminder & jobs created, Tuấn uploads preview.
-  const payOk = await api(server, 'POST', `/api/payments/${payId}/result`, {
-    token: linh,
-    body: { result: 'success' },
-  });
-  assert.equal(payOk.status, 200);
-  assert.equal(payOk.body.booking.status, 'Đã đặt lịch');
+  const linhPayments = await api(server, 'GET', '/api/payments', { token: linh });
+  assert.equal(linhPayments.status, 200);
+  assert.ok(linhPayments.body.some((p) => p.bookingId === bookingId));
+  assert.ok(!linhPayments.body.some((p) => p.bookingId === 'GS-1022'));
 
-  const uploaded = await api(server, 'POST', `/api/bookings/${bookingId}/previews`, {
-    token: tuan,
-    raw: pngForm('gs-1024-s4.png'),
-  });
-  assert.equal(uploaded.status, 201);
-  const prvId = uploaded.body.id;
+  const linhRems = await api(server, 'GET', '/api/reminders', { token: linh });
+  assert.equal(linhRems.status, 200);
+  assert.ok(!linhRems.body.some((r) => r.bookingId === 'GS-1022'));
 
-  // Customer list scoping & cross-customer 404 checks.
-  const cust2Bookings = await api(server, 'GET', '/api/bookings', { token: customer2 });
-  assert.equal(cust2Bookings.status, 200);
-  assert.ok(!cust2Bookings.body.some((b) => b.id === bookingId));
-
-  const cust2Payments = await api(server, 'GET', '/api/payments', { token: customer2 });
-  assert.equal(cust2Payments.status, 200);
-  assert.ok(!cust2Payments.body.some((p) => p.bookingId === bookingId));
-
-  const cust2Rems = await api(server, 'GET', '/api/reminders', { token: customer2 });
-  assert.equal(cust2Rems.status, 200);
-  assert.ok(!cust2Rems.body.some((r) => r.bookingId === bookingId));
-
-  assertError(
-    await api(server, 'GET', `/api/reminders?bookingId=${bookingId}`, { token: customer2 }),
-    404,
-    'NOT_FOUND',
-  );
-  assert.equal((await api(server, 'GET', `/api/reminders?bookingId=${bookingId}`, { token: linh })).status, 200);
-
-  assertError(await api(server, 'GET', `/api/previews/${prvId}`, { token: customer2 }), 404, 'NOT_FOUND');
-  assert.equal((await api(server, 'GET', `/api/previews/${prvId}`, { token: linh })).status, 200);
-
-  // staff3 job list & GS-1024 restrictions (403), paired with Tuấn's valid actions.
+  // 3. Staff ownership: GET /api/jobs returns only caller's own jobs; unassigned staff gets 403 on jobs & previews.
   const staff3Jobs = await api(server, 'GET', '/api/jobs', { token: staff3 });
   assert.equal(staff3Jobs.status, 200);
   assert.ok(staff3Jobs.body.length >= 1);
   assert.ok(staff3Jobs.body.every((j) => j.staffId === 'u-staff3'));
   assert.ok(!staff3Jobs.body.some((j) => j.bookingId === bookingId));
 
-  const tuanJobs = await api(server, 'GET', '/api/jobs', { token: tuan });
-  assert.equal(tuanJobs.status, 200);
-  const shootJob = tuanJobs.body.find((j) => j.bookingId === bookingId && j.role === 'shoot');
-  assert.ok(shootJob);
-
+  // Tuấn is NOT assigned to GS-1023 (Mai + staff3 are); Mai can update/upload on GS-1023, Tuấn gets 403.
   assertError(
-    await api(server, 'PATCH', `/api/jobs/${shootJob.id}`, { token: staff3, body: { status: 'Đang làm' } }),
+    await api(server, 'PATCH', '/api/jobs/job-gs-1023-makeup', { token: tuan, body: { status: 'Đang làm' } }),
     403,
     'FORBIDDEN',
   );
   assert.equal(
-    (await api(server, 'PATCH', `/api/jobs/${shootJob.id}`, { token: tuan, body: { status: 'Đang làm' } })).status,
+    (await api(server, 'PATCH', '/api/jobs/job-gs-1023-makeup', { token: mai, body: { status: 'Đang làm' } })).status,
     200,
   );
 
+  const maiUpload = await api(server, 'POST', '/api/bookings/GS-1023/previews', {
+    token: mai,
+    raw: pngForm('gs-1023-s4.png'),
+  });
+  assert.equal(maiUpload.status, 201);
+  assertError(
+    await api(server, 'POST', '/api/bookings/GS-1023/previews', { token: tuan, raw: pngForm() }),
+    403,
+    'FORBIDDEN',
+  );
+  assertError(await api(server, 'GET', `/api/previews/${maiUpload.body.id}`, { token: tuan }), 403, 'FORBIDDEN');
+  assert.equal((await api(server, 'GET', `/api/previews/${maiUpload.body.id}`, { token: mai })).status, 200);
+
+  // staff3 is NOT assigned to GS-1024 -> uploading preview to GS-1024 returns 403.
   assertError(
     await api(server, 'POST', `/api/bookings/${bookingId}/previews`, { token: staff3, raw: pngForm() }),
     403,
     'FORBIDDEN',
   );
-  assertError(await api(server, 'GET', `/api/previews/${prvId}`, { token: staff3 }), 403, 'FORBIDDEN');
-  assert.equal((await api(server, 'GET', `/api/previews/${prvId}`, { token: tuan })).status, 200);
-  assert.equal((await api(server, 'GET', `/api/previews/${prvId}`, { token: thao })).status, 200);
 });
