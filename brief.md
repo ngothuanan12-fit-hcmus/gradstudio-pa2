@@ -83,3 +83,9 @@ Each holds for a request sent straight to the API. Hiding a button is not enforc
 While the foundation was built:
 
 > giao việc qua pr nhớ giữ đúng cách viết pr của các pr cũ
+
+### 2026-12-09 (An) — 01-auth on the server
+
+After Khánh merged pull request #45:
+
+> Khánh đã merge #45, bắt đầu phần 01-auth
