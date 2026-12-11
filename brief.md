@@ -103,3 +103,7 @@ After Khánh merged pull request #45:
 > mình đã thêm đủ nội dung trong .env, bạn cần thì test thử xem hoạt động chưa
 
 > Không nêu cách sửa, chỉ nêu vấn đề để Khánh tự giải quyết
+
+### 2026-12-12 (An) — reading issue #47 (Khánh's summary of new product-owner answers)
+
+> bạn xem thử cho mình https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/47 có xem được nội dung, trong đó là các nội dung mai mình sẽ xem xét và chốt

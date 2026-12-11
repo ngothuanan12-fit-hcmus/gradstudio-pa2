@@ -4883,3 +4883,12 @@ Kept: the review now lists four problems with their evidence and no remedy: the 
 Changed: the assistant's first review (entry above) also told Khánh how to fix each problem, the order of work and the merge method; An asked for the problems only, so Khánh decides the fixes himself. Removed.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-12 — issue #47 read: five new product-owner answers for PA#4, for An to decide on
+Commit: none (reading an issue); the commit that adds this entry, on `feature/pa4-auth`.
+Tool: Claude Code (Claude Opus 5.5); `gh issue view 47`; `docs/api/03-conversations.md` and `06-payments.md` compared.
+Asked for: the request in the `brief.md` section "2026-12-12 (An) — reading issue #47 (Khánh's summary of new product-owner answers)".
+Kept: the issue (Khánh, 2026-12-11) is readable: five product-owner answers with links (a second payment while one is pending: `409` with the expiry time; a deposit that succeeds on a taken slot: keep *Chờ cọc 30%*, show the amount received, no second deposit; a result verified after the expiry: the payment stays *Thất bại*, the money is recorded as "nhận sau hạn" in the booking detail, not counted; staff may not move the shoot or make-up job out of *Hoàn thành* while a 70% payment is pending, and the edit job starts only after the 70%; a new booking request with another date, time or package voids the agreed time and the conversation goes back to *Đang tư vấn*, a costume alone keeps it). Points noted for An's decision: answer 5 contradicts `03-conversations.md` line 16 ("keeps its status unchanged"); answer 3's suggested buffer (gateway expiry 1–2 minutes shorter) goes against the product owners' "thời hạn trong hệ thống phải khớp với hạn gửi sang cổng"; answer 2's suggested temporary hold goes against the brief (the slot is held only after the deposit); answer 1's call to close a session at the gateway is not required. Answers 1, 3 and 4 reach Khánh's test files of #46 (payments, jobs).
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
