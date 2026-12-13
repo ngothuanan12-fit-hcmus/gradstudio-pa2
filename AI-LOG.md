@@ -5122,3 +5122,12 @@ Kept: posted the Q1 proposal at https://github.com/ngothuanan12-fit-hcmus/gradst
 Changed: only `brief.md` and `AI-LOG.md`, plus the new comment on #50; no code, test, contract, seed or mock changes.
 Rejected: per-staff-only `freeTime` filtering (risks suggesting a slot whose room or make-up artist is busy, and diverges from `GET /api/schedule`).
 By hand: Khánh settled Q1 and authorized posting; An's confirmation and Q2–Q5 remain open.
+
+### 2026-12-13 — brainstorm Q5 and post Q2–Q5 decisions on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; local contract, client (`AdminResourceSchedule.jsx`), server (`schema.sql`, `bookings.js`, `validation.js`) reads and GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to brainstorm Q5 against Q1/business rules and then post the settled Q2–Q5 decisions on #50 and update `AI-LOG.md` and `brief.md`.
+Kept: posted Q2–Q5 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7676407559 — `staff.position` seeded from `staff.json` with `ORDER BY position` (Q2); `excludeBookingId` absent/`null` ignored, non-string/blank returns `400` with `fields.excludeBookingId: "Mã booking không hợp lệ."`, unknown valid ID returns `200` (plan to add error row + `## Changes` to `04-schedule.md` upon approval) (Q3); Express 5 repeated query arrays return `400` on `date`/`specialty`, `date[]=`/`specialty[]=` treated as unknown keys, malformed root/`makeup`/`shoot` treated as `{}` reporting leaf field errors (Q4); `blocks` merged only on same booking + same staff + identical `(from, to)` and kept separate on partial overlap so room hours stay accurate, `conflicts` deduplicated on exact `{who, kind, date, from, to}` and kept separate on partial overlap (Q5).
+Changed: only `brief.md` and `AI-LOG.md`, plus the new comment on #50; no code, test, contract, seed or mock changes.
+Rejected: merging partially overlapping makeup and shoot blocks into one room-tagged block (would falsely mark the room busy during make-up-only minutes).
+By hand: Khánh settled Q2–Q5 and authorized posting; An's confirmation on Q1–Q5 is pending before editing `04-schedule.md` or writing tests.

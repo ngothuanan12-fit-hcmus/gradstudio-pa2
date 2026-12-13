@@ -265,3 +265,16 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > ý tôi là freeTime là chỉ check conflict trong ngày là đã đủ tối ưu rồi đúng không
 
 > Chốt 2 ý đó luôn viết docs lên Issue cho Q1 và cập nhật AI-LOG.md và brief.md
+
+### 2026-12-13 (Khánh) — brainstorm Q5 and post Q2–Q5 decisions on issue #50
+
+> Tiếp theo là brainstorm Q5 vì nó có liên quan mật thiết đến Q1 nên cần check lỗi nghiệp vụ kĩ
+
+> Chôt Q5 đó với kết hợp thêm:
+> Q2 thứ tự staff    
+> Thêm cột position vào bảng staff, gán theo thứ tự trong staff.json lúc seed, rồi ORDER BY position
+> Q3 excludeBookingId    
+> Không gửi hoặc gửi null thì không loại booking nào. Gửi số, chuỗi rỗng hoặc toàn dấu cách thì trả 400 với fields.excludeBookingId: "Mã booking không hợp lệ." (giống mock). Gửi mã đúng dạng nhưng không tồn tại thì coi như không loại, trả 200, không trả 404. Thêm dòng lỗi này vào bảng lỗi của 04, kèm ## Changes
+> Q4 query lặp, sai kiểu    
+> Express 5 biến query lặp thành mảng. Giá trị không phải chuỗi trả 400 với đúng field đó (date hoặc specialty), dùng câu đã có trong hợp đồng. date[]= là key lạ nên bị bỏ qua, coi như thiếu date, trả 400. Body có makeup hoặc shoot sai kiểu thì coi như object rỗng và báo lỗi từng field lá. Body gốc là [] hoặc null thì coi như {}
+> Sau đó push docs lên Issu cập nhật AI-LOG.md và brief.md
