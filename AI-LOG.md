@@ -5239,3 +5239,12 @@ Kept: retrieved An's conditional approval at https://github.com/ngothuanan12-fit
 Changed: committed the 3 test files in `1d2e7c7`, then logged in `brief.md` and `AI-LOG.md` and pushed `feature/pa4-04-schedule-r1`. No API implementation yet.
 Rejected: mixing `brief.md`/`AI-LOG.md` into the test-only commit (kept `1d2e7c7` strictly test-only per Issue #50 step 4).
 By hand: ready for Step 5 (implement `04-schedule` API routes to turn all 34 tests green).
+
+### 2026-12-14 — confirm step 5 implementation and verification checklist for 04-schedule
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; referenced issue #50 step 5 and `CLAUDE.md`.
+Asked for: Khánh's confirmation in `brief.md` on the final implementation and verification scope for `04-schedule`.
+Kept: confirmed implementing the 4 endpoints reusing existing clash logic without touching the committed tests (`1d2e7c7`), running the full 78-test suite on an isolated copy under both `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`, running mutation checks (intentionally broken server variants) to prove tests catch regressions, running `contract-check` for `04-schedule.md` against the real server, then committing, pushing, and opening a PR into `main` for An's review.
+Changed: only `brief.md` and `AI-LOG.md`; no implementation code yet.
+Rejected: nothing.
+By hand: waiting for Khánh's go-ahead to implement Step 5.

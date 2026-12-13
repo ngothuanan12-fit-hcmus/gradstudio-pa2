@@ -338,3 +338,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — pull An's sign-off, verify sort helpers, and commit test-only files
 
 > Đã có review mới, pull về và fix đúng theo chỉ dẫn
+
+### 2026-12-14 (Khánh) — confirm step 5 scope (implement 04-schedule API and verify)
+
+> Đã chốt và commit test xong bây giờ đến giai đoạn cuối là: 
+> 4. Viết API trong commit sau. Triển khai bốn endpoint của 04, dùng lại logic kiểm tra trùng người/phòng đã có. Chạy lại chính các test đó, không sửa kỳ vọng để chúng pass. Sau đó chạy cả suite và đối chiếu ví dụ trong contract.
+> Đúng không
