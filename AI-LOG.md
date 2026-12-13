@@ -5149,3 +5149,12 @@ Kept: confirmed that contract update (`04-schedule.md` for Q1/Q3) and schema/see
 Changed: only `brief.md` and `AI-LOG.md`; no code, schema, seed, contract, mock or test changes.
 Rejected: nothing.
 By hand: waiting for Khánh's confirmation to start step 1.
+
+### 2026-12-14 — local execution plan and handoff prompt for 04-schedule pre-test commits and red tests
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`; the local plan stays untracked.
+Tool: Antigravity; read `server/src/db/seed.js`, `server/test/helpers.js`, `server/test/s1-payments.test.js` and wrote the local plan file.
+Asked for: Khánh's request in `brief.md` for a detailed plan covering the 3 steps (contract update, schema/seed update for Q2, and real HTTP red tests without API code) plus a ready-to-paste prompt for an executing agent, including commit and `AI-LOG.md`/`brief.md` rules.
+Kept: wrote `docs/superpowers/plans/2026-12-14-04-schedule-r1-red-tests.local.md` with exact edits for Commit 1 (`04-schedule.md` Q1/Q3), Commit 2 (`schema.sql`/`seed.js` Q2 `staff.position`), and Task 3 (`r1-schedule.test.js`, `s1-schedule.test.js`, `s4-schedule.test.js` incorporating An's 6 review adjustments, isolated `git archive` red run, and stop gate before the test-only commit), plus a concise Vietnamese prompt for the agent.
+Changed: only `brief.md` and `AI-LOG.md` in git, plus the untracked `.local.md` plan file; no code, schema, seed, contract, mock or test changes.
+Rejected: staging or committing any `.local.md` file or writing API code before the red-run review gate.
+By hand: ready for Khánh to hand off the prompt to the executing agent.

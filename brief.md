@@ -287,3 +287,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 
 > Ở task này này có rộng thêm 2 vịêc phải làm là 1. và 2. đúng không.
 > Còn 3. là: 2. Viết test HTTP, chưa viết API. Test đăng nhập thật, gửi request vào backend thật và đối chiếu status lẫn dữ liệu trả về task này
+
+### 2026-12-14 (Khánh) — write local plan and handoff prompt for the 3 pre-test and red-test tasks
+
+> Để làm task này thì viết rõ thêm 1 file plan để làm các việc trên (nhắc thêm khi hoàn thành thì commit và cập nhật 2 file AI-LOG và brief). Sau khi viết xong plan thì cho tôi prompt luôn để agent hoàn thành 3 việc trên
