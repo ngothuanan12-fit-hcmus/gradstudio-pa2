@@ -5041,3 +5041,12 @@ Kept: the original prompt in `brief.md`; `server/src/routes/index.js` mounts aut
 Changed: no code; no tests or browser flows run in this step.
 Rejected: nothing. `git diff -- server/test docs/api mock` showed no changes.
 By hand: none.
+
+### 2026-12-13 — Khánh's commit rule for every assistant request
+Commit: `fc073eb` for the preceding request; the separate commit adding this entry records the clarification.
+Tool: Claude Code; `git diff`, `git status` and local Git commits.
+Asked for: Khánh's clarification in `brief.md`: record and commit every request and its outcome, even when the answer changes no code or turns out to be wrong.
+Kept: keep the verbatim request in `brief.md` and the outcome in `AI-LOG.md`, on a branch. For a wrong answer, record the mistake and how it was found; do not rewrite old log entries. Keep `PA3-rubric-react-front-end.md`, `PA4-rubric-express-back-end.md` and `Q&A.md` local and out of commits.
+Changed: the preceding answer treated documentation-only work as a reason not to commit; Khánh corrected that, and the two documentation files were committed in `fc073eb`.
+Rejected: nothing; no application code, tests, API contract or mock changed.
+By hand: Khánh clarified the rule.

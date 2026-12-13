@@ -213,3 +213,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — read the repository and update the brief and log
 
 > Hãy đọc đầy đủ codebase đặc biệt là các file rule, quy định và 2 file .md cần phải đọc kĩ và cập nhật đó là AI-LOG.md và brief.md
+
+### 2026-12-13 (Khánh) — commit every request, including answers without code changes
+
+> Lưu ý về quy tắc viết AI-LOG.md và brief.md và commit đó là khi tôi yêu cầu bạn và bạn thinking và trả lời kết quả (có code hay none code) đều phải commit lại dù đúng hay sai (trừ PA3, PA4, Q&A chỉ đề ở local)
