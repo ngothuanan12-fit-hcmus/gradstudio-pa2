@@ -217,3 +217,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — commit every request, including answers without code changes
 
 > Lưu ý về quy tắc viết AI-LOG.md và brief.md và commit đó là khi tôi yêu cầu bạn và bạn thinking và trả lời kết quả (có code hay none code) đều phải commit lại dù đúng hay sai (trừ PA3, PA4, Q&A chỉ đề ở local)
+
+### 2026-12-13 (Khánh) — read issues #47 and #50 and start with the 04-schedule R1 plan
+
+> Nhiệm vụ bây giờ là kéo 2 Issue trên github về sau đó tổng hợp nhiệm vụ tôi phải thực hiện, quan trọng bây giờ là xử lý R1 đổi lại tên nhánh để làm task 04-schedule R1 trước.

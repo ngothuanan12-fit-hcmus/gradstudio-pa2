@@ -5050,3 +5050,12 @@ Kept: keep the verbatim request in `brief.md` and the outcome in `AI-LOG.md`, on
 Changed: the preceding answer treated documentation-only work as a reason not to commit; Khánh corrected that, and the two documentation files were committed in `fc073eb`.
 Rejected: nothing; no application code, tests, API contract or mock changed.
 By hand: Khánh clarified the rule.
+
+### 2026-12-13 — issues #47 and #50 read, 04-schedule / R1 test map drafted
+Commit: the commit adding this entry, on `feature/pa4-04-schedule-r1` (renamed locally from `docs/pa4-session-log`, based on `5c6984c` plus two documentation commits).
+Tool: Claude Code; writing-plans skill, GitHub CLI (issue bodies and comments, plus the closing comment on #46), CodeGraph CLI and local file reads.
+Asked for: Khánh's request in `brief.md` to retrieve the two issues, summarize the remaining work, and rename the branch for R1 first.
+Kept: the R1/S1/S4 test map and remaining 05/07/08 scope in `docs/superpowers/plans/2026-12-13-04-schedule-r1.md`. Reuse `findClashes`; leave R4 and 06 unchanged. 04 checks availability without writing; test concurrent writes in the resources that perform them.
+Changed: no implementation or tests. Review surfaced undefined general `freeTime` candidate policy, no explicit staff ordering column, and an unspecified optional-ID edge case. Await review on #50 before tests; no comment posted.
+Rejected: changing the contract, seed, mock or existing tests while drafting the map; reusing the old #46 branch.
+By hand: pending An's review of the map and open questions.
