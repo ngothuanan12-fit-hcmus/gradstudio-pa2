@@ -5287,3 +5287,12 @@ Kept: verified commit `d1f3f3f` changed only the 5 expected files (`server/src/d
 Changed: only `brief.md` and `AI-LOG.md`.
 Rejected: nothing.
 By hand: next step is opening the Pull Request from `feature/pa4-04-schedule-r1` into `main` for An's review (once CI is green), then moving on to `05-bookings` after merge.
+
+### 2026-12-14 — open PR #52 for 04-schedule (R1, S1, S4) into main
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `git push` and GitHub CLI (`gh pr create`).
+Asked for: Khánh's request in `brief.md` to open the pull request into `main`.
+Kept: opened PR #52 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/52 from `feature/pa4-04-schedule-r1` into `main` referencing #50, listing the contract/schema/test-only/implementation commits and full verification evidence (78/78 in `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`, 4/4 mutation checks, 16/16 `contract-check --strict-values`).
+Changed: only `brief.md` and `AI-LOG.md` in this commit.
+Rejected: merging the PR before CI passes and An approves.
+By hand: waiting for CI and An's review on PR #52.

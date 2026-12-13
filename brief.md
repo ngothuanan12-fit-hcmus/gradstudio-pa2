@@ -371,3 +371,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — review step 5 implementation and check next steps
 
 > Đã chạy xong plan kiểm tra và xem bước tiếp theo làm gì
+
+### 2026-12-14 (Khánh) — open Pull Request #52 for 04-schedule (R1, S1, S4)
+
+> Tạo pull request cho tôi
