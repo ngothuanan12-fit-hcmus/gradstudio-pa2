@@ -5113,3 +5113,12 @@ Kept: a paste-ready Vietnamese summary of the free-time policy, stable staff ord
 Changed: only the brief and log; no test, code or contract changes, and no new GitHub comment posted.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-13 — settle and post Q1 (freeTime) proposal on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; local contract, mock, client and schema reads, plus GitHub CLI (`gh api`).
+Asked for: Khánh's questions in `brief.md` to compare studio-wide vs resource-scoped `freeTime` checks, confirm parallel shoots across different rooms, and then post the settled Q1 proposal on #50 and update `AI-LOG.md` and `brief.md`.
+Kept: posted the Q1 proposal at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7676069124 — fixed default candidate list (`09:00–10:00/10:00–12:00`, `13:00–14:00/14:00–16:00`, `15:00–16:00/16:00–18:00`) in order inside `openingHours`, avoiding all held blocks on the requested date for both GET and POST (while clash checks still allow two photographers in different rooms at the same time), and skipping `excludeBookingId` when computing `freeTime`.
+Changed: only `brief.md` and `AI-LOG.md`, plus the new comment on #50; no code, test, contract, seed or mock changes.
+Rejected: per-staff-only `freeTime` filtering (risks suggesting a slot whose room or make-up artist is busy, and diverges from `GET /api/schedule`).
+By hand: Khánh settled Q1 and authorized posting; An's confirmation and Q2–Q5 remain open.

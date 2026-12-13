@@ -241,3 +241,27 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — summarize the open questions for the lead
 
 > Tôi cần trình bày cho lead về các Q trong Issue ngắn gọn vừa dủ cho lead hiểu
+
+### 2026-12-13 (Khánh) — settle and post Q1 (freeTime) on issue #50
+
+> - Q1 — Gợi ý giờ trống: Ngoài ví dụ 24/10, freeTime lấy các khung giờ từ đâu và thử theo thứ tự nào? Gợi ý phải tránh mọi lịch đã giữ hay chỉ lịch của người/phòng đang kiểm tra? Khi bỏ qua một booking để dời lịch, có bỏ qua nó cả khi tính gợi ý không?
+> - Q2 — Thứ tự nhân viên: Contract yêu cầu /api/staff trả theo thứ tự seed, nhưng DB chưa lưu thứ tự đó. Mình nên giữ thứ tự này bằng cách nào?
+> - Q3 — excludeBookingId: Nếu ID sai kiểu, rỗng, null hoặc đúng dạng nhưng không tồn tại thì trường hợp nào báo 400, trường hợp nào coi như không truyền ID?
+> - Q4 — Input mơ hồ: Nếu query gửi hai giá trị cho cùng một tham số thì từ chối hay chọn một giá trị? Nếu shoot hoặc makeup sai kiểu thì lỗi nên gắn vào field cha hay field con?
+> - Q5 — Block và xung đột trùng nhau: Ngoài ví dụ GS-1023, nếu nhiều phần lịch của cùng một người trùng giờ hoàn toàn hoặc một phần thì API trả từng mục hay gộp lại?
+>
+> Các ví dụ đã ghi rõ trong contract mình giữ nguyên. Q1 là điểm cần chốt trước nhất vì nó quyết định cách viết các ca freeTime ngoài ví dụ 24/10.
+>
+> Đang có các case như sau trong Issue #50 cần chốt bạn đọc xong thì tôi sẽ đặt ra 1 vài câu hỏi, 1 vài casse
+
+> Trước tiên là xử lý Q1 ở câu hỏi số 2 là phần gợi ý giả sử tôi có 1 trường hợp như sau:
+> Trong khung giờ từ 14:00 - 16:00 thợ Chụp A đang xử lý
+> Và trong trường hợp mình chọn chợ chụp B thì thuật toán gợi ý khi quét thì sẽ quét mọi người (câu hỏi là có tối ưu không vì B có thể chụp cùng khung giờ với A) hay chỉ kiểm tra khung giờ của 1 người luôn (cach này đôi khi có an toàn không có rủi ro gì không)
+
+> Cần brainstorm để làm rõ hơn ý của 1 trước:
+> 1/ Tôi đồng ý check trong ngày thay vì check hết trên toàn bộ khung thời gian
+> 2/ Ví dụ cùng 14:00 - 16:00 thì A và B cùng chụp ở 1 phòng khác nhau có được không
+
+> ý tôi là freeTime là chỉ check conflict trong ngày là đã đủ tối ưu rồi đúng không
+
+> Chốt 2 ý đó luôn viết docs lên Issue cho Q1 và cập nhật AI-LOG.md và brief.md
