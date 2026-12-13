@@ -5278,3 +5278,12 @@ Kept:
 Changed: `server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`.
 Rejected: any edits to committed tests, contract, mock, schema, seed, or adding dependencies; staging untracked local files.
 By hand: ready for Khánh to open the PR from `feature/pa4-04-schedule-r1` into `main` for An's review.
+
+### 2026-12-14 — review step 5 commit (d1f3f3f) and outline PR / next resource steps
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `git status`, `git log`, `git diff 1d2e7c7..HEAD`, code reads of `server/src/db/schedule.js` and `server/src/routes/schedule.js`, and GitHub CLI (`gh pr list`, `gh run list`).
+Asked for: Khánh's request in `brief.md` to verify the completed Step 5 implementation and identify the next steps.
+Kept: verified commit `d1f3f3f` changed only the 5 expected files (`server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`), left `server/test/`, `docs/api/`, `mock/`, `schema.sql`, and `seed.js` untouched since `1d2e7c7`, uses parameterized SQL + `findClashes` (`id: excludeBookingId ?? ''`) + `requireRole('admin')` + UTC weekday, and logged 78/78 pass in both `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`, 4/4 mutation checks caught, and 16/16 `contract-check --strict-values` pass; CI workflow for `d1f3f3f` is currently running on GitHub.
+Changed: only `brief.md` and `AI-LOG.md`.
+Rejected: nothing.
+By hand: next step is opening the Pull Request from `feature/pa4-04-schedule-r1` into `main` for An's review (once CI is green), then moving on to `05-bookings` after merge.

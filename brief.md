@@ -367,3 +367,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > 4. Kiểm tra `git diff -- server/test docs/api mock server/src/db/schema.sql server/src/db/seed.js` hoàn toàn rỗng.
 > 5. Nối thêm entry mới vào cuối `brief.md` và `AI-LOG.md` (không sửa entry cũ, ghi rõ kết quả 78/78 ở cả 2 TZ, 4 mutation check, và `contract-check`).
 > 6. Tạo 1 commit sạch (không có `Co-Authored-By` hay `Generated with`) gồm đúng 5 file (`server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`), push lên `origin/feature/pa4-04-schedule-r1`, và báo cáo đầy đủ bằng chứng kiểm chứng để mình mở PR vào `main` cho An review (không tự merge PR).
+
+### 2026-12-14 (Khánh) — review step 5 implementation and check next steps
+
+> Đã chạy xong plan kiểm tra và xem bước tiếp theo làm gì
