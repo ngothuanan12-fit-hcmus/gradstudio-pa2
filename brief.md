@@ -134,3 +134,9 @@ After `a0c7789`:
 > Đồng ý, commit
 
 > Chạy kiểm tra
+
+### 2026-12-13 (An) — the sign-in screen says the session has ended after a 401
+
+Relayed from An's other session, after An tried criterion 3 by hand (server restarted with another `JWT_SECRET`: `/lich-chup` went back to `/dang-nhap`, but the screen said only "Đăng nhập để mở Lịch chụp của tôi.", as on a first visit):
+
+> An nhờ phiên này sửa phía client để `/dang-nhap` hiện một thông báo phiên đã hết sau khi bị đăng xuất vì 401, theo quy trình của repo (yêu cầu vào `brief.md`, AI-LOG, commit riêng). Không cần test server cho việc này.
