@@ -73,11 +73,18 @@ export default function SignIn() {
         <h1 className="page-title" id="sign-in-title">
           Đăng nhập
         </h1>
-        <p className="sign-in-note">
-          {from
-            ? `Đăng nhập để mở ${pageName(from) || 'trang bạn vừa chọn'}.`
-            : 'Dùng tài khoản GradStudio để vào lịch chụp, hội thoại tư vấn hoặc trang làm việc của bạn.'}
-        </p>
+        {auth.sessionEnded ? (
+          // Signed out because the API refused the token (AuthContext): say why, then where the sign-in leads.
+          <p className="sign-in-note sign-in-ended" role="status">
+            {`Phiên đăng nhập đã hết. Đăng nhập lại để mở ${(from && pageName(from)) || 'trang của bạn'}.`}
+          </p>
+        ) : (
+          <p className="sign-in-note">
+            {from
+              ? `Đăng nhập để mở ${pageName(from) || 'trang bạn vừa chọn'}.`
+              : 'Dùng tài khoản GradStudio để vào lịch chụp, hội thoại tư vấn hoặc trang làm việc của bạn.'}
+          </p>
+        )}
         {auth.status === 'checking' ? (
           <LoadingState label="Đang kiểm tra đăng nhập…" />
         ) : (
