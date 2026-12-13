@@ -31,7 +31,7 @@ Body:
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
-| `email` | string | yes | an e-mail address, at most 254 characters |
+| `email` | string | yes | an e-mail address, at most 254 characters; compared without case, as at sign-up |
 | `password` | string | yes | 1 to 128 characters |
 
 Success: `200` with `token` (string) and `user` (the user object).
@@ -205,3 +205,4 @@ Content-Type: application/json
 - 2026-11-20 — A password over 128 characters gets its own message, "Mật khẩu tối đa 128 ký tự.", instead of "Nhập mật khẩu.". No client code calls these endpoints yet.
 - 2026-12-01 — Add `POST /api/auth/register`: a visitor creates a customer account and is signed in. A team assumption, marked in the section, until the product owners answer (sign-up is the first step of their sequence diagram, not in the brief). No client code calls it yet.
 - 2026-12-02 — Called by the client: `/dang-ky` (step G2), and the link to it on `/dang-nhap`. No change to the endpoint.
+- 2026-12-13 — `POST /api/auth/login` says that the e-mail is compared without case, as `POST /api/auth/register` already did: `LINH@gradstudio.test` signs in as Linh. The server and `server/test/auth.test.js` already did so; this writes it down. No client change.
