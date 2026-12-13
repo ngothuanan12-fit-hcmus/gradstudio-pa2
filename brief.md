@@ -233,3 +233,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — have the agent prepare the R1 test map for lead review
 
 > Bây giờ kêu ai agent thực hiện đúng theo plan là sẽ ra dược bản đồ test rồi tạo pull request hay gì để cho lead check
+
+### 2026-12-13 (Khánh) — post the R1 test map on issue #50
+
+> Đăng nội dung lên

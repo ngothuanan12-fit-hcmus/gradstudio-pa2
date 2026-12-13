@@ -5095,3 +5095,12 @@ Kept: the local map in the agent's worktree covers all four 04 endpoints and map
 Changed: the resumed agent completed the draft after the earlier interruption. No test was written or run; no API, seed, mock or contract changed.
 Rejected: committing or transferring the local worktree draft, or opening a PR for a map-only review. No GitHub comment posted pending confirmation.
 By hand: lead review has not started.
+
+### 2026-12-13 — 04-schedule test map posted for lead review on #50
+Commit: the documentation commit adding this entry and its prompt.
+Tool: Claude Code, GitHub CLI and Git diff checks.
+Asked for: Khánh's confirmation in `brief.md` to post the R1 test map as a comment on #50.
+Kept: the full map and open questions were posted at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7675084087. The comment asks An to review the cases and settle Q1–Q5 before tests are written; the red-run review before the test-only commit remains separate.
+Changed: no code, test, API contract, seed or mock. The local map and handoff plan were not committed.
+Rejected: no PR or push for this map-only review.
+By hand: Khánh authorized posting; An's review is pending.
