@@ -128,3 +128,9 @@ After Khánh merged pull request #45:
 > đang xem
 
 > Đồng ý, commit
+
+After `a0c7789`:
+
+> Đồng ý, commit
+
+> Chạy kiểm tra
