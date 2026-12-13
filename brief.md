@@ -225,3 +225,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — explain the R1 test map and the expected red run
 
 > Giải thích kĩ cho tôi bản đồ test là gì và việc phải làm thực sự trong task này là viết test hay viết API. Vì tôi có được thông tin là trong task này viết test xong, chạy terminal phải đỏ hết đúng không
+
+### 2026-12-13 (Khánh) — write a local handoff plan for the detailed R1 test map
+
+> Bây giờ viết cho tôi PLAN để ai agent viết đầy đủ, chi tiết cho bản đồ test rồi gửi cho lead check (file này không commit). Nhớ bổ sung rule của AI-LOG.md và brief.md đẻ lúc agent viết test vẫn tuẩn thủ đúng

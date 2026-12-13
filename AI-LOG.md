@@ -5068,3 +5068,12 @@ Kept: the map is a review document that ties rules to HTTP cases, not executable
 Changed: no implementation, contract, seed, mock or tests. The red and green outputs discussed are expectations, not observed runs.
 Rejected: treating a setup failure or a test that passes on the missing route as valid red evidence.
 By hand: none.
+
+### 2026-12-13 — local handoff plan for the detailed R1 test map
+Commit: this entry and its prompt only; the handoff plan stays local.
+Tool: Claude Code; writing-plans skill, local contract and draft outline, and Git diff checks.
+Asked for: Khánh's request in `brief.md` for a local PLAN that tells the next agent how to write the detailed test map, send it to the lead for review, and follow the brief and log rules during the future test phase.
+Kept: the local plan specifies the case template, endpoint coverage, open questions, the review gate on #50 before any test writing and the separate approval gate after the red run before any test commit. It tells the agent to append verbatim prompts and honest outcomes and keep both local review files out of commits.
+Changed: no application code, contract, seed, mock or tests. The new detailed map was not written in this turn; nothing was posted to #50 and no test was run.
+Rejected: staging or committing the local plan or the local rubric and Q&A files.
+By hand: none.
