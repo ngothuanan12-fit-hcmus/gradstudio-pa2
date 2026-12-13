@@ -5203,3 +5203,12 @@ Kept: retrieved An's comment at https://github.com/ngothuanan12-fit-hcmus/gradst
 Changed: only `brief.md` and `AI-LOG.md`; no contract, code, or test edits yet.
 Rejected: nothing.
 By hand: waiting for Khánh's confirmation to execute the 3 requested items.
+
+### 2026-12-14 — clean 04-schedule.md, push feature/pa4-04-schedule-r1, and post 3 test files on #50
+Commit: `c631d8e` (contract cleanup) plus this documentation commit on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `edit_file`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's confirmation in `brief.md` to carry out all 3 items from An's step-4 review comment.
+Kept: removed the `R1-F3` test-case ID and server-only test wording from `docs/api/04-schedule.md` (`c631d8e`), pushed `feature/pa4-04-schedule-r1` to `origin` without committing the 3 test files, and posted all 3 test files (`r1-schedule.test.js`, `s1-schedule.test.js`, `s4-schedule.test.js`) in separate `<details>` blocks at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677186829.
+Changed: `docs/api/04-schedule.md`, `brief.md`, and `AI-LOG.md`; the 3 test files remain uncommitted pending An's code review.
+Rejected: committing the 3 test files before An reviews their assertions (NEVER 6 / Issue #50 step 4).
+By hand: waiting for An's approval on #50 before making the test-only commit.
