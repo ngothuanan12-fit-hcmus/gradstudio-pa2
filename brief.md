@@ -278,3 +278,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Q4 query lặp, sai kiểu    
 > Express 5 biến query lặp thành mảng. Giá trị không phải chuỗi trả 400 với đúng field đó (date hoặc specialty), dùng câu đã có trong hợp đồng. date[]= là key lạ nên bị bỏ qua, coi như thiếu date, trả 400. Body có makeup hoặc shoot sai kiểu thì coi như object rỗng và báo lỗi từng field lá. Body gốc là [] hoặc null thì coi như {}
 > Sau đó push docs lên Issu cập nhật AI-LOG.md và brief.md
+
+### 2026-12-14 (Khánh) — pull the latest lead review comment on issue #50
+
+> Đã có comment mới nhất, có bổ sung cập nhật trên Issue hãy pull vê

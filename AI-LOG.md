@@ -5131,3 +5131,12 @@ Kept: posted Q2–Q5 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2
 Changed: only `brief.md` and `AI-LOG.md`, plus the new comment on #50; no code, test, contract, seed or mock changes.
 Rejected: merging partially overlapping makeup and shoot blocks into one room-tagged block (would falsely mark the room busy during make-up-only minutes).
 By hand: Khánh settled Q2–Q5 and authorized posting; An's confirmation on Q1–Q5 is pending before editing `04-schedule.md` or writing tests.
+
+### 2026-12-14 — pull lead approval and adjustments for Q1–Q5 on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull the latest comment and updates from issue #50.
+Kept: retrieved An's approval comment at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7676505435 agreeing with Q1–Q5 and listing 3 required adjustments before locking tests (split R1-F3 into two single-outcome cases, note the fixed candidate list in `04-schedule.md` `## Changes` and run R1-F3 on server only, put `staff.position` in `schema.sql`/`seed.js` in its own commit with AI-LOG rationale) plus 3 minor test-map notes (R1-02 `09:00–10:00` variant, R1-12 real holiday name like `"Giáng sinh"`, restore `settings` in `finally` or isolate R1-10/11/12/17).
+Changed: only `brief.md` and `AI-LOG.md`; no code, schema, seed, contract, mock or test changes yet.
+Rejected: nothing.
+By hand: An approved Q1–Q5 with the noted adjustments; waiting for Khánh's go-ahead on the next step (contract/schema/seed commits and red test writing).
