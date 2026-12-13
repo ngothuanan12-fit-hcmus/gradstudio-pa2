@@ -137,6 +137,7 @@ The decisions the server relies on are those of `FRONTEND.md` section 5, with a 
 
 Built: the foundation (schema, seed, error shape, S2), `01-auth.md` (sign-in, sign-up, the signed-in user) and `06-payments.md` (payments through VNPay, R4, R8). Everything else is still to build, in the split of pull request #45. Known gaps:
 
-- The client does not send the customer to VNPay yet (it still calls the PA#3 test gateway, which this server does not have).
+- The client pays through VNPay, but until the `05-bookings.md` routes exist *Lịch chụp* cannot load, so a customer cannot start a payment from the screen, and the payment pages show the payment without the booking details.
+- When the test card has too little money, VNPay shows the error on its own page and does not send the browser back, so the payment stays `pending` until its 15 minutes end.
 - A signed successful result refused with `409` because something changed meanwhile (the photo choice removed, the shoot no longer *Hoàn thành*, the deposit paid by another payment) does not record the money taken; only a late result does.
 - The four examples of `06-payments.md` about `GS-1024` need the booking routes of `05-bookings.md` first.

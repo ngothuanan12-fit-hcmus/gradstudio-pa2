@@ -4987,3 +4987,21 @@ Kept: the comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issue
 Changed: nothing.
 Rejected: building (B) in pull request 2.
 By hand: An's decisions and the comment.
+
+### 2026-12-13 — PR 2: BACKEND.md for payments through VNPay
+Commit: `a675522` (`BACKEND.md`), on `feature/pa4-vnpay-server`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); the sandbox test cards read from VNPay's demo page.
+Asked for: "Làm BACKEND.md trước".
+Kept: the `VNP_*` variables, the new `payments` columns, the R4, R8, S1, S2 and S4 rows, the gateway section with its sandbox host and test cards, how a payment is confirmed, the real clock, and what is not built. The R3 row is left for Khánh.
+Changed: nothing.
+Rejected: nothing.
+By hand: An's approval to commit.
+
+### 2026-12-13 — PR 2: the client pays through VNPay; a real sandbox payment found the result page hidden by a missing route
+Commit: `2e86892` (`client/src/App.jsx`, `pages/PaymentReturn.jsx`, `PaymentGateway.jsx`, `PaymentResult.jsx`, `SignIn.jsx`, `QuanLyBookingDetail.jsx`, `FRONTEND.md`), on `feature/pa4-vnpay-server`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); two private browser scripts on `git archive`-style copies, one with the real server and one with the mock and a simulated VNPay, at 360 and 1280 px; An's other session ran An's own sandbox payments with the NCB test cards on the same files.
+Asked for: "bắt đầu phần client đi", then "làm tiếp" with the two points (the new page sends the `vnp_*` to the server and shows the result; the mock keeps its fake `paymentUrl` and the return is simulated), then the fix relayed by the other session.
+Kept: the payment page links to the server's signed `paymentUrl`; `/thanh-toan/ket-qua` posts the `vnp_*` parameters and goes to the result page, so they leave the address bar; the result page reads the outcome from `GET /api/payments/:id` alone and shows the booking details only when they load; the admin's booking page (Khánh's) gains one line for money received late. With An's card on the sandbox: success made the booking *Đã đặt lịch* with three jobs, a cancel kept it *Chờ cọc 30%*, reloading did not send the result again, a paid link was refused by VNPay (`code=01`), and a card with too little money was not sent back at all. No `VNP_*` value, `JWT_SECRET` or database password in the history (947 commits searched).
+Changed: the first version of the result page read the booking before showing anything, so with the real server, where the `05-bookings.md` routes do not exist yet, it showed only "Không tìm thấy." after the money was taken. The assistant's own check on the real server passed because it did not assert the result page's content, and it had told An only that the booking summary could not be checked; An's real payment caught it. Fixed before the commit; the script now asserts the result text, the retry button and no "Không tìm thấy.", for success, cancel and reload.
+Rejected: passing the booking to the result page in the router's state, as suggested (booking data would sit in the browser's history, `CLAUDE.md` NEVER 4); changing the mock so that VNPay could be tried on it.
+By hand: An's sandbox payments, choice of the fix and approval to commit.

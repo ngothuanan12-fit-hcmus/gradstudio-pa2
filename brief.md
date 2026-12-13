@@ -190,3 +190,20 @@ After the code, its tests and the broken versions:
 > Đồng ý, commit
 
 Relayed: An's two decisions on issue #47 (the 15 minutes use the real clock, Khánh rewrites the `APP_NOW` test of #46; the photo choice will be locked while a 70% payment is pending, after pull request 2).
+
+### 2026-12-13 (An) — pull request 2: BACKEND.md and the client through VNPay
+
+> Làm BACKEND.md trước
+
+> Đồng ý, commit
+
+> bắt đầu phần client đi
+
+> làm tiếp
+>
+> * rang mới `/thanh-toan/ket-qua` nhận các `vnp_*`, gửi lên server rồi hiện kết quả.
+> * Mock giữ `paymentUrl` giả, nên sẽ kiểm bằng cách mô phỏng VNPay chuyển về.
+
+Relayed from An's other session, after An's real sandbox payment showed only "Không tìm thấy." on the result page: An chose that the payment's result must not depend on reading the booking; keep the sign-in on a 401; check success, cancel, reload, 360 and 1280 px, on the mock and on the real server; note it in `FRONTEND.md`; stop before the commit.
+
+> đồng ý commit
