@@ -5221,3 +5221,12 @@ Kept: retrieved An's review at https://github.com/ngothuanan12-fit-hcmus/gradstu
 Changed: only `brief.md` and `AI-LOG.md`; no test or contract edits yet pending Khánh's confirmation.
 Rejected: nothing.
 By hand: waiting for Khánh's confirmation on the recommended fixes before editing the test files and re-running the isolated red suite.
+
+### 2026-12-14 — apply An's 6 review fixes, re-run isolated red tests, and post on #50
+Commit: `840a524` (remove tracked AI draft plan) plus this documentation commit on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `edit_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts` + `node --test`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to apply all 6 recommended fixes from An's code review.
+Kept: fixed `S1-05` (`body: null` checked like `brokenJson` instead of 5 leaf fields), added deterministic `sortBlocks`/`sortConflicts` comparisons in `R1-05`, `R1-07`, `R1-08`, `R1-Q5`, removed impossible `GS-1911`/`GS-1912` fixture from `R1-Q5` and added `roomFreeEarly` positive control, aligned `deposit_status` in `R1-04`, removed `open`/`close` from closed exception in `R1-11`, removed tracked `docs/superpowers/plans/2026-12-13-04-schedule-r1.md` (`840a524`), verified isolated archive `format:check` + `lint` pass, `44/44` existing tests pass, and `34/34` new tests fail with `AssertionError` (`actual: 404`), and posted changed code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677358822.
+Changed: `server/test/r1-schedule.test.js`, `server/test/s1-schedule.test.js` (still uncommitted), removed `docs/superpowers/plans/2026-12-13-04-schedule-r1.md`, updated `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 test files before An's final sign-off on #50.
+By hand: waiting for An's approval before creating the test-only commit.
