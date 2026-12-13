@@ -221,3 +221,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — read issues #47 and #50 and start with the 04-schedule R1 plan
 
 > Nhiệm vụ bây giờ là kéo 2 Issue trên github về sau đó tổng hợp nhiệm vụ tôi phải thực hiện, quan trọng bây giờ là xử lý R1 đổi lại tên nhánh để làm task 04-schedule R1 trước.
+
+### 2026-12-13 (Khánh) — explain the R1 test map and the expected red run
+
+> Giải thích kĩ cho tôi bản đồ test là gì và việc phải làm thực sự trong task này là viết test hay viết API. Vì tôi có được thông tin là trong task này viết test xong, chạy terminal phải đỏ hết đúng không

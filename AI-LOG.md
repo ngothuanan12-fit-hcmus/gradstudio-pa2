@@ -5059,3 +5059,12 @@ Kept: the R1/S1/S4 test map and remaining 05/07/08 scope in `docs/superpowers/pl
 Changed: no implementation or tests. Review surfaced undefined general `freeTime` candidate policy, no explicit staff ordering column, and an unspecified optional-ID edge case. Await review on #50 before tests; no comment posted.
 Rejected: changing the contract, seed, mock or existing tests while drafting the map; reusing the old #46 branch.
 By hand: pending An's review of the map and open questions.
+
+### 2026-12-13 — explain the R1 test map and which tests should be red
+Commit: the documentation commit adding this entry, on `feature/pa4-04-schedule-r1`.
+Tool: Claude Code; compared the drafted map, contract 04, issue #50 and PA#4 rubric criterion 7. No test run.
+Asked for: Khánh's question in `brief.md` about whether the task is tests or API work and whether all terminal results should be red.
+Kept: the map is a review document that ties rules to HTTP cases, not executable code. The task delivers both tests and API in separate phases. For this branch, missing schedule routes should cause targeted HTTP assertion failures after successful setup; existing auth and payment tests should not go red. The rubric requires at least one correctly failing test per rule at its first test commit, not a wholly red suite.
+Changed: no implementation, contract, seed, mock or tests. The red and green outputs discussed are expectations, not observed runs.
+Rejected: treating a setup failure or a test that passes on the missing route as valid red evidence.
+By hand: none.
