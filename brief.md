@@ -306,3 +306,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 >    - Toàn bộ 44/44 test cũ vẫn xanh.
 > 3. TUYỆT ĐỐI KHÔNG viết code route `04-schedule`, KHÔNG sửa `mock/` hay test cũ, KHÔNG thêm `Co-Authored-By` / `Generated with` trong commit, KHÔNG stage/commit các file local (`*.local.md`, `PA3-rubric-react-front-end.md`, `PA4-rubric-express-back-end.md`, `Q&A.md`, `.claude/`, `.env`).
 > 4. **DỪNG LẠI trước khi commit 3 file test mới** (cổng duyệt bước 4 của Issue #50): báo cáo rõ hash của Commit 1 & Commit 2, kết quả lint/format, toàn bộ output đỏ của 3 file test mới và kết quả 44/44 test cũ để mình gửi An duyệt rồi mới commit test-only.
+
+### 2026-12-14 (Khánh) — add staff.position to schema and seed for stable seed order (Q2)
+
+> Việc 2 (Commit 2 riêng): Thêm cột `position` vào bảng `staff` trong `server/src/db/schema.sql` và gán thứ tự từ `staff.json` trong `server/src/db/seed.js` (Q2). Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test cũ trên bản `git archive` cô lập để đảm bảo 44/44 vẫn xanh. Cập nhật `brief.md` và `AI-LOG.md` (ghi rõ lý do Q2 đã được An duyệt trước khi viết test) rồi commit riêng.

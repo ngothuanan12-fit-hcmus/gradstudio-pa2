@@ -5167,3 +5167,12 @@ Kept: updated the `excludeBookingId` body row and `400 VALIDATION_ERROR` `fields
 Changed: `docs/api/04-schedule.md`, `brief.md`, and `AI-LOG.md` only; no changes to `mock/` or `server/`.
 Rejected: touching any code, mock, or test file in this contract-only commit.
 By hand: verified `git diff -- docs/api/04-schedule.md` and confirmed `git diff -- mock server` is empty before committing.
+
+### 2026-12-14 — add staff.position to schema and seed for stable seed order (Q2)
+Commit: the pre-test schema/seed commit adding `staff.position` on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; edited `server/src/db/schema.sql` and `server/src/db/seed.js`, verified on an isolated `git archive` copy.
+Asked for: Task 2 of Khánh's execution prompt in `brief.md` — implement Q2 (`staff.position` seeded from `staff.json` order) in its own dedicated commit before writing `04-schedule` tests, per An's requirement #3 on Issue #50 (`#issuecomment-7676505435`) so the schema/seed addition is clearly documented as a pre-test contract requirement (`docs/api/04-schedule.md` requires `GET /api/staff` in seed order) and cannot be mistaken for editing seed to make a test pass.
+Kept: added `position integer NOT NULL` to `CREATE TABLE staff` in `server/src/db/schema.sql` and inserted the 0-based `staff.json` index into `staff.position` in `server/src/db/seed.js` (matching `services`, `packages`, `extras`, `photos`, `reviews`). Verified `npm run format:check`, `npm run lint`, `npm run seed`, and existing `server/` tests (`44/44` pass) on an isolated `git archive` copy.
+Changed: `server/src/db/schema.sql`, `server/src/db/seed.js`, `brief.md`, and `AI-LOG.md` only; no changes to `mock/`, `docs/api/`, routes, or tests.
+Rejected: bundling schema/seed changes with the red test commit or altering any existing seed data values.
+By hand: verified isolated `git archive` run passed 44/44 before committing.
