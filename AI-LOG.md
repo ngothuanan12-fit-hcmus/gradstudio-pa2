@@ -5185,3 +5185,12 @@ Kept: verified Commit 1 (`a94c2ce`, `04-schedule.md` Q1/Q3) and Commit 2 (`4bff2
 Changed: flagged one real gap to fix before posting the red run to An: several tests (`S1-03..S1-06`, `R1-10`, `R1-11`, `R1-13`, `R1-17`, `R1-F2`, `R1-F3a`) lack a positive-control (`200` / `OK`) request inside the same `test(...)` block as required by Issue #50 step 3. Also noted that root `npm run format:check` / `npm run lint` fail locally only because of the leftover untracked `.claude/worktrees/agent-a2d564013151a142e/` directory. Only `brief.md` and `AI-LOG.md` changed here.
 Rejected: nothing.
 By hand: next steps outlined for Khánh (add missing positive controls, run isolated red test, post red output on Issue #50 for An's approval before test-only commit, then implement 04-schedule API).
+
+### 2026-12-14 — clarify issue #50 step 4 test-only commit gate
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; referenced issue #50 steps 3–6 and `CLAUDE.md` rule 6.
+Asked for: Khánh's question in `brief.md` asking whether issue #50 forbids committing tests.
+Kept: clarified that tests MUST be committed as a dedicated test-only commit before writing API code, but only AFTER posting the isolated red-run output on #50 and getting An's approval (step 4), because once committed a test file may never be edited (step 6 / PA#4 rubric criterion 7).
+Changed: only `brief.md` and `AI-LOG.md`; the 3 new test files remain uncommitted pending positive-control fixes and red-run review.
+Rejected: nothing.
+By hand: none.

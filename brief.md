@@ -314,3 +314,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — review completed plan output and next steps
 
 > Bạn check kết quả của plan sau khi hoàn thành và hướng làm tiếp theo là
+
+### 2026-12-14 (Khánh) — clarify whether tests are supposed to be committed in issue #50
+
+> Yêu cầu trong Issue là test không được commit hả
