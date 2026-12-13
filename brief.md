@@ -172,3 +172,21 @@ Asked how the examples after a paid 70% should reach that state (A: add a bookin
 > Chọn A, thêm booking
 
 > đồng ý commit
+
+### 2026-12-13 (An) — pull request 2: the S1 tests, the server code for R8 and R4, issue #47's decisions
+
+> Push và mở PR 1
+
+> làm PR 2, bắt đầu với test S1
+
+After the red run of the S1 tests:
+
+> Đồng ý
+
+Review notes on the server code, relayed from An's other session: stop at startup without `VNP_TMN_CODE` (a new test file if one is needed), record the late-money gap in the test map, try the broken versions of the server.
+
+After the code, its tests and the broken versions:
+
+> Đồng ý, commit
+
+Relayed: An's two decisions on issue #47 (the 15 minutes use the real clock, Khánh rewrites the `APP_NOW` test of #46; the photo choice will be locked while a 70% payment is pending, after pull request 2).
