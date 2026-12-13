@@ -282,3 +282,8 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — pull the latest lead review comment on issue #50
 
 > Đã có comment mới nhất, có bổ sung cập nhật trên Issue hãy pull vê
+
+### 2026-12-14 (Khánh) — confirm the scope of pre-test commits and the red HTTP test step
+
+> Ở task này này có rộng thêm 2 vịêc phải làm là 1. và 2. đúng không.
+> Còn 3. là: 2. Viết test HTTP, chưa viết API. Test đăng nhập thật, gửi request vào backend thật và đối chiếu status lẫn dữ liệu trả về task này

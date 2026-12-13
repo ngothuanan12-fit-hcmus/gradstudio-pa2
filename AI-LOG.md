@@ -5140,3 +5140,12 @@ Kept: retrieved An's approval comment at https://github.com/ngothuanan12-fit-hcm
 Changed: only `brief.md` and `AI-LOG.md`; no code, schema, seed, contract, mock or test changes yet.
 Rejected: nothing.
 By hand: An approved Q1–Q5 with the noted adjustments; waiting for Khánh's go-ahead on the next step (contract/schema/seed commits and red test writing).
+
+### 2026-12-14 — clarify pre-test commits vs red HTTP test step for 04-schedule
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; issue #50 body and approval comment read via GitHub CLI.
+Asked for: Khánh's question in `brief.md` confirming whether steps 1 and 2 are the two added pre-test tasks and step 3 is writing real HTTP tests (without API implementation yet).
+Kept: confirmed that contract update (`04-schedule.md` for Q1/Q3) and schema/seed update (`staff.position` for Q2) are two separate pre-test commits requested by An, followed by step 3 of issue #50: writing real HTTP tests (`startServer`, real `login`, real `fetch` against the server, asserting status and payload) without implementing the 04 API routes, running them on an isolated `git archive` copy to capture the red output, and stopping for An's approval before the test-only commit.
+Changed: only `brief.md` and `AI-LOG.md`; no code, schema, seed, contract, mock or test changes.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation to start step 1.
