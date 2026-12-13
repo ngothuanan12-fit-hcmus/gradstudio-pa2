@@ -5194,3 +5194,12 @@ Kept: clarified that tests MUST be committed as a dedicated test-only commit bef
 Changed: only `brief.md` and `AI-LOG.md`; the 3 new test files remain uncommitted pending positive-control fixes and red-run review.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-14 — pull An's step-4 review comment on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's latest comment from issue #50.
+Kept: retrieved An's comment at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677130215 confirming the red output looks good (34/34 `404` failures, 44/44 existing pass, format/lint clean) and requesting 3 actions before approving the test-only commit: (1) remove test case ID `R1-F3` / server-only test wording from `docs/api/04-schedule.md`, (2) push `feature/pa4-04-schedule-r1` to GitHub without committing the 3 test files, and (3) paste all 3 test files (`r1-schedule.test.js`, `s1-schedule.test.js`, `s4-schedule.test.js`) into issue #50 in separate `<details>` blocks for code review.
+Changed: only `brief.md` and `AI-LOG.md`; no contract, code, or test edits yet.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation to execute the 3 requested items.
