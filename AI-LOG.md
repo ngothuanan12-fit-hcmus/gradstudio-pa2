@@ -5248,3 +5248,12 @@ Kept: confirmed implementing the 4 endpoints reusing existing clash logic withou
 Changed: only `brief.md` and `AI-LOG.md`; no implementation code yet.
 Rejected: nothing.
 By hand: waiting for Khánh's go-ahead to implement Step 5.
+
+### 2026-12-14 — local implementation plan and handoff prompt for 04-schedule API (step 5)
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`; the local plan stays untracked.
+Tool: Antigravity; read `server/src/routes/index.js`, `server/src/middleware/auth.js`, `server/src/moment.js`, `server/src/db/pool.js`, and `tools/contract-check.mjs`, then wrote the local plan file.
+Asked for: Khánh's request in `brief.md` for a detailed implementation plan and a ready-to-paste prompt for an executing agent to complete Step 5 (`04-schedule` API + full verification).
+Kept: wrote `docs/superpowers/plans/2026-12-14-04-schedule-r1-api.local.md` specifying `server/src/db/schedule.js` (reusing `findClashes` with `id: excludeBookingId ?? ''` to avoid SQL `<> NULL`), `server/src/routes/schedule.js` (Express 5 `requireRole('admin')`, Q1–Q5 validation), `server/src/routes/index.js`, isolated `git archive` verification under `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh` (78/78), 4 mutation checks, and `contract-check --only 04-schedule.md --strict-values` against the real server, plus a copy-ready Vietnamese prompt.
+Changed: only `brief.md` and `AI-LOG.md` in git, plus the untracked `.local.md` plan file; no application code or test changes.
+Rejected: staging or committing `.local.md` files or modifying committed tests (`1d2e7c7`).
+By hand: ready for Khánh to hand off the prompt to the executing agent.

@@ -344,3 +344,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Đã chốt và commit test xong bây giờ đến giai đoạn cuối là: 
 > 4. Viết API trong commit sau. Triển khai bốn endpoint của 04, dùng lại logic kiểm tra trùng người/phòng đã có. Chạy lại chính các test đó, không sửa kỳ vọng để chúng pass. Sau đó chạy cả suite và đối chiếu ví dụ trong contract.
 > Đúng không
+
+### 2026-12-14 (Khánh) — write local plan and handoff prompt for step 5 (04-schedule API)
+
+> Tôi cần bạn viết plan kĩ cho nhiệm vụ này sau đó cho tôi prompt để agent thực hiện
