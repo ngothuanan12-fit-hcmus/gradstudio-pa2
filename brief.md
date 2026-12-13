@@ -140,3 +140,27 @@ After `a0c7789`:
 Relayed from An's other session, after An tried criterion 3 by hand (server restarted with another `JWT_SECRET`: `/lich-chup` went back to `/dang-nhap`, but the screen said only "Đăng nhập để mở Lịch chụp của tôi.", as on a first visit):
 
 > An nhờ phiên này sửa phía client để `/dang-nhap` hiện một thông báo phiên đã hết sau khi bị đăng xuất vì 401, theo quy trình của repo (yêu cầu vào `brief.md`, AI-LOG, commit riêng). Không cần test server cho việc này.
+
+### 2026-12-13 (An) — pull request #48; R8 (VNPay) contract and tests first
+
+> Push và mở PR
+
+R8, relayed from An's other session:
+
+> An nhờ phiên này làm tiếp phần R8 (thanh toán VNPay), sau khi xong việc thông báo 401 phía client, theo đúng các bước An đã chọn.
+
+> **Báo trước khi tới mỗi bước, chờ An xác nhận rồi mới commit.**
+
+> An nhắc thêm cho phần R8 (và mọi phần test sau này): ở bước test phải **dừng hẳn để An kiểm tra, không commit vội**.
+
+An's choices, when asked: both product-owner answers of issue #47 on payments (1 and 3); R4 built by An in the same work; the result confirmed by its signature; the branch from `feature/pa4-auth`. Then, on the change to the mock and the split into two pull requests:
+
+> đồng ý cho sửa mock và chia 2 pr
+
+Added tests, relayed: two identical results at the same moment, a success for a cancelled booking, a result for a *Hoàn thành* booking, the server stopping without `VNP_HASH_SECRET`.
+
+After reading the test map and the red run:
+
+> Đồng ý, commit
+
+> Làm bước 2 đi
