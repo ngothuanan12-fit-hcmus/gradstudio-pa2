@@ -164,3 +164,11 @@ After reading the test map and the red run:
 > Đồng ý, commit
 
 > Làm bước 2 đi
+
+### 2026-12-13 (An) — the mock and the examples for VNPay
+
+Asked how the examples after a paid 70% should reach that state (A: add a booking to the seed; B: show refusals only):
+
+> Chọn A, thêm booking
+
+> đồng ý commit
