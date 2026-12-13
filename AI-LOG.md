@@ -5104,3 +5104,12 @@ Kept: the full map and open questions were posted at https://github.com/ngothuan
 Changed: no code, test, API contract, seed or mock. The local map and handoff plan were not committed.
 Rejected: no PR or push for this map-only review.
 By hand: Khánh authorized posting; An's review is pending.
+
+### 2026-12-13 — concise lead-facing summary of the five questions on #50
+Commit: the documentation commit adding this entry and its prompt.
+Tool: Claude Code; the posted test map and local Git checks.
+Asked for: Khánh asked for a short explanation of Q1–Q5 for the lead.
+Kept: a paste-ready Vietnamese summary of the free-time policy, stable staff order, optional booking ID, ambiguous input and duplicate schedule output. It distinguishes open decisions from cases already specified by contract 04.
+Changed: only the brief and log; no test, code or contract changes, and no new GitHub comment posted.
+Rejected: nothing.
+By hand: none.

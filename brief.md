@@ -237,3 +237,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — post the R1 test map on issue #50
 
 > Đăng nội dung lên
+
+### 2026-12-13 (Khánh) — summarize the open questions for the lead
+
+> Tôi cần trình bày cho lead về các Q trong Issue ngắn gọn vừa dủ cho lead hiểu
