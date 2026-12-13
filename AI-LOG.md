@@ -5086,3 +5086,12 @@ Kept: issue #50 explicitly asks for the map and open questions in the issue befo
 Changed: the agent could not write in the original checkout from its isolated worktree. It was asked to work only within the worktree and was stopped before it returned a map.
 Rejected: bypassing worktree isolation. No comment was posted, no PR was opened, and no test or API implementation was run or committed.
 By hand: the agent run was stopped.
+
+### 2026-12-13 — resumed R1 test-map draft ready for lead review
+Commit: the documentation commit adding this entry; follow-up to `21eb878`.
+Tool: Claude Code, the resumed isolated drafting agent, local file reads and Git checks.
+Asked for: the same request in `brief.md` to produce the 04 test map and get lead review; this is the outcome of the resumed agent, not a new prompt.
+Kept: the local map in the agent's worktree covers all four 04 endpoints and maps 16 contract example pairs to cases. It separates the confirmed cases from proposed free-time cases, includes positive HTTP controls, and puts the unresolved candidate policy, staff order and input edge cases up for lead review on #50. No scheduling write race is in scope for 04.
+Changed: the resumed agent completed the draft after the earlier interruption. No test was written or run; no API, seed, mock or contract changed.
+Rejected: committing or transferring the local worktree draft, or opening a PR for a map-only review. No GitHub comment posted pending confirmation.
+By hand: lead review has not started.
