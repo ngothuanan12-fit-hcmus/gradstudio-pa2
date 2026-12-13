@@ -5032,3 +5032,285 @@ Kept: the comment and one paragraph saying that the unsigned route exists only i
 Changed: the old comment was stale after `2e86892` (it said the client still called the route and that only refusals could be tried).
 Rejected: removing the route: the other session tried it on a copy and root `npm test` fell to 13 of 22, and the committed `test/mock.test.mjs` may not be edited.
 By hand: An's decision and approval to commit.
+
+### 2026-12-13 — read the PA#4 rules and check the state of main after the VNPay merges
+Commit: the commit adding this entry; documentation only, based on `main` at `5c6984c`.
+Tool: Claude Code; CodeGraph CLI (the CodeGraph MCP connection was unavailable), local file reads and `git diff`.
+Asked for: Khánh's request in the `brief.md` section "2026-12-13 (Khánh) — read the repository and update the brief and log".
+Kept: the original prompt in `brief.md`; `server/src/routes/index.js` mounts auth (01) and payments (06) only, so the browser's booking flow still needs the unbuilt 05 routes. The unsigned PA#3 result route stays mock-only. For the next implementation task: contract first, then a real HTTP test with a success case, a red run on an isolated copy, review before the test commit, and code in a later commit.
+Changed: no code; no tests or browser flows run in this step.
+Rejected: nothing. `git diff -- server/test docs/api mock` showed no changes.
+By hand: none.
+
+### 2026-12-13 — Khánh's commit rule for every assistant request
+Commit: `fc073eb` for the preceding request; the separate commit adding this entry records the clarification.
+Tool: Claude Code; `git diff`, `git status` and local Git commits.
+Asked for: Khánh's clarification in `brief.md`: record and commit every request and its outcome, even when the answer changes no code or turns out to be wrong.
+Kept: keep the verbatim request in `brief.md` and the outcome in `AI-LOG.md`, on a branch. For a wrong answer, record the mistake and how it was found; do not rewrite old log entries. Keep `PA3-rubric-react-front-end.md`, `PA4-rubric-express-back-end.md` and `Q&A.md` local and out of commits.
+Changed: the preceding answer treated documentation-only work as a reason not to commit; Khánh corrected that, and the two documentation files were committed in `fc073eb`.
+Rejected: nothing; no application code, tests, API contract or mock changed.
+By hand: Khánh clarified the rule.
+
+### 2026-12-13 — issues #47 and #50 read, 04-schedule / R1 test map drafted
+Commit: the commit adding this entry, on `feature/pa4-04-schedule-r1` (renamed locally from `docs/pa4-session-log`, based on `5c6984c` plus two documentation commits).
+Tool: Claude Code; writing-plans skill, GitHub CLI (issue bodies and comments, plus the closing comment on #46), CodeGraph CLI and local file reads.
+Asked for: Khánh's request in `brief.md` to retrieve the two issues, summarize the remaining work, and rename the branch for R1 first.
+Kept: the R1/S1/S4 test map and remaining 05/07/08 scope in `docs/superpowers/plans/2026-12-13-04-schedule-r1.md`. Reuse `findClashes`; leave R4 and 06 unchanged. 04 checks availability without writing; test concurrent writes in the resources that perform them.
+Changed: no implementation or tests. Review surfaced undefined general `freeTime` candidate policy, no explicit staff ordering column, and an unspecified optional-ID edge case. Await review on #50 before tests; no comment posted.
+Rejected: changing the contract, seed, mock or existing tests while drafting the map; reusing the old #46 branch.
+By hand: pending An's review of the map and open questions.
+
+### 2026-12-13 — explain the R1 test map and which tests should be red
+Commit: the documentation commit adding this entry, on `feature/pa4-04-schedule-r1`.
+Tool: Claude Code; compared the drafted map, contract 04, issue #50 and PA#4 rubric criterion 7. No test run.
+Asked for: Khánh's question in `brief.md` about whether the task is tests or API work and whether all terminal results should be red.
+Kept: the map is a review document that ties rules to HTTP cases, not executable code. The task delivers both tests and API in separate phases. For this branch, missing schedule routes should cause targeted HTTP assertion failures after successful setup; existing auth and payment tests should not go red. The rubric requires at least one correctly failing test per rule at its first test commit, not a wholly red suite.
+Changed: no implementation, contract, seed, mock or tests. The red and green outputs discussed are expectations, not observed runs.
+Rejected: treating a setup failure or a test that passes on the missing route as valid red evidence.
+By hand: none.
+
+### 2026-12-13 — local handoff plan for the detailed R1 test map
+Commit: this entry and its prompt only; the handoff plan stays local.
+Tool: Claude Code; writing-plans skill, local contract and draft outline, and Git diff checks.
+Asked for: Khánh's request in `brief.md` for a local PLAN that tells the next agent how to write the detailed test map, send it to the lead for review, and follow the brief and log rules during the future test phase.
+Kept: the local plan specifies the case template, endpoint coverage, open questions, the review gate on #50 before any test writing and the separate approval gate after the red run before any test commit. It tells the agent to append verbatim prompts and honest outcomes and keep both local review files out of commits.
+Changed: no application code, contract, seed, mock or tests. The new detailed map was not written in this turn; nothing was posted to #50 and no test was run.
+Rejected: staging or committing the local plan or the local rubric and Q&A files.
+By hand: none.
+
+### 2026-12-13 — R1 test map delegation stopped before lead review
+Commit: the documentation commit adding this entry and its prompt.
+Tool: Claude Code, an isolated drafting agent and GitHub CLI (read-only issue check).
+Asked for: Khánh's request in `brief.md` to have an agent follow the local PLAN and get the resulting map reviewed by the lead.
+Kept: issue #50 explicitly asks for the map and open questions in the issue before test writing, so no PR is needed for this review step.
+Changed: the agent could not write in the original checkout from its isolated worktree. It was asked to work only within the worktree and was stopped before it returned a map.
+Rejected: bypassing worktree isolation. No comment was posted, no PR was opened, and no test or API implementation was run or committed.
+By hand: the agent run was stopped.
+
+### 2026-12-13 — resumed R1 test-map draft ready for lead review
+Commit: the documentation commit adding this entry; follow-up to `21eb878`.
+Tool: Claude Code, the resumed isolated drafting agent, local file reads and Git checks.
+Asked for: the same request in `brief.md` to produce the 04 test map and get lead review; this is the outcome of the resumed agent, not a new prompt.
+Kept: the local map in the agent's worktree covers all four 04 endpoints and maps 16 contract example pairs to cases. It separates the confirmed cases from proposed free-time cases, includes positive HTTP controls, and puts the unresolved candidate policy, staff order and input edge cases up for lead review on #50. No scheduling write race is in scope for 04.
+Changed: the resumed agent completed the draft after the earlier interruption. No test was written or run; no API, seed, mock or contract changed.
+Rejected: committing or transferring the local worktree draft, or opening a PR for a map-only review. No GitHub comment posted pending confirmation.
+By hand: lead review has not started.
+
+### 2026-12-13 — 04-schedule test map posted for lead review on #50
+Commit: the documentation commit adding this entry and its prompt.
+Tool: Claude Code, GitHub CLI and Git diff checks.
+Asked for: Khánh's confirmation in `brief.md` to post the R1 test map as a comment on #50.
+Kept: the full map and open questions were posted at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7675084087. The comment asks An to review the cases and settle Q1–Q5 before tests are written; the red-run review before the test-only commit remains separate.
+Changed: no code, test, API contract, seed or mock. The local map and handoff plan were not committed.
+Rejected: no PR or push for this map-only review.
+By hand: Khánh authorized posting; An's review is pending.
+
+### 2026-12-13 — concise lead-facing summary of the five questions on #50
+Commit: the documentation commit adding this entry and its prompt.
+Tool: Claude Code; the posted test map and local Git checks.
+Asked for: Khánh asked for a short explanation of Q1–Q5 for the lead.
+Kept: a paste-ready Vietnamese summary of the free-time policy, stable staff order, optional booking ID, ambiguous input and duplicate schedule output. It distinguishes open decisions from cases already specified by contract 04.
+Changed: only the brief and log; no test, code or contract changes, and no new GitHub comment posted.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-13 — settle and post Q1 (freeTime) proposal on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; local contract, mock, client and schema reads, plus GitHub CLI (`gh api`).
+Asked for: Khánh's questions in `brief.md` to compare studio-wide vs resource-scoped `freeTime` checks, confirm parallel shoots across different rooms, and then post the settled Q1 proposal on #50 and update `AI-LOG.md` and `brief.md`.
+Kept: posted the Q1 proposal at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7676069124 — fixed default candidate list (`09:00–10:00/10:00–12:00`, `13:00–14:00/14:00–16:00`, `15:00–16:00/16:00–18:00`) in order inside `openingHours`, avoiding all held blocks on the requested date for both GET and POST (while clash checks still allow two photographers in different rooms at the same time), and skipping `excludeBookingId` when computing `freeTime`.
+Changed: only `brief.md` and `AI-LOG.md`, plus the new comment on #50; no code, test, contract, seed or mock changes.
+Rejected: per-staff-only `freeTime` filtering (risks suggesting a slot whose room or make-up artist is busy, and diverges from `GET /api/schedule`).
+By hand: Khánh settled Q1 and authorized posting; An's confirmation and Q2–Q5 remain open.
+
+### 2026-12-13 — brainstorm Q5 and post Q2–Q5 decisions on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; local contract, client (`AdminResourceSchedule.jsx`), server (`schema.sql`, `bookings.js`, `validation.js`) reads and GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to brainstorm Q5 against Q1/business rules and then post the settled Q2–Q5 decisions on #50 and update `AI-LOG.md` and `brief.md`.
+Kept: posted Q2–Q5 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7676407559 — `staff.position` seeded from `staff.json` with `ORDER BY position` (Q2); `excludeBookingId` absent/`null` ignored, non-string/blank returns `400` with `fields.excludeBookingId: "Mã booking không hợp lệ."`, unknown valid ID returns `200` (plan to add error row + `## Changes` to `04-schedule.md` upon approval) (Q3); Express 5 repeated query arrays return `400` on `date`/`specialty`, `date[]=`/`specialty[]=` treated as unknown keys, malformed root/`makeup`/`shoot` treated as `{}` reporting leaf field errors (Q4); `blocks` merged only on same booking + same staff + identical `(from, to)` and kept separate on partial overlap so room hours stay accurate, `conflicts` deduplicated on exact `{who, kind, date, from, to}` and kept separate on partial overlap (Q5).
+Changed: only `brief.md` and `AI-LOG.md`, plus the new comment on #50; no code, test, contract, seed or mock changes.
+Rejected: merging partially overlapping makeup and shoot blocks into one room-tagged block (would falsely mark the room busy during make-up-only minutes).
+By hand: Khánh settled Q2–Q5 and authorized posting; An's confirmation on Q1–Q5 is pending before editing `04-schedule.md` or writing tests.
+
+### 2026-12-14 — pull lead approval and adjustments for Q1–Q5 on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull the latest comment and updates from issue #50.
+Kept: retrieved An's approval comment at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7676505435 agreeing with Q1–Q5 and listing 3 required adjustments before locking tests (split R1-F3 into two single-outcome cases, note the fixed candidate list in `04-schedule.md` `## Changes` and run R1-F3 on server only, put `staff.position` in `schema.sql`/`seed.js` in its own commit with AI-LOG rationale) plus 3 minor test-map notes (R1-02 `09:00–10:00` variant, R1-12 real holiday name like `"Giáng sinh"`, restore `settings` in `finally` or isolate R1-10/11/12/17).
+Changed: only `brief.md` and `AI-LOG.md`; no code, schema, seed, contract, mock or test changes yet.
+Rejected: nothing.
+By hand: An approved Q1–Q5 with the noted adjustments; waiting for Khánh's go-ahead on the next step (contract/schema/seed commits and red test writing).
+
+### 2026-12-14 — clarify pre-test commits vs red HTTP test step for 04-schedule
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; issue #50 body and approval comment read via GitHub CLI.
+Asked for: Khánh's question in `brief.md` confirming whether steps 1 and 2 are the two added pre-test tasks and step 3 is writing real HTTP tests (without API implementation yet).
+Kept: confirmed that contract update (`04-schedule.md` for Q1/Q3) and schema/seed update (`staff.position` for Q2) are two separate pre-test commits requested by An, followed by step 3 of issue #50: writing real HTTP tests (`startServer`, real `login`, real `fetch` against the server, asserting status and payload) without implementing the 04 API routes, running them on an isolated `git archive` copy to capture the red output, and stopping for An's approval before the test-only commit.
+Changed: only `brief.md` and `AI-LOG.md`; no code, schema, seed, contract, mock or test changes.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation to start step 1.
+
+### 2026-12-14 — local execution plan and handoff prompt for 04-schedule pre-test commits and red tests
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`; the local plan stays untracked.
+Tool: Antigravity; read `server/src/db/seed.js`, `server/test/helpers.js`, `server/test/s1-payments.test.js` and wrote the local plan file.
+Asked for: Khánh's request in `brief.md` for a detailed plan covering the 3 steps (contract update, schema/seed update for Q2, and real HTTP red tests without API code) plus a ready-to-paste prompt for an executing agent, including commit and `AI-LOG.md`/`brief.md` rules.
+Kept: wrote `docs/superpowers/plans/2026-12-14-04-schedule-r1-red-tests.local.md` with exact edits for Commit 1 (`04-schedule.md` Q1/Q3), Commit 2 (`schema.sql`/`seed.js` Q2 `staff.position`), and Task 3 (`r1-schedule.test.js`, `s1-schedule.test.js`, `s4-schedule.test.js` incorporating An's 6 review adjustments, isolated `git archive` red run, and stop gate before the test-only commit), plus a concise Vietnamese prompt for the agent.
+Changed: only `brief.md` and `AI-LOG.md` in git, plus the untracked `.local.md` plan file; no code, schema, seed, contract, mock or test changes.
+Rejected: staging or committing any `.local.md` file or writing API code before the red-run review gate.
+By hand: ready for Khánh to hand off the prompt to the executing agent.
+
+### 2026-12-14 — document Q1 freeTime candidate list and Q3 excludeBookingId error in 04-schedule contract
+Commit: the contract commit adding these updates on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; edited `docs/api/04-schedule.md`, appended to `brief.md` and `AI-LOG.md`.
+Asked for: Task 1 of Khánh's execution prompt in `brief.md` — record Q1 (`freeTime` fixed candidate list, server-only `R1-F3` note) and Q3 (`excludeBookingId` validation error and `null`/unknown-id `200` behavior) in `docs/api/04-schedule.md` per An's approval on Issue #50 (`#issuecomment-7676505435`).
+Kept: updated the `excludeBookingId` body row and `400 VALIDATION_ERROR` `fields` cell in `POST /api/schedule/check`, and added the `2026-12-14` `## Changes` entry citing An's approval on Issue #50.
+Changed: `docs/api/04-schedule.md`, `brief.md`, and `AI-LOG.md` only; no changes to `mock/` or `server/`.
+Rejected: touching any code, mock, or test file in this contract-only commit.
+By hand: verified `git diff -- docs/api/04-schedule.md` and confirmed `git diff -- mock server` is empty before committing.
+
+### 2026-12-14 — add staff.position to schema and seed for stable seed order (Q2)
+Commit: the pre-test schema/seed commit adding `staff.position` on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; edited `server/src/db/schema.sql` and `server/src/db/seed.js`, verified on an isolated `git archive` copy.
+Asked for: Task 2 of Khánh's execution prompt in `brief.md` — implement Q2 (`staff.position` seeded from `staff.json` order) in its own dedicated commit before writing `04-schedule` tests, per An's requirement #3 on Issue #50 (`#issuecomment-7676505435`) so the schema/seed addition is clearly documented as a pre-test contract requirement (`docs/api/04-schedule.md` requires `GET /api/staff` in seed order) and cannot be mistaken for editing seed to make a test pass.
+Kept: added `position integer NOT NULL` to `CREATE TABLE staff` in `server/src/db/schema.sql` and inserted the 0-based `staff.json` index into `staff.position` in `server/src/db/seed.js` (matching `services`, `packages`, `extras`, `photos`, `reviews`). Verified `npm run format:check`, `npm run lint`, `npm run seed`, and existing `server/` tests (`44/44` pass) on an isolated `git archive` copy.
+Changed: `server/src/db/schema.sql`, `server/src/db/seed.js`, `brief.md`, and `AI-LOG.md` only; no changes to `mock/`, `docs/api/`, routes, or tests.
+Rejected: bundling schema/seed changes with the red test commit or altering any existing seed data values.
+By hand: verified isolated `git archive` run passed 44/44 before committing.
+
+### 2026-12-14 — review pre-test commits, red test files, and next steps
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `git status`, `git log`, `git show`, `prettier --check`, `eslint server/`, and source reads of the 3 new test files.
+Asked for: Khánh's request in `brief.md` to review the output of the executed plan and outline the next steps.
+Kept: verified Commit 1 (`a94c2ce`, `04-schedule.md` Q1/Q3) and Commit 2 (`4bff21b`, `schema.sql`/`seed.js` Q2 `staff.position`) are clean and separated; verified no `mock/` edits, no `04-schedule` route code, and all 3 new test files (`r1-schedule.test.js`, `s1-schedule.test.js`, `s4-schedule.test.js`) remain uncommitted and pass Prettier + `eslint server/` with all 6 of An's adjustments.
+Changed: flagged one real gap to fix before posting the red run to An: several tests (`S1-03..S1-06`, `R1-10`, `R1-11`, `R1-13`, `R1-17`, `R1-F2`, `R1-F3a`) lack a positive-control (`200` / `OK`) request inside the same `test(...)` block as required by Issue #50 step 3. Also noted that root `npm run format:check` / `npm run lint` fail locally only because of the leftover untracked `.claude/worktrees/agent-a2d564013151a142e/` directory. Only `brief.md` and `AI-LOG.md` changed here.
+Rejected: nothing.
+By hand: next steps outlined for Khánh (add missing positive controls, run isolated red test, post red output on Issue #50 for An's approval before test-only commit, then implement 04-schedule API).
+
+### 2026-12-14 — clarify issue #50 step 4 test-only commit gate
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; referenced issue #50 steps 3–6 and `CLAUDE.md` rule 6.
+Asked for: Khánh's question in `brief.md` asking whether issue #50 forbids committing tests.
+Kept: clarified that tests MUST be committed as a dedicated test-only commit before writing API code, but only AFTER posting the isolated red-run output on #50 and getting An's approval (step 4), because once committed a test file may never be edited (step 6 / PA#4 rubric criterion 7).
+Changed: only `brief.md` and `AI-LOG.md`; the 3 new test files remain uncommitted pending positive-control fixes and red-run review.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-14 — pull An's step-4 review comment on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's latest comment from issue #50.
+Kept: retrieved An's comment at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677130215 confirming the red output looks good (34/34 `404` failures, 44/44 existing pass, format/lint clean) and requesting 3 actions before approving the test-only commit: (1) remove test case ID `R1-F3` / server-only test wording from `docs/api/04-schedule.md`, (2) push `feature/pa4-04-schedule-r1` to GitHub without committing the 3 test files, and (3) paste all 3 test files (`r1-schedule.test.js`, `s1-schedule.test.js`, `s4-schedule.test.js`) into issue #50 in separate `<details>` blocks for code review.
+Changed: only `brief.md` and `AI-LOG.md`; no contract, code, or test edits yet.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation to execute the 3 requested items.
+
+### 2026-12-14 — clean 04-schedule.md, push feature/pa4-04-schedule-r1, and post 3 test files on #50
+Commit: `c631d8e` (contract cleanup) plus this documentation commit on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `edit_file`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's confirmation in `brief.md` to carry out all 3 items from An's step-4 review comment.
+Kept: removed the `R1-F3` test-case ID and server-only test wording from `docs/api/04-schedule.md` (`c631d8e`), pushed `feature/pa4-04-schedule-r1` to `origin` without committing the 3 test files, and posted all 3 test files (`r1-schedule.test.js`, `s1-schedule.test.js`, `s4-schedule.test.js`) in separate `<details>` blocks at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677186829.
+Changed: `docs/api/04-schedule.md`, `brief.md`, and `AI-LOG.md`; the 3 test files remain uncommitted pending An's code review.
+Rejected: committing the 3 test files before An reviews their assertions (NEVER 6 / Issue #50 step 4).
+By hand: waiting for An's approval on #50 before making the test-only commit.
+
+### 2026-12-14 — pull and analyze An's code review of the 3 schedule test files
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `git fetch`, GitHub CLI (`gh api`), and local reads of `server/src/middleware/errors.js` and `server/test/r1-schedule.test.js`.
+Asked for: Khánh's request in `brief.md` to pull An's latest review on issue #50 and analyze all requested fixes before proposing the action plan.
+Kept: retrieved An's review at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677266792 and verified all 6 points against the codebase: (1) `S1-05` `body: null` triggers `express.json()` `entity.parse.failed` (`fields: {}` in `errors.js`), so it must be checked like `brokenJson` instead of expecting 5 leaf fields; (2) `R1-05`, `R1-Q5`, `R1-07`, `R1-08` assert unspecified array order (recommend sorting both sides in test rather than adding ordering rules to `04-schedule.md`); (3) remove impossible overlapping held fixtures `GS-1911`/`GS-1912` from `R1-Q5` since `GS-1023` already covers valid exact-duplicate dedup; (4) pass `deposit_status: 'unpaid'` for `Chờ cọc 30%` in `R1-04`; (5) omit `open`/`close` from closed exception in `R1-11`; (6) decide whether to remove tracked AI plan file `docs/superpowers/plans/2026-12-13-04-schedule-r1.md`.
+Changed: only `brief.md` and `AI-LOG.md`; no test or contract edits yet pending Khánh's confirmation.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation on the recommended fixes before editing the test files and re-running the isolated red suite.
+
+### 2026-12-14 — apply An's 6 review fixes, re-run isolated red tests, and post on #50
+Commit: `840a524` (remove tracked AI draft plan) plus this documentation commit on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `edit_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts` + `node --test`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to apply all 6 recommended fixes from An's code review.
+Kept: fixed `S1-05` (`body: null` checked like `brokenJson` instead of 5 leaf fields), added deterministic `sortBlocks`/`sortConflicts` comparisons in `R1-05`, `R1-07`, `R1-08`, `R1-Q5`, removed impossible `GS-1911`/`GS-1912` fixture from `R1-Q5` and added `roomFreeEarly` positive control, aligned `deposit_status` in `R1-04`, removed `open`/`close` from closed exception in `R1-11`, removed tracked `docs/superpowers/plans/2026-12-13-04-schedule-r1.md` (`840a524`), verified isolated archive `format:check` + `lint` pass, `44/44` existing tests pass, and `34/34` new tests fail with `AssertionError` (`actual: 404`), and posted changed code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677358822.
+Changed: `server/test/r1-schedule.test.js`, `server/test/s1-schedule.test.js` (still uncommitted), removed `docs/superpowers/plans/2026-12-13-04-schedule-r1.md`, updated `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 test files before An's final sign-off on #50.
+By hand: waiting for An's approval before creating the test-only commit.
+
+### 2026-12-14 — verify sort helpers and commit red HTTP tests for 04-schedule (step 4)
+Commit: `1d2e7c7` (test-only commit with `server/test/r1-schedule.test.js`, `server/test/s1-schedule.test.js`, `server/test/s4-schedule.test.js`) plus this documentation commit on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`), file reads, and `git commit`/`git push`.
+Asked for: Khánh's request in `brief.md` to pull An's latest review and follow its instructions.
+Kept: retrieved An's conditional approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677409399, verified `sortBlocks` and `sortConflicts` (lines 56–59 of `r1-schedule.test.js`) both return a new sorted array (`[...list].sort(...)`) and `conflictKey` includes all 5 fields (`kind`, `who`, `date`, `from`, `to`), created the pure test-only commit `1d2e7c7` (observed red run on isolated `git archive`: `34/34` new tests fail with `AssertionError` `actual: 404`, `44/44` existing tests pass, format & lint clean), and posted the helper bodies and commit hash at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677433535.
+Changed: committed the 3 test files in `1d2e7c7`, then logged in `brief.md` and `AI-LOG.md` and pushed `feature/pa4-04-schedule-r1`. No API implementation yet.
+Rejected: mixing `brief.md`/`AI-LOG.md` into the test-only commit (kept `1d2e7c7` strictly test-only per Issue #50 step 4).
+By hand: ready for Step 5 (implement `04-schedule` API routes to turn all 34 tests green).
+
+### 2026-12-14 — confirm step 5 implementation and verification checklist for 04-schedule
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; referenced issue #50 step 5 and `CLAUDE.md`.
+Asked for: Khánh's confirmation in `brief.md` on the final implementation and verification scope for `04-schedule`.
+Kept: confirmed implementing the 4 endpoints reusing existing clash logic without touching the committed tests (`1d2e7c7`), running the full 78-test suite on an isolated copy under both `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`, running mutation checks (intentionally broken server variants) to prove tests catch regressions, running `contract-check` for `04-schedule.md` against the real server, then committing, pushing, and opening a PR into `main` for An's review.
+Changed: only `brief.md` and `AI-LOG.md`; no implementation code yet.
+Rejected: nothing.
+By hand: waiting for Khánh's go-ahead to implement Step 5.
+
+### 2026-12-14 — local implementation plan and handoff prompt for 04-schedule API (step 5)
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`; the local plan stays untracked.
+Tool: Antigravity; read `server/src/routes/index.js`, `server/src/middleware/auth.js`, `server/src/moment.js`, `server/src/db/pool.js`, and `tools/contract-check.mjs`, then wrote the local plan file.
+Asked for: Khánh's request in `brief.md` for a detailed implementation plan and a ready-to-paste prompt for an executing agent to complete Step 5 (`04-schedule` API + full verification).
+Kept: wrote `docs/superpowers/plans/2026-12-14-04-schedule-r1-api.local.md` specifying `server/src/db/schedule.js` (reusing `findClashes` with `id: excludeBookingId ?? ''` to avoid SQL `<> NULL`), `server/src/routes/schedule.js` (Express 5 `requireRole('admin')`, Q1–Q5 validation), `server/src/routes/index.js`, isolated `git archive` verification under `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh` (78/78), 4 mutation checks, and `contract-check --only 04-schedule.md --strict-values` against the real server, plus a copy-ready Vietnamese prompt.
+Changed: only `brief.md` and `AI-LOG.md` in git, plus the untracked `.local.md` plan file; no application code or test changes.
+Rejected: staging or committing `.local.md` files or modifying committed tests (`1d2e7c7`).
+By hand: ready for Khánh to hand off the prompt to the executing agent.
+
+### 2026-12-14 — implement 04-schedule API routes (R1, S1, S4) and verify on isolated git archive
+Commit: this commit (`Implement 04-schedule routes (R1, S1, S4)`) on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `write_file`, `edit_file`, `run_command` (isolated `git archive` verification in `/tmp/gradstudio-sched-verify`).
+Asked for: Khánh's request in `brief.md` to implement the 4 `04-schedule` endpoints (`GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`) per the local plan and run full isolated verification.
+Kept:
+- Created `server/src/db/schedule.js` (reusing `findClashes` from `server/src/db/bookings.js` with `id: excludeBookingId ?? ''` so SQL `b.id <> $2` never compares against `NULL`; UTC day-of-week in `hoursFor` for TZ invariance; `ORDER BY s.position` for Q2; 3 fixed `FREE_TIME_CANDIDATES` for Q1; exact same-booking/same-staff/same-window block merging for Q5; parameterized `$1, $2` SQL only).
+- Created `server/src/routes/schedule.js` (`requireRole('admin')` on all 4 routes, `bodyOf(req)`, `invalid(fields)`, allowlisted `specialty`, strict real-date/time/staff/room and Q3/Q4 validation) and registered `scheduleRoutes` in `server/src/routes/index.js`.
+- Verified inside an isolated `git archive` copy (`/tmp/gradstudio-sched-verify`, installed with `npm ci --ignore-scripts`):
+  - `npm run format:check` and `npm run lint`: 0 errors, 0 warnings (initially Prettier flagged one line wrap in `server/src/db/schedule.js`, fixed before archiving).
+  - Full test suite: `TZ=UTC npm test` → `78/78` pass, `0` fail; `TZ=Asia/Ho_Chi_Minh npm test` → `78/78` pass, `0` fail (44 existing + 34 new schedule tests).
+  - 4 mutation checks in the isolated copy (none committed):
+    - Variant A (remove `requireRole('admin')` from `GET /staff`): `1/4` failed — `S4-01 GET /api/staff requires admin role`.
+    - Variant B (`ORDER BY s.position` → `ORDER BY u.id`): `3/30` failed — `CC-01 / CC-02`, `S1-01`, `S1-02`.
+    - Variant C (disable `outsideHours` in `checkSchedule`): `5/23` failed — `R1-09`, `R1-10`, `R1-11`, `R1-12`, `R1-13`.
+    - Variant D (ignore `excludeBookingId` in `checkSchedule`): `2/23` failed — `R1-07`, `R1-08`.
+  - Real server (`npm run seed` + `PORT=3104 node --env-file=.env src/server.js`) + `node tools/contract-check.mjs --base http://127.0.0.1:3104 --only 04-schedule.md --strict-values`: `16/16 examples answered as written; 0 FAIL line(s)`; temporary server stopped and temp directory removed.
+- Confirmed `git diff -- server/test docs/api mock server/src/db/schema.sql server/src/db/seed.js` is completely empty.
+Changed: `server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`.
+Rejected: any edits to committed tests, contract, mock, schema, seed, or adding dependencies; staging untracked local files.
+By hand: ready for Khánh to open the PR from `feature/pa4-04-schedule-r1` into `main` for An's review.
+
+### 2026-12-14 — review step 5 commit (d1f3f3f) and outline PR / next resource steps
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `git status`, `git log`, `git diff 1d2e7c7..HEAD`, code reads of `server/src/db/schedule.js` and `server/src/routes/schedule.js`, and GitHub CLI (`gh pr list`, `gh run list`).
+Asked for: Khánh's request in `brief.md` to verify the completed Step 5 implementation and identify the next steps.
+Kept: verified commit `d1f3f3f` changed only the 5 expected files (`server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`), left `server/test/`, `docs/api/`, `mock/`, `schema.sql`, and `seed.js` untouched since `1d2e7c7`, uses parameterized SQL + `findClashes` (`id: excludeBookingId ?? ''`) + `requireRole('admin')` + UTC weekday, and logged 78/78 pass in both `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`, 4/4 mutation checks caught, and 16/16 `contract-check --strict-values` pass; CI workflow for `d1f3f3f` is currently running on GitHub.
+Changed: only `brief.md` and `AI-LOG.md`.
+Rejected: nothing.
+By hand: next step is opening the Pull Request from `feature/pa4-04-schedule-r1` into `main` for An's review (once CI is green), then moving on to `05-bookings` after merge.
+
+### 2026-12-14 — open PR #52 for 04-schedule (R1, S1, S4) into main
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `git push` and GitHub CLI (`gh pr create`).
+Asked for: Khánh's request in `brief.md` to open the pull request into `main`.
+Kept: opened PR #52 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/52 from `feature/pa4-04-schedule-r1` into `main` referencing #50, listing the contract/schema/test-only/implementation commits and full verification evidence (78/78 in `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`, 4/4 mutation checks, 16/16 `contract-check --strict-values`).
+Changed: only `brief.md` and `AI-LOG.md` in this commit.
+Rejected: merging the PR before CI passes and An approves.
+By hand: waiting for CI and An's review on PR #52.
+
+### 2026-12-14 — pull PR #52 review and plan BACKEND.md section 5 update
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`) and read `BACKEND.md`.
+Asked for: Khánh's request in `brief.md` to pull An's review on PR #52 and outline the action plan.
+Kept: retrieved An's review at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/52#issuecomment-7677859303 confirming all code, CI (4/4), tests (78/78), and 5 independent mutation checks pass, with only `BACKEND.md` section 5 left before merge approval (fill R1, add 04-schedule coverage to S1 and S4, and optionally note `04-schedule.md` in section 10 Built).
+Changed: only `brief.md` and `AI-LOG.md`; no edit to `BACKEND.md` yet pending Khánh's confirmation.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation to update `BACKEND.md`, commit, push, and reply on PR #52.
+
+### 2026-12-14 — fill BACKEND.md section 5 (R1, S1, S4) for PR #52
+Commit: the commit updating `BACKEND.md`, `brief.md`, and `AI-LOG.md` on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `edit_file`, `git commit`/`git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to fill in `BACKEND.md` per An's review on PR #52 and reply on the PR.
+Kept: filled R1 and added `04-schedule` coverage to S1 and S4 in `BACKEND.md` section 5 (enforcement files, test names, and example requests matching R4/R8 style), added `04-schedule.md` to section 10 (`Built:`), pushed to `origin/feature/pa4-04-schedule-r1`, and replied on PR #52 for An's merge approval.
+Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`; no code, test, contract, mock, schema or seed changes.
+Rejected: nothing.
+By hand: ready for An to approve and merge PR #52 once CI passes.

@@ -39,8 +39,8 @@ export async function seed(pool, { uploadDir = uploadDirFrom(process.env) } = {}
         [u.id, u.name, u.email, hashes.get(u.id) ?? null, u.role, SEEDED_AT],
       );
     }
-    for (const s of read('staff')) {
-      await insert('INSERT INTO staff (user_id, specialty) VALUES ($1, $2)', [s.id, s.specialty]);
+    for (const [i, s] of read('staff').entries()) {
+      await insert('INSERT INTO staff (user_id, specialty, position) VALUES ($1, $2, $3)', [s.id, s.specialty, i]);
     }
     for (const r of read('rooms')) await insert('INSERT INTO rooms (id, name) VALUES ($1, $2)', [r.id, r.name]);
 

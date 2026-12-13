@@ -22,7 +22,8 @@ CREATE UNIQUE INDEX users_email_lower ON users (lower(email));
 -- The studio's people who take jobs (04-schedule.md); one row per staff user.
 CREATE TABLE staff (
   user_id text PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-  specialty text NOT NULL CHECK (specialty IN ('makeup', 'photographer'))
+  specialty text NOT NULL CHECK (specialty IN ('makeup', 'photographer')),
+  position integer NOT NULL
 );
 
 CREATE TABLE rooms (

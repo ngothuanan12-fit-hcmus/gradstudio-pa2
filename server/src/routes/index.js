@@ -3,13 +3,14 @@
 import { Router } from 'express';
 import authRoutes from './auth.js';
 import paymentRoutes from './payments.js';
+import scheduleRoutes from './schedule.js';
 
 // A router module exports `default function (deps) => Router`, where deps = { config, pool }.
 const RESOURCES = [
   authRoutes, //        01-auth.md          An
   // './catalogue.js'    02-catalogue.md     An
   // './conversations.js' 03-conversations.md An
-  // './schedule.js'     04-schedule.md      Khánh
+  scheduleRoutes, //    04-schedule.md      Khánh (R1, S1, S4)
   // './bookings.js'     05-bookings.md      Khánh
   paymentRoutes, //     06-payments.md      An (R8, R4)
   // './reminders.js'    07-reminders.md     Khánh

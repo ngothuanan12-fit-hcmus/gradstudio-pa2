@@ -209,3 +209,177 @@ Relayed from An's other session, after An's real sandbox payment showed only "Kh
 > đồng ý commit
 
 Relayed from An's other session: keep `POST /api/payments/:id/result` in the mock and change only its comment, add a line to `FRONTEND.md` so that nobody thinks the repository accepts an unsigned `status=success`; stop before the commit.
+
+### 2026-12-13 (Khánh) — read the repository and update the brief and log
+
+> Hãy đọc đầy đủ codebase đặc biệt là các file rule, quy định và 2 file .md cần phải đọc kĩ và cập nhật đó là AI-LOG.md và brief.md
+
+### 2026-12-13 (Khánh) — commit every request, including answers without code changes
+
+> Lưu ý về quy tắc viết AI-LOG.md và brief.md và commit đó là khi tôi yêu cầu bạn và bạn thinking và trả lời kết quả (có code hay none code) đều phải commit lại dù đúng hay sai (trừ PA3, PA4, Q&A chỉ đề ở local)
+
+### 2026-12-13 (Khánh) — read issues #47 and #50 and start with the 04-schedule R1 plan
+
+> Nhiệm vụ bây giờ là kéo 2 Issue trên github về sau đó tổng hợp nhiệm vụ tôi phải thực hiện, quan trọng bây giờ là xử lý R1 đổi lại tên nhánh để làm task 04-schedule R1 trước.
+
+### 2026-12-13 (Khánh) — explain the R1 test map and the expected red run
+
+> Giải thích kĩ cho tôi bản đồ test là gì và việc phải làm thực sự trong task này là viết test hay viết API. Vì tôi có được thông tin là trong task này viết test xong, chạy terminal phải đỏ hết đúng không
+
+### 2026-12-13 (Khánh) — write a local handoff plan for the detailed R1 test map
+
+> Bây giờ viết cho tôi PLAN để ai agent viết đầy đủ, chi tiết cho bản đồ test rồi gửi cho lead check (file này không commit). Nhớ bổ sung rule của AI-LOG.md và brief.md đẻ lúc agent viết test vẫn tuẩn thủ đúng
+
+### 2026-12-13 (Khánh) — have the agent prepare the R1 test map for lead review
+
+> Bây giờ kêu ai agent thực hiện đúng theo plan là sẽ ra dược bản đồ test rồi tạo pull request hay gì để cho lead check
+
+### 2026-12-13 (Khánh) — post the R1 test map on issue #50
+
+> Đăng nội dung lên
+
+### 2026-12-13 (Khánh) — summarize the open questions for the lead
+
+> Tôi cần trình bày cho lead về các Q trong Issue ngắn gọn vừa dủ cho lead hiểu
+
+### 2026-12-13 (Khánh) — settle and post Q1 (freeTime) on issue #50
+
+> - Q1 — Gợi ý giờ trống: Ngoài ví dụ 24/10, freeTime lấy các khung giờ từ đâu và thử theo thứ tự nào? Gợi ý phải tránh mọi lịch đã giữ hay chỉ lịch của người/phòng đang kiểm tra? Khi bỏ qua một booking để dời lịch, có bỏ qua nó cả khi tính gợi ý không?
+> - Q2 — Thứ tự nhân viên: Contract yêu cầu /api/staff trả theo thứ tự seed, nhưng DB chưa lưu thứ tự đó. Mình nên giữ thứ tự này bằng cách nào?
+> - Q3 — excludeBookingId: Nếu ID sai kiểu, rỗng, null hoặc đúng dạng nhưng không tồn tại thì trường hợp nào báo 400, trường hợp nào coi như không truyền ID?
+> - Q4 — Input mơ hồ: Nếu query gửi hai giá trị cho cùng một tham số thì từ chối hay chọn một giá trị? Nếu shoot hoặc makeup sai kiểu thì lỗi nên gắn vào field cha hay field con?
+> - Q5 — Block và xung đột trùng nhau: Ngoài ví dụ GS-1023, nếu nhiều phần lịch của cùng một người trùng giờ hoàn toàn hoặc một phần thì API trả từng mục hay gộp lại?
+>
+> Các ví dụ đã ghi rõ trong contract mình giữ nguyên. Q1 là điểm cần chốt trước nhất vì nó quyết định cách viết các ca freeTime ngoài ví dụ 24/10.
+>
+> Đang có các case như sau trong Issue #50 cần chốt bạn đọc xong thì tôi sẽ đặt ra 1 vài câu hỏi, 1 vài casse
+
+> Trước tiên là xử lý Q1 ở câu hỏi số 2 là phần gợi ý giả sử tôi có 1 trường hợp như sau:
+> Trong khung giờ từ 14:00 - 16:00 thợ Chụp A đang xử lý
+> Và trong trường hợp mình chọn chợ chụp B thì thuật toán gợi ý khi quét thì sẽ quét mọi người (câu hỏi là có tối ưu không vì B có thể chụp cùng khung giờ với A) hay chỉ kiểm tra khung giờ của 1 người luôn (cach này đôi khi có an toàn không có rủi ro gì không)
+
+> Cần brainstorm để làm rõ hơn ý của 1 trước:
+> 1/ Tôi đồng ý check trong ngày thay vì check hết trên toàn bộ khung thời gian
+> 2/ Ví dụ cùng 14:00 - 16:00 thì A và B cùng chụp ở 1 phòng khác nhau có được không
+
+> ý tôi là freeTime là chỉ check conflict trong ngày là đã đủ tối ưu rồi đúng không
+
+> Chốt 2 ý đó luôn viết docs lên Issue cho Q1 và cập nhật AI-LOG.md và brief.md
+
+### 2026-12-13 (Khánh) — brainstorm Q5 and post Q2–Q5 decisions on issue #50
+
+> Tiếp theo là brainstorm Q5 vì nó có liên quan mật thiết đến Q1 nên cần check lỗi nghiệp vụ kĩ
+
+> Chôt Q5 đó với kết hợp thêm:
+> Q2 thứ tự staff    
+> Thêm cột position vào bảng staff, gán theo thứ tự trong staff.json lúc seed, rồi ORDER BY position
+> Q3 excludeBookingId    
+> Không gửi hoặc gửi null thì không loại booking nào. Gửi số, chuỗi rỗng hoặc toàn dấu cách thì trả 400 với fields.excludeBookingId: "Mã booking không hợp lệ." (giống mock). Gửi mã đúng dạng nhưng không tồn tại thì coi như không loại, trả 200, không trả 404. Thêm dòng lỗi này vào bảng lỗi của 04, kèm ## Changes
+> Q4 query lặp, sai kiểu    
+> Express 5 biến query lặp thành mảng. Giá trị không phải chuỗi trả 400 với đúng field đó (date hoặc specialty), dùng câu đã có trong hợp đồng. date[]= là key lạ nên bị bỏ qua, coi như thiếu date, trả 400. Body có makeup hoặc shoot sai kiểu thì coi như object rỗng và báo lỗi từng field lá. Body gốc là [] hoặc null thì coi như {}
+> Sau đó push docs lên Issu cập nhật AI-LOG.md và brief.md
+
+### 2026-12-14 (Khánh) — pull the latest lead review comment on issue #50
+
+> Đã có comment mới nhất, có bổ sung cập nhật trên Issue hãy pull vê
+
+### 2026-12-14 (Khánh) — confirm the scope of pre-test commits and the red HTTP test step
+
+> Ở task này này có rộng thêm 2 vịêc phải làm là 1. và 2. đúng không.
+> Còn 3. là: 2. Viết test HTTP, chưa viết API. Test đăng nhập thật, gửi request vào backend thật và đối chiếu status lẫn dữ liệu trả về task này
+
+### 2026-12-14 (Khánh) — write local plan and handoff prompt for the 3 pre-test and red-test tasks
+
+> Để làm task này thì viết rõ thêm 1 file plan để làm các việc trên (nhắc thêm khi hoàn thành thì commit và cập nhật 2 file AI-LOG và brief). Sau khi viết xong plan thì cho tôi prompt luôn để agent hoàn thành 3 việc trên
+
+### 2026-12-14 (Khánh) — execute 04-schedule contract update (Commit 1), staff.position schema/seed (Commit 2), and red HTTP tests
+
+> Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-04-schedule-r1-red-tests.local.md` trên nhánh hiện tại `feature/pa4-04-schedule-r1`.
+>
+> Yêu cầu bắt buộc:
+> 1. Làm lần lượt đủ 3 việc trong plan:
+>    - Việc 1 (Commit 1 riêng): Cập nhật `docs/api/04-schedule.md` (bổ sung lỗi `excludeBookingId` của Q3 và ghi rõ trong `## Changes` cho Q1 & Q3 theo duyệt của An trên Issue #50). Cập nhật `brief.md` và `AI-LOG.md` (chỉ nối thêm cuối file, không sửa entry cũ) rồi commit riêng.
+>    - Việc 2 (Commit 2 riêng): Thêm cột `position` vào bảng `staff` trong `server/src/db/schema.sql` và gán thứ tự từ `staff.json` trong `server/src/db/seed.js` (Q2). Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test cũ trên bản `git archive` cô lập để đảm bảo 44/44 vẫn xanh. Cập nhật `brief.md` và `AI-LOG.md` (ghi rõ lý do Q2 đã được An duyệt trước khi viết test) rồi commit riêng.
+>    - Việc 3 (Chỉ viết test HTTP đỏ, CHƯA viết API `04-schedule`): Viết 3 file `server/test/r1-schedule.test.js`, `server/test/s1-schedule.test.js`, `server/test/s4-schedule.test.js` dùng `server/test/helpers.js` (`startServer`, `login`, `api`, `assertError`) — đăng nhập thật, gửi HTTP request thật vào backend, đối chiếu status và JSON, bao gồm đủ 6 điểm An yêu cầu điều chỉnh (tách `R1-F3a`/`R1-F3b`, thêm biến thể `09:00–10:00` cho `R1-02`, dùng `"Giáng sinh"` cho `R1-12`, khôi phục `settings` trong `try/finally` ở `R1-10/11/12/17`).
+> 2. Kiểm tra `npm run format:check` và `npm run lint` cho 3 file test mới, rồi chạy trên bản `git archive` cô lập (không chạy trực tiếp trong working tree):
+>    - Toàn bộ test mới phải đỏ đúng lý do (`AssertionError` do route `04-schedule` trả `404`), không có lỗi login/seed/syntax/timeout.
+>    - Toàn bộ 44/44 test cũ vẫn xanh.
+> 3. TUYỆT ĐỐI KHÔNG viết code route `04-schedule`, KHÔNG sửa `mock/` hay test cũ, KHÔNG thêm `Co-Authored-By` / `Generated with` trong commit, KHÔNG stage/commit các file local (`*.local.md`, `PA3-rubric-react-front-end.md`, `PA4-rubric-express-back-end.md`, `Q&A.md`, `.claude/`, `.env`).
+> 4. **DỪNG LẠI trước khi commit 3 file test mới** (cổng duyệt bước 4 của Issue #50): báo cáo rõ hash của Commit 1 & Commit 2, kết quả lint/format, toàn bộ output đỏ của 3 file test mới và kết quả 44/44 test cũ để mình gửi An duyệt rồi mới commit test-only.
+
+### 2026-12-14 (Khánh) — add staff.position to schema and seed for stable seed order (Q2)
+
+> Việc 2 (Commit 2 riêng): Thêm cột `position` vào bảng `staff` trong `server/src/db/schema.sql` và gán thứ tự từ `staff.json` trong `server/src/db/seed.js` (Q2). Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test cũ trên bản `git archive` cô lập để đảm bảo 44/44 vẫn xanh. Cập nhật `brief.md` và `AI-LOG.md` (ghi rõ lý do Q2 đã được An duyệt trước khi viết test) rồi commit riêng.
+
+### 2026-12-14 (Khánh) — review completed plan output and next steps
+
+> Bạn check kết quả của plan sau khi hoàn thành và hướng làm tiếp theo là
+
+### 2026-12-14 (Khánh) — clarify whether tests are supposed to be committed in issue #50
+
+> Yêu cầu trong Issue là test không được commit hả
+
+### 2026-12-14 (Khánh) — pull An's review comment on step 4 red output
+
+> Pull comment của An về
+
+### 2026-12-14 (Khánh) — clean 04-schedule.md, push branch, and post 3 test files for An's review
+
+> Làm luôn 3 việc trên
+
+### 2026-12-14 (Khánh) — pull and analyze An's code review of the 3 test files on issue #50
+
+> Đã có push mới nhất hãy pull về vì có yêu cầu sửa nên phải phân tích kĩ rồi mới đưa ra hướng làm
+
+### 2026-12-14 (Khánh) — apply An's 6 review fixes, re-run isolated red suite, and post update on #50
+
+> Chốt hết phương án bạn recommend
+
+### 2026-12-14 (Khánh) — pull An's sign-off, verify sort helpers, and commit test-only files
+
+> Đã có review mới, pull về và fix đúng theo chỉ dẫn
+
+### 2026-12-14 (Khánh) — confirm step 5 scope (implement 04-schedule API and verify)
+
+> Đã chốt và commit test xong bây giờ đến giai đoạn cuối là: 
+> 4. Viết API trong commit sau. Triển khai bốn endpoint của 04, dùng lại logic kiểm tra trùng người/phòng đã có. Chạy lại chính các test đó, không sửa kỳ vọng để chúng pass. Sau đó chạy cả suite và đối chiếu ví dụ trong contract.
+> Đúng không
+
+### 2026-12-14 (Khánh) — write local plan and handoff prompt for step 5 (04-schedule API)
+
+> Tôi cần bạn viết plan kĩ cho nhiệm vụ này sau đó cho tôi prompt để agent thực hiện
+
+### 2026-12-14 (Khánh) — implement 04-schedule API routes (R1, S1, S4) and run full verification
+
+> Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-04-schedule-r1-api.local.md` trên nhánh `feature/pa4-04-schedule-r1`.
+>
+> Yêu cầu bắt buộc:
+> 1. Triển khai 4 endpoint của `04-schedule` (`GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`):
+>    - Tạo `server/src/db/schedule.js` (tái sử dụng `findClashes` từ `server/src/db/bookings.js`, truyền `id: excludeBookingId ?? ''` để tránh `<> NULL`; `ORDER BY s.position` cho Q2; danh sách 3 ứng viên cố định cho Q1; gộp block chỉ khi cùng booking + cùng `staffId` + trùng hệt `(from, to)` cho Q5; mọi truy vấn đều tham số hóa `$1, $2`).
+>    - Tạo `server/src/routes/schedule.js` (dùng `requireRole('admin')`, `bodyOf(req)`, `invalid(fields)`, kiểm tra chặt đầu vào theo S1, Q3, Q4).
+>    - Đăng ký router trong `server/src/routes/index.js`.
+> 2. TUYỆT ĐỐI KHÔNG sửa bất kỳ file nào trong `server/test/`, `docs/api/`, `mock/`, `server/src/db/schema.sql`, `server/src/db/seed.js`; KHÔNG thêm dependency mới; KHÔNG stage/commit file local (`*.local.md`, `PA3-rubric-react-front-end.md`, `PA4-rubric-express-back-end.md`, `Q&A.md`, `.claude/`, `.env`).
+> 3. Kiểm chứng đầy đủ trên bản `git archive` cô lập (dùng `npm ci --ignore-scripts` trong thư mục tạm, không chạy trong working tree):
+>    - `npm run format:check` và `npm run lint`: 0 errors, 0 warnings.
+>    - Chạy toàn bộ suite (`78/78` test = 44 test cũ + 34 test mới) với cả `TZ=UTC` và `TZ=Asia/Ho_Chi_Minh`: phải xanh 78/78 cả 2 múi giờ.
+>    - Chạy 4 mutation check (4 bản server cố tình sai trong thư mục tạm — không commit): bỏ `requireRole('admin')`, bỏ `ORDER BY s.position`, bỏ kiểm tra `outsideHours`, bỏ `excludeBookingId` → xác nhận mỗi bản đều làm test tương ứng đỏ.
+>    - Khởi động server thật trên cổng riêng sau khi `npm run seed` và chạy `node tools/contract-check.mjs --base http://127.0.0.1:<port> --only 04-schedule.md --strict-values`: phải `0 FAIL`, sau đó dừng server tạm sạch sẽ.
+> 4. Kiểm tra `git diff -- server/test docs/api mock server/src/db/schema.sql server/src/db/seed.js` hoàn toàn rỗng.
+> 5. Nối thêm entry mới vào cuối `brief.md` và `AI-LOG.md` (không sửa entry cũ, ghi rõ kết quả 78/78 ở cả 2 TZ, 4 mutation check, và `contract-check`).
+> 6. Tạo 1 commit sạch (không có `Co-Authored-By` hay `Generated with`) gồm đúng 5 file (`server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`), push lên `origin/feature/pa4-04-schedule-r1`, và báo cáo đầy đủ bằng chứng kiểm chứng để mình mở PR vào `main` cho An review (không tự merge PR).
+
+### 2026-12-14 (Khánh) — review step 5 implementation and check next steps
+
+> Đã chạy xong plan kiểm tra và xem bước tiếp theo làm gì
+
+### 2026-12-14 (Khánh) — open Pull Request #52 for 04-schedule (R1, S1, S4)
+
+> Tạo pull request cho tôi
+
+### 2026-12-14 (Khánh) — pull PR #52 review and plan BACKEND.md update
+
+> Đã có review trên pull request, pull về và đọc kĩ để đưa ra hướng làm
+
+### 2026-12-14 (Khánh) — fill BACKEND.md section 5 (R1, S1, S4) and notify An on PR #52
+
+> Đống ý
