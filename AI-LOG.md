@@ -5305,3 +5305,12 @@ Kept: retrieved An's review at https://github.com/ngothuanan12-fit-hcmus/gradstu
 Changed: only `brief.md` and `AI-LOG.md`; no edit to `BACKEND.md` yet pending Khánh's confirmation.
 Rejected: nothing.
 By hand: waiting for Khánh's confirmation to update `BACKEND.md`, commit, push, and reply on PR #52.
+
+### 2026-12-14 — fill BACKEND.md section 5 (R1, S1, S4) for PR #52
+Commit: the commit updating `BACKEND.md`, `brief.md`, and `AI-LOG.md` on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `edit_file`, `git commit`/`git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to fill in `BACKEND.md` per An's review on PR #52 and reply on the PR.
+Kept: filled R1 and added `04-schedule` coverage to S1 and S4 in `BACKEND.md` section 5 (enforcement files, test names, and example requests matching R4/R8 style), added `04-schedule.md` to section 10 (`Built:`), pushed to `origin/feature/pa4-04-schedule-r1`, and replied on PR #52 for An's merge approval.
+Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`; no code, test, contract, mock, schema or seed changes.
+Rejected: nothing.
+By hand: ready for An to approve and merge PR #52 once CI passes.
