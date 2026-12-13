@@ -9,6 +9,7 @@ import LichChup from './pages/LichChup.jsx';
 import NotFound from './pages/NotFound.jsx';
 import PaymentGateway from './pages/PaymentGateway.jsx';
 import PaymentResult from './pages/PaymentResult.jsx';
+import PaymentReturn from './pages/PaymentReturn.jsx';
 import QuanLy from './pages/QuanLy.jsx';
 import QuanLyBookingDetail from './pages/QuanLyBookingDetail.jsx';
 import QuanLyBookings from './pages/QuanLyBookings.jsx';
@@ -63,6 +64,14 @@ export default function App() {
         element={
           <RequireRole roles={['customer']}>
             <Gallery />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/thanh-toan/ket-qua"
+        element={
+          <RequireRole roles={['customer']}>
+            <PaymentReturn />
           </RequireRole>
         }
       />
