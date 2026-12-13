@@ -20,7 +20,7 @@ Then, in `server/`:
 
 ```sh
 npm ci --ignore-scripts
-cp .env.example .env   # then set DATABASE_URL and a long random JWT_SECRET
+cp .env.example .env   # then set DATABASE_URL, a long random JWT_SECRET and the VNPay sandbox values
 npm run seed           # makes the tables and loads the story; same state every time
 npm start              # http://localhost:3001/api
 npm test               # offline, on the database in DATABASE_URL (each test file seeds it first)
@@ -34,6 +34,10 @@ npm test               # offline, on the database in DATABASE_URL (each test fil
 | `APP_NOW` | "Now" for every date comparison, so the brief's October 2026 story still works (`2026-10-23T14:00:00+07:00`) |
 | `CORS_ORIGIN` | An origin allowed to call the API from a browser; empty means no CORS header at all |
 | `UPLOAD_DIR` | Folder of uploaded preview photos, relative to `server/`, outside `src/`, never committed |
+| `VNP_TMN_CODE` | The merchant (terminal) code of the VNPay sandbox account; the server stops without it |
+| `VNP_HASH_SECRET` | Signs payment requests and checks results; no fallback, the server stops without it |
+| `VNP_URL` | VNPay's sandbox payment page (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`) |
+| `VNP_RETURN_URL` | Where VNPay sends the browser back (`http://localhost:4173/thanh-toan/ket-qua`, the port of `vite preview`) |
 
 ## 3. Demo accounts
 
@@ -63,7 +67,7 @@ The schema is `server/src/db/schema.sql`; the seed (`server/src/db/seed.js`, dat
 | `settings` | one row: `opening_hours` per day, `exceptions`, `reminder_hours_before` | — |
 | `conversations`, `messages`, `proposals` | status, messages in order, proposed times (`open`, `agreed`, `declined`, `replaced`) | → `users`, → `conversations`; `messages.proposal_id` → `proposals` |
 | `bookings` | status, date, make-up and shoot slots (`*_from`, `*_to`, `*_staff_id`), `room_id`, payment states, `file_link`; price, deposit and remainder computed, not stored (R3) | → `conversations`, `users`, `packages`, `rooms` |
-| `payments` | `kind` (`deposit`, `remainder`), `amount`, `status`, times | → `bookings`, `users` |
+| `payments` | `kind` (`deposit`, `remainder`), `amount`, `status`, times; `txn_ref` (unique, sent to VNPay), `pay_url`, `result_code`, `received_late_amount`; at most one `pending` per booking and kind | → `bookings`, `users` |
 | `reminders` | `due_at`, `hours_before`, `channels`, `email_status` | → `bookings`, `users` |
 | `jobs` | `role` (`makeup`, `shoot`, `edit`), date and times, `status` | → `bookings`, `users` |
 | `previews`, `selections` | file name sent, `stored_name` made by the server, size, type; the customer's choice | → `bookings`, `previews` |
@@ -77,16 +81,16 @@ Each row: where the server enforces it, the test that proves it (named with its 
 | R1 | *to do (Khánh)* | | |
 | R2 | *to do (Khánh)* | | |
 | R3 | *to do (Khánh)* | | |
-| R4 | *to do (Khánh)* | | |
+| R4 | `server/src/db/payments.js` (`applySuccess`), `server/src/db/bookings.js` (`findClashes`, `holdSlot`): the signed successful deposit re-checks people and rooms under a lock for that day; free → *Đã đặt lịch*, three jobs and the reminder; taken → *Chờ cọc 30%* with the reason (done by An) | `R4 a deposit on a free slot makes Đã đặt lịch, …`, `R4 the reminder follows the Superadmin’s hours before`, `R4 a slot taken meanwhile keeps Chờ cọc 30%, …`, `R4 a slot already held refuses the deposit before VNPay, …` (`server/test/r4-deposit-vnpay.test.js`) | a sandbox deposit for a booking in *Chờ cọc 30%* (section 8), then `GET /api/payments?bookingId=…`; the result needs VNPay's signature, so it cannot be written as a fixed request |
 | R5 | *to do (An)* | | |
 | R6 | *to do (An)* | | |
 | R7 | *to do (Khánh)* | | |
-| R8 | *to do (An)* | | |
+| R8 | `server/src/routes/payments.js`, `server/src/payments/vnpay.js` (HMAC-SHA512), `server/src/db/payments.js`: a booking moves only on a result whose signature, merchant code and amount are checked; the payment row is locked, so one result is applied once | the `R8 …` tests of `server/test/r8-vnpay.test.js` and `server/test/r8-vnpay-config.test.js` | a result without a valid signature → `400`, nothing changes (the two examples of `06-payments.md`); a signed one through the sandbox (section 8) |
 | R9 | *to do (Khánh)* | | |
-| S1 | sign-in done (`server/src/db/users.js`, parameters only); every search, filter and sort parameter *to do (An)* | `S1 SQL injection in the sign-in fields fails and nothing answers 500` (`server/test/auth.test.js`) | `POST /api/auth/login` with `{"email": "' OR '1'='1", "password": "' OR '1'='1"}` → `400`; with `{"email": "linh@gradstudio.test", "password": "'; DROP TABLE users; --"}` → `401` |
-| S2 | `server/src/config.js` (no fallback; `loadConfig` throws), `server/src/server.js` (stops with the message) | `S2 without JWT_SECRET the server stops with a message; with it, it starts and answers`, `S2 no secret value or fallback in server/src` (`server/test/s2-secrets.test.js`) | the history search and the start without the secret, below |
+| S1 | sign-in (`server/src/db/users.js`) and payments (`server/src/db/payments.js`, `db/bookings.js`): parameters only; the other routes' search, filter and sort parameters *to do (An and Khánh)* | `S1 SQL injection in the sign-in fields fails and nothing answers 500` (`server/test/auth.test.js`), the three `S1 …` tests of `server/test/s1-payments.test.js` | `POST /api/auth/login` with `{"email": "' OR '1'='1", "password": "' OR '1'='1"}` → `400`; with `{"email": "linh@gradstudio.test", "password": "'; DROP TABLE users; --"}` → `401` |
+| S2 | `server/src/config.js` (no fallback; `loadConfig` throws), `server/src/server.js` (stops with the message, for `JWT_SECRET`, `VNP_HASH_SECRET`, `VNP_TMN_CODE`) | `S2 without JWT_SECRET …`, `S2 no secret value or fallback in server/src` (`server/test/s2-secrets.test.js`), `S2 without VNP_HASH_SECRET …` (`server/test/s2-vnpay-secret.test.js`) | the history search and the start without the secret, below |
 | S3 | *to do (An)* | | |
-| S4 | *to do (An and Khánh, each on their files)* | | |
+| S4 | payments: `server/src/routes/payments.js` and `db/payments.js` check the owner on every read and change; the other routes *to do (An and Khánh)* | `S4 only the booking’s customer can start, read or apply its payment` (`server/test/r8-vnpay.test.js`) | as `linh`, `POST /api/payments` for `GS-1022` → `404` |
 | S5 | *to do (Khánh)* | | |
 
 S2, by hand:
@@ -110,7 +114,20 @@ cd server && env -u JWT_SECRET node src/server.js   # prints "GradStudio server:
 
 ## 8. Payments and reminders
 
-*To do (An for VNPay, R8; Khánh for reminders, R9).*
+**Gateway:** VNPay, sandbox mode. **Sandbox host:** `sandbox.vnpayment.vn` (the payment page; the server itself never calls VNPay, so no other host is needed). Set `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL` and `VNP_RETURN_URL` in `server/.env`; for marking they come in `marking.env` beside the zip, never in git.
+
+**Test card** (VNPay's published sandbox cards, [demo page](https://sandbox.vnpayment.vn/apis/vnpay-demo/)):
+
+| Card | Holder | Issued | OTP | Result |
+|---|---|---|---|---|
+| NCB `9704198526191432198` | `NGUYEN VAN A` | `07/15` | `123456` | success |
+| NCB `9704195798459170488` | `NGUYEN VAN A` | `07/15` | — | not enough money (a failed payment) |
+
+**How a payment is confirmed:** `POST /api/payments` answers `paymentUrl`, the signed VNPay page with the server's own amount. VNPay sends the browser back to `VNP_RETURN_URL` with its `vnp_*` parameters; the client passes them to `POST /api/payments/vnpay/return`, and the server checks the HMAC-SHA512 signature (`vnp_SecureHash`), the merchant code, the amount and the payment's 15 minutes before anything changes. No callback from VNPay is needed, so it works with the marking machine offline to the outside. An unsigned field such as `status=success` is never read. The same result twice is applied once. A successful result after expiry changes no booking and records the amount for the Admin to refund (`receivedLateAmount`).
+
+The 15 minutes and the dates sent to VNPay use the real clock, not `APP_NOW`: the sandbox refuses a request dated in the past (`code=15`).
+
+**Reminders:** *to do (Khánh, R9).*
 
 ## 9. Product owner decisions
 
@@ -118,4 +135,9 @@ The decisions the server relies on are those of `FRONTEND.md` section 5, with a 
 
 ## 10. Not done
 
-Built: the foundation (schema, seed, error shape, S2) and `01-auth.md` (sign-in, sign-up, the signed-in user). Everything else is still to build, in the split of pull request #45.
+Built: the foundation (schema, seed, error shape, S2), `01-auth.md` (sign-in, sign-up, the signed-in user) and `06-payments.md` (payments through VNPay, R4, R8). Everything else is still to build, in the split of pull request #45. Known gaps:
+
+- The client pays through VNPay, but until the `05-bookings.md` routes exist *Lịch chụp* cannot load, so a customer cannot start a payment from the screen, and the payment pages show the payment without the booking details.
+- When the test card has too little money, VNPay shows the error on its own page and does not send the browser back, so the payment stays `pending` until its 15 minutes end.
+- A signed successful result refused with `409` because something changed meanwhile (the photo choice removed, the shoot no longer *Hoàn thành*, the deposit paid by another payment) does not record the money taken; only a late result does.
+- The four examples of `06-payments.md` about `GS-1024` need the booking routes of `05-bookings.md` first.

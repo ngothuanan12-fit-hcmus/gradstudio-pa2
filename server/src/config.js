@@ -34,6 +34,13 @@ export function loadConfig(env = process.env) {
     appNow: env.APP_NOW || null,
     // An origin allowed to call the API from a browser; empty: no CORS header (S3).
     corsOrigin: env.CORS_ORIGIN || '',
+    // VNPay sandbox (06-payments.md). The secret has no fallback; server.js stops without it (S2).
+    vnpay: {
+      tmnCode: env.VNP_TMN_CODE || '',
+      hashSecret: env.VNP_HASH_SECRET || '',
+      url: env.VNP_URL || 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
+      returnUrl: env.VNP_RETURN_URL || 'http://localhost:4173/thanh-toan/ket-qua',
+    },
     uploadDir: uploadDirFrom(env),
   };
 }

@@ -628,5 +628,49 @@
     },
     "uploadedAt": "2026-10-19T10:04:00+07:00",
     "seedFile": "tot-nghiep-900.webp"
+  },
+  {
+    "id": "prv-gs-1019-1",
+    "bookingId": "GS-1019",
+    "filename": "tot-nghiep-900.webp",
+    "mimeType": "image/webp",
+    "size": 48556,
+    "url": "/api/previews/prv-gs-1019-1",
+    "uploadedBy": { "id": "u-tuan", "name": "Tuấn" },
+    "uploadedAt": "2026-10-17T10:00:00+07:00",
+    "seedFile": "tot-nghiep-900.webp"
+  },
+  {
+    "id": "prv-gs-1019-2",
+    "bookingId": "GS-1019",
+    "filename": "lop-hoc-1600.webp",
+    "mimeType": "image/webp",
+    "size": 116578,
+    "url": "/api/previews/prv-gs-1019-2",
+    "uploadedBy": { "id": "u-tuan", "name": "Tuấn" },
+    "uploadedAt": "2026-10-17T10:00:00+07:00",
+    "seedFile": "lop-hoc-1600.webp"
+  },
+  {
+    "id": "prv-gs-1019-3",
+    "bookingId": "GS-1019",
+    "filename": "lop-hoc-800.webp",
+    "mimeType": "image/webp",
+    "size": 42452,
+    "url": "/api/previews/prv-gs-1019-3",
+    "uploadedBy": { "id": "u-tuan", "name": "Tuấn" },
+    "uploadedAt": "2026-10-17T10:00:00+07:00",
+    "seedFile": "lop-hoc-800.webp"
+  },
+  {
+    "id": "prv-gs-1019-4",
+    "bookingId": "GS-1019",
+    "filename": "tot-nghiep-480.webp",
+    "mimeType": "image/webp",
+    "size": 20398,
+    "url": "/api/previews/prv-gs-1019-4",
+    "uploadedBy": { "id": "u-tuan", "name": "Tuấn" },
+    "uploadedAt": "2026-10-17T10:00:00+07:00",
+    "seedFile": "tot-nghiep-480.webp"
   }
 ]

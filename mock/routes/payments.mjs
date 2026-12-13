@@ -1,4 +1,9 @@
-// docs/api/06-payments.md: deposit (30%) and remainder (70%) through the test gateway.
+// docs/api/06-payments.md: deposit (30%) and remainder (70%) through VNPay. The mock plays no gateway: it answers a
+// signed-looking `paymentUrl` and checks a return against a secret made when it starts, so no outside caller can sign one.
+// POST /api/payments/:id/result is the PA#3 test gateway and exists only here: it is not in the contract, the client
+// does not call it and the real server does not have it (R8 test "the unsigned test-gateway route is gone"). Kept
+// because test/mock.test.mjs uses it, and it is the only way to give a payment a result while running on the mock.
+import crypto from 'node:crypto';
 import { currentUser, fail, forbidden, invalid, notFound, ok, unauthenticated } from '../lib.mjs';
 import { bookingOut, syncBookingBusy } from './bookings.mjs';
 import { syncJobsForBooking } from './jobs.mjs';
@@ -6,6 +11,9 @@ import { syncReminderForBooking } from './reminders.mjs';
 import { checkSchedule } from './schedule.mjs';
 
 const DEFAULT_TTL_MS = 15 * 60 * 1000;
+const MOCK_VNPAY_URL = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
+// New at every start and never written down: the mock accepts no result signed anywhere else.
+const HASH_KEY = crypto.randomBytes(32);
 let nextPayment = 1;
 
 function paymentTtlMs() {
@@ -39,6 +47,31 @@ export function expirePendingPayments(db, nowMs = Date.now()) {
 export function activePendingPayment(db, bookingId, nowMs = Date.now()) {
   expirePendingPayments(db, nowMs);
   return (db.payments || []).find((p) => p.bookingId === bookingId && p.status === 'pending') || null;
+}
+
+// The signature of 06-payments.md: HMAC-SHA512 over the vnp_ parameters sorted by name, values with + for a space.
+function sign(params) {
+  const data = Object.keys(params)
+    .filter((k) => k.startsWith('vnp_') && k !== 'vnp_SecureHash' && k !== 'vnp_SecureHashType')
+    .sort()
+    .map((k) => `${k}=${encodeURIComponent(params[k]).replace(/%20/g, '+')}`)
+    .join('&');
+  return crypto.createHmac('sha512', HASH_KEY).update(data).digest('hex');
+}
+
+function paymentUrl(payment) {
+  const params = { vnp_TxnRef: payment.id, vnp_Amount: String(payment.amount * 100) };
+  return `${MOCK_VNPAY_URL}?${new URLSearchParams({ ...params, vnp_SecureHash: sign(params) })}`;
+}
+
+// The Payment object of 06-payments.md: the URL only while pending, the late money (rule 7) otherwise null.
+function paymentOut(payment) {
+  return {
+    ...payment,
+    paymentUrl: payment.status === 'pending' ? paymentUrl(payment) : null,
+    receivedLateAmount: payment.receivedLateAmount ?? null,
+    receivedLateAt: payment.receivedLateAt ?? null,
+  };
 }
 
 function caller(req, db, roles) {
@@ -99,7 +132,7 @@ function list({ req, db, query }) {
     .filter((p) => bookingId === null || p.bookingId === bookingId)
     .slice()
     .reverse();
-  return ok(items);
+  return ok(items.map(paymentOut));
 }
 
 function start({ req, db, body }) {
@@ -172,7 +205,7 @@ function start({ req, db, body }) {
     completedAt: null,
   };
   db.payments.push(payment);
-  return ok(payment, 201);
+  return ok(paymentOut(payment), 201);
 }
 
 function readOne({ req, db, params }) {
@@ -181,7 +214,7 @@ function readOne({ req, db, params }) {
   expirePendingPayments(db);
   const payment = db.payments.find((p) => p.id === params.id);
   if (!payment || (user.role === 'customer' && payment.customerId !== user.id)) return notFound();
-  return ok(payment);
+  return ok(paymentOut(payment));
 }
 
 export function applyResult({ req, db, params, body }) {
@@ -298,9 +331,24 @@ export function applyResult({ req, db, params, body }) {
   return ok({ payment, booking: bookingOut(db, booking) });
 }
 
+function vnpayReturn({ req, db, body }) {
+  const { user, error } = caller(req, db, ['customer']);
+  if (error) return error;
+  const b = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+  const signed =
+    typeof b.vnp_SecureHash === 'string' &&
+    Object.values(b).every((v) => typeof v === 'string') &&
+    b.vnp_SecureHash === sign(b);
+  if (!signed) return invalid({ vnp_SecureHash: 'Kết quả thanh toán không hợp lệ.' });
+  const payment = db.payments.find((p) => p.id === b.vnp_TxnRef && p.customerId === user.id);
+  if (!payment) return notFound();
+  return fail(409, 'CONFLICT', 'Mock không nhận kết quả từ cổng thật.');
+}
+
 export default [
   { method: 'GET', path: '/api/payments', handler: list },
   { method: 'POST', path: '/api/payments', handler: start },
   { method: 'GET', path: '/api/payments/:id', handler: readOne },
+  { method: 'POST', path: '/api/payments/vnpay/return', handler: vnpayReturn },
   { method: 'POST', path: '/api/payments/:id/result', handler: applyResult },
 ];

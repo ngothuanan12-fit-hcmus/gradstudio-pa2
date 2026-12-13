@@ -4928,3 +4928,107 @@ Kept: `AuthContext` gains `sessionEnded`, true when the API refused the token, b
 Changed: nothing beyond the request.
 Rejected: a server test (the request says none is needed: the server side, `401` for a token signed with another secret, is in `auth.test.js`).
 By hand: none. Not checked yet: a 401 on a request while a page is open (no route with `requireSignIn` other than `/api/auth/me` exists yet), and whether what the user typed survives it; the protected route unmounts the page when it sends the user to sign-in, so typed values are not kept today.
+
+### 2026-12-13 — the R8 test map checked, and the three decisions tried on the VNPay sandbox
+Commit: none in the code; the commit that adds this entry, on `feature/pa4-vnpay`, before the R8 tests are committed.
+Tool: Claude Code (Claude Opus 5.5), in An's other session; the built-in browser on `sandbox.vnpayment.vn`; a private script in the session's scratchpad that signs a VNPay URL with the values of `server/.env` (not in the repository).
+Asked for: An's review notes on `test-maps/06-payments.md` and the uncommitted R8/R4 tests, "các nhận xét trên của mình có đúng không", and "giải thích các việc dưới đây rõ hơn … cái nào cần có căn cứ thực tế thì nên kiểm chứng thử" (the three decisions in section 5 of the map).
+Kept: the sandbox, with the merchant code of `server/.env`, amount 540000:
+- `vnp_CreateDate` at the real time, `vnp_ExpireDate` 15 minutes later: VNPay opens its payment-method page.
+- `vnp_CreateDate` at the brief's `APP_NOW` (2026-10-24 09:00 GMT+7): VNPay answers `Payment/Error.html?code=15`, "Giao dịch đã quá thời gian chờ thanh toán". So the 15-minute limit and the dates sent to VNPay use the real clock, not `APP_NOW` (decision 1).
+- The same `vnp_TxnRef`, unpaid, opened a second time: VNPay opens it again. Reusing the reference of a payment already paid was not tried (it needs a payment with the NCB test card, which An will make). `vnp_TxnRef` keeps a unique part after the payment id anyway, because the ids start again at `pay-1` after each seed (decision 3).
+- Decision 2 (the same result twice answers `200`, was `409`): the rubric accepts either, "the second answer is a success or a 409, never a 500, and nothing changes".
+Review notes checked against the files: right and sent to the session writing the tests, which added them before the first commit: two identical results at the same moment, a success for an *Đã hủy* booking, a result for a *Hoàn thành* booking, the server stopping without `VNP_HASH_SECRET`. Not right: the `## Changes` line was missing (it is there, with "was `409`"); R8 #4, #7, #8 and R4 #4 are lone refusals (each also checks a success or a value a route that always answers `409` cannot give); editing the database and using `GS-1022` clash with other tests (`npm test` runs one file at a time and every file seeds again).
+Changed: the slide item named for the time-zone run was D7; D7 is the payments item, the `TZ=Asia/Ho_Chi_Minh` run is in An's checklist section C.
+Rejected: entering the NCB test card from the assistant (left to An).
+By hand: An chose which notes to send. While checking variable names, a `grep` printed the sandbox `VNP_HASH_SECRET` in the assistant's tool output on An's machine; it is in no file and was sent nowhere.
+
+### 2026-12-13 — `feature/pa4-auth` pushed, pull request #48
+Commit: none new in the code; #48 holds the branch up to `c069d9d`.
+Tool: Claude Code (Claude Sonnet 5.5); `git push`, `gh pr create`, `gh pr view`.
+Asked for: "Push và mở PR".
+Kept: #48 opened in the form of the team's earlier pull requests, asking @JamesHenso to review; it says that the e-mail case line of `01-auth.md` came after the code and that a `401` during a page was not tried. All four CI jobs passed.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-13 — R8 step 1: contract 06 moved to VNPay, and the R8, R4, S4 and S2 tests first
+Commit: `bec8bea` (`docs/api/06-payments.md`, `docs/api/README.md`, `.gitignore` with `marking.env`, `server/test/vnpay.js`, `r8-vnpay.test.js`, `r4-deposit-vnpay.test.js`, `s2-vnpay-secret.test.js`), on `feature/pa4-vnpay` from `feature/pa4-auth` at `c069d9d`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); `npm` lint and format; the tests run in An's Terminal panel on a copy of the working tree made through a temporary index (nothing staged); `tools/contract-check.mjs` on a copy of the mock to measure which examples depended on the unsigned route; An's other session reviewed the test map and tried the sandbox (entry above).
+Asked for: the R8 requests in the `brief.md` section "2026-12-13 (An) — pull request #48; R8 (VNPay) contract and tests first".
+Kept: measured first: removing the `/result` examples broke 17 of 171 examples (06: 2, 07: 2, 08: 7, 09: 6), so the work is split: this pull request has the contract, the mock and the tests; the server code and the client follow. An allowed the mock to be edited. Contract 06: `POST /api/payments` answers a signed `paymentUrl` with the server's amount; `POST /api/payments/vnpay/return` applies a result only with a valid signature; the unsigned `POST /api/payments/:id/result` removed; a result twice answers the same; a result after expiry records the money received late (issue #47, answer 3); the 15 minutes and VNPay's dates use the real clock. Nineteen tests, red for the right reason (19 of 19 `AssertionError`: the payment routes answer `404`, and the server starts without `VNP_HASH_SECRET`); no syntax or import error. A test map for An in `E:\S1Y4\Web\BT\test-maps\06-payments.md` (outside the repository). Consequences to handle at the code step: CI needs `VNP_HASH_SECRET` (the committed `JWT_SECRET` test starts the server too), `server/.env.example` needs the `VNP_*` names, Khánh needs the variable in `.env`, and the client treats a repeated result as `409`.
+Changed: (1) the first measurement failed 149 examples because the copy lacked `FRONTEND.md` (the check reads the demo accounts from it); rerun with it, 17. (2) The draft list example still named a succeeded `pay-2` that no longer happens; replaced by the seeded GS-1022 deposit. (3) The S2 test first compared the child process with `null`, printing the whole object; now `assert.ok(!stopped.child)`, before any commit. (4) A `grep` with an unbalanced quote hung; the task was stopped. (5) The assistant did not commit on an "Đồng ý, commit" relayed by the other session, and asked An here; An agreed in this session.
+Rejected: keeping `/result` for the client in the server; loosening the root contract check while the mock still differs.
+By hand: An's choices and the approval to commit.
+
+### 2026-12-13 — R8: the mock and the 07–10 examples follow contract 06; GS-1019 added to the seed
+Commit: `768d6d4` (`docs/api/07-reminders.md`, `08-jobs.md`, `09-gallery.md`, `10-admin.md`, `mock/routes/payments.mjs`, `mock/data/`, `server/src/db/seed-data/`), on `feature/pa4-vnpay`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); `tools/contract-check.mjs --strict-values` on the mock; two private scripts, a logging proxy and one that writes each failing example's answer from the mock's own answer; `npm test` at the root and, on a copy of the working tree, in `server/`.
+Asked for: the mock and the examples of pull request 1 (the `brief.md` section "2026-12-13 (An) — the mock and the examples for VNPay").
+Kept: the mock gains `POST /api/payments/vnpay/return`, `paymentUrl` and the two late-money fields, signs with a random key made at each start (no secret in the code), and keeps the PA#3 `/result` route, outside the contract, because `test/mock.test.mjs` and `PaymentGateway.jsx` still use it. The examples of 07–10 use seeded bookings; 168 of 168 answered as written, root `npm test` 22/22, the 21 earlier server tests still pass and the 19 new ones stay red.
+Changed: (1) GS-1019 was added to the seed (mock and server): an exception to `CLAUDE.md` NEVER 16 (changing the seed so that something passes). The assistant stopped, named the rule and offered to add the booking or to show refusals only; An chose the booking: only a signed VNPay result can mark a 70% paid, so the examples after it (*Nhận ảnh*, the file link) need one already paid; the rubric asks only that the seed gives the same state twice, with the story and the demo accounts; 16/10 is before `APP_NOW`, so it holds no slot the marking walk needs. Its date, times and people are the team's invention, not from the brief or the product owners (NEVER 11). (2) The example "the conversation becomes *Hoàn thành* after *Nhận ảnh*" is gone from 09, because GS-1019 has no conversation; the behaviour stays in `03-conversations.md` and needs a server test when 09 is built. (3) The preview uploads of 08 moved from GS-1022 to GS-1023: all three staff are on GS-1022 and it is `customer2`'s, so the refusals there answered `200`; found by the check. (4) The preview gallery of GS-1024 in 09 is now empty.
+Rejected: nothing.
+By hand: An's choice of the seeded booking and the approval to commit.
+
+### 2026-12-13 — PR 2: S1 tests on the payment routes, then the server code for R8 and R4, checked by breaking it
+Commit: `1627498` (`server/test/s1-payments.test.js`, committed with An's approval before any server code), `5a0d0aa` (`server/test/r8-vnpay-config.test.js`, red), `9fbe858` (the code), on `feature/pa4-vnpay-server` from `feature/pa4-vnpay`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); tests and broken versions run in An's Terminal panel on copies of the tree; a private script `mutants.mjs`; An's other session reviewed the uncommitted code.
+Asked for: "làm PR 2, bắt đầu với test S1", then the server code, then An's review notes relayed by the other session (stop at startup without `VNP_TMN_CODE`; record one gap; try the broken versions).
+Kept: three S1 tests, red on the missing routes (`1627498`). The code: `routes/payments.js`, `db/payments.js`, `db/bookings.js` (the clash check, holding the slot, jobs, reminder, price), `payments/vnpay.js`, `moment.js`, `schema.sql` (VNPay columns, one pending payment per booking and kind), `config.js`, `server.js` (stops without `VNP_TMN_CODE` or `VNP_HASH_SECRET`), `.env.example`, CI secrets per run. The payment row is locked before a result is applied, and deposits for one day are serialised before the clash check. On copies: 44 of 44 tests, also with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`; root gates pass; 8 of 12 examples of `06-payments.md` answered by the real server, the other 4 need GS-1024, which only the unbuilt `05` routes create. Ten deliberately broken versions of the server were each caught by at least one test.
+Changed: (1) without `VNP_TMN_CODE` the server first started and every `POST /api/payments` answered 500; found in review, fixed with a new test (`r8-vnpay-config.test.js`, red before the fix). (2) The first full run failed the committed `JWT_SECRET` test because the copy's `.env` had no `VNP_HASH_SECRET`; a test value was added to the copy, no test changed. (3) A gap left open and recorded in the test map: money VNPay took for a result refused `409` for a changed condition is not recorded (only a late result is).
+Rejected: nothing.
+By hand: An's approvals and review.
+
+### 2026-12-13 — issue #47 compared with the built payments; An's two decisions
+Commit: none in the code; the commit that adds this entry.
+Tool: An's other session (comparison and the comment on the issue); this session read the comment with `gh` and noted it in the test map.
+Asked for: the decisions relayed by the other session after the R8 server code.
+Kept: the comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/47#issuecomment-7672337835: (A) the 15 minutes use the real clock, so the `APP_NOW` expiry test of #46 has to be rewritten by Khánh before #46 merges; (B) `PUT /api/bookings/:id/selection` will answer `409` while a 70% payment is pending, locking the booking row; An builds it with `09-gallery.md` after pull request 2, tests first. Answers 1–3 of the issue are what the server of pull request 2 does; answer 5 belongs to `03`.
+Changed: nothing.
+Rejected: building (B) in pull request 2.
+By hand: An's decisions and the comment.
+
+### 2026-12-13 — PR 2: BACKEND.md for payments through VNPay
+Commit: `a675522` (`BACKEND.md`), on `feature/pa4-vnpay-server`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); the sandbox test cards read from VNPay's demo page.
+Asked for: "Làm BACKEND.md trước".
+Kept: the `VNP_*` variables, the new `payments` columns, the R4, R8, S1, S2 and S4 rows, the gateway section with its sandbox host and test cards, how a payment is confirmed, the real clock, and what is not built. The R3 row is left for Khánh.
+Changed: nothing.
+Rejected: nothing.
+By hand: An's approval to commit.
+
+### 2026-12-13 — PR 2: the client pays through VNPay; a real sandbox payment found the result page hidden by a missing route
+Commit: `2e86892` (`client/src/App.jsx`, `pages/PaymentReturn.jsx`, `PaymentGateway.jsx`, `PaymentResult.jsx`, `SignIn.jsx`, `QuanLyBookingDetail.jsx`, `FRONTEND.md`), on `feature/pa4-vnpay-server`; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); two private browser scripts on `git archive`-style copies, one with the real server and one with the mock and a simulated VNPay, at 360 and 1280 px; An's other session ran An's own sandbox payments with the NCB test cards on the same files.
+Asked for: "bắt đầu phần client đi", then "làm tiếp" with the two points (the new page sends the `vnp_*` to the server and shows the result; the mock keeps its fake `paymentUrl` and the return is simulated), then the fix relayed by the other session.
+Kept: the payment page links to the server's signed `paymentUrl`; `/thanh-toan/ket-qua` posts the `vnp_*` parameters and goes to the result page, so they leave the address bar; the result page reads the outcome from `GET /api/payments/:id` alone and shows the booking details only when they load; the admin's booking page (Khánh's) gains one line for money received late. With An's card on the sandbox: success made the booking *Đã đặt lịch* with three jobs, a cancel kept it *Chờ cọc 30%*, reloading did not send the result again, a paid link was refused by VNPay (`code=01`), and a card with too little money was not sent back at all. No `VNP_*` value, `JWT_SECRET` or database password in the history (947 commits searched).
+Changed: the first version of the result page read the booking before showing anything, so with the real server, where the `05-bookings.md` routes do not exist yet, it showed only "Không tìm thấy." after the money was taken. The assistant's own check on the real server passed because it did not assert the result page's content, and it had told An only that the booking summary could not be checked; An's real payment caught it. Fixed before the commit; the script now asserts the result text, the retry button and no "Không tìm thấy.", for success, cancel and reload.
+Rejected: passing the booking to the result page in the router's state, as suggested (booking data would sit in the browser's history, `CLAUDE.md` NEVER 4); changing the mock so that VNPay could be tried on it.
+By hand: An's sandbox payments, choice of the fix and approval to commit.
+
+### 2026-12-13 — An's other session: checks run in the shared working tree, and two wrong claims relayed to this session
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session, which reviews this one's steps on `git archive` copies.
+Asked for: "kiểm tra lại phiên kia …" for the R8 steps, the red runs and the commits of pull requests 1 and 2.
+Kept: the checks of each step were run again on copies (`git archive` of the commit plus the files not yet committed), as `CLAUDE.md` NEVER 15 asks.
+Changed: (1) In one check the loop that copied the changed files failed, because the shell tool rewrote the output of `git diff --name-only`, so the `cd` into the copy was skipped; `npm ci` and the tests then ran in the repository root and in `server/`, the folder this session was working in (NEVER 15 and NEVER 21). They left `root.txt` and `server/srv.txt`, which were deleted, and the run was repeated in the copy. The copy step now uses `git ls-files -m` and `git ls-files -o --exclude-standard` and stops (`|| exit 1`) when a copy or `cd` fails. (2) Two claims in a message to this session were wrong, and this session corrected them: that it had not stopped under NEVER 16 before adding GS-1019 to the seed (it had asked, and An chose "Chọn A, thêm booking"), and that the seed held GS-1020 to GS-1025 (it holds GS-1020 to GS-1023). The transcript is now searched before a claim about what was asked.
+Rejected: nothing.
+By hand: An noticed none of this; the session found (1) in its own output and (2) from this session's answer.
+
+### 2026-12-13 — pull request #46 closed, the rest of Khánh's part as issue #50
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, and the seven test files of #46 run on a `git archive` copy of this branch with the real server.
+Asked for: "về pr#46 Khánh đã push làm hết các test nhưng có thể mình phải reject để Khánh làm lại theo cách mình làm phần 06-payments … bạn xem thử PR46 với hướng làm xem có đúng với cách làm của mình chưa", then "phần nào của Khánh mình đã làm rồi thì thêm vào review để Khánh không làm lại nữa … bạn có thể đăng luôn không cần cho mình xem bản nháp".
+Kept: on the server of this branch the 17 tests of #46 fail, all with `AssertionError` (404 on the routes of `04`–`08`), so they are red for the right reason now that sign-in exists; when committed, all 18 failed on the sign-in `404` instead. #46 is closed with a comment (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/46#issuecomment-7673230389) giving four reasons: `fc51648` edited six committed test files, so the first version of each still calls `/result`; seven test commits within about a minute and no stop for review; the `APP_NOW` expiry test against decision A of #47 and no test for answer 4; no test that sends requests at the same time. The comment lists what An has built inside Khánh's part (all of `06-payments`, R4, answers 1–3 of #47, R8, S1 and S4 on payments, `findClashes`, `pricingOf`, `findBooking`, `bookingOut`, `server/test/vnpay.js`), to be reused, not rewritten. Issue #50 (assigned to Khánh) lists what is left (R1 hours and `freeTime`, R2, R3, R7, R9, answer 4 and S5 in `08`, S1 and S4 on his routes, the expiry test on the real clock, his `BACKEND.md` rows), the steps used for `06` with a stop for review before each test commit, and a concurrency table: one booking per conversation, rescheduling under the same per-day lock as R4, cancel against a payment result under a booking row lock, the reminder sender claiming rows, and a job change while the 70% is pending.
+Changed: the first draft of the issue proposed a unique index as if it were missing on the conversation side; the schema has `conversations.booking_id UNIQUE` but no unique `bookings.conversation_id`, so the row says which one is missing. The comment points at this branch, which is not pushed yet; Khánh sees the code once pull request 2 is open.
+Rejected: asking Khánh to fix #46 in place (the edited first versions would stay in the history).
+By hand: An's decision to close #46 and to post without a draft.
+
+### 2026-12-13 — PR 2: the mock keeps the PA#3 `/result` route, and says why
+Commit: `mock/routes/payments.mjs` (header comment only), `FRONTEND.md` section 2, this entry and the `brief.md` section; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); on a copy of the working tree: format, lint, root `npm test` 22/22, `tools/contract-check.mjs --strict-values` on the mock (168/168).
+Asked for: An's decision relayed by the other session: keep the route in the mock, fix only the comment, note it in `FRONTEND.md`, stop before the commit.
+Kept: the comment and one paragraph saying that the unsigned route exists only in the mock, and why it stays.
+Changed: the old comment was stale after `2e86892` (it said the client still called the route and that only refusals could be tried).
+Rejected: removing the route: the other session tried it on a copy and root `npm test` fell to 13 of 22, and the committed `test/mock.test.mjs` may not be edited.
+By hand: An's decision and approval to commit.

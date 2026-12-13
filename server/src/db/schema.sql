@@ -2,6 +2,9 @@
 -- dropped and made again, so `npm run seed` always gives the same state. Names follow docs/api/ in snake_case; ids are
 -- the contract's strings (u-linh, c-anh, GS-1024). Statuses are the brief's Vietnamese names, checked here.
 
+DROP SEQUENCE IF EXISTS payment_number;
+CREATE SEQUENCE payment_number;
+
 DROP TABLE IF EXISTS selections, previews, jobs, reminders, payments, bookings, proposals, messages, conversations,
   settings, holidays, reviews, photos, extras, packages, services, rooms, staff, users CASCADE;
 
@@ -177,8 +180,16 @@ CREATE TABLE payments (
   message text,
   created_at timestamptz NOT NULL,
   expires_at timestamptz,
-  completed_at timestamptz
+  completed_at timestamptz,
+  -- VNPay: the reference sent with the payment, its signed page, and the result applied (rule 8).
+  txn_ref text UNIQUE,
+  pay_url text,
+  result_code text,
+  -- Money a verified result brought after expiry (rule 7).
+  received_late_amount integer,
+  received_late_at timestamptz
 );
+CREATE UNIQUE INDEX payments_one_pending ON payments (booking_id, kind) WHERE status = 'pending';
 
 -- Reminders before the earliest milestone (07-reminders.md, R4, R9).
 CREATE TABLE reminders (

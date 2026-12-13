@@ -7,4 +7,6 @@ PA2-rubric-responsive-prototype.pdf
 
 # PA#4 server: secrets and uploaded files never go to git
 .env
+# VNPay sandbox values handed in beside the zip (PA#4 R8), never in git
+marking.env
 server/uploads/

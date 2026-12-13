@@ -140,3 +140,72 @@ After `a0c7789`:
 Relayed from An's other session, after An tried criterion 3 by hand (server restarted with another `JWT_SECRET`: `/lich-chup` went back to `/dang-nhap`, but the screen said only "Đăng nhập để mở Lịch chụp của tôi.", as on a first visit):
 
 > An nhờ phiên này sửa phía client để `/dang-nhap` hiện một thông báo phiên đã hết sau khi bị đăng xuất vì 401, theo quy trình của repo (yêu cầu vào `brief.md`, AI-LOG, commit riêng). Không cần test server cho việc này.
+
+### 2026-12-13 (An) — pull request #48; R8 (VNPay) contract and tests first
+
+> Push và mở PR
+
+R8, relayed from An's other session:
+
+> An nhờ phiên này làm tiếp phần R8 (thanh toán VNPay), sau khi xong việc thông báo 401 phía client, theo đúng các bước An đã chọn.
+
+> **Báo trước khi tới mỗi bước, chờ An xác nhận rồi mới commit.**
+
+> An nhắc thêm cho phần R8 (và mọi phần test sau này): ở bước test phải **dừng hẳn để An kiểm tra, không commit vội**.
+
+An's choices, when asked: both product-owner answers of issue #47 on payments (1 and 3); R4 built by An in the same work; the result confirmed by its signature; the branch from `feature/pa4-auth`. Then, on the change to the mock and the split into two pull requests:
+
+> đồng ý cho sửa mock và chia 2 pr
+
+Added tests, relayed: two identical results at the same moment, a success for a cancelled booking, a result for a *Hoàn thành* booking, the server stopping without `VNP_HASH_SECRET`.
+
+After reading the test map and the red run:
+
+> Đồng ý, commit
+
+> Làm bước 2 đi
+
+### 2026-12-13 (An) — the mock and the examples for VNPay
+
+Asked how the examples after a paid 70% should reach that state (A: add a booking to the seed; B: show refusals only):
+
+> Chọn A, thêm booking
+
+> đồng ý commit
+
+### 2026-12-13 (An) — pull request 2: the S1 tests, the server code for R8 and R4, issue #47's decisions
+
+> Push và mở PR 1
+
+> làm PR 2, bắt đầu với test S1
+
+After the red run of the S1 tests:
+
+> Đồng ý
+
+Review notes on the server code, relayed from An's other session: stop at startup without `VNP_TMN_CODE` (a new test file if one is needed), record the late-money gap in the test map, try the broken versions of the server.
+
+After the code, its tests and the broken versions:
+
+> Đồng ý, commit
+
+Relayed: An's two decisions on issue #47 (the 15 minutes use the real clock, Khánh rewrites the `APP_NOW` test of #46; the photo choice will be locked while a 70% payment is pending, after pull request 2).
+
+### 2026-12-13 (An) — pull request 2: BACKEND.md and the client through VNPay
+
+> Làm BACKEND.md trước
+
+> Đồng ý, commit
+
+> bắt đầu phần client đi
+
+> làm tiếp
+>
+> * rang mới `/thanh-toan/ket-qua` nhận các `vnp_*`, gửi lên server rồi hiện kết quả.
+> * Mock giữ `paymentUrl` giả, nên sẽ kiểm bằng cách mô phỏng VNPay chuyển về.
+
+Relayed from An's other session, after An's real sandbox payment showed only "Không tìm thấy." on the result page: An chose that the payment's result must not depend on reading the booking; keep the sign-in on a 401; check success, cancel, reload, 360 and 1280 px, on the mock and on the real server; note it in `FRONTEND.md`; stop before the commit.
+
+> đồng ý commit
+
+Relayed from An's other session: keep `POST /api/payments/:id/result` in the mock and change only its comment, add a line to `FRONTEND.md` so that nobody thinks the repository accepts an unsigned `status=success`; stop before the commit.

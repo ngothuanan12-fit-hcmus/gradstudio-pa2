@@ -7,6 +7,15 @@ import { createPool } from './db/pool.js';
 let config;
 try {
   config = loadConfig(process.env);
+  // Both come with the sandbox account; without them no payment page can be made, so the server does not start.
+  const missing = Object.entries({ VNP_TMN_CODE: config.vnpay.tmnCode, VNP_HASH_SECRET: config.vnpay.hashSecret })
+    .filter(([, value]) => !value)
+    .map(([name]) => name);
+  if (missing.length) {
+    throw new ConfigError(
+      `GradStudio server: set ${missing.join(' and ')} in server/.env (copy .env.example and fill it in).`,
+    );
+  }
 } catch (error) {
   if (!(error instanceof ConfigError)) throw error;
   console.error(error.message);

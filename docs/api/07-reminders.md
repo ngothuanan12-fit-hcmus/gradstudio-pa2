@@ -42,24 +42,24 @@ Success: `200` with a list of reminder objects. In `empty` mode, returns `[]`.
 
 Errors: `401` without a token; `403` for staff or Superadmin; `404` when `bookingId` is unknown or belongs to another customer.
 
-Linh reads her reminders (GS-1024 was booked in `06-payments.md`, earliest milestone 13:00 on 24/10):
+Minh Anh reads her reminders, newest due first (seeded bookings, whose deposits are paid):
 
 ```http
 GET /api/reminders
-Authorization: Bearer {{token:linh}}
+Authorization: Bearer {{token:customer2}}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "rem-gs-1024", "bookingId": "GS-1024", "customerId": "u-linh", "dueAt": "2026-10-23T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "pending", "emailSentAt": null, "message": "Nhắc lịch GS-1024 ngày 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}]
+[{"id": "rem-gs-1022", "bookingId": "GS-1022", "customerId": "u-customer2", "dueAt": "2026-10-17T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1022 ngày 18/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}, {"id": "rem-gs-1020", "bookingId": "GS-1020", "customerId": "u-customer2", "dueAt": "2026-10-16T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1020 ngày 17/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}, {"id": "rem-gs-1019", "bookingId": "GS-1019", "customerId": "u-customer2", "dueAt": "2026-10-15T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1019 ngày 16/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}]
 ```
 
-Thảo filters reminders by booking (`GS-1024`):
+Thảo filters reminders by booking (`GS-1022`):
 
 ```http
-GET /api/reminders?bookingId=GS-1024
+GET /api/reminders?bookingId=GS-1022
 Authorization: Bearer {{token:thao}}
 ```
 
@@ -67,7 +67,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "rem-gs-1024", "bookingId": "GS-1024", "customerId": "u-linh", "dueAt": "2026-10-23T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "pending", "emailSentAt": null, "message": "Nhắc lịch GS-1024 ngày 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}]
+[{"id": "rem-gs-1022", "bookingId": "GS-1022", "customerId": "u-customer2", "dueAt": "2026-10-17T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1022 ngày 18/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}]
 ```
 
 Thảo lists all reminders across booked sessions:
@@ -81,7 +81,7 @@ Authorization: Bearer {{token:thao}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "rem-gs-1024", "bookingId": "GS-1024", "customerId": "u-linh", "dueAt": "2026-10-23T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "pending", "emailSentAt": …, "message": "Nhắc lịch GS-1024 ngày 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}, …]
+[{"id": "rem-gs-1023", "bookingId": "GS-1023", "customerId": "u-khoa", "dueAt": "2026-10-23T08:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "pending", "emailSentAt": null, "message": "Nhắc lịch GS-1023 ngày 24/10/2026: makeup 08:00–12:00 với Mai, chụp 08:00–12:00 với Mai tại Phòng A."}, {"id": "rem-gs-1022", "bookingId": "GS-1022", "customerId": "u-customer2", "dueAt": "2026-10-17T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1022 ngày 18/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}, {"id": "rem-gs-1020", "bookingId": "GS-1020", "customerId": "u-customer2", "dueAt": "2026-10-16T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1020 ngày 17/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}, {"id": "rem-gs-1019", "bookingId": "GS-1019", "customerId": "u-customer2", "dueAt": "2026-10-15T13:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1019 ngày 16/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."}, {"id": "rem-gs-1021", "bookingId": "GS-1021", "customerId": "u-bao", "dueAt": "2026-10-09T09:00:00+07:00", "hoursBefore": 24, "channels": ["inApp", "email"], "emailStatus": "sent", "emailSentAt": …, "message": "Nhắc lịch GS-1021 ngày 10/10/2026: makeup 09:00–10:00 với Mai, chụp 10:00–12:00 với Tuấn tại Phòng B."}]
 ```
 
 Another customer's booking answers `404` (`linh` asking for `GS-1022`):
@@ -131,3 +131,4 @@ Content-Type: application/json
 - 2026-11-28 — Add `emailStatus: "failed"` (*Gửi lỗi*) alongside `pending` and `sent`, clarify that non-schedule `PATCH` edits leave reminders untouched, and specify reschedule history rules: `pending` reminders update in place keeping their `hoursBefore`, while `sent` or `failed` reminders stay in history and a new `pending` reminder is created using the current `reminderHoursBefore`.
 - 2026-11-28 — Cite product owners' [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345) for `emailStatus: "failed"` and reschedule reminder behavior, drop the outdated assumption note on failed status, and note as the team's reading that updating a `pending` reminder in place keeps its original `hoursBefore` (PR #10 review).
 - 2026-11-29 — Close the open reminder-text question per the product owners' [2026-11-29 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28889064580792339&reply_comment_id=28891001313931999): current reminder text is enough (earliest milestone and its time required; e-mail may use the same text).
+- 2026-12-13 — PA#4: a payment can no longer be finished by an unsigned result (`06-payments.md`, R8), so the examples read the reminders of seeded bookings (GS-1022 and others) instead of GS-1024; the seed gains GS-1019 with its reminder. No change to the endpoint.

@@ -1,5 +1,16 @@
 [
   {
+    "id": "rem-gs-1019",
+    "bookingId": "GS-1019",
+    "customerId": "u-customer2",
+    "dueAt": "2026-10-15T13:00:00+07:00",
+    "hoursBefore": 24,
+    "channels": ["inApp", "email"],
+    "emailStatus": "sent",
+    "emailSentAt": "2026-10-15T13:00:00+07:00",
+    "message": "Nhắc lịch GS-1019 ngày 16/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."
+  },
+  {
     "id": "rem-gs-1020",
     "bookingId": "GS-1020",
     "customerId": "u-customer2",

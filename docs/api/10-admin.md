@@ -236,7 +236,7 @@ Content-Type: application/json
 {"openingHours": {"mon": {"open": "08:00", "close": "18:00"}, "tue": {"open": "08:00", "close": "18:00"}, "wed": {"open": "08:00", "close": "18:00"}, "thu": {"open": "08:00", "close": "18:00"}, "fri": {"open": "08:00", "close": "18:00"}, "sat": {"open": "08:00", "close": "18:00"}, "sun": {"open": "08:00", "close": "18:00"}}, "exceptions": [], "reminderHoursBefore": 48, "outsideHours": []}
 ```
 
-Saturdays until noon, closed on Sundays, and closed on 1 January 2027. GS-1020 and GS-1024 (Saturdays, until 16:00) stay booked, listed in `outsideHours`; GS-1023 (Saturday 08:00–12:00) fits:
+Saturdays until noon, closed on Sundays, and closed on 1 January 2027. GS-1020 and GS-1024 (Saturdays, until 16:00) and GS-1022 (a Sunday) stay booked, listed in `outsideHours`; GS-1023 (Saturday 08:00–12:00) fits:
 
 ```http
 PUT /api/settings
@@ -250,7 +250,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"openingHours": {"mon": {"open": "08:00", "close": "18:00"}, "tue": {"open": "08:00", "close": "18:00"}, "wed": {"open": "08:00", "close": "18:00"}, "thu": {"open": "08:00", "close": "18:00"}, "fri": {"open": "08:00", "close": "18:00"}, "sat": {"open": "08:00", "close": "12:00"}, "sun": null}, "exceptions": [{"date": "2027-01-01", "name": "Tết Dương lịch", "closed": true}], "reminderHoursBefore": 24, "outsideHours": [{"bookingId": "GS-1020", "date": "2026-10-17", "from": "13:00", "to": "16:00", "reason": "Thứ Bảy studio mở 08:00–12:00."}, {"bookingId": "GS-1024", "date": "2026-10-24", "from": "13:00", "to": "16:00", "reason": "Thứ Bảy studio mở 08:00–12:00."}]}
+{"openingHours": {"mon": {"open": "08:00", "close": "18:00"}, "tue": {"open": "08:00", "close": "18:00"}, "wed": {"open": "08:00", "close": "18:00"}, "thu": {"open": "08:00", "close": "18:00"}, "fri": {"open": "08:00", "close": "18:00"}, "sat": {"open": "08:00", "close": "12:00"}, "sun": null}, "exceptions": [{"date": "2027-01-01", "name": "Tết Dương lịch", "closed": true}], "reminderHoursBefore": 24, "outsideHours": [{"bookingId": "GS-1020", "date": "2026-10-17", "from": "13:00", "to": "16:00", "reason": "Thứ Bảy studio mở 08:00–12:00."}, {"bookingId": "GS-1022", "date": "2026-10-18", "from": "13:00", "to": "16:00", "reason": "Chủ nhật studio nghỉ."}, {"bookingId": "GS-1024", "date": "2026-10-24", "from": "13:00", "to": "16:00", "reason": "Thứ Bảy studio mở 08:00–12:00."}]}
 ```
 
 Saturday closing before opening, an exception date given twice, and no reminder time:
@@ -293,3 +293,4 @@ Content-Type: application/json
 - 2026-11-21 — Called by the client: `/quan-tri` (step G11). No change to the endpoints.
 - 2026-11-28 — `openingHours` has `weekday` (Monday to Friday) and `weekend` (Saturday and Sunday) hours, each `open` and `close`, set by the Superadmin; `PUT /api/settings` checks the four times (`openingHours.weekday.open`, …). The product owners decided the hours bind proposals, new bookings and reschedules by the day of the week ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)). Sample values stay `08:00`–`18:00` for both (the team's; no time invented). Called by `/quan-tri` (step G11), updated after the mock.
 - 2026-12-02 — `openingHours` has one key per day of the week (`mon` … `sun`), each `{ "open", "close" }` or `null` for a day closed every week, in place of `weekday` and `weekend`; new `exceptions` (dated: closed all day, or one window replacing that date's hours); `GET /api/settings` adds the read-only `holidaySuggestions` (the four fixed-date public holidays of the Labour Code 2019, article 112); `PUT /api/settings` checks the seven days and the exceptions (`openingHours.<day>.open`, `exceptions.<i>.date`, …) and answers with `outsideHours`, the standing bookings that now fall outside, changing none of them. The team's decision (An); the product owners' weekday and weekend hours ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)) are the case of equal hours on Monday to Friday and on Saturday and Sunday. Samples: `08:00`–`18:00` every day, no exception. Client: `/quan-tri/gio-nhac-lich` (step G11) and the booking form (step G3), to be updated after the mock.
+- 2026-12-13 — `outsideHours` in the `PUT /api/settings` example follows the seeded bookings (GS-1022's Sunday); GS-1024 is still *Chờ cọc 30%* at that point. No change to the endpoint.

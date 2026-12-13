@@ -1,5 +1,29 @@
 [
   {
+    "id": "pay-gs-1019-deposit",
+    "bookingId": "GS-1019",
+    "customerId": "u-customer2",
+    "kind": "deposit",
+    "amount": 540000,
+    "status": "succeeded",
+    "message": "Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.",
+    "createdAt": "2026-10-08T10:00:00+07:00",
+    "expiresAt": "2026-10-08T10:15:00+07:00",
+    "completedAt": "2026-10-08T10:00:00+07:00"
+  },
+  {
+    "id": "pay-gs-1019-remainder",
+    "bookingId": "GS-1019",
+    "customerId": "u-customer2",
+    "kind": "remainder",
+    "amount": 1260000,
+    "status": "succeeded",
+    "message": "Thanh toán 70% còn lại thành công.",
+    "createdAt": "2026-10-18T09:00:00+07:00",
+    "expiresAt": "2026-10-18T09:15:00+07:00",
+    "completedAt": "2026-10-18T09:00:00+07:00"
+  },
+  {
     "id": "pay-gs-1020-deposit",
     "bookingId": "GS-1020",
     "customerId": "u-customer2",

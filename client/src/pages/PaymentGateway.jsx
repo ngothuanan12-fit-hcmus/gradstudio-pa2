@@ -3,6 +3,7 @@ import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
 import DataState from '../components/DataState.jsx';
 import Icon from '../components/Icon.jsx';
+import LoadingState from '../components/LoadingState.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import useAction from '../forms/useAction.js';
 import useApi from '../hooks/useApi.js';
@@ -18,34 +19,15 @@ const PAYMENT_BADGE = {
   failed: { tone: 'new', label: 'Thất bại' },
 };
 
-// Steps G7 & G9 (docs/api/06-payments.md): test payment gateway route (/thanh-toan/:paymentId).
+// Steps G7 & G9 (docs/api/06-payments.md): the payment about to be made (/thanh-toan/:paymentId), with the link to the
+// signed VNPay sandbox page. VNPay sends the browser back to /thanh-toan/ket-qua (PaymentReturn.jsx).
 export default function PaymentGateway() {
   const { paymentId } = useParams();
   const navigate = useNavigate();
   const paymentQuery = useApi(`/payments/${paymentId}`);
   const bookingId = paymentQuery.data?.bookingId || null;
   const bookingQuery = useApi(bookingId ? `/bookings/${bookingId}` : null);
-  const submitAction = useAction();
   const retryAction = useAction();
-
-  function chooseResult(event) {
-    event.preventDefault();
-    if (submitAction.busy) return;
-    const result = event.nativeEvent?.submitter?.value;
-    if (result !== 'success' && result !== 'fail') return;
-    submitAction.run(async () => {
-      try {
-        await api(`/payments/${paymentId}/result`, {
-          method: 'POST',
-          body: { result },
-        });
-        navigate(`/thanh-toan/${paymentId}/ket-qua`);
-      } catch (err) {
-        if (err.status === 409) paymentQuery.reload();
-        throw err;
-      }
-    });
-  }
 
   function createReplacementPayment(event, payment) {
     event.preventDefault();
@@ -60,15 +42,15 @@ export default function PaymentGateway() {
   }
 
   return (
-    <CustomerLayout title="Cổng thanh toán thử nghiệm: GradStudio">
+    <CustomerLayout title="Thanh toán qua VNPay: GradStudio">
       <p className="back-link">
         <Link to="/lich-chup">‹ Lịch chụp của tôi</Link>
       </p>
-      <h1 className="page-title">Cổng thanh toán thử nghiệm</h1>
+      <h1 className="page-title">Thanh toán qua VNPay</h1>
 
       <div className="schedule-alert is-notice" role="note">
         <Icon name="clock" />
-        <p>Môi trường thử nghiệm của GradStudio — không trừ tiền thật.</p>
+        <p>Cổng VNPay ở chế độ thử nghiệm: dùng thẻ thử, không trừ tiền thật.</p>
       </div>
 
       <DataState query={paymentQuery} isEmpty={(p) => !p} loadingLabel="Đang tải thông tin thanh toán…">
@@ -109,67 +91,51 @@ export default function PaymentGateway() {
                   ) : null}
                 </dl>
 
-                <DataState query={bookingQuery} isEmpty={(b) => !b} loadingLabel="Đang tải thông tin buổi chụp…">
-                  {(booking) => (
-                    <dl className="summary-list gateway-booking-meta">
-                      <div className="summary-row">
-                        <dt>Gói chụp</dt>
-                        <dd>{booking.packageName}</dd>
-                      </div>
-                      <div className="summary-row">
-                        <dt>Ngày chụp</dt>
-                        <dd>
-                          {vnWeekday(booking.date)}, {vnDateLong(booking.date)}
-                        </dd>
-                      </div>
-                      <div className="summary-row">
-                        <dt>Giờ chụp</dt>
-                        <dd>
-                          {booking.shoot.from}–{booking.shoot.to} · {booking.shoot.roomName}
-                        </dd>
-                      </div>
-                    </dl>
-                  )}
-                </DataState>
+                {/* Only detail: failing to read the booking must not look like the payment failed. */}
+                {bookingQuery.data ? (
+                  <dl className="summary-list gateway-booking-meta">
+                    <div className="summary-row">
+                      <dt>Gói chụp</dt>
+                      <dd>{bookingQuery.data.packageName}</dd>
+                    </div>
+                    <div className="summary-row">
+                      <dt>Ngày chụp</dt>
+                      <dd>
+                        {vnWeekday(bookingQuery.data.date)}, {vnDateLong(bookingQuery.data.date)}
+                      </dd>
+                    </div>
+                    <div className="summary-row">
+                      <dt>Giờ chụp</dt>
+                      <dd>
+                        {bookingQuery.data.shoot.from}–{bookingQuery.data.shoot.to} · {bookingQuery.data.shoot.roomName}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : bookingQuery.status === 'error' ? (
+                  <p className="meta-line">Chưa tải được chi tiết buổi chụp.</p>
+                ) : (
+                  <LoadingState label="Đang tải thông tin buổi chụp…" />
+                )}
 
-                {payment.status === 'pending' ? (
-                  <form className="gateway-action-box" noValidate onSubmit={chooseResult}>
+                {payment.status === 'pending' && payment.paymentUrl ? (
+                  <div className="gateway-action-box">
                     <p className="meta-line">
-                      Chọn kết quả mô phỏng để hệ thống ghi nhận và chuyển về trang kết quả thanh toán
+                      Bạn sẽ sang trang VNPay để trả tiền, rồi tự quay lại đây xem kết quả
                       {payment.expiresAt ? ` (hạn đến ${formatTime(payment.expiresAt)})` : ''}.
                     </p>
-                    {submitAction.error ? (
-                      <p className="form-error" role="alert">
-                        {submitAction.error}
-                      </p>
-                    ) : null}
                     <div className="payment-actions">
-                      <Button
-                        variant="primary"
-                        type="submit"
-                        name="result"
-                        value="success"
-                        aria-disabled={submitAction.busy ? 'true' : undefined}
-                      >
-                        {submitAction.busy ? 'Đang ghi nhận…' : 'Thanh toán thành công'}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        type="submit"
-                        name="result"
-                        value="fail"
-                        aria-disabled={submitAction.busy ? 'true' : undefined}
-                      >
-                        {submitAction.busy ? 'Đang ghi nhận…' : 'Mô phỏng thanh toán thất bại'}
+                      <Button href={payment.paymentUrl}>Sang VNPay để thanh toán</Button>
+                      <Button variant="secondary" to="/lich-chup">
+                        Về lịch chụp của tôi
                       </Button>
                     </div>
-                  </form>
+                  </div>
                 ) : (
                   <div className="gateway-action-box">
                     <div className="schedule-alert is-neutral" role="status">
                       <Icon name="alert" />
                       <div>
-                        <p>Giao dịch này đã kết thúc ({badge.label.toLowerCase()}) và không thể chọn lại kết quả.</p>
+                        <p>Giao dịch này đã kết thúc ({badge.label.toLowerCase()}), không trả tiền thêm được.</p>
                         {payment.message ? <p>{payment.message}</p> : null}
                       </div>
                     </div>

@@ -23,6 +23,8 @@ npm run dev
 
 Preview the build: in `client/`, `npm run build`, then `npx vite preview` (port 4173). Both forward `/api` to the mock on port 3001.
 
+Payments on the mock: VNPay cannot be reached from it, so the *Sang VNPay* link cannot be paid. To give a payment a result, send `{"result":"success"}` or `{"result":"fail"}` to the mock's `POST /api/payments/:id/result` with the customer's token. That route is the PA#3 test gateway and exists only in the mock: it is not in the contract, and the real server changes a payment only from a VNPay return with a valid signature.
+
 The gates, from the root after `npm ci`: `npm run format:check`, `npm run lint`, `npm test`, `npm run build`.
 
 ## 3. Demo accounts
@@ -53,7 +55,8 @@ One row per route, as the browser shows it (`BrowserRouter`). A route that exist
 | `/tu-van/:id` (e.g. `/tu-van/c-anh` as `customer2`; `/tu-van/c-linh` after G3) | customer (protected) | G3, G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals/:proposalId/answer` |
 | `/lich-chup` | customer (protected) | G7 | `GET /api/bookings`, `GET /api/reminders`, `GET /api/payments`, `POST /api/payments` |
 | `/lich-chup/:id/anh` (e.g. `/lich-chup/GS-1022/anh` as `customer2`; `/lich-chup/GS-1024/anh` after G7) | customer (protected) | G9 | `GET /api/bookings/:id`, `GET /api/bookings/:id/previews`, `GET /api/previews/:id` (each photo), `PUT /api/bookings/:id/selection`, `POST /api/payments`, `POST /api/bookings/:id/receive` |
-| `/thanh-toan/:paymentId` (e.g. `/thanh-toan/pay-1` after G7) | customer (protected) | G7, G9 | `GET /api/payments/:id`, `GET /api/bookings/:id`, `POST /api/payments/:id/result` |
+| `/thanh-toan/:paymentId` (e.g. `/thanh-toan/pay-1` after G7) | customer (protected) | G7, G9 | `GET /api/payments/:id`, `GET /api/bookings/:id`, `POST /api/payments` (the page links to VNPay's `paymentUrl`) |
+| `/thanh-toan/ket-qua` (where VNPay sends the browser back) | customer (protected) | G7, G9 | `POST /api/payments/vnpay/return` |
 | `/thanh-toan/:paymentId/ket-qua` (e.g. `/thanh-toan/pay-1/ket-qua` after G7) | customer (protected) | G7, G9 | `GET /api/payments/:id`, `GET /api/bookings/:id`, `POST /api/payments` |
 | `/quan-ly` | admin (protected) | G4–G6 | `GET /api/conversations`, `GET /api/conversations/:id`, `GET /api/services`, `GET /api/extras`, `GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`, `GET /api/bookings`, `GET /api/bookings/:id`, `GET /api/payments`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals`, `POST /api/bookings` |
 | `/quan-ly/hoi-thoai/:id` (e.g. `/quan-ly/hoi-thoai/c-anh`; `/quan-ly/hoi-thoai/c-linh` after G3) | admin (protected) | G4–G6 | `GET /api/conversations`, `GET /api/conversations/:id`, `GET /api/services`, `GET /api/extras`, `GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`, `GET /api/bookings`, `GET /api/bookings/:id`, `GET /api/payments`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals`, `POST /api/bookings` |
@@ -124,5 +127,7 @@ Built on the API: G1–G11 (every screen in the main flow). Not built yet: none.
 The product owners' 2026-11-28 and 2026-11-29 decisions (section 5) are built, contract first: the Admin choosing a person for each job when creating a booking, and the edit job created with the others when the booking becomes *Đã đặt lịch* (`05-bookings.md`, `08-jobs.md`); the final link only after the 70% and a finished edit job (`05-bookings.md`, `09-gallery.md`); the 15-minute payment limit (`06-payments.md`).
 
 No live update between two browsers: each screen loads once and then shows the API's answer to its own actions (`brief.md` rule 5, one request per thing loaded); a message sent from another browser shows after a reload. The contract has no push or polling endpoint.
+
+The payment pages (`/thanh-toan/…`) show the payment and its result from `GET /api/payments/:id` alone; the booking details on them need the booking routes of `05-bookings.md`, which the Express server does not have yet (PA#4).
 
 Known issue, left on purpose: below 1280 px on `/quan-ly/hoi-thoai/:id`, **Quay lại hội thoại** links to the same path, so React Router replaces the booking entry with a second chat entry. After using it, the first press of the browser's Back changes nothing on screen, and the second goes to the list. A clean fix steps back in history from the button (`navigate(-1)` in an `onClick`), which `CLAUDE.md` NEVER 5 does not allow (review of PR #16, 2026-11-30).
