@@ -45,7 +45,7 @@ Content-Type: application/json
 {"bookingId": "GS-1020", "limit": 30, "locked": false, "shootDone": true, "selected": [], "savedAt": null, "previews": [{"id": "prv-gs-1020-1", "bookingId": "GS-1020", "filename": "tot-nghiep-480.webp", "mimeType": "image/webp", "size": 20398, "url": "/api/previews/prv-gs-1020-1", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-18T10:00:00+07:00"}, …]}
 ```
 
-Linh opens the preview uploaded for GS-1024 while Tuấn's `shoot` job (`job-gs-1024-shoot`, `08-jobs.md`) is still *Đang làm* (`shootDone` is `false`, so G9 allows choosing photos but cannot pay 70% yet):
+Linh opens the gallery of GS-1024, still *Chờ cọc 30%*, so no preview has been uploaded to it:
 
 ```http
 GET /api/bookings/GS-1024/previews
@@ -56,7 +56,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"bookingId": "GS-1024", "limit": 30, "locked": false, "shootDone": false, "selected": [], "savedAt": null, "previews": [{"id": "prv-1", "bookingId": "GS-1024", "filename": "gs-1024-1.png", "mimeType": "image/png", "size": 102400, "url": "/api/previews/prv-1", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": …}]}
+{"bookingId": "GS-1024", "limit": 30, "locked": false, "shootDone": false, "selected": [], "savedAt": null, "previews": []}
 ```
 
 `staff3` is not assigned to GS-1020:
@@ -244,7 +244,7 @@ Content-Type: application/json
 {"error": {"code": "CONFLICT", "message": "Cần thanh toán 70% còn lại trước khi nhận ảnh."}}
 ```
 
-With a choice saved, Minh Anh pays the remaining 70% (`06-payments.md`), and the choice locks:
+With a choice saved, Minh Anh starts the remaining 70% (`06-payments.md`); VNPay's signed result finishes it:
 
 ```http
 POST /api/payments
@@ -258,30 +258,17 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"id": "pay-3", "bookingId": "GS-1022", "customerId": "u-customer2", "kind": "remainder", "amount": 1260000, "status": "pending", "message": …, "createdAt": …, "expiresAt": …, "completedAt": null}
+{"id": "pay-2", "bookingId": "GS-1022", "customerId": "u-customer2", "kind": "remainder", "amount": 1260000, "status": "pending", "message": null, "createdAt": …, "expiresAt": …, "completedAt": null, "paymentUrl": …, "receivedLateAmount": null, "receivedLateAt": null}
 ```
 
+Her booking GS-1019 has its 70% paid already (seeded), so its choice is locked:
+
 ```http
-POST /api/payments/pay-3/result
+PUT /api/bookings/GS-1019/selection
 Authorization: Bearer {{token:customer2}}
 Content-Type: application/json
 
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"payment": {"id": "pay-3", "bookingId": "GS-1022", "customerId": "u-customer2", "kind": "remainder", "amount": 1260000, "status": "succeeded", "message": …, "createdAt": …, "expiresAt": …, "completedAt": …}, "booking": …}
-```
-
-```http
-PUT /api/bookings/GS-1022/selection
-Authorization: Bearer {{token:customer2}}
-Content-Type: application/json
-
-{"previewIds": ["prv-gs-1022-3"]}
+{"previewIds": ["prv-gs-1019-3"]}
 ```
 
 ```http
@@ -292,7 +279,7 @@ Content-Type: application/json
 ```
 
 ```http
-GET /api/bookings/GS-1022/previews
+GET /api/bookings/GS-1019/previews
 Authorization: Bearer {{token:customer2}}
 ```
 
@@ -300,13 +287,13 @@ Authorization: Bearer {{token:customer2}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"bookingId": "GS-1022", "limit": 30, "locked": true, "shootDone": true, "selected": ["prv-gs-1022-1", "prv-gs-1022-2", "prv-gs-1022-4", "prv-gs-1022-5"], "savedAt": …, "previews": […]}
+{"bookingId": "GS-1019", "limit": 30, "locked": true, "shootDone": true, "selected": ["prv-gs-1019-1", "prv-gs-1019-2", "prv-gs-1019-3", "prv-gs-1019-4"], "savedAt": …, "previews": […]}
 ```
 
 Now that 70% is paid, `staff3` completes the `edit` job (`08-jobs.md`) and Thảo adds the final file link (`05-bookings.md`), so *Nhận ảnh* completes the booking:
 
 ```http
-PATCH /api/jobs/job-gs-1022-edit
+PATCH /api/jobs/job-gs-1019-edit
 Authorization: Bearer {{token:staff3}}
 Content-Type: application/json
 
@@ -317,26 +304,26 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "job-gs-1022-edit", "bookingId": "GS-1022", "staffId": "u-staff3", "staffName": "Hoàng Gia Huy", "role": "edit", "title": "Chỉnh ảnh · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-18", "from": "16:00", "to": "18:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}
+{"id": "job-gs-1019-edit", "bookingId": "GS-1019", "staffId": "u-staff3", "staffName": "Hoàng Gia Huy", "role": "edit", "title": "Chỉnh ảnh · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-16", "from": "16:00", "to": "18:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}
 ```
 
 ```http
-PUT /api/bookings/GS-1022/file-link
+PUT /api/bookings/GS-1019/file-link
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"fileLink": "https://drive.gradstudio.test/gs-1022-final"}
+{"fileLink": "https://drive.gradstudio.test/gs-1019-final"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1022", "conversationId": "c-customer2", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-18", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-staff3", "staffName": "Hoàng Gia Huy"}, "status": "Đã đặt lịch", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1022-final"}
+{"id": "GS-1019", "conversationId": null, "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-16", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-staff3", "staffName": "Hoàng Gia Huy"}, "status": "Đã đặt lịch", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1019-final"}
 ```
 
 ```http
-POST /api/bookings/GS-1022/receive
+POST /api/bookings/GS-1019/receive
 Authorization: Bearer {{token:customer2}}
 ```
 
@@ -344,13 +331,13 @@ Authorization: Bearer {{token:customer2}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1022", "conversationId": "c-customer2", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": …, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": …, "people": 1, "extras": …, "date": "2026-10-18", "makeup": …, "shoot": …, "edit": {"staffId": "u-staff3", "staffName": "Hoàng Gia Huy"}, "status": "Hoàn thành", "pricing": …, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1022-final"}
+{"id": "GS-1019", "conversationId": null, "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-16", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-staff3", "staffName": "Hoàng Gia Huy"}, "status": "Hoàn thành", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1019-final"}
 ```
 
-Its conversation is *Hoàn thành* too:
+The booking is now *Hoàn thành* (GS-1019 has no conversation; a booking made from one makes it *Hoàn thành* too, `03-conversations.md`):
 
 ```http
-GET /api/conversations/c-customer2
+GET /api/bookings/GS-1019
 Authorization: Bearer {{token:customer2}}
 ```
 
@@ -358,13 +345,13 @@ Authorization: Bearer {{token:customer2}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "c-customer2", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "status": "Hoàn thành", "lastMessage": …, "updatedAt": …, "bookingId": "GS-1022", "messages": […]}
+{"id": "GS-1019", "conversationId": null, "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-16", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-staff3", "staffName": "Hoàng Gia Huy"}, "status": "Hoàn thành", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "paid", "depositPaidAt": …, "remainderStatus": "paid", "remainderPaidAt": …}, "fileLink": "https://drive.gradstudio.test/gs-1019-final"}
 ```
 
 Pressing it again:
 
 ```http
-POST /api/bookings/GS-1022/receive
+POST /api/bookings/GS-1019/receive
 Authorization: Bearer {{token:customer2}}
 ```
 
@@ -419,3 +406,4 @@ Content-Type: application/json
 - 2026-11-28 — The `POST /api/conversations` example at the end follows the product owners' rule of [part II, answer 6](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108): Minh Anh's message would now join `c-anh`, so the end of the file shows Linh instead, whose only conversation has a booking: plain text joins `c-linh` (`200`) and a booking request opens `c-linh-2` (`201`).
 - 2026-11-29 — Add `expiresAt` to `pay-3` `Payment` examples (`06-payments.md`), add `edit` to `GS-1022` `Booking` examples (`05-bookings.md`), and move `PATCH /api/jobs/job-gs-1022-edit` (*Hoàn thành*) + `PUT /api/bookings/GS-1022/file-link` (`200 OK`) here right after `pay-3` succeeds and before `POST /api/bookings/GS-1022/receive`.
 - 2026-12-01 — The sample preview files `tot-nghiep-480.webp` and `tot-nghiep-900.webp` now weigh 20398 and 48556 bytes: the faces in the home page's package photos, reused as sample previews, are blurred in the files themselves (`docs/IMAGE_SOURCES.md`), so their `size` in the examples changes. No field or rule changes.
+- 2026-12-13 — PA#4: a payment can no longer be finished by an unsigned result (`06-payments.md`, R8), so the steps after a paid 70% are shown on GS-1019, a booking added to the seed with its 70% paid, its shoot done and its choice saved; GS-1022's 70% payment stays pending, and GS-1024 has no previews yet. No change to the endpoints.

@@ -20,7 +20,7 @@ Jobs exist for bookings in *Đã đặt lịch*: per the product owners ([2026-1
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | `job-…`, e.g. `job-gs-1024-shoot` |
+| `id` | string | `job-…`, e.g. `job-gs-1022-shoot` |
 | `bookingId` | string | e.g. `GS-1024` |
 | `staffId`, `staffName` | string | Assigned staff member (`u-mai`, `u-tuan`, `u-staff3`) |
 | `role` | string | `makeup`, `shoot`, or `edit` |
@@ -65,7 +65,7 @@ Success: `200` with a list of job objects. In `empty` mode, returns `[]`.
 
 Errors: `400` (`status`: `"Trạng thái công việc không hợp lệ."`), `401` without a token, `403` for customer or Superadmin.
 
-Mai reads her assigned jobs (`GS-1024` make-up and `GS-1023` make-up):
+Mai reads her assigned make-up jobs:
 
 ```http
 GET /api/jobs
@@ -76,10 +76,10 @@ Authorization: Bearer {{token:mai}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "job-gs-1024-makeup", "bookingId": "GS-1024", "staffId": "u-mai", "staffName": "Mai", "role": "makeup", "title": "Makeup · Gói Tốt nghiệp Premium", "customerName": "Nguyễn Thùy Linh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "from": "13:00", "to": "14:00", "roomName": …, "people": 1, "extras": …, "status": "Chưa bắt đầu", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}, …]
+[{"id": "job-gs-1023-makeup", "bookingId": "GS-1023", "staffId": "u-mai", "staffName": "Mai", "role": "makeup", "title": "Makeup · Gói Kỷ yếu lớp", "customerName": "Võ Đăng Khoa", "serviceName": "Kỷ yếu lớp", "packageName": "Gói Kỷ yếu lớp", "date": "2026-10-24", "from": "08:00", "to": "12:00", "roomName": null, "people": 20, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Chưa bắt đầu", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}, {"id": "job-gs-1022-makeup", "bookingId": "GS-1022", "staffId": "u-mai", "staffName": "Mai", "role": "makeup", "title": "Makeup · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-18", "from": "13:00", "to": "14:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}, {"id": "job-gs-1020-makeup", "bookingId": "GS-1020", "staffId": "u-mai", "staffName": "Mai", "role": "makeup", "title": "Makeup · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-17", "from": "13:00", "to": "14:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}, {"id": "job-gs-1019-makeup", "bookingId": "GS-1019", "staffId": "u-mai", "staffName": "Mai", "role": "makeup", "title": "Makeup · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-16", "from": "13:00", "to": "14:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": false, "lockReason": "Khách đã thanh toán 70%, công việc này đã khóa."}, {"id": "job-gs-1021-makeup", "bookingId": "GS-1021", "staffId": "u-mai", "staffName": "Mai", "role": "makeup", "title": "Makeup · Gói Tốt nghiệp Premium", "customerName": "Lê Gia Bảo", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-10", "from": "09:00", "to": "10:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Hoàn thành", "canUpdate": false, "lockReason": "Khách đã thanh toán 70%, công việc này đã khóa."}]
 ```
 
-Tuấn reads his assigned jobs (`GS-1024` shoot and `GS-1022` shoot):
+Tuấn reads his assigned shoot jobs:
 
 ```http
 GET /api/jobs
@@ -90,10 +90,10 @@ Authorization: Bearer {{token:tuan}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "job-gs-1024-shoot", "bookingId": "GS-1024", "staffId": "u-tuan", "staffName": "Tuấn", "role": "shoot", "title": "Chụp · Gói Tốt nghiệp Premium", "customerName": "Nguyễn Thùy Linh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "from": "14:00", "to": "16:00", "roomName": "Phòng B", "people": 1, "extras": …, "status": "Chưa bắt đầu", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}, …]
+[{"id": "job-gs-1022-shoot", "bookingId": "GS-1022", "staffId": "u-tuan", "staffName": "Tuấn", "role": "shoot", "title": "Chụp · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-18", "from": "14:00", "to": "16:00", "roomName": "Phòng B", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}, {"id": "job-gs-1020-shoot", "bookingId": "GS-1020", "staffId": "u-tuan", "staffName": "Tuấn", "role": "shoot", "title": "Chụp · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-17", "from": "14:00", "to": "16:00", "roomName": "Phòng B", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}, {"id": "job-gs-1019-shoot", "bookingId": "GS-1019", "staffId": "u-tuan", "staffName": "Tuấn", "role": "shoot", "title": "Chụp · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-16", "from": "14:00", "to": "16:00", "roomName": "Phòng B", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Đã đặt lịch", "canUpdate": false, "lockReason": "Khách đã thanh toán 70%, công việc này đã khóa."}, {"id": "job-gs-1021-shoot", "bookingId": "GS-1021", "staffId": "u-tuan", "staffName": "Tuấn", "role": "shoot", "title": "Chụp · Gói Tốt nghiệp Premium", "customerName": "Lê Gia Bảo", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-10", "from": "10:00", "to": "12:00", "roomName": "Phòng B", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Hoàn thành", "bookingStatus": "Hoàn thành", "canUpdate": false, "lockReason": "Khách đã thanh toán 70%, công việc này đã khóa."}]
 ```
 
-`staff3` (Hoàng Gia Huy) sees his editing job on GS-1022, not GS-1024:
+`staff3` (Hoàng Gia Huy) sees his editing jobs:
 
 ```http
 GET /api/jobs
@@ -104,7 +104,7 @@ Authorization: Bearer {{token:staff3}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id": "job-gs-1022-edit", "bookingId": "GS-1022", "staffId": "u-staff3", "staffName": "Hoàng Gia Huy", "role": "edit", "title": "Chỉnh ảnh · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-18", "from": "16:00", "to": "18:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Chưa bắt đầu", "bookingStatus": "Đã đặt lịch", "canUpdate": false, "lockReason": "Chỉ bắt đầu chỉnh ảnh sau khi khách thanh toán 70%."}]
+[{"id": "job-gs-1022-edit", "bookingId": "GS-1022", "staffId": "u-staff3", "staffName": "Hoàng Gia Huy", "role": "edit", "title": "Chỉnh ảnh · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-18", "from": "16:00", "to": "18:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Chưa bắt đầu", "bookingStatus": "Đã đặt lịch", "canUpdate": false, "lockReason": "Chỉ bắt đầu chỉnh ảnh sau khi khách thanh toán 70%."}, {"id": "job-gs-1019-edit", "bookingId": "GS-1019", "staffId": "u-staff3", "staffName": "Hoàng Gia Huy", "role": "edit", "title": "Chỉnh ảnh · Gói Tốt nghiệp Premium", "customerName": "Trần Minh Anh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-16", "from": "16:00", "to": "18:00", "roomName": null, "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Chưa bắt đầu", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}]
 ```
 
 A customer cannot read staff jobs:
@@ -153,11 +153,11 @@ Success: `200` with the updated job object.
 
 Errors: `400` (`status`: `"Trạng thái công việc không hợp lệ."`), `401`, `403` (wrong role or unassigned staff), `404` (unknown job id), `409` (job locked by booking cancellation, 70% remainder status, or final file link).
 
-Tuấn updates his GS-1024 shoot job to *Đang làm*:
+Mai updates her GS-1023 make-up job to *Đang làm*:
 
 ```http
-PATCH /api/jobs/job-gs-1024-shoot
-Authorization: Bearer {{token:tuan}}
+PATCH /api/jobs/job-gs-1023-makeup
+Authorization: Bearer {{token:mai}}
 Content-Type: application/json
 
 {"status": "Đang làm"}
@@ -167,7 +167,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "job-gs-1024-shoot", "bookingId": "GS-1024", "staffId": "u-tuan", "staffName": "Tuấn", "role": "shoot", "title": "Chụp · Gói Tốt nghiệp Premium", "customerName": "Nguyễn Thùy Linh", "serviceName": "Tốt nghiệp", "packageName": "Gói Tốt nghiệp Premium", "date": "2026-10-24", "from": "14:00", "to": "16:00", "roomName": "Phòng B", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Đang làm", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}
+{"id": "job-gs-1023-makeup", "bookingId": "GS-1023", "staffId": "u-mai", "staffName": "Mai", "role": "makeup", "title": "Makeup · Gói Kỷ yếu lớp", "customerName": "Võ Đăng Khoa", "serviceName": "Kỷ yếu lớp", "packageName": "Gói Kỷ yếu lớp", "date": "2026-10-24", "from": "08:00", "to": "12:00", "roomName": null, "people": 20, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "status": "Đang làm", "bookingStatus": "Đã đặt lịch", "canUpdate": true, "lockReason": null}
 ```
 
 `staff3` cannot start editing GS-1022 before the customer pays the remaining 70% (`409`):
@@ -190,7 +190,7 @@ Content-Type: application/json
 `staff3` (not assigned to GS-1024) cannot update Tuấn's job:
 
 ```http
-PATCH /api/jobs/job-gs-1024-shoot
+PATCH /api/jobs/job-gs-1023-makeup
 Authorization: Bearer {{token:staff3}}
 Content-Type: application/json
 
@@ -207,7 +207,7 @@ Content-Type: application/json
 Invalid job status:
 
 ```http
-PATCH /api/jobs/job-gs-1024-shoot
+PATCH /api/jobs/job-gs-1023-makeup
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -215,10 +215,10 @@ Content-Type: application/json
 ```
 
 ```http
-HTTP/1.1 400 Bad Request
+HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Thông tin chưa hợp lệ.", "fields": {"status": "Trạng thái công việc không hợp lệ."}}}
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền làm việc này."}}
 ```
 
 ## POST /api/bookings/:id/previews
@@ -244,27 +244,27 @@ Errors:
 | `409` | `CONFLICT` | booking is *Chờ cọc 30%* or *Đã hủy* | — |
 | `413` | `PAYLOAD_TOO_LARGE` | file over `20 MB` | — |
 
-Tuấn uploads a preview photo to GS-1024:
+Mai uploads a preview photo to GS-1023:
 
 ```sh
-curl -X POST /api/bookings/GS-1024/previews \
-  -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:gs-1024-1.png:100KB}};type=image/png"
+curl -X POST /api/bookings/GS-1023/previews \
+  -H "Authorization: Bearer {{token:mai}}" \
+  -F "file=@{{file:gs-1023-1.png:100KB}};type=image/png"
 ```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"id": "prv-1", "bookingId": "GS-1024", "filename": "gs-1024-1.png", "mimeType": "image/png", "size": 102400, "url": "/api/previews/prv-1", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": …}
+{"id": "prv-1", "bookingId": "GS-1023", "filename": "gs-1023-1.png", "mimeType": "image/png", "size": 102400, "url": "/api/previews/prv-1", "uploadedBy": {"id": "u-mai", "name": "Mai"}, "uploadedAt": …}
 ```
 
-`staff3` (not assigned to GS-1024) cannot upload a preview to GS-1024:
+Tuấn (not assigned to GS-1023) cannot upload a preview to GS-1023:
 
 ```sh
-curl -X POST /api/bookings/GS-1024/previews \
-  -H "Authorization: Bearer {{token:staff3}}" \
-  -F "file=@{{file:gs-1024-2.png:100KB}};type=image/png"
+curl -X POST /api/bookings/GS-1023/previews \
+  -H "Authorization: Bearer {{token:tuan}}" \
+  -F "file=@{{file:gs-1023-2.png:100KB}};type=image/png"
 ```
 
 ```http
@@ -277,8 +277,8 @@ Content-Type: application/json
 Wrong file type (`text/plain`):
 
 ```sh
-curl -X POST /api/bookings/GS-1024/previews \
-  -H "Authorization: Bearer {{token:tuan}}" \
+curl -X POST /api/bookings/GS-1023/previews \
+  -H "Authorization: Bearer {{token:mai}}" \
   -F "file=@{{file:notes.txt:1KB}};type=text/plain"
 ```
 
@@ -292,8 +292,8 @@ Content-Type: application/json
 File over the 20 MB limit (`21 MB` -> `413`):
 
 ```sh
-curl -X POST /api/bookings/GS-1024/previews \
-  -H "Authorization: Bearer {{token:tuan}}" \
+curl -X POST /api/bookings/GS-1023/previews \
+  -H "Authorization: Bearer {{token:mai}}" \
   -F "file=@{{file:huge.png:21MB}};type=image/png"
 ```
 
@@ -339,7 +339,7 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy."}}
 ```
 
-Another customer cannot read GS-1024's preview (`customer2` vs `linh`, `404`):
+Another customer cannot read GS-1023's preview (`customer2`, `404`; the booking is another customer's):
 
 ```http
 GET /api/previews/prv-1
@@ -353,11 +353,11 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy."}}
 ```
 
-Unassigned staff cannot read GS-1024's preview (`staff3`, `403`):
+Unassigned staff cannot read GS-1023's preview (Tuấn, `403`):
 
 ```http
 GET /api/previews/prv-1
-Authorization: Bearer {{token:staff3}}
+Authorization: Bearer {{token:tuan}}
 ```
 
 ```http
@@ -376,3 +376,4 @@ Content-Type: application/json
 - 2026-11-28 — Cite product owners' [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345) for free job transitions, the three locks, and retaining cancelled bookings' jobs (PR #10 review).
 - 2026-11-29 — State that moving a booking to *Đã đặt lịch* automatically creates `makeup` (when `booking.makeup !== null`), `shoot`, and `edit` (`booking.edit.staffId`, `roomName: null`, initial status *Chưa bắt đầu*) per [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345), noting the `edit` job's slot (`shoot` end + 2 hours) as the team's choice.
 - 2026-12-02 — Raise preview photo upload limit from 5 MB to 20 MB per file (`20971520` bytes) per user request.
+- 2026-12-13 — PA#4: a payment can no longer be finished by an unsigned result (`06-payments.md`, R8), so the examples use seeded jobs (GS-1023) instead of GS-1024's, previews are uploaded to GS-1023 by Mai, and the seed gains GS-1019's three jobs. No change to the endpoints.

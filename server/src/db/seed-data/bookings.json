@@ -1,5 +1,28 @@
 [
   {
+    "id": "GS-1019",
+    "conversationId": null,
+    "customerId": "u-customer2",
+    "adminId": "u-thao",
+    "serviceId": "tot-nghiep",
+    "packageId": "tot-nghiep-premium",
+    "sessionType": "Tốt nghiệp cá nhân",
+    "people": 1,
+    "extras": [{ "extraId": "makeup", "modelId": null, "size": null, "quantity": 1 }],
+    "date": "2026-10-16",
+    "makeup": { "from": "13:00", "to": "14:00", "staffId": "u-mai" },
+    "shoot": { "from": "14:00", "to": "16:00", "staffId": "u-tuan", "roomId": "r-b" },
+    "edit": { "staffId": "u-staff3" },
+    "status": "Đã đặt lịch",
+    "payment": {
+      "depositStatus": "paid",
+      "depositPaidAt": "2026-10-08T10:00:00+07:00",
+      "remainderStatus": "paid",
+      "remainderPaidAt": "2026-10-18T09:00:00+07:00"
+    },
+    "fileLink": null
+  },
+  {
     "id": "GS-1020",
     "conversationId": null,
     "customerId": "u-customer2",
