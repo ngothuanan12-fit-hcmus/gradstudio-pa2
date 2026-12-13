@@ -209,3 +209,7 @@ Relayed from An's other session, after An's real sandbox payment showed only "Kh
 > đồng ý commit
 
 Relayed from An's other session: keep `POST /api/payments/:id/result` in the mock and change only its comment, add a line to `FRONTEND.md` so that nobody thinks the repository accepts an unsigned `status=success`; stop before the commit.
+
+### 2026-12-13 (Khánh) — read the repository and update the brief and log
+
+> Hãy đọc đầy đủ codebase đặc biệt là các file rule, quy định và 2 file .md cần phải đọc kĩ và cập nhật đó là AI-LOG.md và brief.md

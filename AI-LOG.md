@@ -5032,3 +5032,12 @@ Kept: the comment and one paragraph saying that the unsigned route exists only i
 Changed: the old comment was stale after `2e86892` (it said the client still called the route and that only refusals could be tried).
 Rejected: removing the route: the other session tried it on a copy and root `npm test` fell to 13 of 22, and the committed `test/mock.test.mjs` may not be edited.
 By hand: An's decision and approval to commit.
+
+### 2026-12-13 — read the PA#4 rules and check the state of main after the VNPay merges
+Commit: the commit adding this entry; documentation only, based on `main` at `5c6984c`.
+Tool: Claude Code; CodeGraph CLI (the CodeGraph MCP connection was unavailable), local file reads and `git diff`.
+Asked for: Khánh's request in the `brief.md` section "2026-12-13 (Khánh) — read the repository and update the brief and log".
+Kept: the original prompt in `brief.md`; `server/src/routes/index.js` mounts auth (01) and payments (06) only, so the browser's booking flow still needs the unbuilt 05 routes. The unsigned PA#3 result route stays mock-only. For the next implementation task: contract first, then a real HTTP test with a success case, a red run on an isolated copy, review before the test commit, and code in a later commit.
+Changed: no code; no tests or browser flows run in this step.
+Rejected: nothing. `git diff -- server/test docs/api mock` showed no changes.
+By hand: none.
