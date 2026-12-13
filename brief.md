@@ -229,3 +229,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-13 (Khánh) — write a local handoff plan for the detailed R1 test map
 
 > Bây giờ viết cho tôi PLAN để ai agent viết đầy đủ, chi tiết cho bản đồ test rồi gửi cho lead check (file này không commit). Nhớ bổ sung rule của AI-LOG.md và brief.md đẻ lúc agent viết test vẫn tuẩn thủ đúng
+
+### 2026-12-13 (Khánh) — have the agent prepare the R1 test map for lead review
+
+> Bây giờ kêu ai agent thực hiện đúng theo plan là sẽ ra dược bản đồ test rồi tạo pull request hay gì để cho lead check

@@ -5077,3 +5077,12 @@ Kept: the local plan specifies the case template, endpoint coverage, open questi
 Changed: no application code, contract, seed, mock or tests. The new detailed map was not written in this turn; nothing was posted to #50 and no test was run.
 Rejected: staging or committing the local plan or the local rubric and Q&A files.
 By hand: none.
+
+### 2026-12-13 — R1 test map delegation stopped before lead review
+Commit: the documentation commit adding this entry and its prompt.
+Tool: Claude Code, an isolated drafting agent and GitHub CLI (read-only issue check).
+Asked for: Khánh's request in `brief.md` to have an agent follow the local PLAN and get the resulting map reviewed by the lead.
+Kept: issue #50 explicitly asks for the map and open questions in the issue before test writing, so no PR is needed for this review step.
+Changed: the agent could not write in the original checkout from its isolated worktree. It was asked to work only within the worktree and was stopped before it returned a map.
+Rejected: bypassing worktree isolation. No comment was posted, no PR was opened, and no test or API implementation was run or committed.
+By hand: the agent run was stopped.
