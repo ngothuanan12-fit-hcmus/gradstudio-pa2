@@ -73,8 +73,11 @@ jobs:
       - name: Install, without install scripts
         run: npm ci --ignore-scripts
 
-      - name: A JWT secret for this run only
-        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: A JWT secret and a VNPay secret for this run only
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "VNP_TMN_CODE=CITEST01" >> "$GITHUB_ENV"
+          echo "VNP_HASH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       - name: Tests on the empty database
         run: npm test

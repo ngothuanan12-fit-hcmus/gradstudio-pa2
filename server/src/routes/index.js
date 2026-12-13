@@ -2,6 +2,7 @@
 // its tests (CLAUDE.md, How we work 6). Owner by the PA#3 contract files: An 01, 02, 03, 09, 10; Khánh 04-08.
 import { Router } from 'express';
 import authRoutes from './auth.js';
+import paymentRoutes from './payments.js';
 
 // A router module exports `default function (deps) => Router`, where deps = { config, pool }.
 const RESOURCES = [
@@ -10,7 +11,7 @@ const RESOURCES = [
   // './conversations.js' 03-conversations.md An
   // './schedule.js'     04-schedule.md      Khánh
   // './bookings.js'     05-bookings.md      Khánh
-  // './payments.js'     06-payments.md      Khánh (VNPay signature check, R8: An)
+  paymentRoutes, //     06-payments.md      An (R8, R4)
   // './reminders.js'    07-reminders.md     Khánh
   // './jobs.js'         08-jobs.md          Khánh
   // './gallery.js'      09-gallery.md       An
