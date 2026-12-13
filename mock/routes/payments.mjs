@@ -1,7 +1,8 @@
 // docs/api/06-payments.md: deposit (30%) and remainder (70%) through VNPay. The mock plays no gateway: it answers a
-// signed-looking `paymentUrl` and checks results against a secret made when it starts, so only refusals can be tried.
-// POST /api/payments/:id/result is the PA#3 test gateway: not in the contract, kept in the mock only, because the
-// client still calls it (PaymentGateway.jsx) and test/mock.test.mjs drives it. Remove it when the client uses VNPay.
+// signed-looking `paymentUrl` and checks a return against a secret made when it starts, so no outside caller can sign one.
+// POST /api/payments/:id/result is the PA#3 test gateway and exists only here: it is not in the contract, the client
+// does not call it and the real server does not have it (R8 test "the unsigned test-gateway route is gone"). Kept
+// because test/mock.test.mjs uses it, and it is the only way to give a payment a result while running on the mock.
 import crypto from 'node:crypto';
 import { currentUser, fail, forbidden, invalid, notFound, ok, unauthenticated } from '../lib.mjs';
 import { bookingOut, syncBookingBusy } from './bookings.mjs';

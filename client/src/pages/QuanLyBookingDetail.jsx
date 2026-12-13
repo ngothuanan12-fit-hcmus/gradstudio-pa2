@@ -683,6 +683,12 @@ function BookingDetailBody({
                       <time dateTime={p.completedAt || p.createdAt}>{formatMoment(p.completedAt || p.createdAt)}</time>
                     </div>
                     {p.message ? <p className="payment-row-note">{p.message}</p> : null}
+                    {p.receivedLateAmount ? (
+                      <p className="payment-row-note">
+                        Đã nhận sau hạn: {formatVND(p.receivedLateAmount)} — hoàn tiền ngoài hệ thống, không tính vào
+                        booking.
+                      </p>
+                    ) : null}
                   </li>
                 ))}
               </ul>
