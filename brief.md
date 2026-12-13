@@ -326,3 +326,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — clean 04-schedule.md, push branch, and post 3 test files for An's review
 
 > Làm luôn 3 việc trên
+
+### 2026-12-14 (Khánh) — pull and analyze An's code review of the 3 test files on issue #50
+
+> Đã có push mới nhất hãy pull về vì có yêu cầu sửa nên phải phân tích kĩ rồi mới đưa ra hướng làm

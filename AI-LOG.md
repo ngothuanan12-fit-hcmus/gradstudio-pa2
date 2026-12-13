@@ -5212,3 +5212,12 @@ Kept: removed the `R1-F3` test-case ID and server-only test wording from `docs/a
 Changed: `docs/api/04-schedule.md`, `brief.md`, and `AI-LOG.md`; the 3 test files remain uncommitted pending An's code review.
 Rejected: committing the 3 test files before An reviews their assertions (NEVER 6 / Issue #50 step 4).
 By hand: waiting for An's approval on #50 before making the test-only commit.
+
+### 2026-12-14 — pull and analyze An's code review of the 3 schedule test files
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `git fetch`, GitHub CLI (`gh api`), and local reads of `server/src/middleware/errors.js` and `server/test/r1-schedule.test.js`.
+Asked for: Khánh's request in `brief.md` to pull An's latest review on issue #50 and analyze all requested fixes before proposing the action plan.
+Kept: retrieved An's review at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677266792 and verified all 6 points against the codebase: (1) `S1-05` `body: null` triggers `express.json()` `entity.parse.failed` (`fields: {}` in `errors.js`), so it must be checked like `brokenJson` instead of expecting 5 leaf fields; (2) `R1-05`, `R1-Q5`, `R1-07`, `R1-08` assert unspecified array order (recommend sorting both sides in test rather than adding ordering rules to `04-schedule.md`); (3) remove impossible overlapping held fixtures `GS-1911`/`GS-1912` from `R1-Q5` since `GS-1023` already covers valid exact-duplicate dedup; (4) pass `deposit_status: 'unpaid'` for `Chờ cọc 30%` in `R1-04`; (5) omit `open`/`close` from closed exception in `R1-11`; (6) decide whether to remove tracked AI plan file `docs/superpowers/plans/2026-12-13-04-schedule-r1.md`.
+Changed: only `brief.md` and `AI-LOG.md`; no test or contract edits yet pending Khánh's confirmation.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation on the recommended fixes before editing the test files and re-running the isolated red suite.
