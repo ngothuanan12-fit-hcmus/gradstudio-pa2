@@ -107,3 +107,24 @@ After Khánh merged pull request #45:
 ### 2026-12-12 (An) — reading issue #47 (Khánh's summary of new product-owner answers)
 
 > bạn xem thử cho mình https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/47 có xem được nội dung, trong đó là các nội dung mai mình sẽ xem xét và chốt
+
+### 2026-12-13 (An) — checking the 01-auth tests: a test map, the limits left half-tested, the e-mail case
+
+> mình đã bắt đầu làm PA4 ở một phiên khác, bạn có xem được không, mình làm phần đăng nhập nhưng không biết check thế nào cho dễ hiểu và dễ kiểm soát cho đủ, mình có nên làm web hay gì đó bằng check list để hiển thị trực quan so với việc đọc code không, vì nếu đọc code trực tiếp mình sẽ không hiểu
+
+> Dựng cho 01-auth
+
+> mình nghĩ email nên phân biệt hoa thường nhỉ, thực tế mail có phân biệt không
+> chắc sửa nốt các phần cho test 01-auth đi
+
+> mình cần thấy bước show trên terminal để xem từng bước, khi nào đến bước nào thì báo mình và xác nhận mình đang xem mới được
+>
+> 1. Commit thay đổi hợp đồng và các test bị lỗi (red test).
+> 2. Commit yêu cầu / tài liệu mô tả công việc.
+> 3. Commit mã nguồn xử lý để tất cả test chuyển sang xanh (green test).
+
+> viết thêm cho mình một file md bản đồ test nêu ngữ cảnh contract và các test đã thực hiện để mình học các test nữa
+> đồng ý giữ ý mail
+> đang xem
+
+> Đồng ý, commit
