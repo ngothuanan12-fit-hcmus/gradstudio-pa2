@@ -83,7 +83,7 @@ Each row: where the server enforces it, the test that proves it (named with its 
 | R7 | *to do (Khánh)* | | |
 | R8 | *to do (An)* | | |
 | R9 | *to do (Khánh)* | | |
-| S1 | *to do (An)* | | |
+| S1 | sign-in done (`server/src/db/users.js`, parameters only); every search, filter and sort parameter *to do (An)* | `S1 SQL injection in the sign-in fields fails and nothing answers 500` (`server/test/auth.test.js`) | `POST /api/auth/login` with `{"email": "' OR '1'='1", "password": "' OR '1'='1"}` → `400`; with `{"email": "linh@gradstudio.test", "password": "'; DROP TABLE users; --"}` → `401` |
 | S2 | `server/src/config.js` (no fallback; `loadConfig` throws), `server/src/server.js` (stops with the message) | `S2 without JWT_SECRET the server stops with a message; with it, it starts and answers`, `S2 no secret value or fallback in server/src` (`server/test/s2-secrets.test.js`) | the history search and the start without the secret, below |
 | S3 | *to do (An)* | | |
 | S4 | *to do (An and Khánh, each on their files)* | | |
@@ -102,7 +102,11 @@ cd server && env -u JWT_SECRET node src/server.js   # prints "GradStudio server:
 
 ## 7. Sign-in
 
-*To do (An, with `01-auth.md`).*
+- `POST /api/auth/login` checks the e-mail (without case) and the password against the `crypto.scrypt` hash, and answers a JWT: HS256, signed with `JWT_SECRET`, valid 8 hours, holding only the user's id (`sub`) and role (`server/src/auth/tokens.js`). A wrong password, an unknown e-mail and an account with no password get the same `401` "E-mail hoặc mật khẩu không đúng.", after the same hash work (`server/src/routes/auth.js`).
+- Every `/api` request passes `attachUser` (`server/src/middleware/auth.js`): a `Bearer` token is verified with HS256 only, so another secret, `alg: none`, an expired token and an edited payload are refused; the account must still exist. The role is the token's, never the body's or the URL's. Routes say what they need with `requireSignIn` (`401`) or `requireRole(...)` (`401` without a token, `403` for another role).
+- `POST /api/auth/register` makes a `customer` whatever the body says; a used e-mail (any case) is `409`.
+- **Where the front end keeps the token, and why:** `client/src/auth/AuthContext.jsx` keeps the token alone in `localStorage` under `gradstudio.token`, so a route opened directly or after a reload stays signed in (PA#3 rubric, criterion 2); the user and role are always read again from `GET /api/auth/me`, never from storage. Signing out removes it; any `401` (an expired token, a server restarted with another `JWT_SECRET`) removes it too and the protected route sends the user to sign-in. The token is never put in a URL. The trade-off: script running in the page could read `localStorage`, so the client renders no HTML from data (`dangerouslySetInnerHTML` is forbidden, CLAUDE.md NEVER 6) and the token expires after 8 hours.
+- Tests: `server/test/auth.test.js` (the `Auth …` tests and `S1 SQL injection in the sign-in fields …`), and `Contract 01-auth.md: every example gets the answer it shows`.
 
 ## 8. Payments and reminders
 
@@ -114,4 +118,4 @@ The decisions the server relies on are those of `FRONTEND.md` section 5, with a 
 
 ## 10. Not done
 
-Everything but the foundation (schema, seed, error shape, S2) is still to build, in the split of the pull request that added this file.
+Built: the foundation (schema, seed, error shape, S2) and `01-auth.md` (sign-in, sign-up, the signed-in user). Everything else is still to build, in the split of pull request #45.

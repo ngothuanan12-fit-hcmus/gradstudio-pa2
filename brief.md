@@ -83,3 +83,60 @@ Each holds for a request sent straight to the API. Hiding a button is not enforc
 While the foundation was built:
 
 > giao việc qua pr nhớ giữ đúng cách viết pr của các pr cũ
+
+### 2026-12-09 (An) — 01-auth on the server
+
+After Khánh merged pull request #45:
+
+> Khánh đã merge #45, bắt đầu phần 01-auth
+
+### 2026-12-09 (An) — whether a pull request with only red tests can be merged; the VNPay sandbox
+
+> chưa push, bạn xem pr mới nhất trước đã, mới làm test bị bị đỏ thì merge có được không, xem rồi báo lại cho mình
+
+> đã có sandbox
+> pr đăng nhập mới có test thôi đúng không
+> vậy nghĩa là Khánh vừa phải viết test vừa code luôn đúng không, mình sửa contract 06 hay để Khánh sửa luôn
+> mình nên để tài khoản VNPay vào như thế nào
+
+> viết review cho Khánh làm tiếp trước, mình cần check lại test đăng nhập của mình đã
+> mình đã thêm đủ nội dung trong .env, bạn cần thì test thử xem hoạt động chưa
+
+> Không nêu cách sửa, chỉ nêu vấn đề để Khánh tự giải quyết
+
+### 2026-12-12 (An) — reading issue #47 (Khánh's summary of new product-owner answers)
+
+> bạn xem thử cho mình https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/47 có xem được nội dung, trong đó là các nội dung mai mình sẽ xem xét và chốt
+
+### 2026-12-13 (An) — checking the 01-auth tests: a test map, the limits left half-tested, the e-mail case
+
+> mình đã bắt đầu làm PA4 ở một phiên khác, bạn có xem được không, mình làm phần đăng nhập nhưng không biết check thế nào cho dễ hiểu và dễ kiểm soát cho đủ, mình có nên làm web hay gì đó bằng check list để hiển thị trực quan so với việc đọc code không, vì nếu đọc code trực tiếp mình sẽ không hiểu
+
+> Dựng cho 01-auth
+
+> mình nghĩ email nên phân biệt hoa thường nhỉ, thực tế mail có phân biệt không
+> chắc sửa nốt các phần cho test 01-auth đi
+
+> mình cần thấy bước show trên terminal để xem từng bước, khi nào đến bước nào thì báo mình và xác nhận mình đang xem mới được
+>
+> 1. Commit thay đổi hợp đồng và các test bị lỗi (red test).
+> 2. Commit yêu cầu / tài liệu mô tả công việc.
+> 3. Commit mã nguồn xử lý để tất cả test chuyển sang xanh (green test).
+
+> viết thêm cho mình một file md bản đồ test nêu ngữ cảnh contract và các test đã thực hiện để mình học các test nữa
+> đồng ý giữ ý mail
+> đang xem
+
+> Đồng ý, commit
+
+After `a0c7789`:
+
+> Đồng ý, commit
+
+> Chạy kiểm tra
+
+### 2026-12-13 (An) — the sign-in screen says the session has ended after a 401
+
+Relayed from An's other session, after An tried criterion 3 by hand (server restarted with another `JWT_SECRET`: `/lich-chup` went back to `/dang-nhap`, but the screen said only "Đăng nhập để mở Lịch chụp của tôi.", as on a first visit):
+
+> An nhờ phiên này sửa phía client để `/dang-nhap` hiện một thông báo phiên đã hết sau khi bị đăng xuất vì 401, theo quy trình của repo (yêu cầu vào `brief.md`, AI-LOG, commit riêng). Không cần test server cho việc này.

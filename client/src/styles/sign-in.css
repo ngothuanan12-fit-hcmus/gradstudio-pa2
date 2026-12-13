@@ -35,6 +35,11 @@
   margin: 0;
   color: var(--ink-muted);
 }
+/* After a 401: the reason the user is back here, in the body's colour and weight rather than the muted note's. */
+.sign-in-note.sign-in-ended {
+  color: var(--ink);
+  font-weight: 600;
+}
 .sign-in-switch {
   padding-top: var(--space-16);
   border-top: 1px solid var(--line);
