@@ -348,3 +348,22 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — write local plan and handoff prompt for step 5 (04-schedule API)
 
 > Tôi cần bạn viết plan kĩ cho nhiệm vụ này sau đó cho tôi prompt để agent thực hiện
+
+### 2026-12-14 (Khánh) — implement 04-schedule API routes (R1, S1, S4) and run full verification
+
+> Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-04-schedule-r1-api.local.md` trên nhánh `feature/pa4-04-schedule-r1`.
+>
+> Yêu cầu bắt buộc:
+> 1. Triển khai 4 endpoint của `04-schedule` (`GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`):
+>    - Tạo `server/src/db/schedule.js` (tái sử dụng `findClashes` từ `server/src/db/bookings.js`, truyền `id: excludeBookingId ?? ''` để tránh `<> NULL`; `ORDER BY s.position` cho Q2; danh sách 3 ứng viên cố định cho Q1; gộp block chỉ khi cùng booking + cùng `staffId` + trùng hệt `(from, to)` cho Q5; mọi truy vấn đều tham số hóa `$1, $2`).
+>    - Tạo `server/src/routes/schedule.js` (dùng `requireRole('admin')`, `bodyOf(req)`, `invalid(fields)`, kiểm tra chặt đầu vào theo S1, Q3, Q4).
+>    - Đăng ký router trong `server/src/routes/index.js`.
+> 2. TUYỆT ĐỐI KHÔNG sửa bất kỳ file nào trong `server/test/`, `docs/api/`, `mock/`, `server/src/db/schema.sql`, `server/src/db/seed.js`; KHÔNG thêm dependency mới; KHÔNG stage/commit file local (`*.local.md`, `PA3-rubric-react-front-end.md`, `PA4-rubric-express-back-end.md`, `Q&A.md`, `.claude/`, `.env`).
+> 3. Kiểm chứng đầy đủ trên bản `git archive` cô lập (dùng `npm ci --ignore-scripts` trong thư mục tạm, không chạy trong working tree):
+>    - `npm run format:check` và `npm run lint`: 0 errors, 0 warnings.
+>    - Chạy toàn bộ suite (`78/78` test = 44 test cũ + 34 test mới) với cả `TZ=UTC` và `TZ=Asia/Ho_Chi_Minh`: phải xanh 78/78 cả 2 múi giờ.
+>    - Chạy 4 mutation check (4 bản server cố tình sai trong thư mục tạm — không commit): bỏ `requireRole('admin')`, bỏ `ORDER BY s.position`, bỏ kiểm tra `outsideHours`, bỏ `excludeBookingId` → xác nhận mỗi bản đều làm test tương ứng đỏ.
+>    - Khởi động server thật trên cổng riêng sau khi `npm run seed` và chạy `node tools/contract-check.mjs --base http://127.0.0.1:<port> --only 04-schedule.md --strict-values`: phải `0 FAIL`, sau đó dừng server tạm sạch sẽ.
+> 4. Kiểm tra `git diff -- server/test docs/api mock server/src/db/schema.sql server/src/db/seed.js` hoàn toàn rỗng.
+> 5. Nối thêm entry mới vào cuối `brief.md` và `AI-LOG.md` (không sửa entry cũ, ghi rõ kết quả 78/78 ở cả 2 TZ, 4 mutation check, và `contract-check`).
+> 6. Tạo 1 commit sạch (không có `Co-Authored-By` hay `Generated with`) gồm đúng 5 file (`server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`), push lên `origin/feature/pa4-04-schedule-r1`, và báo cáo đầy đủ bằng chứng kiểm chứng để mình mở PR vào `main` cho An review (không tự merge PR).

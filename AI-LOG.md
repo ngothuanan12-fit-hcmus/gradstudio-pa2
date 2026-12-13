@@ -5257,3 +5257,24 @@ Kept: wrote `docs/superpowers/plans/2026-12-14-04-schedule-r1-api.local.md` spec
 Changed: only `brief.md` and `AI-LOG.md` in git, plus the untracked `.local.md` plan file; no application code or test changes.
 Rejected: staging or committing `.local.md` files or modifying committed tests (`1d2e7c7`).
 By hand: ready for Khánh to hand off the prompt to the executing agent.
+
+### 2026-12-14 — implement 04-schedule API routes (R1, S1, S4) and verify on isolated git archive
+Commit: this commit (`Implement 04-schedule routes (R1, S1, S4)`) on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; `write_file`, `edit_file`, `run_command` (isolated `git archive` verification in `/tmp/gradstudio-sched-verify`).
+Asked for: Khánh's request in `brief.md` to implement the 4 `04-schedule` endpoints (`GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`) per the local plan and run full isolated verification.
+Kept:
+- Created `server/src/db/schedule.js` (reusing `findClashes` from `server/src/db/bookings.js` with `id: excludeBookingId ?? ''` so SQL `b.id <> $2` never compares against `NULL`; UTC day-of-week in `hoursFor` for TZ invariance; `ORDER BY s.position` for Q2; 3 fixed `FREE_TIME_CANDIDATES` for Q1; exact same-booking/same-staff/same-window block merging for Q5; parameterized `$1, $2` SQL only).
+- Created `server/src/routes/schedule.js` (`requireRole('admin')` on all 4 routes, `bodyOf(req)`, `invalid(fields)`, allowlisted `specialty`, strict real-date/time/staff/room and Q3/Q4 validation) and registered `scheduleRoutes` in `server/src/routes/index.js`.
+- Verified inside an isolated `git archive` copy (`/tmp/gradstudio-sched-verify`, installed with `npm ci --ignore-scripts`):
+  - `npm run format:check` and `npm run lint`: 0 errors, 0 warnings (initially Prettier flagged one line wrap in `server/src/db/schedule.js`, fixed before archiving).
+  - Full test suite: `TZ=UTC npm test` → `78/78` pass, `0` fail; `TZ=Asia/Ho_Chi_Minh npm test` → `78/78` pass, `0` fail (44 existing + 34 new schedule tests).
+  - 4 mutation checks in the isolated copy (none committed):
+    - Variant A (remove `requireRole('admin')` from `GET /staff`): `1/4` failed — `S4-01 GET /api/staff requires admin role`.
+    - Variant B (`ORDER BY s.position` → `ORDER BY u.id`): `3/30` failed — `CC-01 / CC-02`, `S1-01`, `S1-02`.
+    - Variant C (disable `outsideHours` in `checkSchedule`): `5/23` failed — `R1-09`, `R1-10`, `R1-11`, `R1-12`, `R1-13`.
+    - Variant D (ignore `excludeBookingId` in `checkSchedule`): `2/23` failed — `R1-07`, `R1-08`.
+  - Real server (`npm run seed` + `PORT=3104 node --env-file=.env src/server.js`) + `node tools/contract-check.mjs --base http://127.0.0.1:3104 --only 04-schedule.md --strict-values`: `16/16 examples answered as written; 0 FAIL line(s)`; temporary server stopped and temp directory removed.
+- Confirmed `git diff -- server/test docs/api mock server/src/db/schema.sql server/src/db/seed.js` is completely empty.
+Changed: `server/src/db/schedule.js`, `server/src/routes/schedule.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`.
+Rejected: any edits to committed tests, contract, mock, schema, seed, or adding dependencies; staging untracked local files.
+By hand: ready for Khánh to open the PR from `feature/pa4-04-schedule-r1` into `main` for An's review.
