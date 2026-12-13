@@ -5023,3 +5023,12 @@ Kept: on the server of this branch the 17 tests of #46 fail, all with `Assertion
 Changed: the first draft of the issue proposed a unique index as if it were missing on the conversation side; the schema has `conversations.booking_id UNIQUE` but no unique `bookings.conversation_id`, so the row says which one is missing. The comment points at this branch, which is not pushed yet; Khánh sees the code once pull request 2 is open.
 Rejected: asking Khánh to fix #46 in place (the edited first versions would stay in the history).
 By hand: An's decision to close #46 and to post without a draft.
+
+### 2026-12-13 — PR 2: the mock keeps the PA#3 `/result` route, and says why
+Commit: `mock/routes/payments.mjs` (header comment only), `FRONTEND.md` section 2, this entry and the `brief.md` section; the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); on a copy of the working tree: format, lint, root `npm test` 22/22, `tools/contract-check.mjs --strict-values` on the mock (168/168).
+Asked for: An's decision relayed by the other session: keep the route in the mock, fix only the comment, note it in `FRONTEND.md`, stop before the commit.
+Kept: the comment and one paragraph saying that the unsigned route exists only in the mock, and why it stays.
+Changed: the old comment was stale after `2e86892` (it said the client still called the route and that only refusals could be tried).
+Rejected: removing the route: the other session tried it on a copy and root `npm test` fell to 13 of 22, and the committed `test/mock.test.mjs` may not be edited.
+By hand: An's decision and approval to commit.

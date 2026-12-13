@@ -23,6 +23,8 @@ npm run dev
 
 Preview the build: in `client/`, `npm run build`, then `npx vite preview` (port 4173). Both forward `/api` to the mock on port 3001.
 
+Payments on the mock: VNPay cannot be reached from it, so the *Sang VNPay* link cannot be paid. To give a payment a result, send `{"result":"success"}` or `{"result":"fail"}` to the mock's `POST /api/payments/:id/result` with the customer's token. That route is the PA#3 test gateway and exists only in the mock: it is not in the contract, and the real server changes a payment only from a VNPay return with a valid signature.
+
 The gates, from the root after `npm ci`: `npm run format:check`, `npm run lint`, `npm test`, `npm run build`.
 
 ## 3. Demo accounts

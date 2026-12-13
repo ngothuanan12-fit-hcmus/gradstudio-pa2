@@ -207,3 +207,5 @@ Relayed: An's two decisions on issue #47 (the 15 minutes use the real clock, Kh�
 Relayed from An's other session, after An's real sandbox payment showed only "Không tìm thấy." on the result page: An chose that the payment's result must not depend on reading the booking; keep the sign-in on a 401; check success, cancel, reload, 360 and 1280 px, on the mock and on the real server; note it in `FRONTEND.md`; stop before the commit.
 
 > đồng ý commit
+
+Relayed from An's other session: keep `POST /api/payments/:id/result` in the mock and change only its comment, add a line to `FRONTEND.md` so that nobody thinks the repository accepts an unsigned `status=success`; stop before the commit.
