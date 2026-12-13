@@ -291,3 +291,18 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — write local plan and handoff prompt for the 3 pre-test and red-test tasks
 
 > Để làm task này thì viết rõ thêm 1 file plan để làm các việc trên (nhắc thêm khi hoàn thành thì commit và cập nhật 2 file AI-LOG và brief). Sau khi viết xong plan thì cho tôi prompt luôn để agent hoàn thành 3 việc trên
+
+### 2026-12-14 (Khánh) — execute 04-schedule contract update (Commit 1), staff.position schema/seed (Commit 2), and red HTTP tests
+
+> Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-04-schedule-r1-red-tests.local.md` trên nhánh hiện tại `feature/pa4-04-schedule-r1`.
+>
+> Yêu cầu bắt buộc:
+> 1. Làm lần lượt đủ 3 việc trong plan:
+>    - Việc 1 (Commit 1 riêng): Cập nhật `docs/api/04-schedule.md` (bổ sung lỗi `excludeBookingId` của Q3 và ghi rõ trong `## Changes` cho Q1 & Q3 theo duyệt của An trên Issue #50). Cập nhật `brief.md` và `AI-LOG.md` (chỉ nối thêm cuối file, không sửa entry cũ) rồi commit riêng.
+>    - Việc 2 (Commit 2 riêng): Thêm cột `position` vào bảng `staff` trong `server/src/db/schema.sql` và gán thứ tự từ `staff.json` trong `server/src/db/seed.js` (Q2). Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test cũ trên bản `git archive` cô lập để đảm bảo 44/44 vẫn xanh. Cập nhật `brief.md` và `AI-LOG.md` (ghi rõ lý do Q2 đã được An duyệt trước khi viết test) rồi commit riêng.
+>    - Việc 3 (Chỉ viết test HTTP đỏ, CHƯA viết API `04-schedule`): Viết 3 file `server/test/r1-schedule.test.js`, `server/test/s1-schedule.test.js`, `server/test/s4-schedule.test.js` dùng `server/test/helpers.js` (`startServer`, `login`, `api`, `assertError`) — đăng nhập thật, gửi HTTP request thật vào backend, đối chiếu status và JSON, bao gồm đủ 6 điểm An yêu cầu điều chỉnh (tách `R1-F3a`/`R1-F3b`, thêm biến thể `09:00–10:00` cho `R1-02`, dùng `"Giáng sinh"` cho `R1-12`, khôi phục `settings` trong `try/finally` ở `R1-10/11/12/17`).
+> 2. Kiểm tra `npm run format:check` và `npm run lint` cho 3 file test mới, rồi chạy trên bản `git archive` cô lập (không chạy trực tiếp trong working tree):
+>    - Toàn bộ test mới phải đỏ đúng lý do (`AssertionError` do route `04-schedule` trả `404`), không có lỗi login/seed/syntax/timeout.
+>    - Toàn bộ 44/44 test cũ vẫn xanh.
+> 3. TUYỆT ĐỐI KHÔNG viết code route `04-schedule`, KHÔNG sửa `mock/` hay test cũ, KHÔNG thêm `Co-Authored-By` / `Generated with` trong commit, KHÔNG stage/commit các file local (`*.local.md`, `PA3-rubric-react-front-end.md`, `PA4-rubric-express-back-end.md`, `Q&A.md`, `.claude/`, `.env`).
+> 4. **DỪNG LẠI trước khi commit 3 file test mới** (cổng duyệt bước 4 của Issue #50): báo cáo rõ hash của Commit 1 & Commit 2, kết quả lint/format, toàn bộ output đỏ của 3 file test mới và kết quả 44/44 test cũ để mình gửi An duyệt rồi mới commit test-only.

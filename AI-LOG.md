@@ -5158,3 +5158,12 @@ Kept: wrote `docs/superpowers/plans/2026-12-14-04-schedule-r1-red-tests.local.md
 Changed: only `brief.md` and `AI-LOG.md` in git, plus the untracked `.local.md` plan file; no code, schema, seed, contract, mock or test changes.
 Rejected: staging or committing any `.local.md` file or writing API code before the red-run review gate.
 By hand: ready for Khánh to hand off the prompt to the executing agent.
+
+### 2026-12-14 — document Q1 freeTime candidate list and Q3 excludeBookingId error in 04-schedule contract
+Commit: the contract commit adding these updates on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; edited `docs/api/04-schedule.md`, appended to `brief.md` and `AI-LOG.md`.
+Asked for: Task 1 of Khánh's execution prompt in `brief.md` — record Q1 (`freeTime` fixed candidate list, server-only `R1-F3` note) and Q3 (`excludeBookingId` validation error and `null`/unknown-id `200` behavior) in `docs/api/04-schedule.md` per An's approval on Issue #50 (`#issuecomment-7676505435`).
+Kept: updated the `excludeBookingId` body row and `400 VALIDATION_ERROR` `fields` cell in `POST /api/schedule/check`, and added the `2026-12-14` `## Changes` entry citing An's approval on Issue #50.
+Changed: `docs/api/04-schedule.md`, `brief.md`, and `AI-LOG.md` only; no changes to `mock/` or `server/`.
+Rejected: touching any code, mock, or test file in this contract-only commit.
+By hand: verified `git diff -- docs/api/04-schedule.md` and confirmed `git diff -- mock server` is empty before committing.
