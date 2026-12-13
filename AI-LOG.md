@@ -5230,3 +5230,12 @@ Kept: fixed `S1-05` (`body: null` checked like `brokenJson` instead of 5 leaf fi
 Changed: `server/test/r1-schedule.test.js`, `server/test/s1-schedule.test.js` (still uncommitted), removed `docs/superpowers/plans/2026-12-13-04-schedule-r1.md`, updated `brief.md` and `AI-LOG.md`.
 Rejected: committing the 3 test files before An's final sign-off on #50.
 By hand: waiting for An's approval before creating the test-only commit.
+
+### 2026-12-14 — verify sort helpers and commit red HTTP tests for 04-schedule (step 4)
+Commit: `1d2e7c7` (test-only commit with `server/test/r1-schedule.test.js`, `server/test/s1-schedule.test.js`, `server/test/s4-schedule.test.js`) plus this documentation commit on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`), file reads, and `git commit`/`git push`.
+Asked for: Khánh's request in `brief.md` to pull An's latest review and follow its instructions.
+Kept: retrieved An's conditional approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677409399, verified `sortBlocks` and `sortConflicts` (lines 56–59 of `r1-schedule.test.js`) both return a new sorted array (`[...list].sort(...)`) and `conflictKey` includes all 5 fields (`kind`, `who`, `date`, `from`, `to`), created the pure test-only commit `1d2e7c7` (observed red run on isolated `git archive`: `34/34` new tests fail with `AssertionError` `actual: 404`, `44/44` existing tests pass, format & lint clean), and posted the helper bodies and commit hash at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677433535.
+Changed: committed the 3 test files in `1d2e7c7`, then logged in `brief.md` and `AI-LOG.md` and pushed `feature/pa4-04-schedule-r1`. No API implementation yet.
+Rejected: mixing `brief.md`/`AI-LOG.md` into the test-only commit (kept `1d2e7c7` strictly test-only per Issue #50 step 4).
+By hand: ready for Step 5 (implement `04-schedule` API routes to turn all 34 tests green).

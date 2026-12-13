@@ -334,3 +334,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — apply An's 6 review fixes, re-run isolated red suite, and post update on #50
 
 > Chốt hết phương án bạn recommend
+
+### 2026-12-14 (Khánh) — pull An's sign-off, verify sort helpers, and commit test-only files
+
+> Đã có review mới, pull về và fix đúng theo chỉ dẫn
