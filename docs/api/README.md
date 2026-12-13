@@ -67,7 +67,7 @@ Sent in this order to a freshly started mock: this file, then the others alphabe
 | `03-conversations.md` | Conversations, messages, booking requests, proposed times and the customer's answer | An (Khánh reviews) |
 | `04-schedule.md` | Staff, rooms, the clash check | Khánh |
 | `05-bookings.md` | Bookings: create, read, change, cancel, file link | Khánh |
-| `06-payments.md` | Deposit and remainder through the test gateway | Khánh |
+| `06-payments.md` | Deposit and remainder through the VNPay sandbox | Khánh |
 | `07-reminders.md` | Reminders in the customer's account | Khánh |
 | `08-jobs.md` | Staff jobs, job status, preview upload | Khánh |
 | `09-gallery.md` | Previews, photo choice, *Nhận ảnh* | An |
@@ -106,7 +106,7 @@ Every endpoint the client calls **and that has an example** in its file. contrac
 | `GET` | `/api/payments` | customer (own), admin | `06-payments.md` |
 | `POST` | `/api/payments` | customer (own) | `06-payments.md` |
 | `GET` | `/api/payments/:id` | customer (own), admin | `06-payments.md` |
-| `POST` | `/api/payments/:id/result` | customer (own) | `06-payments.md` |
+| `POST` | `/api/payments/vnpay/return` | customer (own) | `06-payments.md` |
 | `GET` | `/api/reminders` | customer (own), admin | `07-reminders.md` |
 | `GET` | `/api/jobs` | staff (own), admin | `08-jobs.md` |
 | `PATCH` | `/api/jobs/:id` | staff (assigned), admin | `08-jobs.md` |
@@ -145,3 +145,4 @@ Once client code calls an endpoint, every change to it gets a line here or in it
 - 2026-11-22 — The three endpoints of `09-gallery.md` move from *Planned* to the table, with their examples. No client code calls them yet.
 - 2026-12-01 — Add `GET /api/opening-hours` (`02-catalogue.md`) to the table. No client code calls it yet.
 - 2026-12-01 — Add `POST /api/auth/register` (`01-auth.md`, a team assumption) to the table. No client code calls it yet.
+- 2026-12-13 — PA#4, R8: `POST /api/payments/:id/result` replaced by `POST /api/payments/vnpay/return` in the table (`06-payments.md`).
