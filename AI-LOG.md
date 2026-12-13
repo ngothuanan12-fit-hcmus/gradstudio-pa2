@@ -5296,3 +5296,12 @@ Kept: opened PR #52 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/
 Changed: only `brief.md` and `AI-LOG.md` in this commit.
 Rejected: merging the PR before CI passes and An approves.
 By hand: waiting for CI and An's review on PR #52.
+
+### 2026-12-14 — pull PR #52 review and plan BACKEND.md section 5 update
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-04-schedule-r1`.
+Tool: Antigravity; GitHub CLI (`gh api`) and read `BACKEND.md`.
+Asked for: Khánh's request in `brief.md` to pull An's review on PR #52 and outline the action plan.
+Kept: retrieved An's review at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/52#issuecomment-7677859303 confirming all code, CI (4/4), tests (78/78), and 5 independent mutation checks pass, with only `BACKEND.md` section 5 left before merge approval (fill R1, add 04-schedule coverage to S1 and S4, and optionally note `04-schedule.md` in section 10 Built).
+Changed: only `brief.md` and `AI-LOG.md`; no edit to `BACKEND.md` yet pending Khánh's confirmation.
+Rejected: nothing.
+By hand: waiting for Khánh's confirmation to update `BACKEND.md`, commit, push, and reply on PR #52.

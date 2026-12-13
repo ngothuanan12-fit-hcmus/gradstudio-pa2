@@ -375,3 +375,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — open Pull Request #52 for 04-schedule (R1, S1, S4)
 
 > Tạo pull request cho tôi
+
+### 2026-12-14 (Khánh) — pull PR #52 review and plan BACKEND.md update
+
+> Đã có review trên pull request, pull về và đọc kĩ để đưa ra hướng làm
