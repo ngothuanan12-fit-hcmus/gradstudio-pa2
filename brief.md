@@ -310,3 +310,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — add staff.position to schema and seed for stable seed order (Q2)
 
 > Việc 2 (Commit 2 riêng): Thêm cột `position` vào bảng `staff` trong `server/src/db/schema.sql` và gán thứ tự từ `staff.json` trong `server/src/db/seed.js` (Q2). Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test cũ trên bản `git archive` cô lập để đảm bảo 44/44 vẫn xanh. Cập nhật `brief.md` và `AI-LOG.md` (ghi rõ lý do Q2 đã được An duyệt trước khi viết test) rồi commit riêng.
+
+### 2026-12-14 (Khánh) — review completed plan output and next steps
+
+> Bạn check kết quả của plan sau khi hoàn thành và hướng làm tiếp theo là
