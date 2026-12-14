@@ -504,3 +504,13 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Tiếp tục check lại
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — post [05-đợt 4] Step 1 reschedule case list, branch feature/pa4-05-bookings-pr2, write Wave 4 red tests with An's 5 adjustments, and post Step 2 on #50
+
+> Tiếp tục kiểm tra
+
+> Đồng ý
+
+> Tiếp tục nhận feedback công vịêc từ lead
+
+> Đồng ý
