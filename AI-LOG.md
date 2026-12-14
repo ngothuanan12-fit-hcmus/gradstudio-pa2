@@ -5332,3 +5332,12 @@ Kept: posted `[07]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`; no code, test, schema, seed, mock, package.json or contract changes.
 Rejected: writing test or API code or installing `nodemailer` before An's review on #50.
 By hand: waiting for An's review of `[07]` Q1–Q5 and test map.
+
+### 2026-12-14 — pull and analyze An's approval for [07] Q1–Q5 on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's latest replies on issue #50 and analyze all requirements.
+Kept: retrieved An's `[07]` approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687069228 — Q1 use `nodemailer` (dedicated dependency commit before tests), Q2 use `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (no `SMTP_SECURE`; `npm start` does not require SMTP, `npm run reminders` exits 1 if `SMTP_HOST` missing), Q3 send only for `Đã đặt lịch` bookings, Q4 no `sending` status — use per-reminder transaction with `SELECT ... FOR UPDATE OF r SKIP LOCKED LIMIT 1` (send, update `sent`/`failed`, commit, loop), Q5 return `404` for non-string/empty/unknown `bookingId` (`?bookingId[]=` ignored by `simple` parser → `200`), R9-07 failed stays `failed` and is not auto-retried (document as team decision in `BACKEND.md`).
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
+Rejected: adding intermediate `sending` status or writing a custom raw SMTP client.
+By hand: ready for Khánh to choose whether to start `[07]` and `[05]` Batch 1 in parallel (or write execution plans first).
