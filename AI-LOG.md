@@ -5427,3 +5427,12 @@ Kept: posted `git diff 66bb7dd -- server/src/db/bookings.js server/src/routes/in
 Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-05-bookings`.
 Rejected: committing Wave 1 implementation code before An approves Step 5.
 By hand: waiting for An's step-5 approval on #50.
+
+### 2026-12-14 — commit approved [05-đợt 1] Read implementation (step 5)
+Commit: this commit on `feature/pa4-05-bookings` (exact diff approved by An at `#issuecomment-7692377023`).
+Tool: Antigravity; `git commit`, `git push`.
+Asked for: Khánh's approval in `brief.md` to commit `[05-đợt 1]` code after An's Step 5 sign-off and proceed to `[05-đợt 2]` Step 1.
+Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js`) plus `brief.md` and `AI-LOG.md` without modifying any committed test (`66bb7dd`), and noted An's reminder to document the N+1 `extras`/`payments` read query in `BACKEND.md` Not done when opening PR 1.
+Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`.
+Rejected: adding any unapproved edits into the Wave 1 code commit.
+By hand: ready to post `[05-đợt 2]` Step 1 test map on #50.

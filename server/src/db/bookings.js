@@ -3,7 +3,7 @@
 // goes in as a parameter (S1). The routes of 05 and 04 are built in their own parts and can reuse these.
 import { vnDate } from '../moment.js';
 
-const SELECT = `
+const SELECT_BASE = `
   SELECT b.*, c.name AS customer_name, a.name AS admin_name, s.name AS service_name, p.name AS package_name,
          p.price, p.price_unit, p.duration_minutes, p.edited_photos, mk.name AS makeup_name, sh.name AS shoot_name,
          ed.name AS edit_name, r.name AS room_name
@@ -15,13 +15,32 @@ const SELECT = `
   LEFT JOIN users mk ON mk.id = b.makeup_staff_id
   JOIN users sh ON sh.id = b.shoot_staff_id
   LEFT JOIN users ed ON ed.id = coalesce(b.edit_staff_id, b.shoot_staff_id)
-  JOIN rooms r ON r.id = b.room_id
+  JOIN rooms r ON r.id = b.room_id`;
+
+const SELECT = `${SELECT_BASE}
   WHERE b.id = $1`;
 
 // The booking's row with the names it shows, locked until the transaction ends when `lock` is true.
 export async function findBooking(db, id, { lock = false } = {}) {
   const { rows } = await db.query(lock ? `${SELECT} FOR UPDATE OF b` : SELECT, [id]);
   return rows[0] ?? null;
+}
+
+// Bookings newest first (`created_at DESC, id DESC`), optionally scoped to one customer and/or status (05-bookings.md).
+export async function listBookings(db, { customerId = null, status = null } = {}) {
+  const clauses = [];
+  const params = [];
+  if (customerId !== null) {
+    params.push(customerId);
+    clauses.push(`b.customer_id = $${params.length}`);
+  }
+  if (status !== null) {
+    params.push(status);
+    clauses.push(`b.status = $${params.length}`);
+  }
+  const where = clauses.length ? `\n  WHERE ${clauses.join(' AND ')}` : '';
+  const { rows } = await db.query(`${SELECT_BASE}${where}\n  ORDER BY b.created_at DESC, b.id DESC`, params);
+  return rows;
 }
 
 export const totalOf = (row) => (row.price_unit === 'người' ? row.price * row.people : row.price);
