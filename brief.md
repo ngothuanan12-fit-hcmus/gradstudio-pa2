@@ -413,3 +413,24 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — write local plan and handoff prompt for [05] Batch 1 pre-test commits and red tests
 
 > Tôi muốn
+
+### 2026-12-14 (Khánh) — pre-test commits (Q4 contract, Q1/Q2 schema) and Batch 1 red tests for 05-bookings
+
+> Làm việc DUY NHẤT trong worktree `/home/huukhanh/developer/lab/web/gradstudio-pa2-05` (nhánh `feature/pa4-05-bookings`). Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-05-bookings-batch1-red-tests.local.md`.
+>
+> Yêu cầu bắt buộc:
+> 1. **Commit pre-test 1 (Contract — Q4):**
+>    - Cập nhật `docs/api/05-bookings.md` (bảng lỗi `PATCH` 409 + 1 dòng `## Changes` ngày `2026-12-14` theo `#issuecomment-7687068801`): chặn đổi `people` với `409 CONFLICT` (nêu giờ hết hạn `HH:MM`) khi đang có khoản `pending` chưa hết hạn. KHÔNG ghi mã ca test vào hợp đồng.
+>    - Cập nhật nối thêm `brief.md` & `AI-LOG.md` rồi commit riêng `docs/api/05-bookings.md`, `brief.md`, `AI-LOG.md`.
+> 2. **Commit pre-test 2 (Schema — Q1 & Q2):**
+>    - Cập nhật `server/src/db/schema.sql`: thêm `DROP SEQUENCE IF EXISTS booking_number; CREATE SEQUENCE booking_number START 1024;` và `CREATE UNIQUE INDEX bookings_conversation_id_unique ON bookings (conversation_id) WHERE conversation_id IS NOT NULL;`.
+>    - Kiểm tra `npm run seed`, `format:check`, `lint`, và 78/78 test cũ trên bản `git archive` cô lập vẫn xanh.
+>    - Cập nhật nối thêm `brief.md` & `AI-LOG.md` (ghi rõ Q1/Q2 theo `#issuecomment-7687068801`), commit riêng `server/src/db/schema.sql`, `brief.md`, `AI-LOG.md` rồi push lên `origin/feature/pa4-05-bookings`.
+> 3. **Viết 4 file test đỏ Đợt 1 (CHƯA viết API `05-bookings`, CHƯA commit test):**
+>    - `server/test/r2-bookings-create.test.js` (`R2-01`..`R2-07`, `CONC-05-01`).
+>    - `server/test/r3-bookings-pricing.test.js` (`R3-01`..`R3-05`, giá giả và `serviceId`/`packageId` bị im lặng bỏ qua theo Q3).
+>    - `server/test/s1-bookings-part1.test.js` (`S1-01`, `S1-02` cho 3 route tạo/đọc; lưu ý `body: null` kiểm tra như `brokenJson` 400 `VALIDATION_ERROR`, KHÔNG ép field lá).
+>    - `server/test/s4-bookings-part1.test.js` (`S4-01`..`S4-04` cho 3 route tạo/đọc).
+>    - TUYỆT ĐỐI KHÔNG thêm `c-linh` vào `seed.js` (NEVER 16) — chèn fixture hội thoại + proposal `agreed` trực tiếp trong DB và xóa trong `try/finally`. Mọi ca có mã quy tắc ở đầu và request đối chứng thành công trong cùng test.
+> 4. Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test mới + 78/78 test cũ trên bản `git archive` cô lập (`npm ci --ignore-scripts` trong thư mục tạm): toàn bộ test mới đỏ sạch vì `AssertionError` (`actual: 404`), 78/78 test cũ xanh.
+> 5. TUYỆT ĐỐI KHÔNG đụng `main`, `../gradstudio-pa2-07`, `mock/`, `seed.js`, `helpers.js` hay test cũ, KHÔNG có `Co-Authored-By`, KHÔNG đăng comment lên #50, và **DỪNG LẠI trước khi commit 4 file test** để mình kiểm tra rồi mới gửi An duyệt `[05]` Đợt 1.

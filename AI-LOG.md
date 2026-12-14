@@ -5350,3 +5350,12 @@ Kept: wrote local plan covering Commit 1 (`05-bookings.md` Q4), Commit 2 (`schem
 Changed: only `brief.md` and `AI-LOG.md` in git on `feature/pa4-05-bookings`, plus the untracked `.local.md` plan.
 Rejected: staging `.local.md` or writing API code before red-run review.
 By hand: ready for Khánh to hand off the `[05]` Batch 1 prompt to an executing agent.
+
+### 2026-12-14 — document blocking people edits during active pending payment in 05-bookings.md (Q4)
+Commit: pre-test commit 1 on `feature/pa4-05-bookings` updating `docs/api/05-bookings.md`.
+Tool: Antigravity; `edit_file`, `write_file`, `git commit`.
+Asked for: Khánh's request in `brief.md` to record An's Q4 approval on Issue #50 (`#issuecomment-7687068801`) in `docs/api/05-bookings.md` before writing tests.
+Kept: updated the `PATCH /api/bookings/:id` `409 CONFLICT` error table row and added a `2026-12-14` line in `## Changes` stating that `people` edits are also blocked with `409 CONFLICT` (stating `HH:MM` expiry) while an active non-expired `pending` payment exists, without mentioning any test-case IDs.
+Changed: `docs/api/05-bookings.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing `mock/`, `schema.sql`, `seed.js`, or any code/test files in this contract-only commit.
+By hand: next step is pre-test commit 2 (`server/src/db/schema.sql`, Q1 & Q2).
