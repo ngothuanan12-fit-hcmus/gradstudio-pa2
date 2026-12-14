@@ -5341,3 +5341,12 @@ Kept: retrieved An's `[07]` approval at https://github.com/ngothuanan12-fit-hcmu
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
 Rejected: adding intermediate `sending` status or writing a custom raw SMTP client.
 By hand: ready for Khánh to choose whether to start `[07]` and `[05]` Batch 1 in parallel (or write execution plans first).
+
+### 2026-12-14 — local plan and handoff prompt for [07] pre-test commit and red tests
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`; the local plan stays untracked.
+Tool: Antigravity; wrote `docs/superpowers/plans/2026-12-14-07-reminders-red-tests.local.md`.
+Asked for: Khánh's confirmation in `brief.md` to write the execution plan and handoff prompt for `[07]` pre-test (`nodemailer` + `.env.example`) and red HTTP/CLI tests.
+Kept: wrote local plan covering dedicated `nodemailer` + `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM` pre-test commit, 3 red test files (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) with in-process `node:net` SMTP server and `CONC-07-01`, isolated `git archive` verification, and stop gate before committing tests.
+Changed: only `brief.md` and `AI-LOG.md` in git on `feature/pa4-07-reminders`, plus the untracked `.local.md` plan.
+Rejected: staging `.local.md` or writing API/CLI code before red-run review.
+By hand: ready for Khánh to hand off the `[07]` prompt to an executing agent.
