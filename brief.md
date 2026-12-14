@@ -431,3 +431,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 >    - Mọi ca đều có mã quy tắc ở đầu, có request/lệnh đối chứng thành công trong cùng test, dọn fixture trong `try/finally`.
 > 3. Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test mới + 78/78 test cũ trên bản `git archive` cô lập (`npm ci --ignore-scripts` trong thư mục tạm): toàn bộ test mới đỏ đúng lý do (thiếu route `/api/reminders` trả `404` hoặc thiếu script `reminders`), 78/78 test cũ xanh.
 > 4. TUYỆT ĐỐI KHÔNG chạm `server/src/db/bookings.js`, `payments.js`, `schema.sql`, `seed.js`, `helpers.js`, `docs/api/`, `mock/`, KHÔNG đụng `main` hay `../gradstudio-pa2-05`, KHÔNG đăng comment lên #50, và **DỪNG LẠI trước khi commit 3 file test** để mình kiểm tra rồi mới gửi An duyệt `[07]`.
+
+### 2026-12-14 (Khánh) — verify [07] pre-test commit and red tests against latest #50 update
+
+> Đã chạy xong 2 quy trình trên kiểm tra đạt đủ hết tiêu chí chưa, và có 1 vấn đề còn phải kiểm tra nữa là trên Issue đã có update mới của lead cần pull về và phân tích. Và trong codebase đã có sự thay đổi mới của lead nên cần đánh giá lại hết và hướng đi tiếp theo của tôi là
