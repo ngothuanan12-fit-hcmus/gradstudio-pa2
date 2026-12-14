@@ -163,7 +163,7 @@ Body:
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
-| `text` | string | when there is no `request` | 1 to 1000 characters |
+| `text` | string | when there is no `request` | 1 to 1000 characters, not only spaces or line breaks (also when sent beside a `request`); stored as sent |
 | `request` | object | when there is no `text` | below |
 | `request.serviceId` | string | yes | a service's id |
 | `request.packageId` | string | no | a package of that service |
@@ -288,7 +288,7 @@ Content-Type: application/json
 
 Who: the conversation's customer, or the Admin. A studio message on a *Chưa trả lời* conversation makes it *Đang tư vấn*.
 
-Body: `text`, string, required, 1 to 1000 characters.
+Body: `text`, string, required, 1 to 1000 characters, not only spaces or line breaks; stored as sent.
 
 Success: `201` with the whole conversation, the new message last.
 
@@ -774,3 +774,4 @@ Content-Type: application/json
 - 2026-11-28 — `POST /api/conversations` follows the product owners' later answer ([part II, answer 6](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)), which replaces the rule of 2026-11-27 for a message sent without choosing a conversation: it goes to the customer's conversation that has no booking and is not *Hoàn thành*, even a booking request; only when there is none does a request open a new conversation and plain text join the newest conversation that is not *Hoàn thành*. Two examples now answer `c-anh` (`200`) where they answered `c-customer2` and a new `c-customer2-2`. `POST /api/conversations/:id/proposals` also replaces an agreed proposal while the conversation has no booking, and the conversation goes back to *Đang tư vấn* ([part II, answer 5](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)); four new examples on `c-anh`. Message times after the new examples are written as `…`. Client G3 (`/tu-van`) follows the mock.
 - 2026-11-28 — A proposal outside opening hours is refused with the day's hours ("Chủ nhật studio mở 08:00–18:00."); the hours are per day of the week (`10-admin.md`) and binding by the product owners' decision ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)), no longer a team rule.
 - 2026-12-01 — A booking request's costume carries `quantity` per size (1 to 200, `1` when left out): a costume may appear once per size, all with the same model, its quantities adding up to at most `people`; every other extra appears at most once and answers `quantity: 1`. New `request.extras` messages and a `400` example. The team's decision (An), not a product-owner answer; the Admin's booking still sets and may change the costumes it holds. Client code (G3, and the Admin's booking form) reads it from the commits after the mock's.
+- 2026-12-14 — A `text` made only of spaces or line breaks is refused like an empty one, on `POST /api/conversations` and `POST /api/conversations/:id/messages`, with the messages already listed; the text is otherwise stored as sent. Written before the server routes and their tests; the mock already does this. The team's decision (An), not a product-owner answer. No example changes.

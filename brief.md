@@ -384,6 +384,30 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 
 > Đống ý
 
+### 2026-12-14 (An) — 03-conversations: the test map and the blank message in the contract
+
+> trong S4
+> admin không được gửi yêu cầu và trả lời đề xuất vì sao và vì sao khách không được phép đề xuất giờ
+> chống SQL cách làm nội dung tin nhắn đặc biệt lưu đúng nguyên văn là sao
+> giờ của tin nhắn mới và kiểm trường của đề xuất giờ đồng ý
+> Chuỗi toàn dấu cách bị từ chối: Đồng ý theo mock, nhưng phải sửa hợp đồng trước
+
+### 2026-12-14 (An) — 03-conversations: the tests, the wrong servers they must catch, the code
+
+> có nên bổ sung Ghép request thành công vào cùng test từ chối (tránh bẫy xanh giả)
+> Kiểm tra Mass Assignment / bỏ qua trường nhạy cảm (tiêu chí D3)
+> Chạy kiểm chứng chéo múi giờ TZ=Asia/Ho_Chi_Minh (tiêu chí D7)
+> Kiểm tra thứ tự ORDER BY sau khi cập nhật và cạn kết nối pg.Pool
+> Test #3 đã kiểm tra vượt biên (1001 ký tự, rỗng, toàn dấu cách), nhưng chưa thấy kiểm tra đúng hai đầu biên hợp lệ (ví dụ 1 ký tự và 1000 ký tự) để bắt lỗi viết sai dấu < thay vì <=.
+
+> Đồng ý
+
+> bạn test thử
+
+with a pasted table of eleven wrong servers (client names stored, half-saved requests, the newest conversation only, a request joined to a booked conversation, no lock for simultaneous requests, the wrong status changes, no clash check, a proposal on a booked conversation, a dead proposal answered again, missing role or owner checks, SQL built from strings) and the test that must catch each.
+
+> Đồng ý
+
 ### 2026-12-14 (Khánh) — set up worktrees and draft Step 1–2 test maps & open questions for 05-bookings and 07-reminders
 
 > Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-05-07-parallel-test-maps.local.md` (từ `main` `64e89e7`).
@@ -580,3 +604,13 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Tiếp tục nhận feedback công vịêc từ lead
 
 > Đồng ý
+
+### 2026-12-14 (An) — 03-conversations: merge `main` into PR #53
+
+Passed on by An's other session (its words, not typed by An in this session):
+
+> An nhờ chuyển: #54 (07) và #55 (05 đợt 0–3) đã vào `main` (f85d774). PR #53 (`feature/pa4-conversations`) giờ báo CONFLICTING. Hãy merge `origin/main` vào nhánh, không rebase.
+
+An, asked whether to commit the review entries, merge and push:
+
+> đồng ý

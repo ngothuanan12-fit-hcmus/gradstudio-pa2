@@ -28,3 +28,37 @@ export function accountFields({ name, email, password }) {
   }
   return fields;
 }
+
+// A date, a time and a proposed time slot (04-schedule.md, 03-conversations.md).
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+export function isDate(value) {
+  if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+export const isTime = (value) => typeof value === 'string' && TIME_RE.test(value);
+
+export function validateSlot(prefix, raw, { staffById, roomsById, fields }) {
+  const slot = isPlainObject(raw) ? raw : {};
+  const fromOk = isTime(slot.from);
+  const toOk = isTime(slot.to);
+  if (!fromOk) fields[`${prefix}.from`] = 'Giờ theo dạng HH:MM.';
+  if (!toOk) fields[`${prefix}.to`] = 'Giờ theo dạng HH:MM.';
+  else if (fromOk && slot.to <= slot.from) fields[`${prefix}.to`] = 'Giờ kết thúc phải sau giờ bắt đầu.';
+
+  const staff = typeof slot.staffId === 'string' ? staffById.get(slot.staffId) : null;
+  if (!staff) fields[`${prefix}.staffId`] = 'Không có nhân viên này.';
+
+  let room = null;
+  if (roomsById) {
+    room = typeof slot.roomId === 'string' ? roomsById.get(slot.roomId) : null;
+    if (!room) fields[`${prefix}.roomId`] = 'Không có phòng này.';
+  }
+  return { slot, staff, room };
+}

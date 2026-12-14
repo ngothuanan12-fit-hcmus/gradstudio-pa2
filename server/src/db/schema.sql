@@ -4,6 +4,9 @@
 
 DROP SEQUENCE IF EXISTS payment_number;
 CREATE SEQUENCE payment_number;
+DROP SEQUENCE IF EXISTS message_number, proposal_number;
+CREATE SEQUENCE message_number;
+CREATE SEQUENCE proposal_number;
 DROP SEQUENCE IF EXISTS booking_number;
 CREATE SEQUENCE booking_number START 1024;
 
