@@ -5954,3 +5954,13 @@ Kept: resolved doc-only conflicts in `BACKEND.md`, `AI-LOG.md`, and `brief.md` k
 Changed: `BACKEND.md`, `AI-LOG.md`, `brief.md` (merge conflict resolution).
 Rejected: rebasing (which would rewrite approved commit SHAs) or adding `Co-Authored-By` / "Generated with" lines (NEVER 13).
 By hand: pushed merge commit to PR #55 and replied to An for merge.
+
+### 2026-12-14 — PR #53: `main` (PR #54 and #55) merged into `feature/pa4-conversations`
+
+Commit: `54b7d78` (the review entries of An's reviewer session), `a27e0bc` (the merge), and the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); `git merge --no-commit`, a `git archive` of the merged index with its own `npm ci --ignore-scripts`, `npm test`, `tools/contract-check.mjs`.
+Asked for: a message from An's other session, passing on An's request to merge `origin/main` into the branch without a rebase; An then approved the commits, the merge and the push ("đồng ý").
+Kept: both sides of the five conflicts: the sequences in `schema.sql`, the imports in `routes/index.js`, every entry of `AI-LOG.md` and `brief.md` (498 and 80 headings, as the two sides add up to), and in `BACKEND.md` our R1 row, Khánh's R2, R3 and R9 rows, and merged S1, S4 and "Built". `npm test` 144/144 with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`.
+Changed: the `BACKEND.md` note that `05-bookings.md` waits for `03-conversations.md` now gives the result of the run: 03 answers 37/37, then 05 answers 22/31, the nine others being Waves 4–5 examples.
+Rejected: nothing.
+By hand: An approved; An merges #53 after Khánh's review.
