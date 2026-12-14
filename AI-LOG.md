@@ -5404,3 +5404,17 @@ Kept: moved old combined Batch 1 drafts into local `docs/superpowers/plans/draft
 Changed: 3 new uncommitted Wave 1 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
 Rejected: committing the 3 Wave 1 test files before An approves them.
 By hand: waiting for An's sign-off to commit `[05-đợt 1]` test-only.
+
+### 2026-12-14 — commit [05-đợt 1] tests (66bb7dd) and verify Wave 1 Read implementation (step 4)
+Commit: `66bb7dd` (test-only commit) plus this documentation commit on `feature/pa4-05-bookings`; implementation files remain uncommitted pending An's step-5 approval.
+Tool: Antigravity; `edit_file`, `write_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts` (`TZ=Asia/Ho_Chi_Minh`, `TZ=UTC`, 3 mutation checks), and GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to follow An's approval on `#issuecomment-7691038625`.
+Kept:
+- Locked pure test-only commit `66bb7dd` (`r2-bookings-read.test.js`, `s1-bookings-read.test.js`, `s4-bookings-read.test.js`).
+- Drafted Wave 1 Read routes (`listBookings` in `server/src/db/bookings.js`, `server/src/routes/bookings.js`, registered in `server/src/routes/index.js`) and verified on an isolated `git archive` copy:
+  - `npm run format:check` & `npm run lint`: 0 errors, 0 warnings.
+  - Full suite: `TZ=Asia/Ho_Chi_Minh` → `83/83` PASS (`0` FAIL); `TZ=UTC` → `83/83` PASS (`0` FAIL).
+  - All 3 requested mutation checks caught: (1) `ORDER BY b.id DESC` → `R2-06` failed; (2) drop `customer_id` when `status` present → `S4-04` failed; (3) drop status allowlist check → `R2-06` and `S1-01` failed.
+Changed: `brief.md` and `AI-LOG.md` committed; `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js` kept uncommitted awaiting An's step-5 approval on #50.
+Rejected: committing Wave 1 code before An approves Step 4 output (per An's 5-step wave rule).
+By hand: waiting for An's step-5 sign-off to commit Wave 1 code and start `[05-đợt 2]`.

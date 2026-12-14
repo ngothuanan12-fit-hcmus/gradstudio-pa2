@@ -454,3 +454,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — write [05-đợt 1] 3 Read test files, run isolated red suite, and post on #50
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — commit [05-đợt 1] test-only, implement Wave 1 Read routes, verify + mutations, and report on #50
+
+> Đã có feedback từ lead đọc kĩ và làm theo hướng dẫn
