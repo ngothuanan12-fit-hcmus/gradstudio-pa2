@@ -5314,3 +5314,12 @@ Kept: filled R1 and added `04-schedule` coverage to S1 and S4 in `BACKEND.md` se
 Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`; no code, test, contract, mock, schema or seed changes.
 Rejected: nothing.
 By hand: ready for An to approve and merge PR #52 once CI passes.
+
+### 2026-12-14 — set up feature/pa4-07-reminders worktree and draft Step 1–2 test map & open questions for 07-reminders
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders` (branched from `main` `64e89e7`).
+Tool: Antigravity; `git worktree add`, `read_file`, `write_file`, `git commit`.
+Asked for: Khánh's request in `brief.md` to create the isolated worktree `../gradstudio-pa2-07` (`feature/pa4-07-reminders`), read the `07-reminders` contract and server config/clock/schema/booking code, and draft the local Step 1–2 test map (R9, S1, S4 + concurrency) and open questions `[07]` Q1–Q5 without writing test/API code, installing packages, or posting to Issue #50.
+Kept: created `../gradstudio-pa2-07` on `feature/pa4-07-reminders` from `64e89e7`; read `docs/api/07-reminders.md`, `server/src/db/schema.sql`, `bookings.js` (`holdSlot`), `clock.js`, `config.js`, `.env.example`, `package.json`, `routes/payments.js`, `test/s1-payments.test.js`, `seed-data/reminders.json`, and `mock/routes/reminders.mjs`; wrote untracked draft `docs/superpowers/plans/2026-12-14-07-reminders-test-map.local.md` covering 13 test cases (`R9-01`..`R9-08`, `S1-01`..`S1-02`, `S4-01`..`S4-03`, with direct DB fixture for cancelled bookings independent of `05` and local in-process SMTP server for `npm run reminders`), 1 concurrency scenario (`CONC-07-01` with 2 simultaneous `npm run reminders` processes and atomic DB claim), and 5 open questions (`[07]` Q1–Q5).
+Changed: `brief.md` and `AI-LOG.md` only (`.local.md` draft kept untracked).
+Rejected: writing any test or API code, editing `docs/api/`, `mock/`, `schema.sql`, `seed.js`, `bookings.js`, or `package.json`, installing `nodemailer`, committing `.local.md`, or posting to Issue #50 before Khánh's review.
+By hand: waiting for Khánh to review the `[07]` test map and open questions before posting to Issue #50.
