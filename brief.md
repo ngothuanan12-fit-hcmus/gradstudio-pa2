@@ -447,3 +447,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — apply An's [07] test fixes, re-run isolated red suite, and post diff on #50
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — commit [07] test-only, implement HTTP + CLI reminders, verify, and report on #50
+
+> Đã có feedback từ lead đọc kĩ và làm theo hướng dẫn

@@ -5395,3 +5395,24 @@ Kept: updated `r9-reminders.test.js` with Windows `shell: process.platform === '
 Changed: `server/test/r9-reminders.test.js` (still uncommitted), `brief.md`, and `AI-LOG.md`.
 Rejected: committing the 3 test files before An approves the diff.
 By hand: waiting for An's sign-off to commit `[07]` test-only.
+
+### 2026-12-14 — commit [07] tests (d6d352a), implement 07-reminders HTTP + CLI, and verify on isolated archive
+Commit: `d6d352a` (test-only commit) and this implementation commit on `feature/pa4-07-reminders`.
+Tool: Antigravity; `write_file`, `edit_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts` (`TZ=Asia/Ho_Chi_Minh`, `TZ=UTC`, 5 mutation checks, `contract-check`), and GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to follow An's approval on `#issuecomment-7691038625`.
+Kept:
+- Locked pure test-only commit `d6d352a` (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) with zero subsequent test edits (`git diff d6d352a -- server/test` empty).
+- Implemented `server/src/db/reminders.js` (`listReminders`, `bookingAccessible`, `processNextDueReminder` with per-reminder transaction + `FOR UPDATE OF r SKIP LOCKED LIMIT 1`), `server/src/routes/reminders.js`, `server/src/reminders.js` (`nodemailer`, `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM`, exits 1 if `SMTP_HOST` missing), registered in `server/src/routes/index.js`, added `"reminders"` script in `server/package.json`, and updated `BACKEND.md` (R9 with team decisions on `APP_NOW` and `failed` non-retry, plus S1/S4/section 8/section 10).
+- Verified inside isolated `git archive` copies:
+  - `npm run format:check` & `npm run lint`: 0 errors, 0 warnings.
+  - Full suite: `TZ=Asia/Ho_Chi_Minh` → `92/92` PASS (`0` FAIL); `TZ=UTC` → `92/92` PASS (`0` FAIL); `CONC-07-01` 3 consecutive runs → `3/3` PASS.
+  - `contract-check --only 07-reminders.md --strict-values` on real server: `6/6 examples answered as written; 0 FAIL line(s)`.
+  - All 5 requested mutation checks caught:
+    1. Drop `FOR UPDATE OF r SKIP LOCKED` → `CONC-07-01` failed `3/3` consecutive runs.
+    2. Resend `failed` reminders on next run → `R9-07` failed (note: naive `IN ('pending', 'failed')` without per-run `seen` caused an infinite loop inside one run, caught during testing and simulated cleanly across runs via `seen`).
+    3. Drop `b.status = 'Đã đặt lịch'` → `R9-06` failed.
+    4. Compare `r.due_at < $1` instead of `<=` → `R9-05` failed.
+    5. Drop customer filter on `GET /api/reminders` → `R9-01` and `S4-03` failed.
+Changed: `server/src/db/reminders.js`, `server/src/routes/reminders.js`, `server/src/reminders.js`, `server/src/routes/index.js`, `server/package.json`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any committed test file or touching `server/src/db/bookings.js`.
+By hand: ready to open PR for `07-reminders` into `main` once Khánh confirms.
