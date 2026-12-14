@@ -5395,3 +5395,12 @@ Kept: retrieved An's `[05-đợt 1]` approval at https://github.com/ngothuanan12
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`.
 Rejected: nothing.
 By hand: ready to write the 3 Wave 1 test files, run isolated red suite, and post code + red output on #50.
+
+### 2026-12-14 — write [05-đợt 1] Read tests, verify isolated red suite, and post code + output on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to write the 3 `[05-đợt 1]` Read test files with An's 4 adjustments, run the isolated red suite, and post code + red output on #50.
+Kept: moved old combined Batch 1 drafts into local `docs/superpowers/plans/draft-batch1/`; wrote `r2-bookings-read.test.js` (`R2-06` with full hand-calculated `EXPECTED_GS_1022` + seed-line comments and older-`created_at` fixture `GS-9001`), `s1-bookings-read.test.js` (`S1-01` checking `VALIDATION_ERROR` + `fields.status` without exact sentence matching), and `s4-bookings-read.test.js` (`S4-01`, `S4-02`, `S4-04` including `customer2` `?status=Hoàn thành` → `[]`); verified isolated archive `format:check` + `lint` pass, `78/78` existing pass, and `5/5` new fail cleanly on `404`; posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690811219.
+Changed: 3 new uncommitted Wave 1 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 Wave 1 test files before An approves them.
+By hand: waiting for An's sign-off to commit `[05-đợt 1]` test-only.
