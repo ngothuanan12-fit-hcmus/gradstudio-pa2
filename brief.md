@@ -461,3 +461,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Đọc feedback kĩ của lead đã comment cho Issue và PR
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — add R9-10 transient SMTP 451 test for PR #54
+
+> Tiếp tục check feedback của lead
+
+> Đồng ý

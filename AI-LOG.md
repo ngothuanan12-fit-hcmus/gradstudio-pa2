@@ -5437,3 +5437,12 @@ Kept:
 Changed: `server/test/r9-reminders-smtp-down.test.js` (`bd58c02`), `server/src/reminders.js`, `server/src/db/reminders.js`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
 Rejected: editing any previously committed test file (`d6d352a`).
 By hand: pushed to PR #54 and notified An for merge review.
+
+### 2026-12-14 — add R9-10 transient SMTP 451 test for PR #54
+Commit: pure test commit for `server/test/r9-reminders-smtp-temp-error.test.js` plus this documentation commit on `feature/pa4-07-reminders`.
+Tool: Antigravity; `write_file`, `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to add `R9-10` per An's PR #54 review (`#issuecomment-7692376285`).
+Kept: added `server/test/r9-reminders-smtp-temp-error.test.js` (`R9-10`: EHLO succeeds so `transport.verify()` passes, `RCPT TO` returns `451 Try again later` → non-zero exit + `rem-gs-1023` stays `pending`/`null`, positive control sends 1 mail on normal SMTP); verified on isolated archive: `format:check` & `lint` pass, mutation `if (true)` fails `R9-10` (`0/1` pass), real code passes `94/94` (`0` fail); updated `BACKEND.md` R9 row and replied on PR #54.
+Changed: `server/test/r9-reminders-smtp-temp-error.test.js`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any previously committed test file.
+By hand: ready for An to merge PR #54.
