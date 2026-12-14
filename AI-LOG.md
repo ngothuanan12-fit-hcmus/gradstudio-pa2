@@ -5359,3 +5359,12 @@ Kept: updated the `PATCH /api/bookings/:id` `409 CONFLICT` error table row and a
 Changed: `docs/api/05-bookings.md`, `brief.md`, `AI-LOG.md`.
 Rejected: editing `mock/`, `schema.sql`, `seed.js`, or any code/test files in this contract-only commit.
 By hand: next step is pre-test commit 2 (`server/src/db/schema.sql`, Q1 & Q2).
+
+### 2026-12-14 — add booking_number sequence and unique conversation_id index to schema (Q1, Q2)
+Commit: pre-test commit 2 on `feature/pa4-05-bookings` updating `server/src/db/schema.sql` (dedicated schema commit before Batch 1 tests).
+Tool: Antigravity; `edit_file`, isolated `git archive` verification (`npm run format:check`, `npm run lint`, `npm ci --ignore-scripts`, `npm run seed`, `npm test`), `git commit`, `git push`.
+Asked for: Khánh's request in `brief.md` to implement An's Q1 & Q2 approval on Issue #50 (`#issuecomment-7687068801`) in a dedicated pre-test schema commit.
+Kept: added `DROP SEQUENCE IF EXISTS booking_number; CREATE SEQUENCE booking_number START 1024;` and `CREATE UNIQUE INDEX bookings_conversation_id_unique ON bookings (conversation_id) WHERE conversation_id IS NOT NULL;` to `server/src/db/schema.sql`; verified on an isolated `git archive` copy that `npm run format:check`, `npm run lint`, `npm ci --ignore-scripts`, `npm run seed`, and all `78/78` existing tests pass (`0` fail).
+Changed: `server/src/db/schema.sql`, `brief.md`, `AI-LOG.md`.
+Rejected: editing `seed.js`, `mock/`, `docs/api/`, or writing any route/test code in this schema commit.
+By hand: next step is writing the 4 Batch 1 red test files (`r2-bookings-create.test.js`, `r3-bookings-pricing.test.js`, `s1-bookings-part1.test.js`, `s4-bookings-part1.test.js`) without committing them yet.
