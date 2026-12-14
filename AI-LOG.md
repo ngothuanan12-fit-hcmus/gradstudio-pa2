@@ -5377,3 +5377,12 @@ Kept: verified `format:check` & `lint` pass (0 errors, 0 warnings), `78/78` exis
 Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-07-reminders`; the 3 test files remain uncommitted awaiting An's approval.
 Rejected: committing the 3 test files before An reviews their assertions.
 By hand: waiting for An's approval on `[07]` before creating the test-only commit.
+
+### 2026-12-14 — pull An's review of [07] red tests on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's feedback from issue #50.
+Kept: retrieved An's `[07]` review at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690719909 — HTTP tests (`R9-01`, `R9-02`, `S1`, `S4`) approved as-is; 4 fixes + 1 assert needed in `r9-reminders.test.js` before test-only commit: (1) `shell: process.platform === 'win32'` for `spawn('npm', ...)`, (2) record rejected `RCPT TO` in local SMTP server to assert `R9-07` does not retry failed mail, (3) raise `CONC-07-01` `delayMs` to `1500`, (4) change `R9-06` `GS-9601` from `Đã hủy` to `Hoàn thành`, plus assert `smtp.messages[0].from === 'no-reply@gradstudio.test'` in `R9-03` (and later note `APP_NOW` for `emailSentAt` in `BACKEND.md`).
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
+Rejected: nothing.
+By hand: ready to apply the fixes to `r9-reminders.test.js`, re-run isolated red suite, and post diff + red output on #50.

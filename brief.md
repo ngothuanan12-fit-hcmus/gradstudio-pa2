@@ -439,3 +439,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — post [07] 3 red test files and isolated red output on issue #50
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — pull An's review on [07] red tests
+
+> Đã có feedback từ lead
