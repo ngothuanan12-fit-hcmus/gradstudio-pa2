@@ -5314,3 +5314,120 @@ Kept: filled R1 and added `04-schedule` coverage to S1 and S4 in `BACKEND.md` se
 Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`; no code, test, contract, mock, schema or seed changes.
 Rejected: nothing.
 By hand: ready for An to approve and merge PR #52 once CI passes.
+
+### 2026-12-13 — merges of #51 and #49 checked; reading list for Khánh posted on issue #50
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, and root and server tests on a `git archive` copy of `main`.
+Asked for: "Bạn xem merge đúng chưa và Khánh xem gì để làm phần của Khánh", then "Có" to post the reading list.
+Kept: #51 was merged into `feature/pa4-vnpay` (`1aae886`) before #49 into `main` (`5c6984c`), in the order asked; the tree of `main` is the same as `148465f`; CI passed on both merge commits; on the copy of `main` root `npm test` 22/22 and server 44/44. The reading list for Khánh is posted on #50 (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7673785418).
+Changed: nothing.
+Rejected: nothing.
+By hand: Khánh merged both pull requests; An approved posting.
+
+### 2026-12-14 — Khánh's `04-schedule` test map and his answers to Q1–Q5 reviewed on issue #50
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5 and Sonnet 5.5), An's other session; `gh`, `git show origin/main:` of `docs/api/04-schedule.md`, `mock/routes/schedule.mjs`, `mock/data/freeTimes.json`, `server/src/app.js`, `server/src/validation.js`, `server/src/db/bookings.js`, `schema.sql` and `seed.js`; two diagrams of how `freeTime` is chosen, shown only in the session.
+Asked for: "trên issue 50 có nội dung mới, check giúp mình", "Q1 bạn trình bày trực quan bằng sơ đồ dễ hiểu …", "Mình đã thảo luận để chọn phương án cho các Q, bạn xem lại trên issue", then "Đăng đi".
+Kept: the map follows the steps of #50; `04` is read-only, so it needs no test with requests at the same time. Q1–Q5 as Khánh chose them match the code on `main`: Q1 avoids every held block on the date (GET and POST alike), which gives `13:00–14:00 / 14:00–16:00` for `GS-1023` as in the contract; Q2 adds `staff.position` like `services.position`; Q3 matches the mock; Q4 matches the `simple` query parser and `bodyOf()`; Q5 matches `findClashes`. The approval comment is posted (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7676505435) with three fixes before the tests are locked: split R1-F3, which changes its answer mid-sentence, into two cases with one result each; say in `## Changes` of `04` that the server uses one fixed candidate list, so on 24/10 it differs from the mock's list for that date (with Huy booked 13:00–16:00 the mock suggests `16:00–17:00 / 17:00–18:00`, the server `null`), and run R1-F3 on the server only; change `schema.sql` and `seed.js` for Q2 in a commit of their own with the reason in this log (NEVER 16). The three smaller points of the first review are repeated (a Mai 09:00 variant for R1-02, a real holiday name for R1-12, restoring `settings` after R1-10/11/12/17).
+Changed: the first diagram used the mock's 24/10 list, so it showed candidate 2 as `16:00–17:00 / 17:00–18:00`; Khánh's list is the `default` one, and comparing the two is how the difference in the second fix was found.
+Rejected: option B for Q1 (avoid only the staff and room asked about): `GET /api/schedule` has no staff or room to check, so GET and POST would follow two rules.
+By hand: An discussed and chose the answers with Khánh, and approved posting.
+
+### 2026-12-14 — Khánh's red run for `04-schedule` checked; code asked for before the test commit
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `git fetch`.
+Asked for: "kiểm tra lại issue", then "Đăng đi".
+Kept: Khánh's report on #50 (34 new cases red, all `AssertionError` 404 ≠ 200, old tests 44/44, format and lint clean, on a `git archive` copy) is red for the right reason. The comment (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677130215) asks Khánh to push `feature/pa4-04-schedule-r1`, which is not on GitHub, to paste the three uncommitted test files into the issue for review before the commit (NEVER 6), and to keep test case ids out of `04-schedule.md`.
+Changed: nothing.
+Rejected: approving from the output alone: with every case stopping at its first 404 assertion, the later assertions have never run.
+By hand: An approved posting.
+
+### 2026-12-14 — Khánh's three `04-schedule` test files reviewed before the test commit
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `git show` of `origin/feature/pa4-04-schedule-r1` and `origin/main` (`04-schedule.md`, `10-admin.md`, seed data, `server/test/helpers.js`, `app.js`, `middleware/errors.js`, `db/bookings.js`, the mock's `schedule.mjs`).
+Asked for: "kiểm tra lại issue", then "Đăng đi".
+Kept: the 34 cases mostly match the contract and seed; the Q1 cases were worked out again by hand from the three candidates and agree. The comment on #50 holds the test commit for three fixes: S1-05 sends a `null` body, which `express.json()` rejects as broken JSON before the route (400 with empty `fields`), so the case could never pass and could not be edited once committed; R1-05, R1-07, R1-08 and R1-Q5 assert an order of `blocks` and `conflicts` that the contract does not state; the dedup part of R1-Q5 builds two held bookings on the same staff, room and time, which R4 forbids, while R1-02 already covers a real duplicate. Smaller points: a pending booking with `deposit_status: 'paid'` in R1-04, and extra `open`/`close` on a closed exception in R1-11.
+Changed: nothing.
+Rejected: approving from the red run alone: the `null`-body case hides behind the 404 that every case stops at now.
+By hand: An approved posting.
+
+### 2026-12-14 — Khánh's fixes to the `04-schedule` tests checked; the sort helpers asked for
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `git fetch`.
+Asked for: "kiểm tra lại issue", then "Đăng đi".
+Kept: the six points are fixed (S1-05 checks a `null` body only for `400`; blocks and conflicts are sorted on both sides instead of a new order in the contract; R1-Q5 drops GS-1911/1912 and adds a free Phòng A at 08:00–09:00, worked out again by hand; R1-04 uses `unpaid` while pending; R1-11 uses the `10-admin.md` shape; the plan file is removed in `840a524`). The comment (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677409399) asks for the bodies of `sortBlocks` and `sortConflicts` before the test commit: a helper that sorts in place and returns `undefined` would make four cases always pass, and the conflict key needs `from` and `to` because R1-Q5 has two conflicts for Mai.
+Changed: nothing.
+Rejected: approving the commit from the excerpt, which shows `blockKey` but not the two helpers.
+By hand: An approved posting.
+
+### 2026-12-14 — Khánh's test-only commit for `04-schedule` checked and run red again
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `git show`, and server `npm test` on a `git archive` copy of `origin/feature/pa4-04-schedule-r1` at `9ec7b5b`.
+Asked for: "kiểm tra lại issue".
+Kept: `sortBlocks` and `sortConflicts` return a new sorted array and their keys hold every field, so the four sorted cases do check. `1d2e7c7` holds only the three test files and has the reviewed fixes (no GS-1911, a separate `null` body case, `depositStatus`). On the copy: 78 tests, 44 pass (all the old ones), 34 fail, every one on a 404 from the missing routes.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-14 — PR #52 (`04-schedule` routes) checked, with five wrong versions
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `git diff`, and server `npm test` on a `git archive` copy of `origin/feature/pa4-04-schedule-r1` at `6a82147`.
+Asked for: "check pr, các phần sau Khánh có thể song song nhiều test theo phần đã chia được không …".
+Kept: no change to `server/test` since the test commit `1d2e7c7`; CI green; 78/78 on the copy. Five wrong versions of `server/src/db/schedule.js`, each made on the copy and put back: busy blocks without the *Đã đặt lịch* filter (R1-04, R1-16 fail), dated exceptions ignored (R1-11, R1-12), identical make-up and shoot not merged (R1-01, R1-17), `freeTime` avoiding only the shoot slot (R1-F3a), `freeTime` offered beside an hours conflict (R1-13). Missing before merge: the R1 row and the 04 parts of S1 and S4 in `BACKEND.md` are still *to do*.
+Changed: running the linter in `server/` alone failed because ESLint lives in the root `package.json`; the lint result is CI's.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-14 — review of PR #52 and the plan for Khánh's remaining parts posted
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`.
+Asked for: "Đăng đi".
+Kept: the review on #52 (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/52#issuecomment-7677859303) gives the checks of the previous entry and asks for the R1 row and the 04 parts of S1 and S4 in `BACKEND.md` before merge. The comment on #50 (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7677859965) lets Khánh work on at most two parts at once (05 first, 07 beside it, 08 after 07), each on its own branch and worktree, with the same stops for review, no shared file changed in two parts at once, and a contract question stopping only its own part.
+Changed: nothing.
+Rejected: three parts at once (three reviews pending together for An); 08 beside 05 (it touches the 70% payment and decision B of 09).
+By hand: An approved posting.
+
+### 2026-12-14 — PR #52 checked again after the `BACKEND.md` rows
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `git show`.
+Asked for: "check lại pr 52".
+Kept: `2808ace` fills R1 and adds the 04 parts of S1 and S4 in `BACKEND.md` section 5, and lists `04-schedule.md` as built in section 10; the files, test ids and example requests named there exist in the branch and in `04-schedule.md`. No change to `server/` since the checked `6a82147`; CI green; mergeable.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-14 — merge of PR #52 checked
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, root and server `npm test` on a `git archive` copy of `main` at `64e89e7`.
+Asked for: "kiểm tra merge".
+Kept: An merged #52 into `main` (`64e89e7`); the tree of `main` is the same as the branch head `2808ace`; on the copy root `npm test` 22/22 and server 78/78.
+Changed: nothing.
+Rejected: nothing.
+By hand: An merged.
+
+### 2026-12-14 — Khánh's `[05]` and `[07]` test maps reviewed
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `git show origin/main:` of `brief.md`, `CLAUDE.md`, `05-bookings.md`, `07-reminders.md`, `mock/data/README.md`, the seed data, `db/payments.js` and `routes/payments.js`.
+Asked for: "kiểm tra issue".
+Kept: both maps follow the steps of #50 (own worktree from `64e89e7`, a successful request in each test, concurrency table, questions before tests), and their seed facts check out. Found for An to decide: `[07]` Q1 proposes a hand-written SMTP client although `brief.md` section 5 names `nodemailer` for reminders, and Q2 proposes `SMTP_FROM`/`SMTP_SECURE` where the brief lists `MAIL_FROM`; `[07]` Q4's `sending` state would leave a reminder stuck if the command stops between claim and update, where a per-row `FOR UPDATE SKIP LOCKED` transaction needs no new state; `[05]` depends on `c-linh`, which only An's `03-conversations` creates, so the 05 examples cannot run on the server until then; `[05]` Q4 is a real gap (a pending deposit keeps its old amount if `people` changes), which needs a contract line.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-14 — answers to `[05]` and `[07]` posted on #50
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`.
+Asked for: "Đăng đi".
+Kept: `[05]` (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687068801): sequence and unique index in a schema commit; price fields ignored; `people` blocked while a deposit is pending, with a contract line first; hours checked on `POST` and `PATCH`; the pending-payment message checked for `409` and its time only; `c-linh` left to `03` and noted in `BACKEND.md`; the tests committed in two steps (R2/R3, then R7). `[07]` (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687069228): `nodemailer` as `brief.md` names it, the brief's variable names, a per-row `FOR UPDATE SKIP LOCKED` transaction instead of a `sending` state, `404` for odd `bookingId` values as in payments, `failed` not resent as a team decision in `BACKEND.md`.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-14 — `[05]` split into five rounds, and why `c-linh` matters, posted on #50
+Commit: none in the code; the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5), An's other session; `gh`, `tools/contract-check.mjs` read for its order.
+Asked for: "cần phân tích rõ lại hai phần …", then "đăng bình luận …".
+Kept: the comment (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687659340) explains that `contract-check` runs the files in order with state carried over, so the `05` examples need `c-linh` from the `03` examples and stay red until `03` is built, while Khánh's tests insert their own fixture. It replaces the two-commit split with five rounds (contract and schema, read, create, price and head count, reschedule, cancel and file link), each going through cases, red run, test commit, green run with at least one wrong version per rule and three runs of each concurrency test, and An's approval before the next round; new test files per round; two pull requests.
+Changed: the earlier count of "about 25 cases" was wrong; the map has 31 (An's message said 29).
+Rejected: adding `c-linh` to the seed (NEVER 16).
+By hand: An asked for the rounds to be strictly one after another and approved posting.
