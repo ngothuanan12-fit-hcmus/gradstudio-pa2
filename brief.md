@@ -622,3 +622,9 @@ An, asked whether to commit the review entries, merge and push:
 > Tôi đã merge xong bước tiếp theo là làm gì
 
 > Đồng ý
+
+### 2026-12-15 (Khánh) — commit 4-line .body.blocks fix, run Wave 4 Step 4 verification + 8/8 mutations, and post diff on #50
+
+> Tiếp tục nhận feedback
+
+> Đồng ý
