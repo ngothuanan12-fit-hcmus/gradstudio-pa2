@@ -451,3 +451,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — commit [07] test-only, implement HTTP + CLI reminders, verify, and report on #50
 
 > Đã có feedback từ lead đọc kĩ và làm theo hướng dẫn
+
+### 2026-12-14 (Khánh) — open Pull Request #54 for 07-reminders (R9, S1, S4)
+
+> Mở pr còn kia chờ duyệt

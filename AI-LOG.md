@@ -5416,3 +5416,12 @@ Kept:
 Changed: `server/src/db/reminders.js`, `server/src/routes/reminders.js`, `server/src/reminders.js`, `server/src/routes/index.js`, `server/package.json`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
 Rejected: editing any committed test file or touching `server/src/db/bookings.js`.
 By hand: ready to open PR for `07-reminders` into `main` once Khánh confirms.
+
+### 2026-12-14 — open PR #54 for 07-reminders (R9, S1, S4) into main
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; GitHub CLI (`gh pr create`, `gh run list`).
+Asked for: Khánh's request in `brief.md` to open the PR for `07-reminders` while `[05-đợt 1]` waits for An's step-5 approval.
+Kept: opened PR #54 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/54 from `feature/pa4-07-reminders` into `main` referencing #50 with full test/mutation/contract-check evidence.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`; `[05-đợt 1]` code remains uncommitted awaiting An's review.
+Rejected: merging PR #54 before CI passes and An approves.
+By hand: waiting for CI and An's review on PR #54, and An's step-5 approval on `[05-đợt 1]`.
