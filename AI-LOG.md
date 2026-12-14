@@ -5323,3 +5323,12 @@ Kept: created `../gradstudio-pa2-07` on `feature/pa4-07-reminders` from `64e89e7
 Changed: `brief.md` and `AI-LOG.md` only (`.local.md` draft kept untracked).
 Rejected: writing any test or API code, editing `docs/api/`, `mock/`, `schema.sql`, `seed.js`, `bookings.js`, or `package.json`, installing `nodemailer`, committing `.local.md`, or posting to Issue #50 before Khánh's review.
 By hand: waiting for Khánh to review the `[07]` test map and open questions before posting to Issue #50.
+
+### 2026-12-14 — post [07] 07-reminders test map and Q1–Q5 on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-07-reminders`.
+Tool: Antigravity; verified worktree isolation and local map, clarified Express 5 `simple` parser note on `?bookingId[]=` in Q5, then posted via GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post the `[07]` test map and open questions on issue #50 for An's review.
+Kept: posted `[07]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7686815730 covering `GET /api/reminders`, CLI `npm run reminders` (`R9`, `S1`, `S4`), concurrency (`CONC-07-01`), and open questions `[07]` Q1–Q5.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`; no code, test, schema, seed, mock, package.json or contract changes.
+Rejected: writing test or API code or installing `nodemailer` before An's review on #50.
+By hand: waiting for An's review of `[07]` Q1–Q5 and test map.

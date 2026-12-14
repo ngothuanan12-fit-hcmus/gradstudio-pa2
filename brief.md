@@ -399,3 +399,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > 3. TUYỆT ĐỐI KHÔNG viết code test (`server/test/*.test.js`), KHÔNG viết code API, KHÔNG sửa `docs/api/`, `mock/`, `schema.sql`, `seed.js`, `package.json`, KHÔNG cài package mới, và **CHƯA đăng comment lên Issue #50** khi mình chưa xem qua.
 > 4. Trong mỗi worktree (`feature/pa4-05-bookings` và `feature/pa4-07-reminders`), cập nhật nối thêm vào cuối `brief.md` và `AI-LOG.md` (không sửa entry cũ, không commit file `.local.md`, không có `Co-Authored-By` / `Generated with`) rồi commit riêng `brief.md` và `AI-LOG.md` trên từng nhánh.
 > 5. Trả về tóm tắt rõ ràng cả 2 bản đồ test + danh sách câu hỏi mở `[05]` và `[07]` để mình duyệt rồi mới đăng lên Issue #50.
+
+### 2026-12-14 (Khánh) — post [07] test map and open questions on issue #50
+
+> Đã chạy xong task kiểm tra lại và công việc tiếp theo phải làm là
+
+> Đông ý
