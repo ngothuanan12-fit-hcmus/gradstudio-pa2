@@ -5386,3 +5386,12 @@ Kept: retrieved An's `[07]` review at https://github.com/ngothuanan12-fit-hcmus/
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
 Rejected: nothing.
 By hand: ready to apply the fixes to `r9-reminders.test.js`, re-run isolated red suite, and post diff + red output on #50.
+
+### 2026-12-14 — apply An's 5 fixes to [07] r9-reminders.test.js and post diff + red output on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `diff -u`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to apply An's `[07]` test fixes, re-verify on an isolated archive, and post the diff and red output on #50.
+Kept: updated `r9-reminders.test.js` with Windows `shell: process.platform === 'win32'` on `spawn('npm', ...)`, `rejectedRecipients` tracking in `startLocalSmtp` for `R9-07`, `delayMs: 1500` in `CONC-07-01`, `Hoàn thành` fixture in `R9-06`, and `smtp.messages[0].from === 'no-reply@gradstudio.test'` in `R9-03`; verified isolated archive `format:check` + `lint` pass, `78/78` existing pass, and `14/14` new fail cleanly; posted diff + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690810791.
+Changed: `server/test/r9-reminders.test.js` (still uncommitted), `brief.md`, and `AI-LOG.md`.
+Rejected: committing the 3 test files before An approves the diff.
+By hand: waiting for An's sign-off to commit `[07]` test-only.

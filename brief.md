@@ -443,3 +443,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — pull An's review on [07] red tests
 
 > Đã có feedback từ lead
+
+### 2026-12-14 (Khánh) — apply An's [07] test fixes, re-run isolated red suite, and post diff on #50
+
+> Đồng ý
