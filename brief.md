@@ -486,3 +486,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — commit approved [05-đợt 2] Create code (Step 5) and post [05-đợt 3] Step 1 case list on #50
 
 > Tiếp tục
+
+### 2026-12-14 (Khánh) — write [05-đợt 3] 3 Pricing/Patch test files with An's 5 adjustments, run isolated red suite, and post on #50
+
+> Đã có cập nhật mới nhất trên github pull về và coi các công việc tiếp theo tôi phải làm
+
+> Đồng ý

@@ -5463,3 +5463,12 @@ Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/ro
 Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `brief.md`, `AI-LOG.md`.
 Rejected: altering the approved Wave 2 diff before committing.
 By hand: posting `[05-đợt 3]` Step 1 case list on #50 and waiting for An's approval.
+
+### 2026-12-14 — write [05-đợt 3] Pricing & Patch tests, verify isolated red suite, and post on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`; the 3 new Wave 3 test files remain uncommitted pending An's Step 2 approval.
+Tool: Antigravity; `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to pull GitHub updates (`#issuecomment-7700668741`), incorporate all 5 of An's adjustments, write the 3 `[05-đợt 3]` test files, verify on an isolated archive, and post code + red output on #50.
+Kept: wrote `server/test/r3-bookings-pricing.test.js` (`R3-01` using seeded `ky-yeu-lop` 350,000 VND/person -> 8,750,000 / 2,625,000 / 6,125,000 with source line comments, `R3-02` asserting `409 CONFLICT` without brittle Vietnamese text, `R3-03` snapshotting full `reminders` and `jobs` rows before/after, `R3-04` asserting `fields: {}` on empty/locked-only bodies, `R3-05` including Wave 2 follow-up `POST shootStaffId: null -> 400`, `R3-Q4` checking `HH:MM` expiry + citing `06-payments.md` rule 6 / #47 for `expirePayments`, and `CONC-05-05` concurrent `PATCH people` vs `POST /api/payments` deposit), `server/test/s1-bookings-patch.test.js` (`S1-03`), and `server/test/s4-bookings-patch.test.js` (`S4-01..03`); verified isolated `git archive` of `8680f65` passed `format:check` + `lint` and ran `tests 105, pass 94, fail 11` (all 11 new tests red on `404 NOT_FOUND`); posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7701322264.
+Changed: 3 new uncommitted Wave 3 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 Wave 3 test files before An approves Step 2.
+By hand: waiting for An's Step 2 approval on #50.
