@@ -383,3 +383,87 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — fill BACKEND.md section 5 (R1, S1, S4) and notify An on PR #52
 
 > Đống ý
+
+### 2026-12-14 (Khánh) — set up worktree and draft Step 1–2 test map & open questions for 07-reminders
+
+> Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-05-07-parallel-test-maps.local.md` (từ `main` `64e89e7`).
+>
+> Yêu cầu bắt buộc:
+> 1. Tạo 2 nhánh và 2 thư mục worktree độc lập từ `main`:
+>    - `git worktree add -b feature/pa4-05-bookings ../gradstudio-pa2-05 main`
+>    - `git worktree add -b feature/pa4-07-reminders ../gradstudio-pa2-07 main`
+>    Tuyệt đối không commit trực tiếp lên `main`.
+> 2. Thực hiện Bước 1–2 (Đọc hợp đồng + Soạn Bản đồ test & Câu hỏi mở) riêng biệt cho từng phần, tôn trọng chặt ranh giới:
+>    - **`[05]` (`05-bookings` — R2, R3, R7, S1, S4 + concurrency):** đọc kỹ `docs/api/05-bookings.md`, `06-payments.md`, `server/src/db/schema.sql`, `bookings.js`, `payments.js`, `schedule.js` và tham khảo `mock/routes/bookings.mjs`. Xuất bản nháp local tại `../gradstudio-pa2-05/docs/superpowers/plans/2026-12-14-05-bookings-test-map.local.md` gồm: bảng ca test đầy đủ (mỗi ca có mã quy tắc ở đầu, có request đối chứng thành công trong cùng test), bảng concurrency (tạo trùng hội thoại, dời lịch tranh slot / trùng lúc cọc R4, huỷ/dời trùng lúc VNPay trả kết quả — chỉ rõ mức khoá và test song song), và danh sách câu hỏi mở `[05]` Q1..Qn cho An.
+>    - **`[07]` (`07-reminders` — R9, S1, S4 + concurrency):** đọc kỹ `docs/api/07-reminders.md`, `server/src/db/schema.sql`, `bookings.js` (`holdSlot`), `clock.js`, `config.js`, `.env.example`, `package.json` và tham khảo `mock/routes/reminders.mjs`. Xuất bản nháp local tại `../gradstudio-pa2-07/docs/superpowers/plans/2026-12-14-07-reminders-test-map.local.md` gồm: bảng ca test đầy đủ (`GET /api/reminders`, CLI `npm run reminders` với SMTP local trong test và `APP_NOW`, S1, S4, test đặt booking huỷ thẳng trong DB không phụ thuộc `05`), bảng concurrency (2 tiến trình `npm run reminders` chạy cùng lúc chỉ gửi đúng 1 email), và danh sách câu hỏi mở `[07]` Q1..Qn (gồm hỏi An về `nodemailer` vs built-in SMTP, biến `SMTP_*`, trạng thái booking hợp lệ, `email_status='sending'`, query biên).
+> 3. TUYỆT ĐỐI KHÔNG viết code test (`server/test/*.test.js`), KHÔNG viết code API, KHÔNG sửa `docs/api/`, `mock/`, `schema.sql`, `seed.js`, `package.json`, KHÔNG cài package mới, và **CHƯA đăng comment lên Issue #50** khi mình chưa xem qua.
+> 4. Trong mỗi worktree (`feature/pa4-05-bookings` và `feature/pa4-07-reminders`), cập nhật nối thêm vào cuối `brief.md` và `AI-LOG.md` (không sửa entry cũ, không commit file `.local.md`, không có `Co-Authored-By` / `Generated with`) rồi commit riêng `brief.md` và `AI-LOG.md` trên từng nhánh.
+> 5. Trả về tóm tắt rõ ràng cả 2 bản đồ test + danh sách câu hỏi mở `[05]` và `[07]` để mình duyệt rồi mới đăng lên Issue #50.
+
+### 2026-12-14 (Khánh) — post [07] test map and open questions on issue #50
+
+> Đã chạy xong task kiểm tra lại và công việc tiếp theo phải làm là
+
+> Đông ý
+
+### 2026-12-14 (Khánh) — pull and analyze An's answers for [07] Q1–Q5 on issue #50
+
+> Đã có trả lời mới nhất, hãy pull về rồi phân tích kĩ các yêu cầu
+
+### 2026-12-14 (Khánh) — write local plan and handoff prompt for [07] pre-test commit and red tests
+
+> Tôi muốn
+
+### 2026-12-14 (Khánh) — pre-test commit (nodemailer & SMTP env vars) and red tests for 07-reminders
+
+> Làm việc DUY NHẤT trong worktree `/home/huukhanh/developer/lab/web/gradstudio-pa2-07` (nhánh `feature/pa4-07-reminders`). Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-07-reminders-red-tests.local.md`.
+>
+> Yêu cầu bắt buộc:
+> 1. **Commit pre-test (Q1 & Q2):**
+>    - Cài `nodemailer` vào `server/` (`npm install nodemailer`), kiểm tra `npm ci --ignore-scripts` chạy sạch.
+>    - Bổ sung đúng 5 biến vào `server/.env.example`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (KHÔNG thêm `SMTP_SECURE`, KHÔNG dùng `SMTP_FROM`).
+>    - Chạy `npm run format:check`, `npm run lint` và 78/78 test cũ trên bản `git archive` cô lập xác nhận xanh.
+>    - Cập nhật nối thêm `brief.md` & `AI-LOG.md` (ghi rõ lý do Q1/Q2 theo `#issuecomment-7687069228`), commit riêng `server/package.json`, `server/package-lock.json`, `server/.env.example`, `brief.md`, `AI-LOG.md` (không có `Co-Authored-By`) rồi push lên `origin/feature/pa4-07-reminders`.
+> 2. **Viết 3 file test đỏ (CHƯA viết API, CHƯA viết CLI `npm run reminders`, CHƯA commit test):**
+>    - `server/test/r9-reminders.test.js` (`R9-01`..`R9-08`, `CONC-07-01` với SMTP server `node:net` cục bộ trong tiến trình test, đặt booking hủy trực tiếp trong DB, không phụ thuộc `05`).
+>    - `server/test/s1-reminders.test.js` (`S1-01`, `S1-02`: lặp query và `bookingId=` → `404`, `bookingId[]=` → `200`).
+>    - `server/test/s4-reminders.test.js` (`S4-01`..`S4-03`).
+>    - Mọi ca đều có mã quy tắc ở đầu, có request/lệnh đối chứng thành công trong cùng test, dọn fixture trong `try/finally`.
+> 3. Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test mới + 78/78 test cũ trên bản `git archive` cô lập (`npm ci --ignore-scripts` trong thư mục tạm): toàn bộ test mới đỏ đúng lý do (thiếu route `/api/reminders` trả `404` hoặc thiếu script `reminders`), 78/78 test cũ xanh.
+> 4. TUYỆT ĐỐI KHÔNG chạm `server/src/db/bookings.js`, `payments.js`, `schema.sql`, `seed.js`, `helpers.js`, `docs/api/`, `mock/`, KHÔNG đụng `main` hay `../gradstudio-pa2-05`, KHÔNG đăng comment lên #50, và **DỪNG LẠI trước khi commit 3 file test** để mình kiểm tra rồi mới gửi An duyệt `[07]`.
+
+### 2026-12-14 (Khánh) — verify [07] pre-test commit and red tests against latest #50 update
+
+> Đã chạy xong 2 quy trình trên kiểm tra đạt đủ hết tiêu chí chưa, và có 1 vấn đề còn phải kiểm tra nữa là trên Issue đã có update mới của lead cần pull về và phân tích. Và trong codebase đã có sự thay đổi mới của lead nên cần đánh giá lại hết và hướng đi tiếp theo của tôi là
+
+### 2026-12-14 (Khánh) — post [07] 3 red test files and isolated red output on issue #50
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — pull An's review on [07] red tests
+
+> Đã có feedback từ lead
+
+### 2026-12-14 (Khánh) — apply An's [07] test fixes, re-run isolated red suite, and post diff on #50
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — commit [07] test-only, implement HTTP + CLI reminders, verify, and report on #50
+
+> Đã có feedback từ lead đọc kĩ và làm theo hướng dẫn
+
+### 2026-12-14 (Khánh) — open Pull Request #54 for 07-reminders (R9, S1, S4)
+
+> Mở pr còn kia chờ duyệt
+
+### 2026-12-14 (Khánh) — fix PR #54 SMTP connection error handling (test-first) and reply on PR #54
+
+> Đọc feedback kĩ của lead đã comment cho Issue và PR
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — add R9-10 transient SMTP 451 test for PR #54
+
+> Tiếp tục check feedback của lead
+
+> Đồng ý
