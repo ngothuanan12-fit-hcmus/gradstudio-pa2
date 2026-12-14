@@ -413,3 +413,21 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — write local plan and handoff prompt for [07] pre-test commit and red tests
 
 > Tôi muốn
+
+### 2026-12-14 (Khánh) — pre-test commit (nodemailer & SMTP env vars) and red tests for 07-reminders
+
+> Làm việc DUY NHẤT trong worktree `/home/huukhanh/developer/lab/web/gradstudio-pa2-07` (nhánh `feature/pa4-07-reminders`). Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-07-reminders-red-tests.local.md`.
+>
+> Yêu cầu bắt buộc:
+> 1. **Commit pre-test (Q1 & Q2):**
+>    - Cài `nodemailer` vào `server/` (`npm install nodemailer`), kiểm tra `npm ci --ignore-scripts` chạy sạch.
+>    - Bổ sung đúng 5 biến vào `server/.env.example`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (KHÔNG thêm `SMTP_SECURE`, KHÔNG dùng `SMTP_FROM`).
+>    - Chạy `npm run format:check`, `npm run lint` và 78/78 test cũ trên bản `git archive` cô lập xác nhận xanh.
+>    - Cập nhật nối thêm `brief.md` & `AI-LOG.md` (ghi rõ lý do Q1/Q2 theo `#issuecomment-7687069228`), commit riêng `server/package.json`, `server/package-lock.json`, `server/.env.example`, `brief.md`, `AI-LOG.md` (không có `Co-Authored-By`) rồi push lên `origin/feature/pa4-07-reminders`.
+> 2. **Viết 3 file test đỏ (CHƯA viết API, CHƯA viết CLI `npm run reminders`, CHƯA commit test):**
+>    - `server/test/r9-reminders.test.js` (`R9-01`..`R9-08`, `CONC-07-01` với SMTP server `node:net` cục bộ trong tiến trình test, đặt booking hủy trực tiếp trong DB, không phụ thuộc `05`).
+>    - `server/test/s1-reminders.test.js` (`S1-01`, `S1-02`: lặp query và `bookingId=` → `404`, `bookingId[]=` → `200`).
+>    - `server/test/s4-reminders.test.js` (`S4-01`..`S4-03`).
+>    - Mọi ca đều có mã quy tắc ở đầu, có request/lệnh đối chứng thành công trong cùng test, dọn fixture trong `try/finally`.
+> 3. Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test mới + 78/78 test cũ trên bản `git archive` cô lập (`npm ci --ignore-scripts` trong thư mục tạm): toàn bộ test mới đỏ đúng lý do (thiếu route `/api/reminders` trả `404` hoặc thiếu script `reminders`), 78/78 test cũ xanh.
+> 4. TUYỆT ĐỐI KHÔNG chạm `server/src/db/bookings.js`, `payments.js`, `schema.sql`, `seed.js`, `helpers.js`, `docs/api/`, `mock/`, KHÔNG đụng `main` hay `../gradstudio-pa2-05`, KHÔNG đăng comment lên #50, và **DỪNG LẠI trước khi commit 3 file test** để mình kiểm tra rồi mới gửi An duyệt `[07]`.

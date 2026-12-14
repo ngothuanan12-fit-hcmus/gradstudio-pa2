@@ -5350,3 +5350,12 @@ Kept: wrote local plan covering dedicated `nodemailer` + `SMTP_HOST`/`SMTP_PORT`
 Changed: only `brief.md` and `AI-LOG.md` in git on `feature/pa4-07-reminders`, plus the untracked `.local.md` plan.
 Rejected: staging `.local.md` or writing API/CLI code before red-run review.
 By hand: ready for Khánh to hand off the `[07]` prompt to an executing agent.
+
+### 2026-12-14 — add nodemailer dependency and SMTP env vars for 07-reminders (Q1, Q2)
+Commit: the pre-test commit on `feature/pa4-07-reminders` adding `nodemailer` and SMTP env vars to `server/.env.example`.
+Tool: Antigravity; `npm install nodemailer`, `edit_file`, isolated `git archive` verification (`npm ci --ignore-scripts`, `npm run format:check`, `npm run lint`, `npm test`), `git commit`, `git push`.
+Asked for: Khánh's request in `brief.md` to execute the pre-test commit for `07-reminders` per An's approval on Issue #50 (`#issuecomment-7687069228`: Q1 approved `nodemailer`, Q2 confirmed the 5 env vars `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` matching `brief.md` section 6).
+Kept: installed `nodemailer@10.6.7` (`hasInstallScript: false`) in `server/`, added the 5 SMTP env vars to `server/.env.example` (no `SMTP_SECURE`, no `SMTP_FROM`), and verified on an isolated `git archive` copy that `npm run format:check`, `npm run lint`, `npm ci --ignore-scripts`, and all `78/78` existing server tests pass (`0` fail).
+Changed: `server/package.json`, `server/package-lock.json`, `server/.env.example`, `brief.md`, `AI-LOG.md`.
+Rejected: adding the `"reminders"` npm script, writing any API/CLI code, touching shared DB/test/contract/mock files, or committing untracked local files.
+By hand: next step is writing the 3 red test files (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) without committing them yet.
