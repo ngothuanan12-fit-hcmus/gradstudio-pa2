@@ -5481,3 +5481,12 @@ Kept: split `R2-08 POST /api/bookings refuses shootStaffId: null` into its own t
 Changed: Wave 2 tests (`cd3a64d`) had let the `POST /api/bookings` `shootStaffId: null` bug slip through (accepting `null` instead of rejecting with `400`); added dedicated `R2-08` in `server/test/r3-bookings-pricing.test.js` (`e73a653`) and fixed `server/src/routes/bookings.js` (uncommitted pending Step 5); committed `brief.md` and `AI-LOG.md` in this commit.
 Rejected: editing committed Wave 2 test files (`NEVER 6`) or committing Wave 3 implementation code before An approves Step 5.
 By hand: waiting for An's Step 5 approval on #50 before committing Wave 3 code, updating `BACKEND.md`, and opening PR 1 (Waves 0–3).
+
+### 2026-12-14 — commit approved [05-đợt 3] Step 5 code, update BACKEND.md, and open PR 1 (05-bookings Waves 0–3)
+Commit: Step 5 exact code commit `79e59c6` plus this documentation commit on `feature/pa4-05-bookings` (PR 1 of `05-bookings`, Waves 0–3).
+Tool: Antigravity; `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr create`, `gh api`).
+Asked for: Khánh's approval in `brief.md` to commit `[05-đợt 3]` Step 5 code after An's sign-off (`#issuecomment-7702507245`), add the `EXPIRED_PAYMENT` cross-reference comment, update `BACKEND.md`, verify on a clean archive, and open PR 1 (`05-bookings` Waves 0–3).
+Kept: committed exact approved diff at `79e59c6`, added a 1-line comment linking `EXPIRED_PAYMENT` to `expirePayments` in `db/payments.js`, updated `BACKEND.md` with R2 (`GET`/`POST`), R3 (`PATCH` pricing/people/extras/Q4), S1/S4 rows, and Section 10 notes (Waves 4–5 in PR 2, `05` contract-check depends on `03`, and Wave 1 `GET /api/bookings` 2 extra queries per booking); verified isolated `git archive` (`format:check`, `lint`, `106/106` pass) and opened PR 1 against `main`.
+Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js` (`79e59c6`), `server/src/db/bookings.js` (1-line comment), `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: adding `Co-Authored-By` or "Generated with" lines (NEVER 13), or altering any committed test files (NEVER 6).
+By hand: waiting for PR 1 review and merge; ready to start `[05-đợt 4]` (reschedule) once An advises.

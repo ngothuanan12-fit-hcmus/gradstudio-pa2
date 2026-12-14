@@ -173,6 +173,7 @@ export async function createBooking(
   });
 }
 
+// Same 15-minute expiry rule (06-payments.md rule 6) as `expirePayments` in `db/payments.js`; keep both in sync.
 const EXPIRED_PAYMENT = 'Giao dịch đã hết hạn thanh toán (15 phút).';
 
 // Updates a booking's people, sessionType, and/or extras (05-bookings.md Wave 3: R3, Q4, CONC-05-05).

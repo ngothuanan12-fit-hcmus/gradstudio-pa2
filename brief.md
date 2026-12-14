@@ -498,3 +498,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Tiếp tục kiểm tra lại nhật xét
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — commit [05-đợt 3] Step 5 code, update BACKEND.md, and open PR 1 (05-bookings Waves 0–3)
+
+> Tiếp tục check lại
+
+> Đồng ý
