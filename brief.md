@@ -446,3 +446,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — post [05-đợt 1] Read test map on issue #50
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — pull An's approval and 4 adjustments for [05-đợt 1]
+
+> Đã có feedback từ lead

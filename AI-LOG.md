@@ -5386,3 +5386,12 @@ Kept: posted `[05-đợt 1]` at https://github.com/ngothuanan12-fit-hcmus/gradst
 Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-05-bookings`.
 Rejected: posting the old combined Batch 1 test files.
 By hand: waiting for An's approval of `[05-đợt 1]` before writing Wave 1 red tests.
+
+### 2026-12-14 — pull An's approval of [05-đợt 1] test map on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's feedback from issue #50.
+Kept: retrieved An's `[05-đợt 1]` approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690720373 authorizing Wave 1 test writing (`r2-bookings-read.test.js`, `s1-bookings-read.test.js`, `s4-bookings-read.test.js`) with 4 adjustments: (1) assert every `Booking` field of `GS-1022` with hand-calculated pricing + seed source comments (and key set + `id` for the rest), (2) insert older-`created_at` fixture `GS-9001` to prove `created_at DESC` ordering vs `id DESC` and delete in `finally`, (3) add `customer2` calling `GET /api/bookings?status=Hoàn thành` → `[]` in `S4-04`, (4) assert `VALIDATION_ERROR` + `fields.status` presence without pinning exact Vietnamese text.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`.
+Rejected: nothing.
+By hand: ready to write the 3 Wave 1 test files, run isolated red suite, and post code + red output on #50.
