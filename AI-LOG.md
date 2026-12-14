@@ -5315,6 +5315,138 @@ Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`; no code, test, contract, mock, s
 Rejected: nothing.
 By hand: ready for An to approve and merge PR #52 once CI passes.
 
+### 2026-12-14 — set up feature/pa4-07-reminders worktree and draft Step 1–2 test map & open questions for 07-reminders
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders` (branched from `main` `64e89e7`).
+Tool: Antigravity; `git worktree add`, `read_file`, `write_file`, `git commit`.
+Asked for: Khánh's request in `brief.md` to create the isolated worktree `../gradstudio-pa2-07` (`feature/pa4-07-reminders`), read the `07-reminders` contract and server config/clock/schema/booking code, and draft the local Step 1–2 test map (R9, S1, S4 + concurrency) and open questions `[07]` Q1–Q5 without writing test/API code, installing packages, or posting to Issue #50.
+Kept: created `../gradstudio-pa2-07` on `feature/pa4-07-reminders` from `64e89e7`; read `docs/api/07-reminders.md`, `server/src/db/schema.sql`, `bookings.js` (`holdSlot`), `clock.js`, `config.js`, `.env.example`, `package.json`, `routes/payments.js`, `test/s1-payments.test.js`, `seed-data/reminders.json`, and `mock/routes/reminders.mjs`; wrote untracked draft `docs/superpowers/plans/2026-12-14-07-reminders-test-map.local.md` covering 13 test cases (`R9-01`..`R9-08`, `S1-01`..`S1-02`, `S4-01`..`S4-03`, with direct DB fixture for cancelled bookings independent of `05` and local in-process SMTP server for `npm run reminders`), 1 concurrency scenario (`CONC-07-01` with 2 simultaneous `npm run reminders` processes and atomic DB claim), and 5 open questions (`[07]` Q1–Q5).
+Changed: `brief.md` and `AI-LOG.md` only (`.local.md` draft kept untracked).
+Rejected: writing any test or API code, editing `docs/api/`, `mock/`, `schema.sql`, `seed.js`, `bookings.js`, or `package.json`, installing `nodemailer`, committing `.local.md`, or posting to Issue #50 before Khánh's review.
+By hand: waiting for Khánh to review the `[07]` test map and open questions before posting to Issue #50.
+
+### 2026-12-14 — post [07] 07-reminders test map and Q1–Q5 on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-07-reminders`.
+Tool: Antigravity; verified worktree isolation and local map, clarified Express 5 `simple` parser note on `?bookingId[]=` in Q5, then posted via GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post the `[07]` test map and open questions on issue #50 for An's review.
+Kept: posted `[07]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7686815730 covering `GET /api/reminders`, CLI `npm run reminders` (`R9`, `S1`, `S4`), concurrency (`CONC-07-01`), and open questions `[07]` Q1–Q5.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`; no code, test, schema, seed, mock, package.json or contract changes.
+Rejected: writing test or API code or installing `nodemailer` before An's review on #50.
+By hand: waiting for An's review of `[07]` Q1–Q5 and test map.
+
+### 2026-12-14 — pull and analyze An's approval for [07] Q1–Q5 on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's latest replies on issue #50 and analyze all requirements.
+Kept: retrieved An's `[07]` approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687069228 — Q1 use `nodemailer` (dedicated dependency commit before tests), Q2 use `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (no `SMTP_SECURE`; `npm start` does not require SMTP, `npm run reminders` exits 1 if `SMTP_HOST` missing), Q3 send only for `Đã đặt lịch` bookings, Q4 no `sending` status — use per-reminder transaction with `SELECT ... FOR UPDATE OF r SKIP LOCKED LIMIT 1` (send, update `sent`/`failed`, commit, loop), Q5 return `404` for non-string/empty/unknown `bookingId` (`?bookingId[]=` ignored by `simple` parser → `200`), R9-07 failed stays `failed` and is not auto-retried (document as team decision in `BACKEND.md`).
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
+Rejected: adding intermediate `sending` status or writing a custom raw SMTP client.
+By hand: ready for Khánh to choose whether to start `[07]` and `[05]` Batch 1 in parallel (or write execution plans first).
+
+### 2026-12-14 — local plan and handoff prompt for [07] pre-test commit and red tests
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`; the local plan stays untracked.
+Tool: Antigravity; wrote `docs/superpowers/plans/2026-12-14-07-reminders-red-tests.local.md`.
+Asked for: Khánh's confirmation in `brief.md` to write the execution plan and handoff prompt for `[07]` pre-test (`nodemailer` + `.env.example`) and red HTTP/CLI tests.
+Kept: wrote local plan covering dedicated `nodemailer` + `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM` pre-test commit, 3 red test files (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) with in-process `node:net` SMTP server and `CONC-07-01`, isolated `git archive` verification, and stop gate before committing tests.
+Changed: only `brief.md` and `AI-LOG.md` in git on `feature/pa4-07-reminders`, plus the untracked `.local.md` plan.
+Rejected: staging `.local.md` or writing API/CLI code before red-run review.
+By hand: ready for Khánh to hand off the `[07]` prompt to an executing agent.
+
+### 2026-12-14 — add nodemailer dependency and SMTP env vars for 07-reminders (Q1, Q2)
+Commit: the pre-test commit on `feature/pa4-07-reminders` adding `nodemailer` and SMTP env vars to `server/.env.example`.
+Tool: Antigravity; `npm install nodemailer`, `edit_file`, isolated `git archive` verification (`npm ci --ignore-scripts`, `npm run format:check`, `npm run lint`, `npm test`), `git commit`, `git push`.
+Asked for: Khánh's request in `brief.md` to execute the pre-test commit for `07-reminders` per An's approval on Issue #50 (`#issuecomment-7687069228`: Q1 approved `nodemailer`, Q2 confirmed the 5 env vars `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` matching `brief.md` section 6).
+Kept: installed `nodemailer@10.6.7` (`hasInstallScript: false`) in `server/`, added the 5 SMTP env vars to `server/.env.example` (no `SMTP_SECURE`, no `SMTP_FROM`), and verified on an isolated `git archive` copy that `npm run format:check`, `npm run lint`, `npm ci --ignore-scripts`, and all `78/78` existing server tests pass (`0` fail).
+Changed: `server/package.json`, `server/package-lock.json`, `server/.env.example`, `brief.md`, `AI-LOG.md`.
+Rejected: adding the `"reminders"` npm script, writing any API/CLI code, touching shared DB/test/contract/mock files, or committing untracked local files.
+By hand: next step is writing the 3 red test files (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) without committing them yet.
+
+### 2026-12-14 — verify [07] pre-test commit and red test readiness after #50 update and PR #53
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; `git status`, `git log`, `prettier --check`, and GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to verify `[07]` readiness and check impact of An's latest #50 update and PR #53.
+Kept: verified `b79ccaf` (`nodemailer` + `.env.example`) is pushed, the 3 red test files (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) remain uncommitted and Prettier-clean, and neither An's `[05]` 5-wave update (`#issuecomment-7687659340`) nor PR #53 (`feature/pa4-conversations`) changes `[07]`'s workflow or files.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
+Rejected: nothing.
+By hand: `[07]` is ready to post its 3 red test files + isolated red output on #50 for An's approval.
+
+### 2026-12-14 — run isolated [07] red suite and post 3 test files on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; started `gradstudio-pg`, ran isolated `git archive` + `npm ci --ignore-scripts` (`format:check`, `lint`, 14 new red tests, 78 existing tests), and posted via GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to verify `[07]` red tests and post them on issue #50 for An's review.
+Kept: verified `format:check` & `lint` pass (0 errors, 0 warnings), `78/78` existing tests pass, and `14/14` new `[07]` tests (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) fail cleanly with `AssertionError` (`404` on missing `/api/reminders` or missing `npm run reminders` script); posted all 3 test files in `<details>` blocks plus red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690407131.
+Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-07-reminders`; the 3 test files remain uncommitted awaiting An's approval.
+Rejected: committing the 3 test files before An reviews their assertions.
+By hand: waiting for An's approval on `[07]` before creating the test-only commit.
+
+### 2026-12-14 — pull An's review of [07] red tests on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's feedback from issue #50.
+Kept: retrieved An's `[07]` review at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690719909 — HTTP tests (`R9-01`, `R9-02`, `S1`, `S4`) approved as-is; 4 fixes + 1 assert needed in `r9-reminders.test.js` before test-only commit: (1) `shell: process.platform === 'win32'` for `spawn('npm', ...)`, (2) record rejected `RCPT TO` in local SMTP server to assert `R9-07` does not retry failed mail, (3) raise `CONC-07-01` `delayMs` to `1500`, (4) change `R9-06` `GS-9601` from `Đã hủy` to `Hoàn thành`, plus assert `smtp.messages[0].from === 'no-reply@gradstudio.test'` in `R9-03` (and later note `APP_NOW` for `emailSentAt` in `BACKEND.md`).
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
+Rejected: nothing.
+By hand: ready to apply the fixes to `r9-reminders.test.js`, re-run isolated red suite, and post diff + red output on #50.
+
+### 2026-12-14 — apply An's 5 fixes to [07] r9-reminders.test.js and post diff + red output on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `diff -u`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to apply An's `[07]` test fixes, re-verify on an isolated archive, and post the diff and red output on #50.
+Kept: updated `r9-reminders.test.js` with Windows `shell: process.platform === 'win32'` on `spawn('npm', ...)`, `rejectedRecipients` tracking in `startLocalSmtp` for `R9-07`, `delayMs: 1500` in `CONC-07-01`, `Hoàn thành` fixture in `R9-06`, and `smtp.messages[0].from === 'no-reply@gradstudio.test'` in `R9-03`; verified isolated archive `format:check` + `lint` pass, `78/78` existing pass, and `14/14` new fail cleanly; posted diff + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690810791.
+Changed: `server/test/r9-reminders.test.js` (still uncommitted), `brief.md`, and `AI-LOG.md`.
+Rejected: committing the 3 test files before An approves the diff.
+By hand: waiting for An's sign-off to commit `[07]` test-only.
+
+### 2026-12-14 — commit [07] tests (d6d352a), implement 07-reminders HTTP + CLI, and verify on isolated archive
+Commit: `d6d352a` (test-only commit) and this implementation commit on `feature/pa4-07-reminders`.
+Tool: Antigravity; `write_file`, `edit_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts` (`TZ=Asia/Ho_Chi_Minh`, `TZ=UTC`, 5 mutation checks, `contract-check`), and GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to follow An's approval on `#issuecomment-7691038625`.
+Kept:
+- Locked pure test-only commit `d6d352a` (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) with zero subsequent test edits (`git diff d6d352a -- server/test` empty).
+- Implemented `server/src/db/reminders.js` (`listReminders`, `bookingAccessible`, `processNextDueReminder` with per-reminder transaction + `FOR UPDATE OF r SKIP LOCKED LIMIT 1`), `server/src/routes/reminders.js`, `server/src/reminders.js` (`nodemailer`, `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM`, exits 1 if `SMTP_HOST` missing), registered in `server/src/routes/index.js`, added `"reminders"` script in `server/package.json`, and updated `BACKEND.md` (R9 with team decisions on `APP_NOW` and `failed` non-retry, plus S1/S4/section 8/section 10).
+- Verified inside isolated `git archive` copies:
+  - `npm run format:check` & `npm run lint`: 0 errors, 0 warnings.
+  - Full suite: `TZ=Asia/Ho_Chi_Minh` → `92/92` PASS (`0` FAIL); `TZ=UTC` → `92/92` PASS (`0` FAIL); `CONC-07-01` 3 consecutive runs → `3/3` PASS.
+  - `contract-check --only 07-reminders.md --strict-values` on real server: `6/6 examples answered as written; 0 FAIL line(s)`.
+  - All 5 requested mutation checks caught:
+    1. Drop `FOR UPDATE OF r SKIP LOCKED` → `CONC-07-01` failed `3/3` consecutive runs.
+    2. Resend `failed` reminders on next run → `R9-07` failed (note: naive `IN ('pending', 'failed')` without per-run `seen` caused an infinite loop inside one run, caught during testing and simulated cleanly across runs via `seen`).
+    3. Drop `b.status = 'Đã đặt lịch'` → `R9-06` failed.
+    4. Compare `r.due_at < $1` instead of `<=` → `R9-05` failed.
+    5. Drop customer filter on `GET /api/reminders` → `R9-01` and `S4-03` failed.
+Changed: `server/src/db/reminders.js`, `server/src/routes/reminders.js`, `server/src/reminders.js`, `server/src/routes/index.js`, `server/package.json`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any committed test file or touching `server/src/db/bookings.js`.
+By hand: ready to open PR for `07-reminders` into `main` once Khánh confirms.
+
+### 2026-12-14 — open PR #54 for 07-reminders (R9, S1, S4) into main
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; GitHub CLI (`gh pr create`, `gh run list`).
+Asked for: Khánh's request in `brief.md` to open the PR for `07-reminders` while `[05-đợt 1]` waits for An's step-5 approval.
+Kept: opened PR #54 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/54 from `feature/pa4-07-reminders` into `main` referencing #50 with full test/mutation/contract-check evidence.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`; `[05-đợt 1]` code remains uncommitted awaiting An's review.
+Rejected: merging PR #54 before CI passes and An approves.
+By hand: waiting for CI and An's review on PR #54, and An's step-5 approval on `[05-đợt 1]`.
+
+### 2026-12-14 — fix unreachable SMTP marking reminders failed on PR #54 (test-first)
+Commit: `bd58c02` (test-only `server/test/r9-reminders-smtp-down.test.js`) and this fix commit on `feature/pa4-07-reminders`.
+Tool: Antigravity; `write_file`, `edit_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to implement An's PR #54 review fix (`#issuecomment-7691345238`) test-first.
+Kept:
+- Wrote `server/test/r9-reminders-smtp-down.test.js` (`R9-09`: closed localhost port → non-zero exit + `rem-gs-1023` stays `pending`/`null`, positive control with local SMTP sends 1 mail) without editing any previously committed test file; verified red failure on isolated archive (`AssertionError: expected non-zero exit when SMTP is unreachable, got 0: GradStudio reminders: 0 sent, 1 failed.`) and committed test-only at `bd58c02`.
+- Updated `server/src/reminders.js` (`await transport.verify()` before the loop, exiting 1 with clear error if SMTP is unreachable/auth fails), `server/src/db/reminders.js` (only mark `failed` on SMTP `5xx` `responseCode`, rethrow all other errors to roll back transaction and keep `pending`), and `BACKEND.md` (R9 row noting `5xx` vs connection errors and crash-between-send-and-commit at-least-once behavior).
+- Verified isolated archive `format:check` & `lint` pass, `TZ=Asia/Ho_Chi_Minh` → `93/93` PASS (`0` FAIL), `TZ=UTC` → `93/93` PASS (`0` FAIL).
+Changed: `server/test/r9-reminders-smtp-down.test.js` (`bd58c02`), `server/src/reminders.js`, `server/src/db/reminders.js`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any previously committed test file (`d6d352a`).
+By hand: pushed to PR #54 and notified An for merge review.
+
+### 2026-12-14 — add R9-10 transient SMTP 451 test for PR #54
+Commit: pure test commit for `server/test/r9-reminders-smtp-temp-error.test.js` plus this documentation commit on `feature/pa4-07-reminders`.
+Tool: Antigravity; `write_file`, `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to add `R9-10` per An's PR #54 review (`#issuecomment-7692376285`).
+Kept: added `server/test/r9-reminders-smtp-temp-error.test.js` (`R9-10`: EHLO succeeds so `transport.verify()` passes, `RCPT TO` returns `451 Try again later` → non-zero exit + `rem-gs-1023` stays `pending`/`null`, positive control sends 1 mail on normal SMTP); verified on isolated archive: `format:check` & `lint` pass, mutation `if (true)` fails `R9-10` (`0/1` pass), real code passes `94/94` (`0` fail); updated `BACKEND.md` R9 row and replied on PR #54.
+Changed: `server/test/r9-reminders-smtp-temp-error.test.js`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any previously committed test file.
+By hand: ready for An to merge PR #54.
+
 ### 2026-12-14 — set up feature/pa4-05-bookings worktree and draft Step 1–2 test map & open questions for 05-bookings
 Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings` (branched from `main` `64e89e7`).
 Tool: Antigravity; `git worktree add`, `read_file`, `write_file`, `git commit`.
@@ -5490,6 +5622,15 @@ Kept: committed exact approved diff at `79e59c6`, added a 1-line comment linking
 Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js` (`79e59c6`), `server/src/db/bookings.js` (1-line comment), `BACKEND.md`, `brief.md`, `AI-LOG.md`.
 Rejected: adding `Co-Authored-By` or "Generated with" lines (NEVER 13), or altering any committed test files (NEVER 6).
 By hand: waiting for PR 1 review and merge; ready to start `[05-đợt 4]` (reschedule) once An advises.
+
+### 2026-12-14 — merge origin/main (PR #54 07-reminders) into PR #55 (feature/pa4-05-bookings)
+Commit: this merge commit on `feature/pa4-05-bookings` (`git merge origin/main`, no rebase, preserving all approved SHAs from #50).
+Tool: Antigravity; `git merge`, `edit_file`, isolated `git archive` + `npm ci --ignore-scripts`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to follow An's PR #55 merge instructions (`#issuecomment-7704483544`) after PR #54 merged into `main` (`84479c6`).
+Kept: resolved doc-only conflicts in `BACKEND.md`, `AI-LOG.md`, and `brief.md` keeping both `07-reminders` and `05-bookings` entries (no code conflicts); verified `format:check`, `lint`, and `122/122` tests on an isolated `git archive` (both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`).
+Changed: `BACKEND.md`, `AI-LOG.md`, `brief.md` (merge conflict resolution).
+Rejected: rebasing (which would rewrite approved commit SHAs) or adding `Co-Authored-By` / "Generated with" lines (NEVER 13).
+By hand: pushed merge commit to PR #55 and replied to An for merge.
 
 ### 2026-12-14 — branch PR 2 (feature/pa4-05-bookings-pr2), write [05-đợt 4] Reschedule tests, verify isolated red suite, and post on #50
 Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings-pr2` (branched from `aab2ab2`, leaving PR #55's `feature/pa4-05-bookings` untouched); the 2 new Wave 4 test files remain uncommitted pending An's Step 2 approval.
