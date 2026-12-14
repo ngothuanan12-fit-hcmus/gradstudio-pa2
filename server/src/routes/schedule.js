@@ -3,42 +3,9 @@ import { Router } from 'express';
 import { checkSchedule, listRooms, listStaff, readDaySchedule } from '../db/schedule.js';
 import { invalid } from '../errors.js';
 import { requireRole } from '../middleware/auth.js';
-import { bodyOf } from '../validation.js';
+import { bodyOf, isDate, validateSlot } from '../validation.js';
 
 const SPECIALTIES = ['makeup', 'photographer'];
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-function isDate(value) {
-  if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
-  const [y, m, d] = value.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
-}
-
-const isTime = (value) => typeof value === 'string' && TIME_RE.test(value);
-
-function validateSlot(prefix, raw, { staffById, roomsById, fields }) {
-  const slot = isPlainObject(raw) ? raw : {};
-  const fromOk = isTime(slot.from);
-  const toOk = isTime(slot.to);
-  if (!fromOk) fields[`${prefix}.from`] = 'Giờ theo dạng HH:MM.';
-  if (!toOk) fields[`${prefix}.to`] = 'Giờ theo dạng HH:MM.';
-  else if (fromOk && slot.to <= slot.from) fields[`${prefix}.to`] = 'Giờ kết thúc phải sau giờ bắt đầu.';
-
-  const staff = typeof slot.staffId === 'string' ? staffById.get(slot.staffId) : null;
-  if (!staff) fields[`${prefix}.staffId`] = 'Không có nhân viên này.';
-
-  let room = null;
-  if (roomsById) {
-    room = typeof slot.roomId === 'string' ? roomsById.get(slot.roomId) : null;
-    if (!room) fields[`${prefix}.roomId`] = 'Không có phòng này.';
-  }
-  return { slot, staff, room };
-}
-
 export default function scheduleRoutes({ pool }) {
   const router = Router();
   const admin = requireRole('admin');

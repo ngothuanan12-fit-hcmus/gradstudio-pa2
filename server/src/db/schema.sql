@@ -4,6 +4,9 @@
 
 DROP SEQUENCE IF EXISTS payment_number;
 CREATE SEQUENCE payment_number;
+DROP SEQUENCE IF EXISTS message_number, proposal_number;
+CREATE SEQUENCE message_number;
+CREATE SEQUENCE proposal_number;
 
 DROP TABLE IF EXISTS selections, previews, jobs, reminders, payments, bookings, proposals, messages, conversations,
   settings, holidays, reviews, photos, extras, packages, services, rooms, staff, users CASCADE;
