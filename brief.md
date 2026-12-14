@@ -458,3 +458,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — commit [05-đợt 1] test-only, implement Wave 1 Read routes, verify + mutations, and report on #50
 
 > Đã có feedback từ lead đọc kĩ và làm theo hướng dẫn
+
+### 2026-12-14 (Khánh) — post [05-đợt 1] Step 4 full diff on issue #50
+
+> Đọc feedback kĩ của lead đã comment cho Issue và PR
+
+> Đồng ý

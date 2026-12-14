@@ -5418,3 +5418,12 @@ Kept:
 Changed: `brief.md` and `AI-LOG.md` committed; `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js` kept uncommitted awaiting An's step-5 approval on #50.
 Rejected: committing Wave 1 code before An approves Step 4 output (per An's 5-step wave rule).
 By hand: waiting for An's step-5 sign-off to commit Wave 1 code and start `[05-đợt 2]`.
+
+### 2026-12-14 — post [05-đợt 1] Step 4 full diff on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`; Wave 1 implementation files remain uncommitted pending An's step-5 approval.
+Tool: Antigravity; `git diff 66bb7dd` and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post the full Step 4 diff for `[05-đợt 1]` per An's comment `#issuecomment-7691345972`.
+Kept: posted `git diff 66bb7dd -- server/src/db/bookings.js server/src/routes/index.js` and full `server/src/routes/bookings.js` in `<details>` blocks at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7691416846.
+Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-05-bookings`.
+Rejected: committing Wave 1 implementation code before An approves Step 5.
+By hand: waiting for An's step-5 approval on #50.
