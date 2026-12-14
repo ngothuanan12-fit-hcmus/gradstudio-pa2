@@ -5323,3 +5323,12 @@ Kept: created `../gradstudio-pa2-05` on `feature/pa4-05-bookings` from `64e89e7`
 Changed: `brief.md` and `AI-LOG.md` only (`.local.md` draft kept untracked).
 Rejected: writing any test or API code, editing `docs/api/`, `mock/`, `schema.sql`, `seed.js`, or `package.json`, installing packages, committing `.local.md`, or posting to Issue #50 before Khánh's review.
 By hand: waiting for Khánh to review the `[05]` test map and open questions before posting to Issue #50.
+
+### 2026-12-14 — post [05] 05-bookings test map and Q1–Q7 on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`.
+Tool: Antigravity; verified worktree isolation and local map, then posted via GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post the `[05]` test map and open questions on issue #50 for An's review.
+Kept: posted `[05]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7686815433 covering all 6 endpoints (`R2`, `R3`, `R7`, `S1`, `S4`), 4 concurrency scenarios (`CONC-05-01`..`04`), and open questions `[05]` Q1–Q7.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`; no code, test, schema, seed, mock or contract changes.
+Rejected: writing test or API code before An's review on #50.
+By hand: waiting for An's review of `[05]` Q1–Q7 and test map.
