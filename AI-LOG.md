@@ -5445,3 +5445,12 @@ Kept: wrote `r2-bookings-create.test.js` (`R2-01` asserting exact `GS-1024`, `R2
 Changed: 3 new uncommitted Wave 2 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
 Rejected: committing the 3 Wave 2 test files before An approves Step 2.
 By hand: waiting for An's approval to commit `[05-đợt 2]` test-only.
+
+### 2026-12-14 — commit [05-đợt 2] test-only, implement POST /api/bookings, verify + 6/6 mutations, and post Step 4 diff on #50
+Commit: pure test-only commit `cd3a64d` plus this documentation commit on `feature/pa4-05-bookings`; Wave 2 implementation files (`server/src/db/bookings.js`, `server/src/routes/bookings.js`) remain uncommitted pending An's Step 5 approval.
+Tool: Antigravity; `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to apply An's `R2-04` date tweak (`#issuecomment-7693645803`), commit `[05-đợt 2]` test-only, implement `POST /api/bookings`, run full verification + 6 mutation checks, and post Step 4 diff on #50.
+Kept: moved `R2-04` hours-conflict fixture to `2026-10-24`, verified `11/11` red on isolated archive, posted diff + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693698336, committed pure test-only `cd3a64d`; implemented `readBookingCatalog`, `createBooking` (with `FOR UPDATE` on `conversations`, `checkSchedule` reuse, `booking_number` sequence, `23505` catch, `UPDATE conversations SET booking_id`), and `POST /api/bookings`; verified isolated archive `format:check` + `lint` pass, `94/94` pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, `CONC-05-01` 3/3 consecutive green, and all 6/6 requested mutations caught; posted full Step 4 diff + results at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693798035.
+Changed: committed `server/test/r2-bookings-create.test.js`, `server/test/s1-bookings-create.test.js`, `server/test/s4-bookings-create.test.js` (`cd3a64d`), and `brief.md` + `AI-LOG.md` in this commit; kept `server/src/db/bookings.js` and `server/src/routes/bookings.js` uncommitted.
+Rejected: committing Wave 2 implementation code before An approves Step 5.
+By hand: waiting for An's Step 5 approval on #50.

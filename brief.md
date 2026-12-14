@@ -476,3 +476,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Đã có nhận xét mới
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — fix R2-04, commit [05-đợt 2] test-only, implement POST /api/bookings, verify + 6 mutations, and post Step 4 diff on #50
+
+> Kiểm tra tiếp
+
+> Đồng ý
