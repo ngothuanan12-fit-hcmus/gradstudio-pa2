@@ -7,6 +7,8 @@ CREATE SEQUENCE payment_number;
 DROP SEQUENCE IF EXISTS message_number, proposal_number;
 CREATE SEQUENCE message_number;
 CREATE SEQUENCE proposal_number;
+DROP SEQUENCE IF EXISTS booking_number;
+CREATE SEQUENCE booking_number START 1024;
 
 DROP TABLE IF EXISTS selections, previews, jobs, reminders, payments, bookings, proposals, messages, conversations,
   settings, holidays, reviews, photos, extras, packages, services, rooms, staff, users CASCADE;
@@ -172,6 +174,7 @@ CREATE TABLE bookings (
     OR (makeup_from < makeup_to AND makeup_staff_id IS NOT NULL))
 );
 CREATE INDEX bookings_date ON bookings (date);
+CREATE UNIQUE INDEX bookings_conversation_id_unique ON bookings (conversation_id) WHERE conversation_id IS NOT NULL;
 
 -- Payments through the gateway (06-payments.md). The amount is computed by the server (R3).
 CREATE TABLE payments (
