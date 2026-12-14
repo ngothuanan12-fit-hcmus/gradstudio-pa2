@@ -191,7 +191,7 @@ test('R7-01 PATCH /api/bookings/:id reschedules a held booking (excluding self),
     // Schedule reflects updated held blocks (old 13:00–14:00 / 14:00–16:00 released, new 13:30–14:30 / 14:30–16:30 held).
     const sched1 = await api(server, 'GET', '/api/schedule?date=2026-10-28', { token: thao });
     assert.equal(sched1.status, 200, sched1.text);
-    const ownBlocks1 = sched1.body.busy.filter((b) => b.bookingId === id);
+    const ownBlocks1 = sched1.body.blocks.filter((b) => b.bookingId === id);
     assert.equal(
       ownBlocks1.some((b) => b.from === '13:30' && b.to === '14:30' && b.staffId === 'u-mai'),
       true,
@@ -263,12 +263,12 @@ test('R7-01 PATCH /api/bookings/:id reschedules a held booking (excluding self),
 
     const oldDay = await api(server, 'GET', '/api/schedule?date=2026-10-28', { token: thao });
     assert.equal(
-      oldDay.body.busy.some((b) => b.bookingId === id),
+      oldDay.body.blocks.some((b) => b.bookingId === id),
       false,
     );
     const newDay = await api(server, 'GET', '/api/schedule?date=2026-10-29', { token: thao });
     assert.equal(
-      newDay.body.busy.some((b) => b.bookingId === id && b.from === '10:00' && b.to === '12:00'),
+      newDay.body.blocks.some((b) => b.bookingId === id && b.from === '10:00' && b.to === '12:00'),
       true,
     );
   } finally {
@@ -429,7 +429,7 @@ test('R7-03 PATCH /api/bookings/:id promotes a deposit-paid Chờ cọc 30% book
 
     const sched = await api(server, 'GET', '/api/schedule?date=2026-10-31', { token: thao });
     assert.equal(
-      sched.body.busy.some((b) => b.bookingId === paidId && b.from === '10:00' && b.to === '12:00'),
+      sched.body.blocks.some((b) => b.bookingId === paidId && b.from === '10:00' && b.to === '12:00'),
       true,
     );
 
