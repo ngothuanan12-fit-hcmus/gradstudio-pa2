@@ -5449,3 +5449,191 @@ Kept: 22 tests. Red before any code, the same with `TZ=UTC` and `TZ=Asia/Ho_Chi_
 Changed: (1) the code was first written as a draft in a copy outside the repository, before the test commit, to check the tests themselves; it entered the repository after `f906d91`. (2) Two tests did not catch what they should: #2 sent no client names, and nothing sent a good `text` beside a wrong request; both cases added before the tests were committed. (3) A broken version that never returns a connection hangs the test run instead of ending red; it fails only with `--test-force-exit`. (4) Docker Desktop was off, so a first red run failed for no database and was thrown away. (5) A NUL character is refused with a message the contract does not list (PostgreSQL cannot store it).
 Rejected: nothing.
 By hand: An's review of the test map and approval of each commit.
+
+### 2026-12-14 — [07] red tests and [05-đợt 1] case list reviewed
+
+Commit: none (posted on #50: [07] https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690719909, [05-đợt 1] https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690720373)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's two new comments on #50: the [07] red tests with code (comment 7690407131) and the [05-đợt 1] case list (comment 7690413106).
+Kept: [07] commit `b79ccaf` matches Q1/Q2 (`nodemailer` 10.6.7, no install script, no dependencies; five SMTP names from `brief.md`). Seed e-mails match `users.json`. [05-đợt 1] scope, seed owners and statuses match `05-bookings.md` and `bookings.json`.
+Changed: draft for [07] asks for 4 fixes: (1) `spawn('npm')` gives `ENOENT` on Windows (tried `spawn('npm', ['-v'])` here), add `shell` on win32; (2) R9-07 cannot catch a retry of a failed mail, since the fake SMTP records only accepted mail, so record rejected `RCPT TO`; (3) `CONC-07-01` `delayMs: 80` may pass without a lock, raise it and run a no-lock mutant 3 times; (4) R9-06 uses a cancelled booking with a pending reminder, which rule 4 of 07 makes impossible, use *Hoàn thành*. Draft for [05-đợt 1] asks for exact `GS-1022` values computed by hand, a fixture with an older `created_at` to tell `created_at` from `id` ordering, `customer2 ?status=Hoàn thành` → `[]`, and error checks by code and field, not message text.
+Rejected: my first [07] draft also said `SMTP_USER` from `.env` would break the tests; dropped it as not checked: nodemailer may skip login when the server offers no AUTH, as the fake server does.
+By hand: An approved posting both comments.
+
+### 2026-12-14 — [07] fixed red tests and [05-đợt 1] red tests reviewed
+
+Commit: none (posted on #50: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7691038625)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's [07] diff after the 4 fixes (comment 7690810791) and his [05-đợt 1] test code with red output (comment 7690811219).
+Kept: [07] diff makes all 4 fixes plus the `from` check; `rejectedRecipients` is checked after both runs. [05-đợt 1] `EXPECTED_GS_1022` checked by hand against `services.json` (price 1800000, line 30), `users.json`, `rooms.json` and the contract examples (`items` holds only the package line); fixture `GS-9001` with older `created_at` tells `created_at` from `id` ordering; `customer2 ?status=Hoàn thành` → `[]` present; 400 checks by code and field key.
+Changed: the draft lists, for step 4 of each, the wrong-code versions to try and the test that must fail, plus a `TZ=UTC` run.
+Rejected: nothing.
+By hand: I did not rerun the red tests myself; the approval rests on the pasted code and output. An approved posting.
+
+### 2026-12-14 — PR #54 (07-reminders) checked and [05-đợt 1] step 4 read
+
+Commit: none (posted: PR #54 https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/54#issuecomment-7691345238 ; #50 https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7691345972)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's [07] code report (comment 7691207739, PR #54) and his [05-đợt 1] step 4 report (comment 7691208042).
+Kept: PR #54: `git diff d6d352a -- server/test` empty; on a `git archive` of `277f381` on Windows `ℹ tests 92`, `ℹ pass 92`, `ℹ fail 0`; CI 4/4. Code matches Q1–Q5. [05-đợt 1]: test commit `66bb7dd` holds only the 3 approved files.
+Changed: ran `APP_NOW=2026-10-23T14:00:00+07:00 SMTP_HOST=127.0.0.1 SMTP_PORT=1 npm run reminders` on the copy: `0 sent, 1 failed`, exit 0, `rem-gs-1023` became `failed` (reset to `pending` afterwards). The catch-all marks every due reminder failed for good when SMTP is unreachable; draft asks for `transport.verify()`, `failed` only on a `5xx` reply, otherwise rollback and exit 1, with a new red test file. Also noted that [07] code was committed and the PR opened before An's step-5 approval. [05-đợt 1]: the code was not pasted, so the draft asks for the full diff before approval.
+Rejected: nothing.
+By hand: An approved the SMTP-down change and posting both.
+
+### 2026-12-14 — PR #54 SMTP fix rechecked and [05-đợt 1] code read
+
+Commit: none (posted: PR #54 https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/54#issuecomment-7692376285 ; #50 https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7692377023)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's PR #54 follow-up (`bd58c02` test, `f45ef0b` code, comment 7691457328) and the [05-đợt 1] step-4 diff (comment 7691416846).
+Kept: `bd58c02` adds only `r9-reminders-smtp-down.test.js`; on a `git archive` of `f45ef0b` on Windows `ℹ tests 93`, `ℹ pass 93`, `ℹ fail 0`. [05-đợt 1] diff: parameterized `listBookings`, status allowlist, customer scoping on list and `/:id`, reuse of `bookingOut`/`pricingOf`.
+Changed: replaced the `5xx` check with `if (true)` (the old catch-all) on the copy and ran the two R9 files: `ℹ tests 10`, `ℹ pass 10`, `ℹ fail 0`. R9-09 never reaches the catch because `verify()` stops first, so the draft asks for R9-10 (SMTP answers `451` to `RCPT TO`: exit not 0, reminder stays `pending`), red against the mutant first. [05-đợt 1] approved for the code commit, with a note on 2 extra queries per listed booking.
+Rejected: nothing.
+By hand: I did not run the [05-đợt 1] code; it is not pushed. An approved posting both.
+
+### 2026-12-14 — PR #54 final check, [05-đợt 1] commit checked, [05-đợt 2] case list reviewed
+
+Commit: none (posted: PR #54 https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/54#issuecomment-7693110985 ; #50 https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693111817)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's R9-10 commit on PR #54 (comment 7692562266), the [05-đợt 1] code commit `bc07357`, and the [05-đợt 2] case list (comment 7692562597).
+Kept: `b5bded1` adds only the R9-10 test file; `git archive` of `b1481c6` on Windows `ℹ tests 94`, `ℹ pass 94`; with the `5xx` check replaced by `if (true)`, R9-10 `ℹ fail 1`; CI 4/4. `bc07357`: `routes/bookings.js` identical to the pasted one (`diff` empty); `git archive` of `bc07357` `ℹ tests 83`, `ℹ pass 83`. Seed conversation statuses checked against `conversations.json`; `seed.js` reloads `schema.sql`, so `booking_number` restarts at 1024 in each test file.
+Changed: [05-đợt 2] draft asks for exact `GS-1024` in R2-01, the costume id `trang-phuc` (map said `thue-trang-phuc`), a case where the Admin assigns a busy staff member different from the proposal, both ends of every limit, one exact status per S1-02 input, and DB checks in `CONC-05-01`.
+Rejected: nothing.
+By hand: An approved posting both and merges PR #54. Also deleted 7 copied `server/.env` files left in my scratch test copies.
+
+### 2026-12-14 — [05-đợt 2] red tests run and reviewed
+
+Commit: none (posted on #50: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693645803)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's [05-đợt 2] test code and red output (comment 7693255140). PR #54 still open, not merged.
+Kept: extracted the 3 files from the comment into a `git archive` of `bc07357` and ran `npm test`: `ℹ tests 94`, `ℹ pass 83`, `ℹ fail 11`, all 11 new tests `AssertionError` on `404 NOT_FOUND`. Fixture inserts match `schema.sql` (proposals cascade, `conversations.booking_id` has no foreign key); seed values (`GS-1024`, `trang-phuc`, `ao-cu-nhan` sizes) and the `freeTime` of 24/10 match `04-schedule.md`; `api()` sends `raw`.
+Changed: the draft asks to move R2-04's out-of-hours case from 25/10 (no held block, so `freeTime: null` passes trivially) to 24/10 where `GS-1023` is held, and lists wrong-code versions for step 4.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-14 — [05-đợt 2] test commit and code checked
+
+Commit: none (posted on #50: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693935143)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's [05-đợt 2] test commit `cd3a64d` (comment 7693698336) and the step-4 code diff (comment 7693798035).
+Kept: `cd3a64d` holds only the 3 test files; against my earlier extracted copy the only change is the R2-04 out-of-hours case moved to 24/10 with an `every(kind === 'hours')` check. Applied the pasted diff with `git apply` on a `git archive` of `cd3a64d`: `ℹ tests 94`, `ℹ pass 94` (also with `TZ=UTC`); `CONC-05-01` alone 3 runs, all pass. My own wrong-code tries: clash check on `proposal.shoot.staffId` → R2-04 fails; `people >= 200` → R2-07 fails.
+Changed: draft approves the code commit, with two small notes (`shootStaffId: null` accepted though the contract types it `string`; `BACKEND.md` still lacks the R2 `POST` row and the wave-1 query note).
+Rejected: nothing.
+By hand: An approved posting. PR #54 still open.
+
+### 2026-12-14 — [05-đợt 2] code commit checked and [05-đợt 3] case list reviewed
+
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7700668741)
+Tool: Claude Code (Opus 5.5), reviewer session
+Asked for: check Khánh's [05-đợt 2] code commit `8680f65` and the [05-đợt 3] case list (comment 7694081285).
+Kept: the `server/src` lines of `8680f65` match the approved step-4 diff line for line. The case list follows the contract's `PATCH` rules (people lock, Q3, Q4) and places the `shootStaffId: null` follow-up in a new file.
+Changed: R3-01 used package `ky-yeu-nhom` at 180000 đ/người, which is not in `services.json`; the draft asks for `ky-yeu-lop` (350000 đ/người) with hand-computed 8750000 / 2625000 / 6125000 and the label format of `mock/routes/bookings.mjs` line 70. Also: error checks by code and field keys (empty body by `fields` `{}`), reminder and job rows compared before and after in R3-03, a new `CONC-05-05` (PATCH `people` racing `POST /api/payments`, which needs `FOR UPDATE` on the booking before the pending check), and a source note for the expired payment turning `failed`.
+Rejected: nothing.
+By hand: An approved posting. PR #54 still open.
+
+### 2026-12-14 — 02-catalogue: tests from An's other session checked before commit
+Commit: none (review of uncommitted files in the `PA2-wt-02` worktree, branch `feature/pa4-catalogue`, which has no commit beyond `main` 64e89e7 yet)
+Tool: Claude Code (Claude Opus 5.5), reviewing; tests run on a `git archive` copy with the two new test files and the contract line.
+Asked for: check what the other session changed for `02-catalogue`.
+Kept: the contract line about reviews of one date; the red run matches the log (`ℹ tests 91`, `ℹ pass 78`, `ℹ fail 13`, every new test on a 404). With a scratch route written in the copy only, 13 of 13 pass.
+Changed: three wrong versions of that scratch route still passed 13 of 13: packages `ORDER BY id DESC`, packages `ORDER BY price`, reviews `ORDER BY date DESC, id DESC`. The cause: the package test adds only one package (two items have only two orders), and the same-date review test uses ids whose reverse order equals the expected one. With three added packages (`a-goi-hai` 2500000, `z-goi-ba` 2000000) and three same-date reviews (`rv-8`, `rv-9`, `rv-7`) all nine wrong versions tried fail one test and the right one passes 13 of 13. Also: S1 test 1 leaves out `dam-cuoi`, which the test map lists; the test map still says no test file exists.
+Rejected: nothing.
+By hand: An approved; the points were sent to the session "GradStudio UI sửa giao diện". The pool-leak test was not tried with a wrong version here.
+
+### 2026-12-14 — [05-đợt 3] red tests checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7701669220)
+Tool: Claude Code (Claude Opus 5.5), reviewing Khánh's comment 7701322264; the three posted test files run on a `git archive` copy of `8680f65`.
+Asked for: check issue #50.
+Kept: the red run matches the comment (`ℹ tests 105`, `ℹ pass 94`, `ℹ fail 11`); all five points of the last review are applied; `shootStaffId` string-only, trimmed `sessionType`, 403 for staff and Superadmin and 401 for a forged token match `05-bookings.md`.
+Changed: part 5 of R3-05 (`POST` with `shootStaffId: null`), run alone on `8680f65`, answers `201` and creates `GS-1024`: a wave-2 bug that the red output hides, because R3-05 stops at its first `PATCH` (404). Asked to split it into its own test. CONC-05-05 runs one round, so a version without the lock may pass; asked for 5 rounds and a run of a no-`FOR UPDATE` version at step 4.
+Rejected: nothing.
+By hand: An approved posting. PR #54 still open.
+
+### 2026-12-14 — 02-catalogue: fixed tests rechecked
+Commit: none (the tests are still uncommitted in `PA2-wt-02`)
+Tool: Claude Code (Claude Opus 5.5), reviewing; the scratch route of the last check, in its copy, with the two fixed test files.
+Asked for: the other session reported the three points fixed (its message, not An's words).
+Kept: right version 13 of 13; each of the nine wrong `ORDER BY` versions (packages by id, id DESC, price, price DESC, name; reviews by date DESC then id, id DESC, position DESC, or date alone) now fails one test; `dam-cuoi` is in the S1 test.
+Changed: nothing.
+Rejected: nothing.
+By hand: the commit waits for An's approval in the other session. The pool-leak wrong version was not rerun here (the other session reports it red).
+
+### 2026-12-14 — [05-đợt 3] test commit and code diff checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7702507245)
+Tool: Claude Code (Claude Opus 5.5), reviewing Khánh's comments 7702207143 and 7702286346; `e73a653` checked out with `git archive`, the posted diff applied with `git apply`.
+Asked for: check issue #50.
+Kept: `e73a653` adds only the three test files, with `R2-08` on its own and `CONC-05-05` over five bookings. With the diff: `npm test` 106/106 and `TZ=UTC npm test` 106/106. My wrong version (`lock: false` in `updateBooking`) made `CONC-05-05` fail in 3 runs of 3; restored, 3 of 3 pass.
+Changed: a note asked for where `updateBooking` copies the expiry SQL and message of `expirePayments` (no direct import: `payments.js` already imports `bookings.js`).
+Rejected: nothing.
+By hand: An approved posting. PR #54 still open.
+
+### 2026-12-14 — PR #55 (05-bookings waves 0–3) checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/55#issuecomment-7703052956)
+Tool: Claude Code (Claude Opus 5.5), reviewing; `git archive aab2ab2` copy; a Python line compare of the two diffs.
+Asked for: check issue #50 (Khánh's comment 7702677848 opening PR #55).
+Kept: `79e59c6` `server/src` changes equal the approved step-4 diff (110 of 110 `+`/`-` lines); `aab2ab2` adds one comment line in `server/src` and the promised `BACKEND.md` rows and notes; `npm test` 106/106 on the copy; CI green; no `Co-Authored-By` or "Generated with" in the PR's commits or body.
+Changed: a note on merge order: #53, #54 and #55 all touch `BACKEND.md`, `AI-LOG.md` and `brief.md`.
+Rejected: nothing.
+By hand: An approved posting; An merges. PR #54 still open.
+
+### 2026-12-14 — [05-đợt 4] case list reviewed
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7704046593)
+Tool: Claude Code (Claude Opus 5.5), reviewing Khánh's comment 7703106180 against `07-reminders.md` rule 3, `08-jobs.md` line 5, `holdSlot` and `applySuccess` on `origin/feature/pa4-05-bookings`.
+Asked for: check issue #50 (PRs #53, #54, #55 still open, no new PR comments).
+Kept: scope, R7-01's partial overlap with its own old slot, R7-03 control, CONC-05-02/03 outcomes.
+Changed: answered the reminder id question (`rem-<slug>-<n>` counted under the booking lock; the test checks only the `rem-` prefix, a new id and one new pending row). Found that `holdSlot` inserts `rem-${slug}` with `ON CONFLICT (id) DO NOTHING`, so reusing it would silently skip the new reminder; asked for that wrong version at step 4. Asked to rename the second `S1-03` to `S1-04`, to check reminder `message` by date/times rather than the full text, to mark removing the `makeup` job as the team's reading, to add a paid *Chờ cọc 30%* move into a clash (409, no jobs or reminders), and to lock on the target date in ascending order.
+Rejected: nothing.
+By hand: An approved posting, including the id answer.
+
+### 2026-12-14 — merge order for PRs #53, #54, #55 checked
+Commit: none (advice to An in chat; nothing merged)
+Tool: Claude Code (Claude Opus 5.5); `gh pr view`; a scratch clone with every order of the three branches merged; `npm ci --ignore-scripts` and `npm test` on the result.
+Asked for: check the three PRs and give the order to merge them.
+Kept: all three are MERGEABLE/CLEAN against `main` with green CI. Any second merge conflicts in `AI-LOG.md`, `BACKEND.md` and `brief.md`; 03 with 05 also conflicts in `server/src/db/schema.sql` (sequences) and `server/src/routes/index.js` (imports), both solved by keeping both sides. Merged 07, then 05, then 03 with those resolutions: `npm test` 144/144, also with `TZ=UTC`.
+Changed: a first run gave 135/144 because the copied `node_modules` lacked `nodemailer` (#54's new dependency); after `npm ci --ignore-scripts` 144/144. Order given: #54, then #55 after Khánh updates it from `main`, then #53 last, once Khánh has reviewed it (no review on #53 yet).
+Rejected: nothing.
+By hand: An merges.
+
+### 2026-12-14 — main checked after PR #54 merged
+Commit: none (check of `main` at 84479c6)
+Tool: Claude Code (Claude Opus 5.5); `git archive 84479c6` copy with `npm ci --ignore-scripts`.
+Asked for: An merged #54; check `main`.
+Kept: `main` (merge commit 84479c6) has the same tree as `feature/pa4-07-reminders`; CI on `main` success; `npm test` 94/94, also with `TZ=UTC`. #53 and #55 now show CONFLICTING, as the merge simulation predicted (docs files; for #53 also `schema.sql` and `routes/index.js` once #55 is in).
+Changed: nothing.
+Rejected: nothing.
+By hand: Khánh updates #55 from `main`; An merges.
+
+### 2026-12-14 — asked Khánh to update PR #55 from main
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/55#issuecomment-7704483544)
+Tool: Claude Code (Claude Opus 5.5); the scratch merge of 07 then 05 run with `npm ci --ignore-scripts` and `npm test`.
+Asked for: draft and post, without showing An the draft first.
+Kept: the steps (merge `origin/main`, keep both sides of the three docs files, `npm ci`, test, push, wait for CI).
+Changed: the draft first said 132/132 for 07 + 05 without a run; running the scratch merge gave 122/122 (94 + 28), and the comment was corrected before posting.
+Rejected: nothing.
+By hand: An asked to post without review of the draft.
+
+### 2026-12-14 — [05-đợt 4] red tests checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7704895066)
+Tool: Claude Code (Claude Opus 5.5), reviewing Khánh's comment 7704578515; the two posted test files run on a `git archive aab2ab2` copy with `npm ci --ignore-scripts`.
+Asked for: check issue #50.
+Kept: the red run matches (`ℹ tests 115`, `ℹ pass 106`, `ℹ fail 9`); the five points and the reminder id rule are applied; `GS-1022` is *Đã đặt lịch* with its shoot job *Hoàn thành* (so R7-05 (1) tests the shoot lock), `pool.js` parses `date`/`time` as strings, the busy block fields and `validateSlot` leaf keys match `04`.
+Changed: no test moves an unpaid *Chờ cọc 30%* booking into a clash, so code that skips the clash check for unheld bookings would pass; asked for that case. CONC-05-03 accepts `PATCH 200 + payment 201`, which is also what a version without the lock gives, so it cannot fail on a missing lock; asked for a deterministic case (a test transaction holding the booking row and inserting a pending payment, `PATCH` sent, wait on `pg_stat_activity` for the lock, commit: a locking `PATCH` answers 409, a non-locking one 200). Reminded that #55 still needs updating from `main`.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-14 — PR #55 rechecked after Khánh merged main into it
+Commit: none (check of PR #55 head 9334dac)
+Tool: Claude Code (Claude Opus 5.5); `git diff` of 9334dac against both parents; `git archive 9334dac` copy with `npm ci --ignore-scripts`.
+Asked for: check whether PR #55 can be merged.
+Kept: 9334dac is a merge commit with parents aab2ab2 and 84479c6, no trailers. Against `main` it changes only 05 files in `server/`; against aab2ab2 only 07 files. Docs keep both sides: the R2, R3, R9 rows filled, S1/S4 and "Built" name both 05 and 07, the two `brief.md` headings merged into one; no conflict markers. `npm test` 122/122, also with `TZ=UTC`, matching the earlier 07 + 05 simulation. GitHub: MERGEABLE, CLEAN, CI green.
+Changed: nothing.
+Rejected: nothing.
+By hand: An merges #55.
+
+### 2026-12-14 — main checked after PR #55 merged
+Commit: none (check of `main` at f85d774)
+Tool: Claude Code (Claude Opus 5.5); `git diff --quiet`.
+Asked for: An merged #55; check `main`.
+Kept: `main` f85d774 has the same tree as 9334dac, which gave `npm test` 122/122 in both zones in the previous check, so the suite was not rerun. CI on `main` was still running at the time of the check. #53 is now CONFLICTING.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved; the conflict guide was sent to the session "GradStudio UI sửa giao diện". An merges #53 after Khánh's review.
