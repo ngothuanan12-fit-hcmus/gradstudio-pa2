@@ -405,3 +405,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Đã chạy xong task kiểm tra lại và công việc tiếp theo phải làm là
 
 > Đông ý
+
+### 2026-12-14 (Khánh) — pull and analyze An's answers for [05] Q1–Q7 on issue #50
+
+> Đã có trả lời mới nhất, hãy pull về rồi phân tích kĩ các yêu cầu

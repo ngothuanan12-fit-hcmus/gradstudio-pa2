@@ -5332,3 +5332,12 @@ Kept: posted `[05]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`; no code, test, schema, seed, mock or contract changes.
 Rejected: writing test or API code before An's review on #50.
 By hand: waiting for An's review of `[05]` Q1–Q7 and test map.
+
+### 2026-12-14 — pull and analyze An's approval for [05] Q1–Q7 on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's latest replies on issue #50 and analyze all requirements.
+Kept: retrieved An's `[05]` approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687068801 — Q1/Q2 approved (`booking_number` sequence + partial unique index on `bookings.conversation_id` in one dedicated schema commit before tests), Q3 silently ignore fake price/`serviceId`/`packageId`, Q4 block `PATCH people` during active pending payment (`05-bookings.md` + `## Changes` in a dedicated contract commit before tests), Q5 opening hours + `freeTime` on both `POST` and `PATCH`, Q6 assert `409 CONFLICT` + `HH:MM` format without pinning exact sentence, Q7 `ORDER BY created_at DESC, id DESC`; plus 2 notes: never add `c-linh` to seed (note `GS-1024` contract-check dependency on `03` in `BACKEND.md`), and split `[05]` into 2 test-only commits (Batch 1: R2+R3+`CONC-05-01`+S1/S4; Batch 2: R7+`CONC-05-02..04`+S1/S4).
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`.
+Rejected: nothing.
+By hand: ready for Khánh to choose whether to start `[07]` and `[05]` Batch 1 in parallel (or write execution plans first).
