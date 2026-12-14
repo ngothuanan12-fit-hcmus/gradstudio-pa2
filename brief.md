@@ -383,3 +383,19 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — fill BACKEND.md section 5 (R1, S1, S4) and notify An on PR #52
 
 > Đống ý
+
+### 2026-12-14 (Khánh) — set up worktree and draft Step 1–2 test map & open questions for 05-bookings
+
+> Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-05-07-parallel-test-maps.local.md` (từ `main` `64e89e7`).
+>
+> Yêu cầu bắt buộc:
+> 1. Tạo 2 nhánh và 2 thư mục worktree độc lập từ `main`:
+>    - `git worktree add -b feature/pa4-05-bookings ../gradstudio-pa2-05 main`
+>    - `git worktree add -b feature/pa4-07-reminders ../gradstudio-pa2-07 main`
+>    Tuyệt đối không commit trực tiếp lên `main`.
+> 2. Thực hiện Bước 1–2 (Đọc hợp đồng + Soạn Bản đồ test & Câu hỏi mở) riêng biệt cho từng phần, tôn trọng chặt ranh giới:
+>    - **`[05]` (`05-bookings` — R2, R3, R7, S1, S4 + concurrency):** đọc kỹ `docs/api/05-bookings.md`, `06-payments.md`, `server/src/db/schema.sql`, `bookings.js`, `payments.js`, `schedule.js` và tham khảo `mock/routes/bookings.mjs`. Xuất bản nháp local tại `../gradstudio-pa2-05/docs/superpowers/plans/2026-12-14-05-bookings-test-map.local.md` gồm: bảng ca test đầy đủ (mỗi ca có mã quy tắc ở đầu, có request đối chứng thành công trong cùng test), bảng concurrency (tạo trùng hội thoại, dời lịch tranh slot / trùng lúc cọc R4, huỷ/dời trùng lúc VNPay trả kết quả — chỉ rõ mức khoá và test song song), và danh sách câu hỏi mở `[05]` Q1..Qn cho An.
+>    - **`[07]` (`07-reminders` — R9, S1, S4 + concurrency):** đọc kỹ `docs/api/07-reminders.md`, `server/src/db/schema.sql`, `bookings.js` (`holdSlot`), `clock.js`, `config.js`, `.env.example`, `package.json` và tham khảo `mock/routes/reminders.mjs`. Xuất bản nháp local tại `../gradstudio-pa2-07/docs/superpowers/plans/2026-12-14-07-reminders-test-map.local.md` gồm: bảng ca test đầy đủ (`GET /api/reminders`, CLI `npm run reminders` với SMTP local trong test và `APP_NOW`, S1, S4, test đặt booking huỷ thẳng trong DB không phụ thuộc `05`), bảng concurrency (2 tiến trình `npm run reminders` chạy cùng lúc chỉ gửi đúng 1 email), và danh sách câu hỏi mở `[07]` Q1..Qn (gồm hỏi An về `nodemailer` vs built-in SMTP, biến `SMTP_*`, trạng thái booking hợp lệ, `email_status='sending'`, query biên).
+> 3. TUYỆT ĐỐI KHÔNG viết code test (`server/test/*.test.js`), KHÔNG viết code API, KHÔNG sửa `docs/api/`, `mock/`, `schema.sql`, `seed.js`, `package.json`, KHÔNG cài package mới, và **CHƯA đăng comment lên Issue #50** khi mình chưa xem qua.
+> 4. Trong mỗi worktree (`feature/pa4-05-bookings` và `feature/pa4-07-reminders`), cập nhật nối thêm vào cuối `brief.md` và `AI-LOG.md` (không sửa entry cũ, không commit file `.local.md`, không có `Co-Authored-By` / `Generated with`) rồi commit riêng `brief.md` và `AI-LOG.md` trên từng nhánh.
+> 5. Trả về tóm tắt rõ ràng cả 2 bản đồ test + danh sách câu hỏi mở `[05]` và `[07]` để mình duyệt rồi mới đăng lên Issue #50.

@@ -5314,3 +5314,12 @@ Kept: filled R1 and added `04-schedule` coverage to S1 and S4 in `BACKEND.md` se
 Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`; no code, test, contract, mock, schema or seed changes.
 Rejected: nothing.
 By hand: ready for An to approve and merge PR #52 once CI passes.
+
+### 2026-12-14 — set up feature/pa4-05-bookings worktree and draft Step 1–2 test map & open questions for 05-bookings
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings` (branched from `main` `64e89e7`).
+Tool: Antigravity; `git worktree add`, `read_file`, `write_file`, `git commit`.
+Asked for: Khánh's request in `brief.md` to create the isolated worktree `../gradstudio-pa2-05` (`feature/pa4-05-bookings`), read the `05-bookings` contract and existing server DB modules, and draft the local Step 1–2 test map (R2, R3, R7, S1, S4 + concurrency) and open questions `[05]` Q1–Q7 without writing test/API code or posting to Issue #50.
+Kept: created `../gradstudio-pa2-05` on `feature/pa4-05-bookings` from `64e89e7`; read `docs/api/05-bookings.md`, `06-payments.md`, `07-reminders.md`, `server/src/db/schema.sql`, `bookings.js`, `payments.js`, `schedule.js`, `seed.js`, `seed-data/*`, `mock/routes/bookings.mjs`, and `mock/routes/jobs.mjs`; wrote untracked draft `docs/superpowers/plans/2026-12-14-05-bookings-test-map.local.md` covering 27 test cases (`R2-01`..`R2-07`, `R3-01`..`R3-05`, `R7-01`..`R7-08`, `S1-01`..`S1-03`, `S4-01`..`S4-04`), 4 concurrency scenarios (`CONC-05-01`..`CONC-05-04`) with deadlock-safe lock ordering, and 7 open questions (`[05]` Q1–Q7).
+Changed: `brief.md` and `AI-LOG.md` only (`.local.md` draft kept untracked).
+Rejected: writing any test or API code, editing `docs/api/`, `mock/`, `schema.sql`, `seed.js`, or `package.json`, installing packages, committing `.local.md`, or posting to Issue #50 before Khánh's review.
+By hand: waiting for Khánh to review the `[05]` test map and open questions before posting to Issue #50.
