@@ -5440,3 +5440,12 @@ Kept: a `text` of only spaces or line breaks is refused like an empty one; it is
 Changed: nothing.
 Rejected: a frozen `APP_NOW` for message times (every message would tie); copying the field checks.
 By hand: An's three decisions.
+
+### 2026-12-14 — 03: tests first (red), checked against a draft server, then the code
+Commit: `f906d91` (`server/test/conversations.test.js`, `s4-conversations.test.js`, `s1-conversations.test.js`, the tests alone); the code and `BACKEND.md` in the commit after it, on `feature/pa4-conversations`.
+Tool: Claude Code (Claude Sonnet 5.5); tests run on copies of the working tree made through a temporary index; `tools/contract-check.mjs --only 03-conversations.md`; a private script `mutants03.py`.
+Asked for: the test map, then five points from An (a request that must succeed beside every refusal, ignored sensitive fields, both time zones, `ORDER BY` and the `pg` pool, both ends of every limit), then "bạn test thử" with a table of wrong servers and the test that must catch each.
+Kept: 22 tests. Red before any code, the same with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`: `ℹ tests 100`, `ℹ pass 78`, `ℹ fail 22`, all 22 new and all `AssertionError` (for example `404 !== 201`: the routes are missing). With the code: 100 of 100 in both; 36 of 37 examples of `03-conversations.md`, the other is `POST /api/bookings` of the unbuilt `05` routes. Code: `db/conversations.js`, `routes/conversations.js`, two sequences in `schema.sql`, a message time of `APP_NOW` plus the time the server has run (and never before the newest stored message, so a restart keeps the order), the proposal's field checks moved unchanged from Khánh's `routes/schedule.js` to `validation.js`.
+Changed: (1) the code was first written as a draft in a copy outside the repository, before the test commit, to check the tests themselves; it entered the repository after `f906d91`. (2) Two tests did not catch what they should: #2 sent no client names, and nothing sent a good `text` beside a wrong request; both cases added before the tests were committed. (3) A broken version that never returns a connection hangs the test run instead of ending red; it fails only with `--test-force-exit`. (4) Docker Desktop was off, so a first red run failed for no database and was thrown away. (5) A NUL character is refused with a message the contract does not list (PostgreSQL cannot store it).
+Rejected: nothing.
+By hand: An's review of the test map and approval of each commit.
