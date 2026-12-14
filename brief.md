@@ -442,3 +442,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — review completed [05] run, pull An's 5-wave split on #50, and inspect PR #53
 
 > Đã chạy xong 2 quy trình trên kiểm tra đạt đủ hết tiêu chí chưa, và có 1 vấn đề còn phải kiểm tra nữa là trên Issue đã có update mới của lead cần pull về và phân tích. Và trong codebase đã có sự thay đổi mới của lead nên cần đánh giá lại hết và hướng đi tiếp theo của tôi là
+
+### 2026-12-14 (Khánh) — post [05-đợt 1] Read test map on issue #50
+
+> Đồng ý

@@ -5377,3 +5377,12 @@ Kept: verified Wave 0 commits (`84a39a3` `05-bookings.md` Q4, `1052cc3` `schema.
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`; held back the 4 untracked Batch 1 test files so they can be split cleanly starting with `[05-đợt 1]`.
 Rejected: posting the old combined Batch 1 tests after An switched `[05]` to Waves 1–5.
 By hand: next step is posting `[05-đợt 1]` (Read cases) on #50 while `[07]` posts its red test code for approval.
+
+### 2026-12-14 — post [05-đợt 1] Read test map on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post `[05-đợt 1]` (Read cases for `GET /api/bookings` and `GET /api/bookings/:id`) on issue #50 following An's 5-wave split.
+Kept: posted `[05-đợt 1]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690413106 covering Wave 0 pushed commits (`84a39a3`, `1052cc3`) and the 5 Wave 1 Read cases (`R2-06`, `S1-01`, `S4-01`, `S4-02`, `S4-04`) with both HTTP and DB assertions in dedicated Wave 1 test files (`r2-bookings-read.test.js`, `s1-bookings-read.test.js`, `s4-bookings-read.test.js`).
+Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-05-bookings`.
+Rejected: posting the old combined Batch 1 test files.
+By hand: waiting for An's approval of `[05-đợt 1]` before writing Wave 1 red tests.
