@@ -492,3 +492,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Đã có cập nhật mới nhất trên github pull về và coi các công việc tiếp theo tôi phải làm
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — split R2-08, loop CONC-05-05 x5, commit [05-đợt 3] test-only, implement PATCH pricing/people + fix POST shootStaffId: null, verify + 7/7 mutations, and post Step 4 diff on #50
+
+> Tiếp tục kiểm tra lại nhật xét
+
+> Đồng ý
