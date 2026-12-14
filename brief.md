@@ -383,3 +383,11 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — fill BACKEND.md section 5 (R1, S1, S4) and notify An on PR #52
 
 > Đống ý
+
+### 2026-12-14 (An) — 03-conversations: the test map and the blank message in the contract
+
+> trong S4
+> admin không được gửi yêu cầu và trả lời đề xuất vì sao và vì sao khách không được phép đề xuất giờ
+> chống SQL cách làm nội dung tin nhắn đặc biệt lưu đúng nguyên văn là sao
+> giờ của tin nhắn mới và kiểm trường của đề xuất giờ đồng ý
+> Chuỗi toàn dấu cách bị từ chối: Đồng ý theo mock, nhưng phải sửa hợp đồng trước

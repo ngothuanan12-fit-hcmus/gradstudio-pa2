@@ -5431,3 +5431,12 @@ Kept: the comment (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issu
 Changed: the earlier count of "about 25 cases" was wrong; the map has 31 (An's message said 29).
 Rejected: adding `c-linh` to the seed (NEVER 16).
 By hand: An asked for the rounds to be strictly one after another and approved posting.
+
+### 2026-12-14 — 03: the contract says that a blank message is refused, before the tests
+Commit: `docs/api/03-conversations.md` (the two `text` rows and a `## Changes` line), this entry and the `brief.md` section; the commit that adds this entry, on `feature/pa4-conversations`.
+Tool: Claude Code (Claude Sonnet 5.5); a test map for An in `E:\S1Y4\Web\BT\test-maps\03-conversations.md` (outside the repository); prettier and root `npm test` on a copy of the working tree.
+Asked for: the decisions on the test map: the contract has to say it first.
+Kept: a `text` of only spaces or line breaks is refused like an empty one; it is otherwise stored as sent. Also decided, for the code: a new message's time is `APP_NOW` plus the time the server has run (the real clock without `APP_NOW`), and the proposal's field checks move from `routes/schedule.js` into `validation.js` so that both use them.
+Changed: nothing.
+Rejected: a frozen `APP_NOW` for message times (every message would tie); copying the field checks.
+By hand: An's three decisions.
