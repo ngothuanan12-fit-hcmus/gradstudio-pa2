@@ -5436,3 +5436,12 @@ Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/ro
 Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`.
 Rejected: adding any unapproved edits into the Wave 1 code commit.
 By hand: ready to post `[05-đợt 2]` Step 1 test map on #50.
+
+### 2026-12-14 — write [05-đợt 2] Create tests, verify isolated red suite, and post on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`; the 3 Wave 2 test files stay uncommitted pending An's approval.
+Tool: Antigravity; `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to write the 3 `[05-đợt 2]` Create test files with all 6 of An's adjustments (`#issuecomment-7693111817`), verify on an isolated archive, and post code + red output on #50.
+Kept: wrote `r2-bookings-create.test.js` (`R2-01` asserting exact `GS-1024`, `R2-02`, `R2-03`, `R2-04` including Admin staff override clash, `R2-05` using `trang-phuc`/`ao-cu-nhan`/`"Áo cử nhân"`, `R2-07` testing both bounds of every field with `201` controls, `CONC-05-01` checking `conversations.booking_id` and unchanged `jobs`/`reminders`), `s1-bookings-create.test.js` (`S1-02` with exact 400 vs 404 per input), and `s4-bookings-create.test.js` (`S4-01..03`); verified isolated archive `format:check` + `lint` pass, `83/83` existing pass, and `11/11` new fail cleanly on `404`; posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693255140.
+Changed: 3 new uncommitted Wave 2 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 Wave 2 test files before An approves Step 2.
+By hand: waiting for An's approval to commit `[05-đợt 2]` test-only.

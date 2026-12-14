@@ -470,3 +470,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Tiếp tục check feedback của lead
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — write [05-đợt 2] 3 Create test files, run isolated red suite, and post on #50
+
+> Đã có nhận xét mới
+
+> Đồng ý
