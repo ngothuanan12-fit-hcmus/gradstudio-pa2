@@ -5341,3 +5341,12 @@ Kept: retrieved An's `[05]` approval at https://github.com/ngothuanan12-fit-hcmu
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`.
 Rejected: nothing.
 By hand: ready for Khánh to choose whether to start `[07]` and `[05]` Batch 1 in parallel (or write execution plans first).
+
+### 2026-12-14 — local plan and handoff prompt for [05] Batch 1 pre-test commits and red tests
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`; the local plan stays untracked.
+Tool: Antigravity; wrote `docs/superpowers/plans/2026-12-14-05-bookings-batch1-red-tests.local.md`.
+Asked for: Khánh's confirmation in `brief.md` to write the execution plan and handoff prompt for `[05]` Batch 1 pre-test commits (`05-bookings.md` Q4 + `schema.sql` Q1/Q2) and red HTTP tests (R2, R3, `CONC-05-01`, S1/S4).
+Kept: wrote local plan covering Commit 1 (`05-bookings.md` Q4), Commit 2 (`schema.sql` `booking_number` + `bookings_conversation_id_unique`), 4 red test files (`r2-bookings-create.test.js`, `r3-bookings-pricing.test.js`, `s1-bookings-part1.test.js`, `s4-bookings-part1.test.js`) incorporating all PR #52 lessons (`body: null`, sort helpers, no `c-linh` in seed), isolated `git archive` verification, and stop gate before committing tests.
+Changed: only `brief.md` and `AI-LOG.md` in git on `feature/pa4-05-bookings`, plus the untracked `.local.md` plan.
+Rejected: staging `.local.md` or writing API code before red-run review.
+By hand: ready for Khánh to hand off the `[05]` Batch 1 prompt to an executing agent.
