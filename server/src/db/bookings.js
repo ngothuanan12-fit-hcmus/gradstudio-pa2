@@ -173,6 +173,58 @@ export async function createBooking(
   });
 }
 
+const EXPIRED_PAYMENT = 'Giao dịch đã hết hạn thanh toán (15 phút).';
+
+// Updates a booking's people, sessionType, and/or extras (05-bookings.md Wave 3: R3, Q4, CONC-05-05).
+// Locks the booking row (`FOR UPDATE OF b`) before checking pending payments so concurrent deposit starts serialize cleanly.
+export async function updateBooking(pool, id, { people, sessionType, extras }) {
+  return withTransaction(pool, async (client) => {
+    const booking = await findBooking(client, id, { lock: true });
+    if (!booking) throw notFound();
+    if (booking.status === 'Hoàn thành' || booking.status === 'Đã hủy') {
+      throw conflict('Booking đã hoàn thành hoặc đã hủy, không thể thay đổi.');
+    }
+
+    if (people !== undefined) {
+      if (booking.status !== 'Chờ cọc 30%' || booking.deposit_status !== 'unpaid') {
+        throw conflict('Chỉ sửa được số người khi booking còn Chờ cọc 30%.');
+      }
+      await client.query(
+        `UPDATE payments SET status = 'failed', message = $1, completed_at = expires_at
+         WHERE booking_id = $2 AND status = 'pending' AND expires_at <= now()`,
+        [EXPIRED_PAYMENT, id],
+      );
+      const { rows: pendingRows } = await client.query(
+        `SELECT expires_at FROM payments WHERE booking_id = $1 AND status = 'pending' ORDER BY expires_at DESC LIMIT 1`,
+        [id],
+      );
+      if (pendingRows[0]) {
+        throw conflict(`Đang có giao dịch chờ thanh toán đến ${isoVn(pendingRows[0].expires_at).slice(11, 16)}.`);
+      }
+    }
+
+    const sets = [];
+    const params = [];
+    if (people !== undefined) {
+      params.push(people);
+      sets.push(`people = $${params.length}`);
+    }
+    if (sessionType !== undefined) {
+      params.push(sessionType);
+      sets.push(`session_type = $${params.length}`);
+    }
+    if (extras !== undefined) {
+      params.push(JSON.stringify(extras));
+      sets.push(`extras = $${params.length}::jsonb`);
+    }
+    params.push(id);
+    await client.query(`UPDATE bookings SET ${sets.join(', ')} WHERE id = $${params.length}`, params);
+
+    const row = await findBooking(client, id);
+    return bookingOut(client, row, isoVn);
+  });
+}
+
 export const totalOf = (row) => (row.price_unit === 'người' ? row.price * row.people : row.price);
 
 // The price comes from the package (R3): 30% deposit and the rest; a paid deposit keeps the amount it was paid with.

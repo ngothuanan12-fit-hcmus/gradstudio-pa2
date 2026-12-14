@@ -1,6 +1,13 @@
-// docs/api/05-bookings.md (Waves 1–2): GET /api/bookings, GET /api/bookings/:id, POST /api/bookings.
+// docs/api/05-bookings.md (Waves 1–3): GET /api/bookings, GET /:id, POST /api/bookings, PATCH /:id (pricing/people/extras).
 import { Router } from 'express';
-import { bookingOut, createBooking, findBooking, listBookings, readBookingCatalog } from '../db/bookings.js';
+import {
+  bookingOut,
+  createBooking,
+  findBooking,
+  listBookings,
+  readBookingCatalog,
+  updateBooking,
+} from '../db/bookings.js';
 import { invalid, notFound } from '../errors.js';
 import { requireRole } from '../middleware/auth.js';
 import { isoVn } from '../moment.js';
@@ -119,7 +126,7 @@ export default function bookingRoutes({ pool }) {
     }
 
     let shootStaffId = null;
-    if (body.shootStaffId !== undefined && body.shootStaffId !== null) {
+    if (body.shootStaffId !== undefined) {
       if (typeof body.shootStaffId !== 'string' || !staffById.has(body.shootStaffId)) {
         fields.shootStaffId = 'Không có nhân viên này.';
       } else {
@@ -150,6 +157,51 @@ export default function bookingRoutes({ pool }) {
       roomsById,
     });
     res.status(201).json(created);
+  });
+
+  router.patch('/bookings/:id', adminOnly, async (req, res) => {
+    const body = bodyOf(req);
+    const hasPeople = body.people !== undefined;
+    const hasSessionType = body.sessionType !== undefined;
+    const hasExtras = body.extras !== undefined;
+    if (!hasPeople && !hasSessionType && !hasExtras) {
+      throw invalid({}, 'Chọn thông tin cần thay đổi.');
+    }
+
+    const fields = {};
+    let people;
+    if (hasPeople) {
+      if (!Number.isInteger(body.people) || body.people < 1 || body.people > 200) {
+        fields.people = 'Số người từ 1 đến 200.';
+      } else {
+        people = body.people;
+      }
+    }
+
+    let sessionType;
+    if (hasSessionType) {
+      if (
+        typeof body.sessionType !== 'string' ||
+        body.sessionType.trim().length === 0 ||
+        body.sessionType.length > 100
+      ) {
+        fields.sessionType = 'Loại buổi chụp từ 1 đến 100 ký tự.';
+      } else {
+        sessionType = body.sessionType.trim();
+      }
+    }
+
+    let extras;
+    if (hasExtras) {
+      const { rows } = await pool.query('SELECT id, name, kind, models FROM extras');
+      const extrasById = new Map(rows.map((e) => [e.id, e]));
+      extras = parseExtras(body.extras, extrasById, fields);
+    }
+
+    if (Object.keys(fields).length > 0) throw invalid(fields);
+
+    const updated = await updateBooking(pool, req.params.id, { people, sessionType, extras });
+    res.json(updated);
   });
 
   return router;
