@@ -5446,3 +5446,188 @@ Kept: added `server/test/r9-reminders-smtp-temp-error.test.js` (`R9-10`: EHLO su
 Changed: `server/test/r9-reminders-smtp-temp-error.test.js`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
 Rejected: editing any previously committed test file.
 By hand: ready for An to merge PR #54.
+
+### 2026-12-14 — set up feature/pa4-05-bookings worktree and draft Step 1–2 test map & open questions for 05-bookings
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings` (branched from `main` `64e89e7`).
+Tool: Antigravity; `git worktree add`, `read_file`, `write_file`, `git commit`.
+Asked for: Khánh's request in `brief.md` to create the isolated worktree `../gradstudio-pa2-05` (`feature/pa4-05-bookings`), read the `05-bookings` contract and existing server DB modules, and draft the local Step 1–2 test map (R2, R3, R7, S1, S4 + concurrency) and open questions `[05]` Q1–Q7 without writing test/API code or posting to Issue #50.
+Kept: created `../gradstudio-pa2-05` on `feature/pa4-05-bookings` from `64e89e7`; read `docs/api/05-bookings.md`, `06-payments.md`, `07-reminders.md`, `server/src/db/schema.sql`, `bookings.js`, `payments.js`, `schedule.js`, `seed.js`, `seed-data/*`, `mock/routes/bookings.mjs`, and `mock/routes/jobs.mjs`; wrote untracked draft `docs/superpowers/plans/2026-12-14-05-bookings-test-map.local.md` covering 27 test cases (`R2-01`..`R2-07`, `R3-01`..`R3-05`, `R7-01`..`R7-08`, `S1-01`..`S1-03`, `S4-01`..`S4-04`), 4 concurrency scenarios (`CONC-05-01`..`CONC-05-04`) with deadlock-safe lock ordering, and 7 open questions (`[05]` Q1–Q7).
+Changed: `brief.md` and `AI-LOG.md` only (`.local.md` draft kept untracked).
+Rejected: writing any test or API code, editing `docs/api/`, `mock/`, `schema.sql`, `seed.js`, or `package.json`, installing packages, committing `.local.md`, or posting to Issue #50 before Khánh's review.
+By hand: waiting for Khánh to review the `[05]` test map and open questions before posting to Issue #50.
+
+### 2026-12-14 — post [05] 05-bookings test map and Q1–Q7 on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`.
+Tool: Antigravity; verified worktree isolation and local map, then posted via GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post the `[05]` test map and open questions on issue #50 for An's review.
+Kept: posted `[05]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7686815433 covering all 6 endpoints (`R2`, `R3`, `R7`, `S1`, `S4`), 4 concurrency scenarios (`CONC-05-01`..`04`), and open questions `[05]` Q1–Q7.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`; no code, test, schema, seed, mock or contract changes.
+Rejected: writing test or API code before An's review on #50.
+By hand: waiting for An's review of `[05]` Q1–Q7 and test map.
+
+### 2026-12-14 — pull and analyze An's approval for [05] Q1–Q7 on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's latest replies on issue #50 and analyze all requirements.
+Kept: retrieved An's `[05]` approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687068801 — Q1/Q2 approved (`booking_number` sequence + partial unique index on `bookings.conversation_id` in one dedicated schema commit before tests), Q3 silently ignore fake price/`serviceId`/`packageId`, Q4 block `PATCH people` during active pending payment (`05-bookings.md` + `## Changes` in a dedicated contract commit before tests), Q5 opening hours + `freeTime` on both `POST` and `PATCH`, Q6 assert `409 CONFLICT` + `HH:MM` format without pinning exact sentence, Q7 `ORDER BY created_at DESC, id DESC`; plus 2 notes: never add `c-linh` to seed (note `GS-1024` contract-check dependency on `03` in `BACKEND.md`), and split `[05]` into 2 test-only commits (Batch 1: R2+R3+`CONC-05-01`+S1/S4; Batch 2: R7+`CONC-05-02..04`+S1/S4).
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`.
+Rejected: nothing.
+By hand: ready for Khánh to choose whether to start `[07]` and `[05]` Batch 1 in parallel (or write execution plans first).
+
+### 2026-12-14 — local plan and handoff prompt for [05] Batch 1 pre-test commits and red tests
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`; the local plan stays untracked.
+Tool: Antigravity; wrote `docs/superpowers/plans/2026-12-14-05-bookings-batch1-red-tests.local.md`.
+Asked for: Khánh's confirmation in `brief.md` to write the execution plan and handoff prompt for `[05]` Batch 1 pre-test commits (`05-bookings.md` Q4 + `schema.sql` Q1/Q2) and red HTTP tests (R2, R3, `CONC-05-01`, S1/S4).
+Kept: wrote local plan covering Commit 1 (`05-bookings.md` Q4), Commit 2 (`schema.sql` `booking_number` + `bookings_conversation_id_unique`), 4 red test files (`r2-bookings-create.test.js`, `r3-bookings-pricing.test.js`, `s1-bookings-part1.test.js`, `s4-bookings-part1.test.js`) incorporating all PR #52 lessons (`body: null`, sort helpers, no `c-linh` in seed), isolated `git archive` verification, and stop gate before committing tests.
+Changed: only `brief.md` and `AI-LOG.md` in git on `feature/pa4-05-bookings`, plus the untracked `.local.md` plan.
+Rejected: staging `.local.md` or writing API code before red-run review.
+By hand: ready for Khánh to hand off the `[05]` Batch 1 prompt to an executing agent.
+
+### 2026-12-14 — document blocking people edits during active pending payment in 05-bookings.md (Q4)
+Commit: pre-test commit 1 on `feature/pa4-05-bookings` updating `docs/api/05-bookings.md`.
+Tool: Antigravity; `edit_file`, `write_file`, `git commit`.
+Asked for: Khánh's request in `brief.md` to record An's Q4 approval on Issue #50 (`#issuecomment-7687068801`) in `docs/api/05-bookings.md` before writing tests.
+Kept: updated the `PATCH /api/bookings/:id` `409 CONFLICT` error table row and added a `2026-12-14` line in `## Changes` stating that `people` edits are also blocked with `409 CONFLICT` (stating `HH:MM` expiry) while an active non-expired `pending` payment exists, without mentioning any test-case IDs.
+Changed: `docs/api/05-bookings.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing `mock/`, `schema.sql`, `seed.js`, or any code/test files in this contract-only commit.
+By hand: next step is pre-test commit 2 (`server/src/db/schema.sql`, Q1 & Q2).
+
+### 2026-12-14 — add booking_number sequence and unique conversation_id index to schema (Q1, Q2)
+Commit: pre-test commit 2 on `feature/pa4-05-bookings` updating `server/src/db/schema.sql` (dedicated schema commit before Batch 1 tests).
+Tool: Antigravity; `edit_file`, isolated `git archive` verification (`npm run format:check`, `npm run lint`, `npm ci --ignore-scripts`, `npm run seed`, `npm test`), `git commit`, `git push`.
+Asked for: Khánh's request in `brief.md` to implement An's Q1 & Q2 approval on Issue #50 (`#issuecomment-7687068801`) in a dedicated pre-test schema commit.
+Kept: added `DROP SEQUENCE IF EXISTS booking_number; CREATE SEQUENCE booking_number START 1024;` and `CREATE UNIQUE INDEX bookings_conversation_id_unique ON bookings (conversation_id) WHERE conversation_id IS NOT NULL;` to `server/src/db/schema.sql`; verified on an isolated `git archive` copy that `npm run format:check`, `npm run lint`, `npm ci --ignore-scripts`, `npm run seed`, and all `78/78` existing tests pass (`0` fail).
+Changed: `server/src/db/schema.sql`, `brief.md`, `AI-LOG.md`.
+Rejected: editing `seed.js`, `mock/`, `docs/api/`, or writing any route/test code in this schema commit.
+By hand: next step is writing the 4 Batch 1 red test files (`r2-bookings-create.test.js`, `r3-bookings-pricing.test.js`, `s1-bookings-part1.test.js`, `s4-bookings-part1.test.js`) without committing them yet.
+
+### 2026-12-14 — evaluate [05] pre-test commits against An's 5-wave split (#50) and PR #53
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; `git fetch`, `git log`, `git diff`, and GitHub CLI (`gh api`, `gh pr list`).
+Asked for: Khánh's request in `brief.md` to verify the completed parallel runs, pull An's latest Issue #50 update, evaluate An's new codebase changes, and outline next steps.
+Kept: verified Wave 0 commits (`84a39a3` `05-bookings.md` Q4, `1052cc3` `schema.sql` Q1/Q2) are pushed and match An's new Wave 0; retrieved An's update at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687659340 replacing the 2-batch plan with 5 endpoint-scoped waves (Wave 1 Read, Wave 2 Create, Wave 3 Pricing/People → PR 1; Wave 4 Reschedule, Wave 5 Cancel/File-link → PR 2, each completing all 5 steps before moving on); inspected An's open PR #53 (`feature/pa4-conversations`) noting shared helpers extracted to `server/src/validation.js` (`isPlainObject`, `isDate`, `isTime`, `validateSlot`) and sequences added to `schema.sql`.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`; held back the 4 untracked Batch 1 test files so they can be split cleanly starting with `[05-đợt 1]`.
+Rejected: posting the old combined Batch 1 tests after An switched `[05]` to Waves 1–5.
+By hand: next step is posting `[05-đợt 1]` (Read cases) on #50 while `[07]` posts its red test code for approval.
+
+### 2026-12-14 — post [05-đợt 1] Read test map on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post `[05-đợt 1]` (Read cases for `GET /api/bookings` and `GET /api/bookings/:id`) on issue #50 following An's 5-wave split.
+Kept: posted `[05-đợt 1]` at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690413106 covering Wave 0 pushed commits (`84a39a3`, `1052cc3`) and the 5 Wave 1 Read cases (`R2-06`, `S1-01`, `S4-01`, `S4-02`, `S4-04`) with both HTTP and DB assertions in dedicated Wave 1 test files (`r2-bookings-read.test.js`, `s1-bookings-read.test.js`, `s4-bookings-read.test.js`).
+Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-05-bookings`.
+Rejected: posting the old combined Batch 1 test files.
+By hand: waiting for An's approval of `[05-đợt 1]` before writing Wave 1 red tests.
+
+### 2026-12-14 — pull An's approval of [05-đợt 1] test map on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to pull An's feedback from issue #50.
+Kept: retrieved An's `[05-đợt 1]` approval at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690720373 authorizing Wave 1 test writing (`r2-bookings-read.test.js`, `s1-bookings-read.test.js`, `s4-bookings-read.test.js`) with 4 adjustments: (1) assert every `Booking` field of `GS-1022` with hand-calculated pricing + seed source comments (and key set + `id` for the rest), (2) insert older-`created_at` fixture `GS-9001` to prove `created_at DESC` ordering vs `id DESC` and delete in `finally`, (3) add `customer2` calling `GET /api/bookings?status=Hoàn thành` → `[]` in `S4-04`, (4) assert `VALIDATION_ERROR` + `fields.status` presence without pinning exact Vietnamese text.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`.
+Rejected: nothing.
+By hand: ready to write the 3 Wave 1 test files, run isolated red suite, and post code + red output on #50.
+
+### 2026-12-14 — write [05-đợt 1] Read tests, verify isolated red suite, and post code + output on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to write the 3 `[05-đợt 1]` Read test files with An's 4 adjustments, run the isolated red suite, and post code + red output on #50.
+Kept: moved old combined Batch 1 drafts into local `docs/superpowers/plans/draft-batch1/`; wrote `r2-bookings-read.test.js` (`R2-06` with full hand-calculated `EXPECTED_GS_1022` + seed-line comments and older-`created_at` fixture `GS-9001`), `s1-bookings-read.test.js` (`S1-01` checking `VALIDATION_ERROR` + `fields.status` without exact sentence matching), and `s4-bookings-read.test.js` (`S4-01`, `S4-02`, `S4-04` including `customer2` `?status=Hoàn thành` → `[]`); verified isolated archive `format:check` + `lint` pass, `78/78` existing pass, and `5/5` new fail cleanly on `404`; posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690811219.
+Changed: 3 new uncommitted Wave 1 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 Wave 1 test files before An approves them.
+By hand: waiting for An's sign-off to commit `[05-đợt 1]` test-only.
+
+### 2026-12-14 — commit [05-đợt 1] tests (66bb7dd) and verify Wave 1 Read implementation (step 4)
+Commit: `66bb7dd` (test-only commit) plus this documentation commit on `feature/pa4-05-bookings`; implementation files remain uncommitted pending An's step-5 approval.
+Tool: Antigravity; `edit_file`, `write_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts` (`TZ=Asia/Ho_Chi_Minh`, `TZ=UTC`, 3 mutation checks), and GitHub CLI (`gh api`).
+Asked for: Khánh's request in `brief.md` to follow An's approval on `#issuecomment-7691038625`.
+Kept:
+- Locked pure test-only commit `66bb7dd` (`r2-bookings-read.test.js`, `s1-bookings-read.test.js`, `s4-bookings-read.test.js`).
+- Drafted Wave 1 Read routes (`listBookings` in `server/src/db/bookings.js`, `server/src/routes/bookings.js`, registered in `server/src/routes/index.js`) and verified on an isolated `git archive` copy:
+  - `npm run format:check` & `npm run lint`: 0 errors, 0 warnings.
+  - Full suite: `TZ=Asia/Ho_Chi_Minh` → `83/83` PASS (`0` FAIL); `TZ=UTC` → `83/83` PASS (`0` FAIL).
+  - All 3 requested mutation checks caught: (1) `ORDER BY b.id DESC` → `R2-06` failed; (2) drop `customer_id` when `status` present → `S4-04` failed; (3) drop status allowlist check → `R2-06` and `S1-01` failed.
+Changed: `brief.md` and `AI-LOG.md` committed; `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js` kept uncommitted awaiting An's step-5 approval on #50.
+Rejected: committing Wave 1 code before An approves Step 4 output (per An's 5-step wave rule).
+By hand: waiting for An's step-5 sign-off to commit Wave 1 code and start `[05-đợt 2]`.
+
+### 2026-12-14 — post [05-đợt 1] Step 4 full diff on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`; Wave 1 implementation files remain uncommitted pending An's step-5 approval.
+Tool: Antigravity; `git diff 66bb7dd` and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to post the full Step 4 diff for `[05-đợt 1]` per An's comment `#issuecomment-7691345972`.
+Kept: posted `git diff 66bb7dd -- server/src/db/bookings.js server/src/routes/index.js` and full `server/src/routes/bookings.js` in `<details>` blocks at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7691416846.
+Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-05-bookings`.
+Rejected: committing Wave 1 implementation code before An approves Step 5.
+By hand: waiting for An's step-5 approval on #50.
+
+### 2026-12-14 — commit approved [05-đợt 1] Read implementation (step 5)
+Commit: this commit on `feature/pa4-05-bookings` (exact diff approved by An at `#issuecomment-7692377023`).
+Tool: Antigravity; `git commit`, `git push`.
+Asked for: Khánh's approval in `brief.md` to commit `[05-đợt 1]` code after An's Step 5 sign-off and proceed to `[05-đợt 2]` Step 1.
+Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js`) plus `brief.md` and `AI-LOG.md` without modifying any committed test (`66bb7dd`), and noted An's reminder to document the N+1 `extras`/`payments` read query in `BACKEND.md` Not done when opening PR 1.
+Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `server/src/routes/index.js`, `brief.md`, `AI-LOG.md`.
+Rejected: adding any unapproved edits into the Wave 1 code commit.
+By hand: ready to post `[05-đợt 2]` Step 1 test map on #50.
+
+### 2026-12-14 — write [05-đợt 2] Create tests, verify isolated red suite, and post on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`; the 3 Wave 2 test files stay uncommitted pending An's approval.
+Tool: Antigravity; `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to write the 3 `[05-đợt 2]` Create test files with all 6 of An's adjustments (`#issuecomment-7693111817`), verify on an isolated archive, and post code + red output on #50.
+Kept: wrote `r2-bookings-create.test.js` (`R2-01` asserting exact `GS-1024`, `R2-02`, `R2-03`, `R2-04` including Admin staff override clash, `R2-05` using `trang-phuc`/`ao-cu-nhan`/`"Áo cử nhân"`, `R2-07` testing both bounds of every field with `201` controls, `CONC-05-01` checking `conversations.booking_id` and unchanged `jobs`/`reminders`), `s1-bookings-create.test.js` (`S1-02` with exact 400 vs 404 per input), and `s4-bookings-create.test.js` (`S4-01..03`); verified isolated archive `format:check` + `lint` pass, `83/83` existing pass, and `11/11` new fail cleanly on `404`; posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693255140.
+Changed: 3 new uncommitted Wave 2 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 Wave 2 test files before An approves Step 2.
+By hand: waiting for An's approval to commit `[05-đợt 2]` test-only.
+
+### 2026-12-14 — commit [05-đợt 2] test-only, implement POST /api/bookings, verify + 6/6 mutations, and post Step 4 diff on #50
+Commit: pure test-only commit `cd3a64d` plus this documentation commit on `feature/pa4-05-bookings`; Wave 2 implementation files (`server/src/db/bookings.js`, `server/src/routes/bookings.js`) remain uncommitted pending An's Step 5 approval.
+Tool: Antigravity; `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to apply An's `R2-04` date tweak (`#issuecomment-7693645803`), commit `[05-đợt 2]` test-only, implement `POST /api/bookings`, run full verification + 6 mutation checks, and post Step 4 diff on #50.
+Kept: moved `R2-04` hours-conflict fixture to `2026-10-24`, verified `11/11` red on isolated archive, posted diff + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693698336, committed pure test-only `cd3a64d`; implemented `readBookingCatalog`, `createBooking` (with `FOR UPDATE` on `conversations`, `checkSchedule` reuse, `booking_number` sequence, `23505` catch, `UPDATE conversations SET booking_id`), and `POST /api/bookings`; verified isolated archive `format:check` + `lint` pass, `94/94` pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, `CONC-05-01` 3/3 consecutive green, and all 6/6 requested mutations caught; posted full Step 4 diff + results at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7693798035.
+Changed: committed `server/test/r2-bookings-create.test.js`, `server/test/s1-bookings-create.test.js`, `server/test/s4-bookings-create.test.js` (`cd3a64d`), and `brief.md` + `AI-LOG.md` in this commit; kept `server/src/db/bookings.js` and `server/src/routes/bookings.js` uncommitted.
+Rejected: committing Wave 2 implementation code before An approves Step 5.
+By hand: waiting for An's Step 5 approval on #50.
+
+### 2026-12-14 — commit approved [05-đợt 2] Create implementation (step 5)
+Commit: this commit on `feature/pa4-05-bookings` (exact diff approved by An at `#issuecomment-7693935143`).
+Tool: Antigravity; `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to commit `[05-đợt 2]` code after An's Step 5 sign-off and post `[05-đợt 3]` Step 1 case list on #50.
+Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/routes/bookings.js`) plus `brief.md` and `AI-LOG.md` without modifying any committed test (`cd3a64d`); deferred `shootStaffId: null -> 400` (with a new test in Wave 3) and `BACKEND.md` notes (R2 POST row + Wave 1 N+1 note + `03` dependency) to Wave 3 / PR 1 per An's comment.
+Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `brief.md`, `AI-LOG.md`.
+Rejected: altering the approved Wave 2 diff before committing.
+By hand: posting `[05-đợt 3]` Step 1 case list on #50 and waiting for An's approval.
+
+### 2026-12-14 — write [05-đợt 3] Pricing & Patch tests, verify isolated red suite, and post on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings`; the 3 new Wave 3 test files remain uncommitted pending An's Step 2 approval.
+Tool: Antigravity; `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to pull GitHub updates (`#issuecomment-7700668741`), incorporate all 5 of An's adjustments, write the 3 `[05-đợt 3]` test files, verify on an isolated archive, and post code + red output on #50.
+Kept: wrote `server/test/r3-bookings-pricing.test.js` (`R3-01` using seeded `ky-yeu-lop` 350,000 VND/person -> 8,750,000 / 2,625,000 / 6,125,000 with source line comments, `R3-02` asserting `409 CONFLICT` without brittle Vietnamese text, `R3-03` snapshotting full `reminders` and `jobs` rows before/after, `R3-04` asserting `fields: {}` on empty/locked-only bodies, `R3-05` including Wave 2 follow-up `POST shootStaffId: null -> 400`, `R3-Q4` checking `HH:MM` expiry + citing `06-payments.md` rule 6 / #47 for `expirePayments`, and `CONC-05-05` concurrent `PATCH people` vs `POST /api/payments` deposit), `server/test/s1-bookings-patch.test.js` (`S1-03`), and `server/test/s4-bookings-patch.test.js` (`S4-01..03`); verified isolated `git archive` of `8680f65` passed `format:check` + `lint` and ran `tests 105, pass 94, fail 11` (all 11 new tests red on `404 NOT_FOUND`); posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7701322264.
+Changed: 3 new uncommitted Wave 3 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 Wave 3 test files before An approves Step 2.
+By hand: waiting for An's Step 2 approval on #50.
+
+### 2026-12-14 — commit [05-đợt 3] test-only, implement PATCH pricing/people + fix POST shootStaffId: null, verify + 7/7 mutations, and post Step 4 diff on #50
+Commit: pure test-only commit `e73a653` plus this documentation commit on `feature/pa4-05-bookings`; Wave 3 implementation files (`server/src/db/bookings.js`, `server/src/routes/bookings.js`) remain uncommitted pending An's Step 5 approval.
+Tool: Antigravity; `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to apply An's 2 Step 2 tweaks (`#issuecomment-7701669220`), commit `[05-đợt 3]` test-only, implement `PATCH /api/bookings/:id` (pricing/people/sessionType/extras/Q4) + fix `POST shootStaffId: null`, verify + run mutations, and post Step 4 diff on #50.
+Kept: split `R2-08 POST /api/bookings refuses shootStaffId: null` into its own test at the top of `server/test/r3-bookings-pricing.test.js` (proving `got 201` on `8680f65`), looped `CONC-05-05` for 5 rounds (`GS-9309`–`GS-9313`, moving `s1-bookings-patch.test.js` fixture to `GS-9320`), verified `tests 106, pass 94, fail 12` on isolated archive, posted at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7702207143, committed pure test-only `e73a653`; implemented `updateBooking` (with `findBooking(..., { lock: true })` `FOR UPDATE OF b`, completed/cancelled guard, `deposit_status` lock, `pending` payment expiry + Q4 `HH:MM` guard) and `PATCH /bookings/:id` + fixed `POST /bookings` `shootStaffId: null -> 400`; verified isolated archive `format:check` + `lint` pass, `106/106` pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, `CONC-05-05` 3/3 consecutive green, and 7/7 mutations caught (including dropping `FOR UPDATE OF b`, caught 3/3 times by `CONC-05-05` with `actual 2100000 !== expected 2625000`); posted full Step 4 diff + results at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7702286346.
+Changed: Wave 2 tests (`cd3a64d`) had let the `POST /api/bookings` `shootStaffId: null` bug slip through (accepting `null` instead of rejecting with `400`); added dedicated `R2-08` in `server/test/r3-bookings-pricing.test.js` (`e73a653`) and fixed `server/src/routes/bookings.js` (uncommitted pending Step 5); committed `brief.md` and `AI-LOG.md` in this commit.
+Rejected: editing committed Wave 2 test files (`NEVER 6`) or committing Wave 3 implementation code before An approves Step 5.
+By hand: waiting for An's Step 5 approval on #50 before committing Wave 3 code, updating `BACKEND.md`, and opening PR 1 (Waves 0–3).
+
+### 2026-12-14 — commit approved [05-đợt 3] Step 5 code, update BACKEND.md, and open PR 1 (05-bookings Waves 0–3)
+Commit: Step 5 exact code commit `79e59c6` plus this documentation commit on `feature/pa4-05-bookings` (PR 1 of `05-bookings`, Waves 0–3).
+Tool: Antigravity; `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr create`, `gh api`).
+Asked for: Khánh's approval in `brief.md` to commit `[05-đợt 3]` Step 5 code after An's sign-off (`#issuecomment-7702507245`), add the `EXPIRED_PAYMENT` cross-reference comment, update `BACKEND.md`, verify on a clean archive, and open PR 1 (`05-bookings` Waves 0–3).
+Kept: committed exact approved diff at `79e59c6`, added a 1-line comment linking `EXPIRED_PAYMENT` to `expirePayments` in `db/payments.js`, updated `BACKEND.md` with R2 (`GET`/`POST`), R3 (`PATCH` pricing/people/extras/Q4), S1/S4 rows, and Section 10 notes (Waves 4–5 in PR 2, `05` contract-check depends on `03`, and Wave 1 `GET /api/bookings` 2 extra queries per booking); verified isolated `git archive` (`format:check`, `lint`, `106/106` pass) and opened PR 1 against `main`.
+Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js` (`79e59c6`), `server/src/db/bookings.js` (1-line comment), `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: adding `Co-Authored-By` or "Generated with" lines (NEVER 13), or altering any committed test files (NEVER 6).
+By hand: waiting for PR 1 review and merge; ready to start `[05-đợt 4]` (reschedule) once An advises.
+
+### 2026-12-14 — merge origin/main (PR #54 07-reminders) into PR #55 (feature/pa4-05-bookings)
+Commit: this merge commit on `feature/pa4-05-bookings` (`git merge origin/main`, no rebase, preserving all approved SHAs from #50).
+Tool: Antigravity; `git merge`, `edit_file`, isolated `git archive` + `npm ci --ignore-scripts`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to follow An's PR #55 merge instructions (`#issuecomment-7704483544`) after PR #54 merged into `main` (`84479c6`).
+Kept: resolved doc-only conflicts in `BACKEND.md`, `AI-LOG.md`, and `brief.md` keeping both `07-reminders` and `05-bookings` entries (no code conflicts); verified `format:check`, `lint`, and `122/122` tests on an isolated `git archive` (both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`).
+Changed: `BACKEND.md`, `AI-LOG.md`, `brief.md` (merge conflict resolution).
+Rejected: rebasing (which would rewrite approved commit SHAs) or adding `Co-Authored-By` / "Generated with" lines (NEVER 13).
+By hand: pushed merge commit to PR #55 and replied to An for merge.

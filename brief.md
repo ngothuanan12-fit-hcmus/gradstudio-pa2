@@ -384,7 +384,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 
 > Đống ý
 
-### 2026-12-14 (Khánh) — set up worktree and draft Step 1–2 test map & open questions for 07-reminders
+### 2026-12-14 (Khánh) — set up worktrees and draft Step 1–2 test maps & open questions for 05-bookings and 07-reminders
 
 > Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-05-07-parallel-test-maps.local.md` (từ `main` `64e89e7`).
 >
@@ -400,7 +400,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > 4. Trong mỗi worktree (`feature/pa4-05-bookings` và `feature/pa4-07-reminders`), cập nhật nối thêm vào cuối `brief.md` và `AI-LOG.md` (không sửa entry cũ, không commit file `.local.md`, không có `Co-Authored-By` / `Generated with`) rồi commit riêng `brief.md` và `AI-LOG.md` trên từng nhánh.
 > 5. Trả về tóm tắt rõ ràng cả 2 bản đồ test + danh sách câu hỏi mở `[05]` và `[07]` để mình duyệt rồi mới đăng lên Issue #50.
 
-### 2026-12-14 (Khánh) — post [07] test map and open questions on issue #50
+### 2026-12-14 (Khánh) — post [05] and [07] test maps and open questions on issue #50
 
 > Đã chạy xong task kiểm tra lại và công việc tiếp theo phải làm là
 
@@ -465,5 +465,110 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — add R9-10 transient SMTP 451 test for PR #54
 
 > Tiếp tục check feedback của lead
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — pull and analyze An's answers for [05] Q1–Q7 on issue #50
+
+> Đã có trả lời mới nhất, hãy pull về rồi phân tích kĩ các yêu cầu
+
+### 2026-12-14 (Khánh) — write local plan and handoff prompt for [05] Batch 1 pre-test commits and red tests
+
+> Tôi muốn
+
+### 2026-12-14 (Khánh) — pre-test commits (Q4 contract, Q1/Q2 schema) and Batch 1 red tests for 05-bookings
+
+> Làm việc DUY NHẤT trong worktree `/home/huukhanh/developer/lab/web/gradstudio-pa2-05` (nhánh `feature/pa4-05-bookings`). Đọc `CLAUDE.md` và thực hiện đúng theo plan tại `docs/superpowers/plans/2026-12-14-05-bookings-batch1-red-tests.local.md`.
+>
+> Yêu cầu bắt buộc:
+> 1. **Commit pre-test 1 (Contract — Q4):**
+>    - Cập nhật `docs/api/05-bookings.md` (bảng lỗi `PATCH` 409 + 1 dòng `## Changes` ngày `2026-12-14` theo `#issuecomment-7687068801`): chặn đổi `people` với `409 CONFLICT` (nêu giờ hết hạn `HH:MM`) khi đang có khoản `pending` chưa hết hạn. KHÔNG ghi mã ca test vào hợp đồng.
+>    - Cập nhật nối thêm `brief.md` & `AI-LOG.md` rồi commit riêng `docs/api/05-bookings.md`, `brief.md`, `AI-LOG.md`.
+> 2. **Commit pre-test 2 (Schema — Q1 & Q2):**
+>    - Cập nhật `server/src/db/schema.sql`: thêm `DROP SEQUENCE IF EXISTS booking_number; CREATE SEQUENCE booking_number START 1024;` và `CREATE UNIQUE INDEX bookings_conversation_id_unique ON bookings (conversation_id) WHERE conversation_id IS NOT NULL;`.
+>    - Kiểm tra `npm run seed`, `format:check`, `lint`, và 78/78 test cũ trên bản `git archive` cô lập vẫn xanh.
+>    - Cập nhật nối thêm `brief.md` & `AI-LOG.md` (ghi rõ Q1/Q2 theo `#issuecomment-7687068801`), commit riêng `server/src/db/schema.sql`, `brief.md`, `AI-LOG.md` rồi push lên `origin/feature/pa4-05-bookings`.
+> 3. **Viết 4 file test đỏ Đợt 1 (CHƯA viết API `05-bookings`, CHƯA commit test):**
+>    - `server/test/r2-bookings-create.test.js` (`R2-01`..`R2-07`, `CONC-05-01`).
+>    - `server/test/r3-bookings-pricing.test.js` (`R3-01`..`R3-05`, giá giả và `serviceId`/`packageId` bị im lặng bỏ qua theo Q3).
+>    - `server/test/s1-bookings-part1.test.js` (`S1-01`, `S1-02` cho 3 route tạo/đọc; lưu ý `body: null` kiểm tra như `brokenJson` 400 `VALIDATION_ERROR`, KHÔNG ép field lá).
+>    - `server/test/s4-bookings-part1.test.js` (`S4-01`..`S4-04` cho 3 route tạo/đọc).
+>    - TUYỆT ĐỐI KHÔNG thêm `c-linh` vào `seed.js` (NEVER 16) — chèn fixture hội thoại + proposal `agreed` trực tiếp trong DB và xóa trong `try/finally`. Mọi ca có mã quy tắc ở đầu và request đối chứng thành công trong cùng test.
+> 4. Kiểm tra `npm run format:check`, `npm run lint`, và chạy bộ test mới + 78/78 test cũ trên bản `git archive` cô lập (`npm ci --ignore-scripts` trong thư mục tạm): toàn bộ test mới đỏ sạch vì `AssertionError` (`actual: 404`), 78/78 test cũ xanh.
+> 5. TUYỆT ĐỐI KHÔNG đụng `main`, `../gradstudio-pa2-07`, `mock/`, `seed.js`, `helpers.js` hay test cũ, KHÔNG có `Co-Authored-By`, KHÔNG đăng comment lên #50, và **DỪNG LẠI trước khi commit 4 file test** để mình kiểm tra rồi mới gửi An duyệt `[05]` Đợt 1.
+
+### 2026-12-14 (Khánh) — add booking_number sequence and unique conversation_id index to schema (Q1, Q2)
+
+> Thực hiện Commit pre-test 2 (Schema — Q1 & Q2 theo `#issuecomment-7687068801`): thêm `booking_number` sequence (bắt đầu từ `1024`) và unique partial index `bookings_conversation_id_unique` vào `server/src/db/schema.sql`, kiểm chứng `npm run seed`, `format:check`, `lint`, và `78/78` test cũ trên bản `git archive` cô lập rồi commit riêng và push lên `origin/feature/pa4-05-bookings`.
+
+### 2026-12-14 (Khánh) — review completed [05] run, pull An's 5-wave split on #50, and inspect PR #53
+
+> Đã chạy xong 2 quy trình trên kiểm tra đạt đủ hết tiêu chí chưa, và có 1 vấn đề còn phải kiểm tra nữa là trên Issue đã có update mới của lead cần pull về và phân tích. Và trong codebase đã có sự thay đổi mới của lead nên cần đánh giá lại hết và hướng đi tiếp theo của tôi là
+
+### 2026-12-14 (Khánh) — post [05-đợt 1] Read test map on issue #50
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — pull An's approval and 4 adjustments for [05-đợt 1]
+
+> Đã có feedback từ lead
+
+### 2026-12-14 (Khánh) — write [05-đợt 1] 3 Read test files, run isolated red suite, and post on #50
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — commit [05-đợt 1] test-only, implement Wave 1 Read routes, verify + mutations, and report on #50
+
+> Đã có feedback từ lead đọc kĩ và làm theo hướng dẫn
+
+### 2026-12-14 (Khánh) — post [05-đợt 1] Step 4 full diff on issue #50
+
+> Đọc feedback kĩ của lead đã comment cho Issue và PR
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — commit approved [05-đợt 1] Read code and post [05-đợt 2] Create test map
+
+> Tiếp tục check feedback của lead
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — write [05-đợt 2] 3 Create test files, run isolated red suite, and post on #50
+
+> Đã có nhận xét mới
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — fix R2-04, commit [05-đợt 2] test-only, implement POST /api/bookings, verify + 6 mutations, and post Step 4 diff on #50
+
+> Kiểm tra tiếp
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — commit approved [05-đợt 2] Create code (Step 5) and post [05-đợt 3] Step 1 case list on #50
+
+> Tiếp tục
+
+### 2026-12-14 (Khánh) — write [05-đợt 3] 3 Pricing/Patch test files with An's 5 adjustments, run isolated red suite, and post on #50
+
+> Đã có cập nhật mới nhất trên github pull về và coi các công việc tiếp theo tôi phải làm
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — split R2-08, loop CONC-05-05 x5, commit [05-đợt 3] test-only, implement PATCH pricing/people + fix POST shootStaffId: null, verify + 7/7 mutations, and post Step 4 diff on #50
+
+> Tiếp tục kiểm tra lại nhật xét
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — commit [05-đợt 3] Step 5 code, update BACKEND.md, and open PR 1 (05-bookings Waves 0–3)
+
+> Tiếp tục check lại
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — merge origin/main (PR #54) into PR #55 (feature/pa4-05-bookings)
+
+> Check thêm cái PR #55 nữa
 
 > Đồng ý
