@@ -5454,3 +5454,12 @@ Kept: moved `R2-04` hours-conflict fixture to `2026-10-24`, verified `11/11` red
 Changed: committed `server/test/r2-bookings-create.test.js`, `server/test/s1-bookings-create.test.js`, `server/test/s4-bookings-create.test.js` (`cd3a64d`), and `brief.md` + `AI-LOG.md` in this commit; kept `server/src/db/bookings.js` and `server/src/routes/bookings.js` uncommitted.
 Rejected: committing Wave 2 implementation code before An approves Step 5.
 By hand: waiting for An's Step 5 approval on #50.
+
+### 2026-12-14 — commit approved [05-đợt 2] Create implementation (step 5)
+Commit: this commit on `feature/pa4-05-bookings` (exact diff approved by An at `#issuecomment-7693935143`).
+Tool: Antigravity; `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to commit `[05-đợt 2]` code after An's Step 5 sign-off and post `[05-đợt 3]` Step 1 case list on #50.
+Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/routes/bookings.js`) plus `brief.md` and `AI-LOG.md` without modifying any committed test (`cd3a64d`); deferred `shootStaffId: null -> 400` (with a new test in Wave 3) and `BACKEND.md` notes (R2 POST row + Wave 1 N+1 note + `03` dependency) to Wave 3 / PR 1 per An's comment.
+Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `brief.md`, `AI-LOG.md`.
+Rejected: altering the approved Wave 2 diff before committing.
+By hand: posting `[05-đợt 3]` Step 1 case list on #50 and waiting for An's approval.

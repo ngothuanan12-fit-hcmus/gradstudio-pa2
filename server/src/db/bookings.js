@@ -1,7 +1,10 @@
 // Data access for bookings as the payment routes need them: the Booking object of 05-bookings.md, the clash check of
 // people and rooms (04-schedule.md, without opening hours), and what a paid deposit makes (R4). Every request value
 // goes in as a parameter (S1). The routes of 05 and 04 are built in their own parts and can reuse these.
-import { vnDate } from '../moment.js';
+import { conflict, notFound } from '../errors.js';
+import { isoVn, vnDate } from '../moment.js';
+import { withTransaction } from './pool.js';
+import { checkSchedule, listRooms, listStaff } from './schedule.js';
 
 const SELECT_BASE = `
   SELECT b.*, c.name AS customer_name, a.name AS admin_name, s.name AS service_name, p.name AS package_name,
@@ -41,6 +44,133 @@ export async function listBookings(db, { customerId = null, status = null } = {}
   const where = clauses.length ? `\n  WHERE ${clauses.join(' AND ')}` : '';
   const { rows } = await db.query(`${SELECT_BASE}${where}\n  ORDER BY b.created_at DESC, b.id DESC`, params);
   return rows;
+}
+
+// Reference data needed to validate booking creation and edits (services, packages, extras, staff, rooms).
+export async function readBookingCatalog(db) {
+  const [services, packages, extras, staff, rooms] = await Promise.all([
+    db.query('SELECT id, name FROM services'),
+    db.query('SELECT id, service_id, name, price, price_unit FROM packages'),
+    db.query('SELECT id, name, kind, models FROM extras'),
+    listStaff(db),
+    listRooms(db),
+  ]);
+  return {
+    services: services.rows,
+    packages: packages.rows,
+    extras: extras.rows,
+    staff,
+    rooms,
+  };
+}
+
+// Creates a booking from an agreed conversation in Chờ cọc 30% (05-bookings.md, R2, CONC-05-01).
+// Locks the conversation row (`FOR UPDATE`) and guards against duplicate creation via both lock and unique index.
+export async function createBooking(
+  pool,
+  {
+    conversationId,
+    adminId,
+    serviceId,
+    packageId,
+    sessionType,
+    people,
+    extras,
+    makeupStaffId,
+    shootStaffId,
+    editStaffId,
+    staffById,
+    roomsById,
+  },
+) {
+  return withTransaction(pool, async (client) => {
+    const { rows: convRows } = await client.query(
+      'SELECT id, customer_id, status, booking_id FROM conversations WHERE id = $1 FOR UPDATE',
+      [conversationId],
+    );
+    const conv = convRows[0];
+    if (!conv) throw notFound();
+    if (conv.booking_id) throw conflict(`Hội thoại này đã có booking ${conv.booking_id}.`);
+    if (conv.status !== 'Đã chốt lịch') throw conflict('Khách chưa đồng ý lịch đề xuất.');
+
+    const { rows: propRows } = await client.query(
+      `SELECT date, makeup, shoot
+       FROM proposals
+       WHERE conversation_id = $1 AND status = 'agreed'
+       ORDER BY position DESC
+       LIMIT 1`,
+      [conversationId],
+    );
+    const proposal = propRows[0];
+    if (!proposal) throw conflict('Khách chưa đồng ý lịch đề xuất.');
+
+    const makeup = proposal.makeup
+      ? { from: proposal.makeup.from, to: proposal.makeup.to, staffId: makeupStaffId ?? proposal.makeup.staffId }
+      : null;
+    const shoot = {
+      from: proposal.shoot.from,
+      to: proposal.shoot.to,
+      staffId: shootStaffId ?? proposal.shoot.staffId,
+      roomId: proposal.shoot.roomId,
+    };
+
+    const check = await checkSchedule(client, {
+      date: proposal.date,
+      makeup,
+      shoot,
+      excludeBookingId: null,
+      names: {
+        makeup: makeup ? (staffById.get(makeup.staffId)?.name ?? null) : null,
+        shoot: staffById.get(shoot.staffId)?.name ?? '',
+        room: roomsById.get(shoot.roomId)?.name ?? '',
+      },
+    });
+    if (!check.available) {
+      throw conflict(check.message, { conflicts: check.conflicts, freeTime: check.freeTime });
+    }
+
+    const { rows: idRows } = await client.query(`SELECT 'GS-' || nextval('booking_number') AS id`);
+    const id = idRows[0].id;
+
+    try {
+      await client.query(
+        `INSERT INTO bookings (
+           id, conversation_id, customer_id, admin_id, service_id, package_id, session_type, people,
+           extras, date, makeup_from, makeup_to, makeup_staff_id, shoot_from, shoot_to, shoot_staff_id, room_id,
+           edit_staff_id, status, deposit_status, remainder_status
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, $15, $16, $17, $18,
+                 'Chờ cọc 30%', 'unpaid', 'unpaid')`,
+        [
+          id,
+          conversationId,
+          conv.customer_id,
+          adminId,
+          serviceId,
+          packageId,
+          sessionType,
+          people,
+          JSON.stringify(extras),
+          proposal.date,
+          makeup?.from ?? null,
+          makeup?.to ?? null,
+          makeup?.staffId ?? null,
+          shoot.from,
+          shoot.to,
+          shoot.staffId,
+          shoot.roomId,
+          editStaffId,
+        ],
+      );
+    } catch (err) {
+      if (err?.code === '23505') throw conflict('Hội thoại này đã có booking.');
+      throw err;
+    }
+
+    await client.query('UPDATE conversations SET booking_id = $2 WHERE id = $1', [conversationId, id]);
+    const row = await findBooking(client, id);
+    return bookingOut(client, row, isoVn);
+  });
 }
 
 export const totalOf = (row) => (row.price_unit === 'người' ? row.price * row.people : row.price);

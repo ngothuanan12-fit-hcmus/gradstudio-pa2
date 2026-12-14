@@ -482,3 +482,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 > Kiểm tra tiếp
 
 > Đồng ý
+
+### 2026-12-14 (Khánh) — commit approved [05-đợt 2] Create code (Step 5) and post [05-đợt 3] Step 1 case list on #50
+
+> Tiếp tục
