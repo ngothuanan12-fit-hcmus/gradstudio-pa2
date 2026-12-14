@@ -455,3 +455,9 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — open Pull Request #54 for 07-reminders (R9, S1, S4)
 
 > Mở pr còn kia chờ duyệt
+
+### 2026-12-14 (Khánh) — fix PR #54 SMTP connection error handling (test-first) and reply on PR #54
+
+> Đọc feedback kĩ của lead đã comment cho Issue và PR
+
+> Đồng ý

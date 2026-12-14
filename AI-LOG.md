@@ -5425,3 +5425,15 @@ Kept: opened PR #54 at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`; `[05-đợt 1]` code remains uncommitted awaiting An's review.
 Rejected: merging PR #54 before CI passes and An approves.
 By hand: waiting for CI and An's review on PR #54, and An's step-5 approval on `[05-đợt 1]`.
+
+### 2026-12-14 — fix unreachable SMTP marking reminders failed on PR #54 (test-first)
+Commit: `bd58c02` (test-only `server/test/r9-reminders-smtp-down.test.js`) and this fix commit on `feature/pa4-07-reminders`.
+Tool: Antigravity; `write_file`, `edit_file`, Prettier, ESLint, isolated `git archive` + `npm ci --ignore-scripts`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to implement An's PR #54 review fix (`#issuecomment-7691345238`) test-first.
+Kept:
+- Wrote `server/test/r9-reminders-smtp-down.test.js` (`R9-09`: closed localhost port → non-zero exit + `rem-gs-1023` stays `pending`/`null`, positive control with local SMTP sends 1 mail) without editing any previously committed test file; verified red failure on isolated archive (`AssertionError: expected non-zero exit when SMTP is unreachable, got 0: GradStudio reminders: 0 sent, 1 failed.`) and committed test-only at `bd58c02`.
+- Updated `server/src/reminders.js` (`await transport.verify()` before the loop, exiting 1 with clear error if SMTP is unreachable/auth fails), `server/src/db/reminders.js` (only mark `failed` on SMTP `5xx` `responseCode`, rethrow all other errors to roll back transaction and keep `pending`), and `BACKEND.md` (R9 row noting `5xx` vs connection errors and crash-between-send-and-commit at-least-once behavior).
+- Verified isolated archive `format:check` & `lint` pass, `TZ=Asia/Ho_Chi_Minh` → `93/93` PASS (`0` FAIL), `TZ=UTC` → `93/93` PASS (`0` FAIL).
+Changed: `server/test/r9-reminders-smtp-down.test.js` (`bd58c02`), `server/src/reminders.js`, `server/src/db/reminders.js`, `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any previously committed test file (`d6d352a`).
+By hand: pushed to PR #54 and notified An for merge review.

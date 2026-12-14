@@ -73,9 +73,15 @@ export async function processNextDueReminder(pool, { now, sendMail }) {
       });
       await client.query(`UPDATE reminders SET email_status = 'sent', email_sent_at = $2 WHERE id = $1`, [row.id, now]);
       return { id: row.id, status: 'sent' };
-    } catch {
-      await client.query(`UPDATE reminders SET email_status = 'failed', email_sent_at = NULL WHERE id = $1`, [row.id]);
-      return { id: row.id, status: 'failed' };
+    } catch (err) {
+      const code = Number(err?.responseCode);
+      if (Number.isInteger(code) && code >= 500 && code < 600) {
+        await client.query(`UPDATE reminders SET email_status = 'failed', email_sent_at = NULL WHERE id = $1`, [
+          row.id,
+        ]);
+        return { id: row.id, status: 'failed' };
+      }
+      throw err;
     }
   });
 }
