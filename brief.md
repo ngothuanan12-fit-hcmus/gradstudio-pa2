@@ -614,3 +614,11 @@ Passed on by An's other session (its words, not typed by An in this session):
 An, asked whether to commit the review entries, merge and push:
 
 > đồng ý
+
+### 2026-12-14 (Khánh) — approve PR #53, merge main into PR 2, and ask An on #50 to fix .body.busy -> .body.blocks in committed Wave 4 test
+
+> Làm theo thứ tự của bạn luôn
+
+> Tôi đã merge xong bước tiếp theo là làm gì
+
+> Đồng ý

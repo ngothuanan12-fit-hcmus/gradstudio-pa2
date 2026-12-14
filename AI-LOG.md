@@ -5973,3 +5973,12 @@ Kept: wrote `server/test/r7-bookings-reschedule.test.js` (`R7-01` self-overlap r
 Changed: 2 new uncommitted Wave 4 test files in `server/test/` on `feature/pa4-05-bookings-pr2`, plus committed `brief.md` and `AI-LOG.md`.
 Rejected: touching PR #55's branch `feature/pa4-05-bookings`, committing Wave 4 test files before An approves Step 2, or hardcoding reminder Vietnamese message text / `-2` suffix.
 By hand: waiting for An's Step 2 approval on #50.
+
+### 2026-12-14 — approve PR #53, commit [05-đợt 4] test-only (`125339f`), merge PR #53 into PR 2, and report `.body.busy` -> `.body.blocks` test bug on #50
+Commit: pure test-only commit `125339f`, merge commit `1bf2ae9` (`origin/main` including PR #53), plus this documentation commit on `feature/pa4-05-bookings-pr2`; Wave 4 implementation files (`server/src/db/bookings.js`, `server/src/routes/bookings.js`) remain uncommitted pending Step 4 completion.
+Tool: Antigravity; `gh pr review`, `git merge`, `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to approve PR #53, execute `[05-đợt 4]` Step 3–4, merge PR #53 into PR 2 to reuse `validation.js`, and ask An on #50 for permission to fix the 4 `.body.busy` -> `.body.blocks` lines in `server/test/r7-bookings-reschedule.test.js` (`NEVER 6`).
+Kept: approved PR #53 (`144/144` VN + UTC); committed Wave 4 test-only `125339f` after applying An's 2 tweaks (`R7-04` unpaid clash + full schedule assertions, deterministic `CONC-05-03b` via `pg_stat_activity`); implemented Wave 4 reschedule (`130/132` green immediately on first run, with only `R7-01` & `R7-03` failing due to `body.busy` instead of `04-schedule.md`'s `body.blocks` in `125339f`); merged `origin/main` (`a3ba0dd`) into PR 2 (`1bf2ae9`) and refactored uncommitted `server/src/routes/bookings.js` to reuse `isDate`/`isPlainObject`/`validateSlot` from `server/src/validation.js`; posted request on #50 before touching committed test file `125339f`.
+Changed: `brief.md` and `AI-LOG.md` in this commit; `server/src/db/bookings.js` and `server/src/routes/bookings.js` stay uncommitted.
+Rejected: silently editing committed test file `server/test/r7-bookings-reschedule.test.js` (`NEVER 6`) without An's sign-off.
+By hand: waiting for An's OK on #50 to fix `.body.busy` -> `.body.blocks` in `r7-bookings-reschedule.test.js` and finish Wave 4 Step 4.
