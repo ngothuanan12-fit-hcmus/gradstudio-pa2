@@ -5368,3 +5368,12 @@ Kept: verified `b79ccaf` (`nodemailer` + `.env.example`) is pushed, the 3 red te
 Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-07-reminders`.
 Rejected: nothing.
 By hand: `[07]` is ready to post its 3 red test files + isolated red output on #50 for An's approval.
+
+### 2026-12-14 — run isolated [07] red suite and post 3 test files on #50
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-07-reminders`.
+Tool: Antigravity; started `gradstudio-pg`, ran isolated `git archive` + `npm ci --ignore-scripts` (`format:check`, `lint`, 14 new red tests, 78 existing tests), and posted via GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to verify `[07]` red tests and post them on issue #50 for An's review.
+Kept: verified `format:check` & `lint` pass (0 errors, 0 warnings), `78/78` existing tests pass, and `14/14` new `[07]` tests (`r9-reminders.test.js`, `s1-reminders.test.js`, `s4-reminders.test.js`) fail cleanly with `AssertionError` (`404` on missing `/api/reminders` or missing `npm run reminders` script); posted all 3 test files in `<details>` blocks plus red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7690407131.
+Changed: only `brief.md` and `AI-LOG.md` committed on `feature/pa4-07-reminders`; the 3 test files remain uncommitted awaiting An's approval.
+Rejected: committing the 3 test files before An reviews their assertions.
+By hand: waiting for An's approval on `[07]` before creating the test-only commit.
