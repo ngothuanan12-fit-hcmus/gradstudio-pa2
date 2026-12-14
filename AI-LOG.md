@@ -5368,3 +5368,12 @@ Kept: added `DROP SEQUENCE IF EXISTS booking_number; CREATE SEQUENCE booking_num
 Changed: `server/src/db/schema.sql`, `brief.md`, `AI-LOG.md`.
 Rejected: editing `seed.js`, `mock/`, `docs/api/`, or writing any route/test code in this schema commit.
 By hand: next step is writing the 4 Batch 1 red test files (`r2-bookings-create.test.js`, `r3-bookings-pricing.test.js`, `s1-bookings-part1.test.js`, `s4-bookings-part1.test.js`) without committing them yet.
+
+### 2026-12-14 — evaluate [05] pre-test commits against An's 5-wave split (#50) and PR #53
+Commit: the documentation commit adding this entry and its prompt on `feature/pa4-05-bookings`.
+Tool: Antigravity; `git fetch`, `git log`, `git diff`, and GitHub CLI (`gh api`, `gh pr list`).
+Asked for: Khánh's request in `brief.md` to verify the completed parallel runs, pull An's latest Issue #50 update, evaluate An's new codebase changes, and outline next steps.
+Kept: verified Wave 0 commits (`84a39a3` `05-bookings.md` Q4, `1052cc3` `schema.sql` Q1/Q2) are pushed and match An's new Wave 0; retrieved An's update at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7687659340 replacing the 2-batch plan with 5 endpoint-scoped waves (Wave 1 Read, Wave 2 Create, Wave 3 Pricing/People → PR 1; Wave 4 Reschedule, Wave 5 Cancel/File-link → PR 2, each completing all 5 steps before moving on); inspected An's open PR #53 (`feature/pa4-conversations`) noting shared helpers extracted to `server/src/validation.js` (`isPlainObject`, `isDate`, `isTime`, `validateSlot`) and sequences added to `schema.sql`.
+Changed: only `brief.md` and `AI-LOG.md` on `feature/pa4-05-bookings`; held back the 4 untracked Batch 1 test files so they can be split cleanly starting with `[05-đợt 1]`.
+Rejected: posting the old combined Batch 1 tests after An switched `[05]` to Waves 1–5.
+By hand: next step is posting `[05-đợt 1]` (Read cases) on #50 while `[07]` posts its red test code for approval.

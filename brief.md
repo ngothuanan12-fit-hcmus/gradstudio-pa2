@@ -438,3 +438,7 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — add booking_number sequence and unique conversation_id index to schema (Q1, Q2)
 
 > Thực hiện Commit pre-test 2 (Schema — Q1 & Q2 theo `#issuecomment-7687068801`): thêm `booking_number` sequence (bắt đầu từ `1024`) và unique partial index `bookings_conversation_id_unique` vào `server/src/db/schema.sql`, kiểm chứng `npm run seed`, `format:check`, `lint`, và `78/78` test cũ trên bản `git archive` cô lập rồi commit riêng và push lên `origin/feature/pa4-05-bookings`.
+
+### 2026-12-14 (Khánh) — review completed [05] run, pull An's 5-wave split on #50, and inspect PR #53
+
+> Đã chạy xong 2 quy trình trên kiểm tra đạt đủ hết tiêu chí chưa, và có 1 vấn đề còn phải kiểm tra nữa là trên Issue đã có update mới của lead cần pull về và phân tích. Và trong codebase đã có sự thay đổi mới của lead nên cần đánh giá lại hết và hướng đi tiếp theo của tôi là
