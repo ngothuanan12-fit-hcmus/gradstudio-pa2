@@ -721,3 +721,9 @@ An, asked to commit the two log files and push them to PR #56:
 > Tiếp tục
 
 > Chốt
+
+### 2026-12-15 (Khánh) — add CONC-08-02 (2c53a2b), commit Wave 1 code (aee7d46), and post [08-đợt 2] Previews & S5 red tests on #50
+
+> Tiếp tục
+
+> Chốt
