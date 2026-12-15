@@ -715,3 +715,9 @@ An, asked to commit the two log files and push them to PR #56:
 > Đồng ý
 
 > Đồng ý chốt
+
+### 2026-12-15 (Khánh) — add S4-02 same-booking staff case, commit [08-đợt 1] test-only (c3649b4), implement Jobs routes/DB, verify VN+UTC + 5 mutations, and post Step 4 diff on #50
+
+> Tiếp tục
+
+> Chốt
