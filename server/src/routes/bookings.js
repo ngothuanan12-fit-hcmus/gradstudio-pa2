@@ -1,20 +1,32 @@
-// docs/api/05-bookings.md (Waves 1–3): GET /api/bookings, GET /:id, POST /api/bookings, PATCH /:id (pricing/people/extras).
+// docs/api/05-bookings.md (Waves 1–5): GET /api/bookings, GET /:id, POST /api/bookings, PATCH /:id, POST /:id/cancel, PUT /:id/file-link.
 import { Router } from 'express';
 import {
   bookingOut,
+  cancelBooking,
   createBooking,
   findBooking,
   listBookings,
   readBookingCatalog,
+  setBookingFileLink,
   updateBooking,
 } from '../db/bookings.js';
+import { listRooms, listStaff } from '../db/schedule.js';
 import { invalid, notFound } from '../errors.js';
 import { requireRole } from '../middleware/auth.js';
 import { isoVn } from '../moment.js';
-import { bodyOf } from '../validation.js';
+import { bodyOf, isDate, isPlainObject, validateSlot } from '../validation.js';
 
 const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy'];
-const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+function isHttpUrl(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 500) return false;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 function parseExtras(raw, extrasById, fields) {
   if (raw === undefined) return [];
@@ -161,14 +173,47 @@ export default function bookingRoutes({ pool }) {
 
   router.patch('/bookings/:id', adminOnly, async (req, res) => {
     const body = bodyOf(req);
+    const hasDate = body.date !== undefined;
+    const hasMakeup = body.makeup !== undefined;
+    const hasShoot = body.shoot !== undefined;
     const hasPeople = body.people !== undefined;
     const hasSessionType = body.sessionType !== undefined;
     const hasExtras = body.extras !== undefined;
-    if (!hasPeople && !hasSessionType && !hasExtras) {
+    if (!hasDate && !hasMakeup && !hasShoot && !hasPeople && !hasSessionType && !hasExtras) {
       throw invalid({}, 'Chọn thông tin cần thay đổi.');
     }
 
     const fields = {};
+    let date;
+    if (hasDate) {
+      if (!isDate(body.date)) fields.date = 'Ngày theo dạng YYYY-MM-DD.';
+      else date = body.date;
+    }
+
+    let staffById;
+    let roomsById;
+    if (hasMakeup || hasShoot) {
+      const [staff, rooms] = await Promise.all([listStaff(pool), listRooms(pool)]);
+      staffById = new Map(staff.map((s) => [s.id, s]));
+      roomsById = new Map(rooms.map((r) => [r.id, r]));
+    }
+
+    let makeup;
+    if (hasMakeup) {
+      if (body.makeup === null) {
+        makeup = null;
+      } else {
+        const { slot } = validateSlot('makeup', body.makeup, { staffById, fields });
+        makeup = { from: slot.from, to: slot.to, staffId: slot.staffId };
+      }
+    }
+
+    let shoot;
+    if (hasShoot) {
+      const { slot } = validateSlot('shoot', body.shoot, { staffById, roomsById, fields });
+      shoot = { from: slot.from, to: slot.to, staffId: slot.staffId, roomId: slot.roomId };
+    }
+
     let people;
     if (hasPeople) {
       if (!Number.isInteger(body.people) || body.people < 1 || body.people > 200) {
@@ -200,8 +245,33 @@ export default function bookingRoutes({ pool }) {
 
     if (Object.keys(fields).length > 0) throw invalid(fields);
 
-    const updated = await updateBooking(pool, req.params.id, { people, sessionType, extras });
+    const updated = await updateBooking(pool, req.params.id, {
+      date,
+      makeup,
+      shoot,
+      people,
+      sessionType,
+      extras,
+      staffById,
+      roomsById,
+    });
     res.json(updated);
+  });
+
+  router.post('/bookings/:id/cancel', adminOnly, async (req, res) => {
+    const body = bodyOf(req);
+    if (body.reason !== undefined && (typeof body.reason !== 'string' || body.reason.length > 500)) {
+      throw invalid({ reason: 'Lý do hủy tối đa 500 ký tự.' });
+    }
+    res.json(await cancelBooking(pool, req.params.id));
+  });
+
+  router.put('/bookings/:id/file-link', adminOnly, async (req, res) => {
+    const body = bodyOf(req);
+    if (!isHttpUrl(body.fileLink)) {
+      throw invalid({ fileLink: 'Nhập đường dẫn file hợp lệ (http:// hoặc https://).' });
+    }
+    res.json(await setBookingFileLink(pool, req.params.id, body.fileLink));
   });
 
   return router;

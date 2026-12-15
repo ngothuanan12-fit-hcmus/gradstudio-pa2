@@ -595,6 +595,14 @@ with a pasted table of eleven wrong servers (client names stored, half-saved req
 
 > Check thêm cái PR #55 nữa
 
+### 2026-12-14 (Khánh) — post [05-đợt 4] Step 1 reschedule case list, branch feature/pa4-05-bookings-pr2, write Wave 4 red tests with An's 5 adjustments, and post Step 2 on #50
+
+> Tiếp tục kiểm tra
+
+> Đồng ý
+
+> Tiếp tục nhận feedback công vịêc từ lead
+
 > Đồng ý
 
 ### 2026-12-14 (An) — 03-conversations: merge `main` into PR #53
@@ -645,5 +653,43 @@ An, asked to approve the two commits of the code and a third one for the test sc
 > Đồng ý, push và mở PR
 
 An, asked to commit the two log files and push them to PR #56:
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — approve PR #53, merge main into PR 2, and ask An on #50 to fix .body.busy -> .body.blocks in committed Wave 4 test
+
+> Làm theo thứ tự của bạn luôn
+
+> Tôi đã merge xong bước tiếp theo là làm gì
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — commit 4-line .body.blocks fix, run Wave 4 Step 4 verification + 8/8 mutations, and post diff on #50
+
+> Tiếp tục nhận feedback
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — commit approved [05-đợt 4] Step 5 code and post [05-đợt 5] Step 1 case list on #50
+
+> Đã có feedback mới nhất trên Issue
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — write [05-đợt 5] 3 Cancel & File-link test files, run isolated red suite, and post on #50
+
+> Tiếp tục feedback
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — approve PR #56 (without merging), commit [05-đợt 5] test-only, implement cancel & file-link, verify + 7 mutations, and post Step 4 diff on #50
+
+> Đã có yêu cầu
+
+> Đồng ý việc kia, còn lại chỉ approve thôi
+
+### 2026-12-15 (Khánh) — add R7-08b isolated file-link tests, commit Wave 5 code, merge PR #56, update BACKEND.md, and open PR 2 (05-bookings Waves 4–5)
+
+> Bỏ qua câu hỏi chi phí vận hành đi tôi hỏi lộn session. Bây giờ quay lại tiếp tục với feedback trên Issue
 
 > Đồng ý
