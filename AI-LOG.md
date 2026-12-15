@@ -6084,3 +6084,12 @@ Kept: explained the `08-jobs.md` ambiguity on Q4 (`Hoàn thành` missing from L2
 Changed: `brief.md`, `AI-LOG.md`.
 Rejected: writing `08-jobs` tests or code before An replies to Q1–Q5 and Step 1.
 By hand: waiting for An's reply on #50.
+
+### 2026-12-15 — create `[08-jobs]` pre-test commits (`54fb61f`, `af81826`) and post Wave 1 Jobs red tests on #50
+Commit: `54fb61f` (`multer@^2.5.0`), `af81826` (`preview_number` sequence in `schema.sql` + `08-jobs.md` L244 & `## Changes` Q4 clarification), plus this documentation commit on `feature/pa4-08-jobs`. The 3 Wave 1 test files (`server/test/jobs.test.js`, `server/test/s1-jobs.test.js`, `server/test/s4-jobs.test.js`) remain uncommitted pending An's Step 2 approval.
+Tool: Antigravity; `npm install multer`, `edit_file`, `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh issue comment`).
+Asked for: Khánh's approval in `brief.md` to execute An's `[08-jobs]` Step 1 answers (`#issuecomment-7736568088`): create pre-test commits (`multer`, `preview_number`, `08-jobs.md` Q4), verify 176/176 green, write Wave 1 Jobs red tests with 4 isolated locks in `J-03` and `200 []` for repeated `bookingId` (Q5), and post full code + red output on #50.
+Kept: committed `54fb61f` and `af81826`; verified `git archive af81826` passes `format:check`, `lint`, and `176/176` (`TZ=Asia/Ho_Chi_Minh`); wrote uncommitted `server/test/jobs.test.js` (`J-01`, `J-02`, `J-03` with 4 isolated lock cases + positive control + `404`), `server/test/s1-jobs.test.js` (`S1-01a`, `S1-01b`), and `server/test/s4-jobs.test.js` (`S4-01`, `S4-02` including unassigned staff + invalid body -> `403`); verified `format:check`, `lint`, and isolated red run (`0 pass / 7 fail`, all `404 NOT_FOUND`); posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7737470918.
+Changed: `server/package.json`, `server/package-lock.json` (`54fb61f`); `server/src/db/schema.sql`, `docs/api/08-jobs.md` (`af81826`); `brief.md`, `AI-LOG.md` (this commit); uncommitted `server/test/jobs.test.js`, `server/test/s1-jobs.test.js`, `server/test/s4-jobs.test.js`.
+Rejected: committing the 3 Wave 1 test files before Step 2 approval, or writing implementation code before Step 3 test-only commit.
+By hand: waiting for An's Step 2 review of the 3 Wave 1 Jobs test files on #50.

@@ -707,3 +707,11 @@ An, asked to commit the two log files and push them to PR #56:
 > Cho tôi 1 và phương án gợi ý hợp lý để xử lý Q4 và Q5
 
 > Push phương án giải quyết Q5 lên
+
+### 2026-12-15 (Khánh) — create [08-jobs] pre-test commits (multer, preview_number, 08-jobs.md Q4) and post Wave 1 Jobs red tests on #50
+
+> Tiếp tục pull feedback về
+
+> Đồng ý
+
+> Đồng ý chốt
