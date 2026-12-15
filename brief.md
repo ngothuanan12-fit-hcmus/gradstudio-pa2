@@ -640,3 +640,9 @@ An, asked whether to commit the review entries, merge and push:
 > Tiếp tục feedback
 
 > Đồng ý
+
+### 2026-12-15 (Khánh) — approve PR #56 (without merging), commit [05-đợt 5] test-only, implement cancel & file-link, verify + 7 mutations, and post Step 4 diff on #50
+
+> Đã có yêu cầu
+
+> Đồng ý việc kia, còn lại chỉ approve thôi
