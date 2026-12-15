@@ -5,6 +5,7 @@ import authRoutes from './auth.js';
 import conversationRoutes from './conversations.js';
 import bookingRoutes from './bookings.js';
 import catalogueRoutes from './catalogue.js';
+import jobRoutes from './jobs.js';
 import paymentRoutes from './payments.js';
 import reminderRoutes from './reminders.js';
 import scheduleRoutes from './schedule.js';
@@ -18,7 +19,7 @@ const RESOURCES = [
   bookingRoutes, //     05-bookings.md      Khánh (Wave 1: Read)
   paymentRoutes, //     06-payments.md      An (R8, R4)
   reminderRoutes, //    07-reminders.md     Khánh (R9, S1, S4)
-  // './jobs.js'         08-jobs.md          Khánh
+  jobRoutes, //         08-jobs.md          Khánh (Wave 1: Jobs)
   // './gallery.js'      09-gallery.md       An
   // './admin.js'        10-admin.md         An
 ];
