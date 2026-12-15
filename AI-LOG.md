@@ -5314,3 +5314,12 @@ Kept: filled R1 and added `04-schedule` coverage to S1 and S4 in `BACKEND.md` se
 Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`; no code, test, contract, mock, schema or seed changes.
 Rejected: nothing.
 By hand: ready for An to approve and merge PR #52 once CI passes.
+
+### 2026-12-14 — 02: contract line for reviews of one date, then tests first (red)
+Commit: the contract line, then the tests alone, on `feature/pa4-catalogue` (from `main`, in its own worktree, because a second session was writing in the shared tree).
+Tool: Claude Code (Claude Sonnet 5.5); tests run on copies of the tree made through a temporary index; `tools/contract-check.mjs --only 02-catalogue.md`; a private script `mutants02.py`.
+Asked for: the test map for `02-catalogue`, two more tests from An (a `pg` connection leak, a stable order for equal sort values), then to start.
+Kept: 13 tests in `server/test/catalogue.test.js` (11) and `s1-catalogue.test.js` (2). The contract now says reviews of one `date` keep the data's order. Red before any code, the same with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`: `ℹ tests 91`, `ℹ pass 78`, `ℹ fail 13`, all 13 new and failing on assertions (the routes are missing).
+Changed: (1) to check the tests, a draft server was written in a copy outside the repository before the test commit: 91 of 91 in both zones, 7 of 7 contract examples; 18 deliberately broken versions of it each failed at least one test, but that list was too narrow, see (4). (2) One broken version first failed no test only because the assistant's edit made a syntax error; redone, the extras test catches it. (3) A first copy for the red run was wrong (the temporary index was not copied, so the server's files were missing); deleted and made again. (4) A second session, reviewing for An, found three wrong versions that passed all 13 tests: packages `ORDER BY id DESC`, packages `ORDER BY price`, reviews `ORDER BY date DESC, id DESC` (one added package gives only two orders, and the ids of the two reviews happened to sort as expected). Repeating them here also let packages `ORDER BY name` through. Now two packages and three reviews are added; 29 broken versions each fail at least one test. `dam-cuoi`, listed in the test map and the contract, was also missing from the S1 test and is added. Red run repeated after the change: the same 78 pass, 13 fail in both zones.
+Rejected: nothing.
+By hand: An's review of the test map and approval of each commit.

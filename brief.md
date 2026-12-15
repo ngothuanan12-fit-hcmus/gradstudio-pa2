@@ -383,3 +383,25 @@ Relayed from An's other session: keep `POST /api/payments/:id/result` in the moc
 ### 2026-12-14 (Khánh) — fill BACKEND.md section 5 (R1, S1, S4) and notify An on PR #52
 
 > Đống ý
+
+### 2026-12-14 (An) — 02-catalogue: test map and tests
+
+> Đồng ý, viết test map
+
+> có nên thêm các test dưới đây không
+> Kiểm tra rò rỉ kết nối pg.Pool (Pool exhaustion — D6)
+> Thứ tự ổn định khi trùng giá trị sắp xếp (ties)
+
+> Duyệt, bắt đầu đi
+
+> Cho xem diff trước
+
+A review by another session, relayed at An’s request (not typed by An):
+
+> Có 3 bản code sai vẫn qua cả 13 test. Hãy sửa test trước khi commit.
+
+> cập nhật bản đồ test theo test mới nhất đã
+
+An, asked whether to make the three commits (contract, the two test files, the logs):
+
+> Đồng ý
