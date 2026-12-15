@@ -6066,3 +6066,12 @@ Kept: wrote `server/test/r7-bookings-file-link-each.test.js` (`R7-08b`) isolatin
 Changed: `server/test/r7-bookings-file-link-each.test.js` (`d4e6a94`), `server/src/db/bookings.js`, `server/src/routes/bookings.js` (`7f0026a`), `BACKEND.md`, `brief.md`, `AI-LOG.md`.
 Rejected: editing committed test file `09c8e9c` (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" lines (`NEVER 13`).
 By hand: opened PR 2 (`05-bookings` Waves 4–5) and linked on #50; ready to start `08-jobs` next.
+
+### 2026-12-15 — create `feature/pa4-08-jobs` worktree and post `[08-jobs]` Step 1 (Q1–Q5 + 2-wave test map) on #50
+Commit: this documentation commit on `feature/pa4-08-jobs` (branched from `origin/main` `43e31c9`, which includes PR #57).
+Tool: Antigravity; `git worktree add`, `read_file`, `write_file`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to start `08-jobs` after PR #57 merged, create the `feature/pa4-08-jobs` worktree, and post `[08-jobs]` Step 1 (open questions Q1–Q5 and 2-wave test map) on #50.
+Kept: created `/home/huukhanh/developer/lab/web/gradstudio-pa2-08` on `feature/pa4-08-jobs` off `43e31c9`; posted Q1 (`multer` 20 MB stream limit), Q2 (S5 magic bytes + `stored_name` in `UPLOAD_DIR` + basename `filename`), Q3 (`preview_number` sequence), Q4 (`Hoàn thành` 409 on upload), Q5 (`GET /api/jobs?bookingId=` repeated/unknown), plus the 2-wave test map (Wave 1 Jobs `GET`/`PATCH`, Wave 2 Previews & S5 `POST`/`GET`) at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7735405472.
+Changed: `brief.md`, `AI-LOG.md`.
+Rejected: installing `multer` or writing `08-jobs` tests before An answers Q1–Q5 and approves Step 1.
+By hand: waiting for An's answers on Q1–Q5 and Wave 1 test map approval on #50.

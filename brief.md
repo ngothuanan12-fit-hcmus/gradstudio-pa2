@@ -693,3 +693,9 @@ An, asked to commit the two log files and push them to PR #56:
 > Bỏ qua câu hỏi chi phí vận hành đi tôi hỏi lộn session. Bây giờ quay lại tiếp tục với feedback trên Issue
 
 > Đồng ý
+
+### 2026-12-15 (Khánh) — create feature/pa4-08-jobs worktree and post [08-jobs] Step 1 (Q1–Q5 + 2-wave test map) on #50
+
+> Tiếp tuc
+
+> Đồng ý
