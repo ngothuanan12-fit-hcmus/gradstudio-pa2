@@ -4,6 +4,7 @@ import { Router } from 'express';
 import authRoutes from './auth.js';
 import conversationRoutes from './conversations.js';
 import bookingRoutes from './bookings.js';
+import catalogueRoutes from './catalogue.js';
 import paymentRoutes from './payments.js';
 import reminderRoutes from './reminders.js';
 import scheduleRoutes from './schedule.js';
@@ -11,7 +12,7 @@ import scheduleRoutes from './schedule.js';
 // A router module exports `default function (deps) => Router`, where deps = { config, pool }.
 const RESOURCES = [
   authRoutes, //        01-auth.md          An
-  // './catalogue.js'    02-catalogue.md     An
+  catalogueRoutes, //   02-catalogue.md     An
   conversationRoutes, //  03-conversations.md An (R1 on proposals)
   scheduleRoutes, //    04-schedule.md      Khánh (R1, S1, S4)
   bookingRoutes, //     05-bookings.md      Khánh (Wave 1: Read)
