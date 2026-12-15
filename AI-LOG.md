@@ -5983,3 +5983,13 @@ Kept: `server/src/db/catalogue.js` and `server/src/routes/catalogue.js`, registe
 Changed: `hasService` compares the ids in JavaScript and has a comment saying why (a query value with a NUL byte is refused by PostgreSQL); the `ORDER BY` the draft had there did nothing and was removed. A first run failed 146 of 150 because Docker Desktop was not running (`ECONNREFUSED` on port 5433); started it and the `gradstudio-pg` container and ran again.
 Rejected: nothing.
 By hand: An approved the merge and then the two commits of this step.
+
+### 2026-12-15 — 02: a test timeout and forced exit, so a leaked connection fails instead of hanging
+
+Commit: the commit that adds this entry, after `4b2a972` and `3a382e6`.
+Tool: Claude Code (Claude Sonnet 5.5); runs on the `git archive` copy of the previous step, Node 24.11 (CI uses Node 22).
+Asked for: from a review by An's other session, relayed: add a test timeout to the `test` script; then approved by An, with the line for Khánh on issue #50.
+Kept: `--test-timeout=60000 --test-force-exit` in the `test` script of `server/package.json`. No test file changed.
+Changed: the review found that a `listReviews` which calls `db.connect()` and never releases hangs the run, because only the leak test had a timeout, and proposed `--test-timeout=30000`. Tried on the copy: the timeout alone still hung (stopped by hand after 300 s), since the test file's process never exited; with `--test-force-exit` added the run ended with exit 1 (245 s at 30000, 371 s at 60000). 60000 rather than 30000 because the limit also covers a whole file and the slowest one takes 14.4 s here. With the right code `npm test` gives 157/157 with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`.
+Rejected: the timeout without the forced exit.
+By hand: An approved. Note posted: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7724525914
