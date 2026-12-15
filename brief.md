@@ -739,3 +739,9 @@ An, asked to commit the two log files and push them to PR #56:
 > Lead mới cập nhật, tiếp tục nhận feedback
 
 > Chốt
+
+### 2026-12-15 (Khánh) — add S5-04b stored-name test (a51f3ac), commit Wave 2 code (c7d8352), update BACKEND.md, verify 194/194 VN+UTC, and open PR for 08-jobs
+
+> Tiếp tục
+
+> Chốt

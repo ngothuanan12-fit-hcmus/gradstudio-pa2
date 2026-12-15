@@ -6129,3 +6129,12 @@ Kept: implemented `server/src/db/previews.js` (`detectImageType` magic bytes JPE
 Changed: `brief.md`, `AI-LOG.md` (this commit); uncommitted `server/src/db/previews.js`, `server/src/routes/jobs.js`.
 Rejected: editing committed test `e93c93e` (`NEVER 6`) or committing Wave 2 code before Step 5 approval on #50.
 By hand: waiting for An's Step 4 diff review (and decision on whether to add a small follow-up test for M3) before committing Wave 2 code, updating `BACKEND.md`, and opening the `08-jobs` PR.
+
+### 2026-12-15 — add `S5-04b` (`a51f3ac`), commit Wave 2 code (`c7d8352`), update `BACKEND.md`, verify 194/194 VN+UTC, and open `08-jobs` PR
+Commit: `a51f3ac` (pure test-only `server/test/s5-stored-name.test.js`), `c7d8352` (Wave 2 Previews & S5 code `server/src/db/previews.js`, `server/src/routes/jobs.js` with `replaceAll` removed per `#issuecomment-7741736235`), plus this documentation commit (`BACKEND.md`, `brief.md`, `AI-LOG.md`) on `feature/pa4-08-jobs`.
+Tool: Antigravity; `write_file`, `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr create`, `gh issue comment`).
+Asked for: Khánh's approval in `brief.md` to execute An's `#issuecomment-7741736235` final review: remove the `replaceAll` line in `server/src/routes/jobs.js`, add `server/test/s5-stored-name.test.js` (`S5-04b`), commit test then code, update `BACKEND.md` (S5, S1, S4, Section 6 Uploads, Section 10), verify isolated `git archive` in both VN and UTC, and open PR against `main`.
+Kept: committed `server/test/s5-stored-name.test.js` (`a51f3ac`) and `server/src/db/previews.js` + `server/src/routes/jobs.js` (`c7d8352`); updated `BACKEND.md` (Section 5 S1/S4/S5, Section 6 Uploads, Section 10 Built); ran final isolated `git archive` verification (`format:check`, `lint`, `TZ=Asia/Ho_Chi_Minh npm test` and `TZ=UTC npm test` — 194/194 pass); pushed `feature/pa4-08-jobs` and opened PR against `main` (clean NEVER 13).
+Changed: `server/test/s5-stored-name.test.js` (`a51f3ac`), `server/src/db/previews.js`, `server/src/routes/jobs.js` (`c7d8352`), `BACKEND.md`, `brief.md`, `AI-LOG.md` (this commit).
+Rejected: editing committed test `e93c93e` (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" lines (`NEVER 13`).
+By hand: opened `08-jobs` PR and posted Step 5 + PR link on #50; completes all of Khánh's PA#4 resources (`04-schedule`, `05-bookings`, `07-reminders`, `08-jobs`).
