@@ -687,3 +687,9 @@ An, asked to commit the two log files and push them to PR #56:
 > Đã có yêu cầu
 
 > Đồng ý việc kia, còn lại chỉ approve thôi
+
+### 2026-12-15 (Khánh) — add R7-08b isolated file-link tests, commit Wave 5 code, merge PR #56, update BACKEND.md, and open PR 2 (05-bookings Waves 4–5)
+
+> Bỏ qua câu hỏi chi phí vận hành đi tôi hỏi lộn session. Bây giờ quay lại tiếp tục với feedback trên Issue
+
+> Đồng ý
