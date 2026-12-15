@@ -5991,3 +5991,12 @@ Kept: committed only the 4 `.body.busy` -> `.body.blocks` lines in `server/test/
 Changed: fixed 4 lines in `server/test/r7-bookings-reschedule.test.js` (`592bffb`) after `R7-01` and `R7-03` threw `TypeError: Cannot read properties of undefined` on `.body.busy` (instead of `04-schedule.md`'s `.body.blocks`); this test bug did not surface during the Step 2–3 red runs because both `R7-01` and `R7-03` failed earlier when `PATCH` returned `400` before reaching `GET /api/schedule`; committed `brief.md` and `AI-LOG.md` in this commit while keeping `server/src/db/bookings.js` and `server/src/routes/bookings.js` uncommitted.
 Rejected: committing Wave 4 implementation code before An approves Step 5.
 By hand: waiting for An's Step 5 approval on #50 before committing Wave 4 code and moving to `[05-đợt 5]` (`cancel` & `file-link`).
+
+### 2026-12-15 — commit approved [05-đợt 4] Reschedule implementation (step 5) and post [05-đợt 5] Step 1 on #50
+Commit: this commit on `feature/pa4-05-bookings-pr2` (exact diff approved by An at `#issuecomment-7723616063`).
+Tool: Antigravity; `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to commit `[05-đợt 4]` Step 5 code after An's sign-off (`#issuecomment-7723616063`) and post `[05-đợt 5]` Step 1 case list (`cancel` & `file-link`) on #50.
+Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/routes/bookings.js`) plus `brief.md` and `AI-LOG.md`; noted An's two reminders for PR 2 (`BACKEND.md` Section 10 gap for job status when rescheduling while `makeup` is `Đang làm` and `shoot` is `Chưa bắt đầu`, plus keeping each test file well under 60s for the upcoming `--test-timeout=60000` flag).
+Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `brief.md`, `AI-LOG.md`.
+Rejected: altering the approved Wave 4 diff before committing.
+By hand: posting `[05-đợt 5]` Step 1 case list on #50 and waiting for An's approval.

@@ -176,9 +176,78 @@ export async function createBooking(
 // Same 15-minute expiry rule (06-payments.md rule 6) as `expirePayments` in `db/payments.js`; keep both in sync.
 const EXPIRED_PAYMENT = 'Giao dịch đã hết hạn thanh toán (15 phút).';
 
-// Updates a booking's people, sessionType, and/or extras (05-bookings.md Wave 3: R3, Q4, CONC-05-05).
-// Locks the booking row (`FOR UPDATE OF b`) before checking pending payments so concurrent deposit starts serialize cleanly.
-export async function updateBooking(pool, id, { people, sessionType, extras }) {
+function reminderDueAt(row, hours) {
+  const earliest = row.makeup_from ?? row.shoot_from;
+  return new Date(Date.parse(`${row.date}T${earliest}:00+07:00`) - hours * 3600_000);
+}
+
+function reminderText(row) {
+  const parts = [
+    row.makeup_from ? `makeup ${row.makeup_from}–${row.makeup_to} với ${row.makeup_name}` : null,
+    `chụp ${row.shoot_from}–${row.shoot_to} với ${row.shoot_name} tại ${row.room_name}`,
+  ].filter(Boolean);
+  return `Nhắc lịch ${row.id} ngày ${vnDate(row.date)}: ${parts.join(', ')}.`;
+}
+
+// Keeps jobs and reminders aligned when a held booking is rescheduled or promoted to Đã đặt lịch (05/07/08).
+async function syncHeldBooking(db, row) {
+  const slug = row.id.toLowerCase();
+  const upsertJob = (role, staffId, from, to, roomName) =>
+    db.query(
+      `INSERT INTO jobs (id, booking_id, staff_id, role, date, time_from, time_to, room_name, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'Chưa bắt đầu')
+       ON CONFLICT (id) DO UPDATE
+       SET staff_id = EXCLUDED.staff_id, date = EXCLUDED.date, time_from = EXCLUDED.time_from,
+           time_to = EXCLUDED.time_to, room_name = EXCLUDED.room_name`,
+      [`job-${slug}-${role}`, row.id, staffId, role, row.date, from, to, roomName],
+    );
+
+  if (row.makeup_from) {
+    await upsertJob('makeup', row.makeup_staff_id, row.makeup_from, row.makeup_to, null);
+  } else {
+    // Team reading of 05-bookings.md rule 1 ("reminders and jobs update"): clearing makeup removes its makeup job.
+    await db.query(`DELETE FROM jobs WHERE booking_id = $1 AND role = 'makeup'`, [row.id]);
+  }
+  await upsertJob('shoot', row.shoot_staff_id, row.shoot_from, row.shoot_to, row.room_name);
+  await upsertJob('edit', row.edit_staff_id ?? row.shoot_staff_id, row.shoot_to, plusMinutes(row.shoot_to, 120), null);
+
+  // 07-reminders.md rule 3: update an existing pending reminder in place (keeping its original hours_before);
+  // if previous reminders were sent/failed (or none exist), keep them untouched and insert a new pending reminder.
+  const { rows: pendingRems } = await db.query(
+    `SELECT id, hours_before FROM reminders WHERE booking_id = $1 AND email_status = 'pending' ORDER BY id LIMIT 1`,
+    [row.id],
+  );
+  const message = reminderText(row);
+  if (pendingRems[0]) {
+    await db.query('UPDATE reminders SET due_at = $2, message = $3 WHERE id = $1', [
+      pendingRems[0].id,
+      reminderDueAt(row, pendingRems[0].hours_before),
+      message,
+    ]);
+    return;
+  }
+
+  const { rows: settingsRows } = await db.query('SELECT reminder_hours_before FROM settings WHERE id = 1');
+  const hours = settingsRows[0].reminder_hours_before;
+  const { rows: countRows } = await db.query('SELECT count(*)::int AS n FROM reminders WHERE booking_id = $1', [
+    row.id,
+  ]);
+  const n = countRows[0].n + 1;
+  const remId = n === 1 ? `rem-${slug}` : `rem-${slug}-${n}`;
+  await db.query(
+    `INSERT INTO reminders (id, booking_id, customer_id, due_at, hours_before, channels, email_status, message)
+     VALUES ($1, $2, $3, $4, $5, $6, 'pending', $7)`,
+    [remId, row.id, row.customer_id, reminderDueAt(row, hours), hours, ['inApp', 'email'], message],
+  );
+}
+
+// Updates a booking's people, sessionType, extras, and/or schedule (05-bookings.md Waves 3–4: R3, R7, Q4, CONC-05-02/03/05).
+// Locks the booking row (`FOR UPDATE OF b`) first, then advisory-locks affected dates in ascending order (matching applySuccess).
+export async function updateBooking(
+  pool,
+  id,
+  { date, makeup, shoot, people, sessionType, extras, staffById, roomsById },
+) {
   return withTransaction(pool, async (client) => {
     const booking = await findBooking(client, id, { lock: true });
     if (!booking) throw notFound();
@@ -186,10 +255,13 @@ export async function updateBooking(pool, id, { people, sessionType, extras }) {
       throw conflict('Booking đã hoàn thành hoặc đã hủy, không thể thay đổi.');
     }
 
-    if (people !== undefined) {
-      if (booking.status !== 'Chờ cọc 30%' || booking.deposit_status !== 'unpaid') {
-        throw conflict('Chỉ sửa được số người khi booking còn Chờ cọc 30%.');
-      }
+    const touchesSlot = date !== undefined || makeup !== undefined || shoot !== undefined;
+
+    if (people !== undefined && (booking.status !== 'Chờ cọc 30%' || booking.deposit_status !== 'unpaid')) {
+      throw conflict('Chỉ sửa được số người khi booking còn Chờ cọc 30%.');
+    }
+
+    if (people !== undefined || touchesSlot) {
       await client.query(
         `UPDATE payments SET status = 'failed', message = $1, completed_at = expires_at
          WHERE booking_id = $2 AND status = 'pending' AND expires_at <= now()`,
@@ -201,6 +273,52 @@ export async function updateBooking(pool, id, { people, sessionType, extras }) {
       );
       if (pendingRows[0]) {
         throw conflict(`Đang có giao dịch chờ thanh toán đến ${isoVn(pendingRows[0].expires_at).slice(11, 16)}.`);
+      }
+    }
+
+    let nextDate = booking.date;
+    let nextMakeup = booking.makeup_from
+      ? { from: booking.makeup_from, to: booking.makeup_to, staffId: booking.makeup_staff_id }
+      : null;
+    let nextShoot = {
+      from: booking.shoot_from,
+      to: booking.shoot_to,
+      staffId: booking.shoot_staff_id,
+      roomId: booking.room_id,
+    };
+
+    if (touchesSlot) {
+      const { rows: shootJobs } = await client.query(
+        `SELECT status FROM jobs WHERE booking_id = $1 AND role = 'shoot' LIMIT 1`,
+        [id],
+      );
+      if (shootJobs[0] && (shootJobs[0].status === 'Đang làm' || shootJobs[0].status === 'Hoàn thành')) {
+        throw conflict('Buổi chụp đã bắt đầu hoặc hoàn thành, không thể đổi giờ.');
+      }
+
+      if (date !== undefined) nextDate = date;
+      if (makeup !== undefined) nextMakeup = makeup;
+      if (shoot !== undefined) nextShoot = shoot;
+
+      // Advisory-lock affected date(s) in ascending order (same hashtext(date) key as applySuccess in db/payments.js).
+      const lockDates = [...new Set([booking.date, nextDate])].sort();
+      for (const d of lockDates) {
+        await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [d]);
+      }
+
+      const makeupName = nextMakeup ? (staffById?.get(nextMakeup.staffId)?.name ?? booking.makeup_name ?? null) : null;
+      const shootName = staffById?.get(nextShoot.staffId)?.name ?? booking.shoot_name ?? '';
+      const roomName = roomsById?.get(nextShoot.roomId)?.name ?? booking.room_name ?? '';
+
+      const check = await checkSchedule(client, {
+        date: nextDate,
+        makeup: nextMakeup,
+        shoot: nextShoot,
+        excludeBookingId: id,
+        names: { makeup: makeupName, shoot: shootName, room: roomName },
+      });
+      if (!check.available) {
+        throw conflict(check.message, { conflicts: check.conflicts, freeTime: check.freeTime });
       }
     }
 
@@ -218,10 +336,39 @@ export async function updateBooking(pool, id, { people, sessionType, extras }) {
       params.push(JSON.stringify(extras));
       sets.push(`extras = $${params.length}::jsonb`);
     }
+    if (touchesSlot) {
+      params.push(
+        nextDate,
+        nextMakeup?.from ?? null,
+        nextMakeup?.to ?? null,
+        nextMakeup?.staffId ?? null,
+        nextShoot.from,
+        nextShoot.to,
+        nextShoot.staffId,
+        nextShoot.roomId,
+      );
+      const base = params.length - 7;
+      sets.push(
+        `date = $${base}`,
+        `makeup_from = $${base + 1}`,
+        `makeup_to = $${base + 2}`,
+        `makeup_staff_id = $${base + 3}`,
+        `shoot_from = $${base + 4}`,
+        `shoot_to = $${base + 5}`,
+        `shoot_staff_id = $${base + 6}`,
+        `room_id = $${base + 7}`,
+      );
+      if (booking.status === 'Chờ cọc 30%' && booking.deposit_status === 'paid') {
+        sets.push(`status = 'Đã đặt lịch'`);
+      }
+    }
     params.push(id);
     await client.query(`UPDATE bookings SET ${sets.join(', ')} WHERE id = $${params.length}`, params);
 
     const row = await findBooking(client, id);
+    if (touchesSlot && row.status === 'Đã đặt lịch') {
+      await syncHeldBooking(client, row);
+    }
     return bookingOut(client, row, isoVn);
   });
 }

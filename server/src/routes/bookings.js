@@ -1,4 +1,4 @@
-// docs/api/05-bookings.md (Waves 1–3): GET /api/bookings, GET /:id, POST /api/bookings, PATCH /:id (pricing/people/extras).
+// docs/api/05-bookings.md (Waves 1–4): GET /api/bookings, GET /:id, POST /api/bookings, PATCH /:id (pricing/people/extras/reschedule).
 import { Router } from 'express';
 import {
   bookingOut,
@@ -8,13 +8,13 @@ import {
   readBookingCatalog,
   updateBooking,
 } from '../db/bookings.js';
+import { listRooms, listStaff } from '../db/schedule.js';
 import { invalid, notFound } from '../errors.js';
 import { requireRole } from '../middleware/auth.js';
 import { isoVn } from '../moment.js';
-import { bodyOf } from '../validation.js';
+import { bodyOf, isDate, isPlainObject, validateSlot } from '../validation.js';
 
 const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy'];
-const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function parseExtras(raw, extrasById, fields) {
   if (raw === undefined) return [];
@@ -161,14 +161,47 @@ export default function bookingRoutes({ pool }) {
 
   router.patch('/bookings/:id', adminOnly, async (req, res) => {
     const body = bodyOf(req);
+    const hasDate = body.date !== undefined;
+    const hasMakeup = body.makeup !== undefined;
+    const hasShoot = body.shoot !== undefined;
     const hasPeople = body.people !== undefined;
     const hasSessionType = body.sessionType !== undefined;
     const hasExtras = body.extras !== undefined;
-    if (!hasPeople && !hasSessionType && !hasExtras) {
+    if (!hasDate && !hasMakeup && !hasShoot && !hasPeople && !hasSessionType && !hasExtras) {
       throw invalid({}, 'Chọn thông tin cần thay đổi.');
     }
 
     const fields = {};
+    let date;
+    if (hasDate) {
+      if (!isDate(body.date)) fields.date = 'Ngày theo dạng YYYY-MM-DD.';
+      else date = body.date;
+    }
+
+    let staffById;
+    let roomsById;
+    if (hasMakeup || hasShoot) {
+      const [staff, rooms] = await Promise.all([listStaff(pool), listRooms(pool)]);
+      staffById = new Map(staff.map((s) => [s.id, s]));
+      roomsById = new Map(rooms.map((r) => [r.id, r]));
+    }
+
+    let makeup;
+    if (hasMakeup) {
+      if (body.makeup === null) {
+        makeup = null;
+      } else {
+        const { slot } = validateSlot('makeup', body.makeup, { staffById, fields });
+        makeup = { from: slot.from, to: slot.to, staffId: slot.staffId };
+      }
+    }
+
+    let shoot;
+    if (hasShoot) {
+      const { slot } = validateSlot('shoot', body.shoot, { staffById, roomsById, fields });
+      shoot = { from: slot.from, to: slot.to, staffId: slot.staffId, roomId: slot.roomId };
+    }
+
     let people;
     if (hasPeople) {
       if (!Number.isInteger(body.people) || body.people < 1 || body.people > 200) {
@@ -200,7 +233,16 @@ export default function bookingRoutes({ pool }) {
 
     if (Object.keys(fields).length > 0) throw invalid(fields);
 
-    const updated = await updateBooking(pool, req.params.id, { people, sessionType, extras });
+    const updated = await updateBooking(pool, req.params.id, {
+      date,
+      makeup,
+      shoot,
+      people,
+      sessionType,
+      extras,
+      staffById,
+      roomsById,
+    });
     res.json(updated);
   });
 
