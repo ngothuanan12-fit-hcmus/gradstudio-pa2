@@ -241,7 +241,7 @@ Errors:
 | `401` | `UNAUTHENTICATED` | no token | — |
 | `403` | `FORBIDDEN` | not `staff`/`admin`, or staff member not assigned to this booking | — |
 | `404` | `NOT_FOUND` | unknown booking | — |
-| `409` | `CONFLICT` | booking is *Chờ cọc 30%* or *Đã hủy* | — |
+| `409` | `CONFLICT` | booking is *Chờ cọc 30%*, *Hoàn thành* or *Đã hủy* | — |
 | `413` | `PAYLOAD_TOO_LARGE` | file over `20 MB` | — |
 
 Mai uploads a preview photo to GS-1023:
@@ -377,3 +377,4 @@ Content-Type: application/json
 - 2026-11-29 — State that moving a booking to *Đã đặt lịch* automatically creates `makeup` (when `booking.makeup !== null`), `shoot`, and `edit` (`booking.edit.staffId`, `roomName: null`, initial status *Chưa bắt đầu*) per [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345), noting the `edit` job's slot (`shoot` end + 2 hours) as the team's choice.
 - 2026-12-02 — Raise preview photo upload limit from 5 MB to 20 MB per file (`20971520` bytes) per user request.
 - 2026-12-13 — PA#4: a payment can no longer be finished by an unsigned result (`06-payments.md`, R8), so the examples use seeded jobs (GS-1023) instead of GS-1024's, previews are uploaded to GS-1023 by Mai, and the seed gains GS-1019's three jobs. No change to the endpoints.
+- 2026-12-15 — The `409` row of `POST /api/bookings/:id/previews` also names *Hoàn thành*, as line 226 and the mock already say. Clarification only, no behaviour change.

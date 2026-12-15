@@ -693,3 +693,55 @@ An, asked to commit the two log files and push them to PR #56:
 > Bỏ qua câu hỏi chi phí vận hành đi tôi hỏi lộn session. Bây giờ quay lại tiếp tục với feedback trên Issue
 
 > Đồng ý
+
+### 2026-12-15 (Khánh) — create feature/pa4-08-jobs worktree and post [08-jobs] Step 1 (Q1–Q5 + 2-wave test map) on #50
+
+> Tiếp tuc
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — clarify Q4/Q5 and post proposed Q5 resolution on #50
+
+> cần giải thích kĩ câu hỏi Q4 và Q5
+
+> Cho tôi 1 và phương án gợi ý hợp lý để xử lý Q4 và Q5
+
+> Push phương án giải quyết Q5 lên
+
+### 2026-12-15 (Khánh) — create [08-jobs] pre-test commits (multer, preview_number, 08-jobs.md Q4) and post Wave 1 Jobs red tests on #50
+
+> Tiếp tục pull feedback về
+
+> Đồng ý
+
+> Đồng ý chốt
+
+### 2026-12-15 (Khánh) — add S4-02 same-booking staff case, commit [08-đợt 1] test-only (c3649b4), implement Jobs routes/DB, verify VN+UTC + 5 mutations, and post Step 4 diff on #50
+
+> Tiếp tục
+
+> Chốt
+
+### 2026-12-15 (Khánh) — add CONC-08-02 (2c53a2b), commit Wave 1 code (aee7d46), and post [08-đợt 2] Previews & S5 red tests on #50
+
+> Tiếp tục
+
+> Chốt
+
+### 2026-12-15 (Khánh) — diagnose conc-jobs.test.js --test-force-exit handles, fix S5-04/S4-04, and commit [08-đợt 2] test-only (e93c93e)
+
+> Tiếp tục
+
+> chốt
+
+### 2026-12-15 (Khánh) — implement [08-đợt 2] Previews & S5 routes/DB, verify 193/193 VN+UTC + CONC-08-01 3x + 6 mutations, and post Step 4 diff on #50
+
+> Lead mới cập nhật, tiếp tục nhận feedback
+
+> Chốt
+
+### 2026-12-15 (Khánh) — add S5-04b stored-name test (a51f3ac), commit Wave 2 code (c7d8352), update BACKEND.md, verify 194/194 VN+UTC, and open PR for 08-jobs
+
+> Tiếp tục
+
+> Chốt

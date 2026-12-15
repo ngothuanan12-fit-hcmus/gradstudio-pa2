@@ -9,6 +9,8 @@ CREATE SEQUENCE message_number;
 CREATE SEQUENCE proposal_number;
 DROP SEQUENCE IF EXISTS booking_number;
 CREATE SEQUENCE booking_number START 1024;
+DROP SEQUENCE IF EXISTS preview_number;
+CREATE SEQUENCE preview_number;
 
 DROP TABLE IF EXISTS selections, previews, jobs, reminders, payments, bookings, proposals, messages, conversations,
   settings, holidays, reviews, photos, extras, packages, services, rooms, staff, users CASCADE;
