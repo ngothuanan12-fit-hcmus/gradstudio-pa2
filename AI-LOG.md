@@ -6075,3 +6075,12 @@ Kept: created `/home/huukhanh/developer/lab/web/gradstudio-pa2-08` on `feature/p
 Changed: `brief.md`, `AI-LOG.md`.
 Rejected: installing `multer` or writing `08-jobs` tests before An answers Q1–Q5 and approves Step 1.
 By hand: waiting for An's answers on Q1–Q5 and Wave 1 test map approval on #50.
+
+### 2026-12-15 — clarify Q4/Q5 and post proposed Q5 resolution on #50
+Commit: this documentation commit on `feature/pa4-08-jobs`.
+Tool: Antigravity; `read_file`, `edit_file`, `git commit`, `git push`, and GitHub CLI (`gh issue comment`).
+Asked for: Khánh's prompts in `brief.md` to explain Q4 and Q5 in detail, recommend resolutions, and post the proposed Q5 resolution on Issue #50.
+Kept: explained the `08-jobs.md` ambiguity on Q4 (`Hoàn thành` missing from L244 `409` table vs L226 *Đã đặt lịch*-only wording) and Q5 (`GET /api/jobs?bookingId=` unknown/unassigned vs Express 5 repeated-key array), and posted the Q5 proposal (`200 []` for unknown/unassigned string `bookingId`; `400 VALIDATION_ERROR` `fields.bookingId` for repeated-key array, with `200 []` fallback if An prefers keeping L66 error table unchanged) at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7736468459.
+Changed: `brief.md`, `AI-LOG.md`.
+Rejected: writing `08-jobs` tests or code before An replies to Q1–Q5 and Step 1.
+By hand: waiting for An's reply on #50.
