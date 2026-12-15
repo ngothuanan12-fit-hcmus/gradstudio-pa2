@@ -634,3 +634,9 @@ An, asked whether to commit the review entries, merge and push:
 > Đã có feedback mới nhất trên Issue
 
 > Đồng ý
+
+### 2026-12-15 (Khánh) — write [05-đợt 5] 3 Cancel & File-link test files, run isolated red suite, and post on #50
+
+> Tiếp tục feedback
+
+> Đồng ý

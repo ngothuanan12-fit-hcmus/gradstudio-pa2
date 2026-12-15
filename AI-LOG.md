@@ -6000,3 +6000,12 @@ Kept: committed exact approved diff (`server/src/db/bookings.js`, `server/src/ro
 Changed: `server/src/db/bookings.js`, `server/src/routes/bookings.js`, `brief.md`, `AI-LOG.md`.
 Rejected: altering the approved Wave 4 diff before committing.
 By hand: posting `[05-đợt 5]` Step 1 case list on #50 and waiting for An's approval.
+
+### 2026-12-15 — write [05-đợt 5] Cancel & File-link tests, verify isolated red suite, and post on #50
+Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings-pr2`; the 3 new Wave 5 test files remain uncommitted pending An's Step 2 approval.
+Tool: Antigravity; `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).
+Asked for: Khánh's approval in `brief.md` to write the 3 `[05-đợt 5]` test files incorporating An's Step 1 adjustments (`#issuecomment-7727977585`), verify on an isolated archive, and post code + red output on #50.
+Kept: wrote `server/test/r7-bookings-cancel-link.test.js` (`R7-07` checking `.body.blocks`, deleted reminders, preserved jobs/payments/conversation `Đã chốt lịch`, `R7-06` cancel pending payment with `HH:MM`, `R7-08` all 3 preconditions + verbatim URL without trim + 500-char `http://` boundary, `CONC-05-04` 5-round smoke, and deterministic `CONC-05-04b` via `pg_stat_activity`), `server/test/s1-bookings-cancel-link.test.js` (`S1-05` dropping `reason: null`), and `server/test/s4-bookings-cancel-link.test.js` (`S4-05`, `S4-06`); verified isolated `git archive` of `7abdb62` passed `format:check` + `lint` and ran `tests 162, pass 154, fail 8` (all 8 new tests red on `404 NOT_FOUND`); posted full code + red output at https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7728071993.
+Changed: 3 new uncommitted Wave 5 test files in `server/test/`, plus committed `brief.md` and `AI-LOG.md`.
+Rejected: committing the 3 Wave 5 test files before An approves Step 2, or testing unwritten trim behavior on `fileLink`.
+By hand: waiting for An's Step 2 approval on #50.
