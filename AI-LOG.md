@@ -5973,3 +5973,13 @@ Kept: 13 tests in `server/test/catalogue.test.js` (11) and `s1-catalogue.test.js
 Changed: (1) to check the tests, a draft server was written in a copy outside the repository before the test commit: 91 of 91 in both zones, 7 of 7 contract examples; 18 deliberately broken versions of it each failed at least one test, but that list was too narrow, see (4). (2) One broken version first failed no test only because the assistant's edit made a syntax error; redone, the extras test catches it. (3) A first copy for the red run was wrong (the temporary index was not copied, so the server's files were missing); deleted and made again. (4) A second session, reviewing for An, found three wrong versions that passed all 13 tests: packages `ORDER BY id DESC`, packages `ORDER BY price`, reviews `ORDER BY date DESC, id DESC` (one added package gives only two orders, and the ids of the two reviews happened to sort as expected). Repeating them here also let packages `ORDER BY name` through. Now two packages and three reviews are added; 29 broken versions each fail at least one test. `dam-cuoi`, listed in the test map and the contract, was also missing from the S1 test and is added. Red run repeated after the change: the same 78 pass, 13 fail in both zones.
 Rejected: nothing.
 By hand: An's review of the test map and approval of each commit.
+
+### 2026-12-15 — 02: `main` merged in, then the code of the five catalogue routes
+
+Commit: `a236eb8` (merge of `origin/main` with PR #53; only `AI-LOG.md` and `brief.md` conflicted, both sides kept), then the commit that adds this entry with the code.
+Tool: Claude Code (Claude Sonnet 5.5); a `git archive` copy with its own `npm ci --ignore-scripts`; `tools/contract-check.mjs`.
+Asked for: merge `main` into the branch, then write the code of `02-catalogue`.
+Kept: `server/src/db/catalogue.js` and `server/src/routes/catalogue.js`, registered in `routes/index.js`; the S1 row and "Built" in `BACKEND.md`. `npm test` 157/157 with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`; `02-catalogue.md` answers 7/7. No test, contract, schema or seed changed.
+Changed: `hasService` compares the ids in JavaScript and has a comment saying why (a query value with a NUL byte is refused by PostgreSQL); the `ORDER BY` the draft had there did nothing and was removed. A first run failed 146 of 150 because Docker Desktop was not running (`ECONNREFUSED` on port 5433); started it and the `gradstudio-pg` container and ran again.
+Rejected: nothing.
+By hand: An approved the merge and then the two commits of this step.
