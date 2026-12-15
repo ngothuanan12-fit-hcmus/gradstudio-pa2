@@ -733,3 +733,9 @@ An, asked to commit the two log files and push them to PR #56:
 > Tiếp tục
 
 > chốt
+
+### 2026-12-15 (Khánh) — implement [08-đợt 2] Previews & S5 routes/DB, verify 193/193 VN+UTC + CONC-08-01 3x + 6 mutations, and post Step 4 diff on #50
+
+> Lead mới cập nhật, tiếp tục nhận feedback
+
+> Chốt
