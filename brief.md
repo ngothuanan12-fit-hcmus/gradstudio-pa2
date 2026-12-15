@@ -727,3 +727,9 @@ An, asked to commit the two log files and push them to PR #56:
 > Tiếp tục
 
 > Chốt
+
+### 2026-12-15 (Khánh) — diagnose conc-jobs.test.js --test-force-exit handles, fix S5-04/S4-04, and commit [08-đợt 2] test-only (e93c93e)
+
+> Tiếp tục
+
+> chốt
