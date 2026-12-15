@@ -5993,3 +5993,13 @@ Kept: `--test-timeout=60000 --test-force-exit` in the `test` script of `server/p
 Changed: the review found that a `listReviews` which calls `db.connect()` and never releases hangs the run, because only the leak test had a timeout, and proposed `--test-timeout=30000`. Tried on the copy: the timeout alone still hung (stopped by hand after 300 s), since the test file's process never exited; with `--test-force-exit` added the run ended with exit 1 (245 s at 30000, 371 s at 60000). 60000 rather than 30000 because the limit also covers a whole file and the slowest one takes 14.4 s here. With the right code `npm test` gives 157/157 with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`.
 Rejected: the timeout without the forced exit.
 By hand: An approved. Note posted: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7724525914
+
+### 2026-12-15 — 02: branch pushed, PR #56 opened
+
+Commit: the commit that adds this entry; the PR was opened at `9e96399`.
+Tool: Claude Code (Claude Sonnet 5.5); `git push`, `gh pr create`.
+Asked for: push `feature/pa4-catalogue` and open the pull request.
+Kept: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/56 into `main`, which had not moved (`a3ba0dd`). CI was still running when this was written.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the push and the PR; An merges after Khánh's review.
