@@ -1,11 +1,13 @@
-// docs/api/05-bookings.md (Waves 1–4): GET /api/bookings, GET /:id, POST /api/bookings, PATCH /:id (pricing/people/extras/reschedule).
+// docs/api/05-bookings.md (Waves 1–5): GET /api/bookings, GET /:id, POST /api/bookings, PATCH /:id, POST /:id/cancel, PUT /:id/file-link.
 import { Router } from 'express';
 import {
   bookingOut,
+  cancelBooking,
   createBooking,
   findBooking,
   listBookings,
   readBookingCatalog,
+  setBookingFileLink,
   updateBooking,
 } from '../db/bookings.js';
 import { listRooms, listStaff } from '../db/schedule.js';
@@ -15,6 +17,16 @@ import { isoVn } from '../moment.js';
 import { bodyOf, isDate, isPlainObject, validateSlot } from '../validation.js';
 
 const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy'];
+
+function isHttpUrl(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 500) return false;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 function parseExtras(raw, extrasById, fields) {
   if (raw === undefined) return [];
@@ -244,6 +256,22 @@ export default function bookingRoutes({ pool }) {
       roomsById,
     });
     res.json(updated);
+  });
+
+  router.post('/bookings/:id/cancel', adminOnly, async (req, res) => {
+    const body = bodyOf(req);
+    if (body.reason !== undefined && (typeof body.reason !== 'string' || body.reason.length > 500)) {
+      throw invalid({ reason: 'Lý do hủy tối đa 500 ký tự.' });
+    }
+    res.json(await cancelBooking(pool, req.params.id));
+  });
+
+  router.put('/bookings/:id/file-link', adminOnly, async (req, res) => {
+    const body = bodyOf(req);
+    if (!isHttpUrl(body.fileLink)) {
+      throw invalid({ fileLink: 'Nhập đường dẫn file hợp lệ (http:// hoặc https://).' });
+    }
+    res.json(await setBookingFileLink(pool, req.params.id, body.fileLink));
   });
 
   return router;

@@ -373,6 +373,64 @@ export async function updateBooking(
   });
 }
 
+// Cancels a booking in Chờ cọc 30% or Đã đặt lịch (05-bookings.md, R7-06, R7-07, CONC-05-04).
+// Locks the booking row (`FOR UPDATE OF b`) before checking active pending payments, removes reminders (07 rule 4),
+// and preserves jobs (08), payments, and the linked conversation's Đã chốt lịch status.
+export async function cancelBooking(pool, id) {
+  return withTransaction(pool, async (client) => {
+    const booking = await findBooking(client, id, { lock: true });
+    if (!booking) throw notFound();
+    if (booking.status === 'Hoàn thành' || booking.status === 'Đã hủy') {
+      throw conflict('Không thể hủy booking ở trạng thái này.');
+    }
+
+    await client.query(
+      `UPDATE payments SET status = 'failed', message = $1, completed_at = expires_at
+       WHERE booking_id = $2 AND status = 'pending' AND expires_at <= now()`,
+      [EXPIRED_PAYMENT, id],
+    );
+    const { rows: pendingRows } = await client.query(
+      `SELECT expires_at FROM payments WHERE booking_id = $1 AND status = 'pending' ORDER BY expires_at DESC LIMIT 1`,
+      [id],
+    );
+    if (pendingRows[0]) {
+      throw conflict(
+        `Đang có giao dịch chờ thanh toán đến ${isoVn(pendingRows[0].expires_at).slice(11, 16)}, chưa thể hủy booking.`,
+      );
+    }
+
+    await client.query(`UPDATE bookings SET status = 'Đã hủy' WHERE id = $1`, [id]);
+    await client.query('DELETE FROM reminders WHERE booking_id = $1', [id]);
+    const row = await findBooking(client, id);
+    return bookingOut(client, row, isoVn);
+  });
+}
+
+// Sets the delivery file link on a booking once Đã đặt lịch, 30%+70% paid, and edit job Hoàn thành (05-bookings.md, R7-08).
+export async function setBookingFileLink(pool, id, fileLink) {
+  return withTransaction(pool, async (client) => {
+    const booking = await findBooking(client, id, { lock: true });
+    if (!booking) throw notFound();
+    if (booking.status !== 'Đã đặt lịch') {
+      throw conflict('Chỉ gắn link file ảnh cho booking đã đặt lịch.');
+    }
+    if (booking.deposit_status !== 'paid' || booking.remainder_status !== 'paid') {
+      throw conflict('Chỉ gắn link file ảnh sau khi khách đã thanh toán 70% còn lại.');
+    }
+    const { rows: editJobs } = await client.query(
+      `SELECT status FROM jobs WHERE booking_id = $1 AND role = 'edit' LIMIT 1`,
+      [id],
+    );
+    if (!editJobs[0] || editJobs[0].status !== 'Hoàn thành') {
+      throw conflict('Chỉ gắn link file ảnh sau khi việc chỉnh ảnh đã hoàn thành.');
+    }
+
+    await client.query('UPDATE bookings SET file_link = $2 WHERE id = $1', [id, fileLink]);
+    const row = await findBooking(client, id);
+    return bookingOut(client, row, isoVn);
+  });
+}
+
 export const totalOf = (row) => (row.price_unit === 'người' ? row.price * row.people : row.price);
 
 // The price comes from the package (R3): 30% deposit and the rest; a paid deposit keeps the amount it was paid with.
