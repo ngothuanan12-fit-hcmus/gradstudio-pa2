@@ -162,7 +162,7 @@ Content-Type: application/json
 
 ## GET /api/reviews
 
-Who: anyone. Reviews by earlier customers, newest first. The reviews in the example and in the mock are *sample* data.
+Who: anyone. Reviews by earlier customers, newest first; reviews of the same `date` keep the order of the studio’s data. The reviews in the example and in the mock are *sample* data.
 
 Success: `200` with a list of reviews.
 
@@ -207,3 +207,4 @@ Content-Type: application/json
 - 2026-11-27 — Every package now has integer `durationMinutes` and `editedPhotos` (never `null`), and `Service.priceFrom` is stated as the lowest price among that service's packages: `ky-yeu-lop` gets `240` minutes and `60` edited photos (`350000` per person), `chan-dung-cv` gets `60` minutes and `10` edited photos (`690000`), and `tot-nghiep-premium` stays `120` minutes and `30` edited photos (`1800000`). The product owners confirmed ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)) that the brief fixes only Gói Tốt nghiệp Premium while teams set the remaining packages with name, duration, edited-photo count and price. Client: `Home.jsx` (`/` step G1) already reads `durationMinutes` and `editedPhotos` from `GET /api/services`.
 - 2026-12-01 — New `GET /api/opening-hours`, open to visitors: the opening hours kept in the settings (`10-admin.md`), so the customer's booking form (G3) offers a wished time inside the hours of the chosen day instead of every hour of the day. The team's decision (An); the API still does not check a customer's wished time. No client code calls it yet.
 - 2026-12-02 — `GET /api/opening-hours` answers `{ "days", "exceptions" }`: the hours of each day of the week (`mon` … `sun`, `null` when closed) and the dated exceptions, as `10-admin.md` now keeps them. The team's decision (An). Client: the booking form (step G3), after the mock.
+- 2026-12-14 — `GET /api/reviews`: reviews of the same `date` keep the order of the studio’s data, so the answer is the same every time. The mock already answers this way. No client change.

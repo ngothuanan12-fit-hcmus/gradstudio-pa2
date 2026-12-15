@@ -5965,6 +5965,45 @@ Changed: the `BACKEND.md` note that `05-bookings.md` waits for `03-conversations
 Rejected: nothing.
 By hand: An approved; An merges #53 after Khánh's review.
 
+### 2026-12-14 — 02: contract line for reviews of one date, then tests first (red)
+Commit: the contract line, then the tests alone, on `feature/pa4-catalogue` (from `main`, in its own worktree, because a second session was writing in the shared tree).
+Tool: Claude Code (Claude Sonnet 5.5); tests run on copies of the tree made through a temporary index; `tools/contract-check.mjs --only 02-catalogue.md`; a private script `mutants02.py`.
+Asked for: the test map for `02-catalogue`, two more tests from An (a `pg` connection leak, a stable order for equal sort values), then to start.
+Kept: 13 tests in `server/test/catalogue.test.js` (11) and `s1-catalogue.test.js` (2). The contract now says reviews of one `date` keep the data's order. Red before any code, the same with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`: `ℹ tests 91`, `ℹ pass 78`, `ℹ fail 13`, all 13 new and failing on assertions (the routes are missing).
+Changed: (1) to check the tests, a draft server was written in a copy outside the repository before the test commit: 91 of 91 in both zones, 7 of 7 contract examples; 18 deliberately broken versions of it each failed at least one test, but that list was too narrow, see (4). (2) One broken version first failed no test only because the assistant's edit made a syntax error; redone, the extras test catches it. (3) A first copy for the red run was wrong (the temporary index was not copied, so the server's files were missing); deleted and made again. (4) A second session, reviewing for An, found three wrong versions that passed all 13 tests: packages `ORDER BY id DESC`, packages `ORDER BY price`, reviews `ORDER BY date DESC, id DESC` (one added package gives only two orders, and the ids of the two reviews happened to sort as expected). Repeating them here also let packages `ORDER BY name` through. Now two packages and three reviews are added; 29 broken versions each fail at least one test. `dam-cuoi`, listed in the test map and the contract, was also missing from the S1 test and is added. Red run repeated after the change: the same 78 pass, 13 fail in both zones.
+Rejected: nothing.
+By hand: An's review of the test map and approval of each commit.
+
+### 2026-12-15 — 02: `main` merged in, then the code of the five catalogue routes
+
+Commit: `a236eb8` (merge of `origin/main` with PR #53; only `AI-LOG.md` and `brief.md` conflicted, both sides kept), then the commit that adds this entry with the code.
+Tool: Claude Code (Claude Sonnet 5.5); a `git archive` copy with its own `npm ci --ignore-scripts`; `tools/contract-check.mjs`.
+Asked for: merge `main` into the branch, then write the code of `02-catalogue`.
+Kept: `server/src/db/catalogue.js` and `server/src/routes/catalogue.js`, registered in `routes/index.js`; the S1 row and "Built" in `BACKEND.md`. `npm test` 157/157 with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`; `02-catalogue.md` answers 7/7. No test, contract, schema or seed changed.
+Changed: `hasService` compares the ids in JavaScript and has a comment saying why (a query value with a NUL byte is refused by PostgreSQL); the `ORDER BY` the draft had there did nothing and was removed. A first run failed 146 of 150 because Docker Desktop was not running (`ECONNREFUSED` on port 5433); started it and the `gradstudio-pg` container and ran again.
+Rejected: nothing.
+By hand: An approved the merge and then the two commits of this step.
+
+### 2026-12-15 — 02: a test timeout and forced exit, so a leaked connection fails instead of hanging
+
+Commit: the commit that adds this entry, after `4b2a972` and `3a382e6`.
+Tool: Claude Code (Claude Sonnet 5.5); runs on the `git archive` copy of the previous step, Node 24.11 (CI uses Node 22).
+Asked for: from a review by An's other session, relayed: add a test timeout to the `test` script; then approved by An, with the line for Khánh on issue #50.
+Kept: `--test-timeout=60000 --test-force-exit` in the `test` script of `server/package.json`. No test file changed.
+Changed: the review found that a `listReviews` which calls `db.connect()` and never releases hangs the run, because only the leak test had a timeout, and proposed `--test-timeout=30000`. Tried on the copy: the timeout alone still hung (stopped by hand after 300 s), since the test file's process never exited; with `--test-force-exit` added the run ended with exit 1 (245 s at 30000, 371 s at 60000). 60000 rather than 30000 because the limit also covers a whole file and the slowest one takes 14.4 s here. With the right code `npm test` gives 157/157 with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`.
+Rejected: the timeout without the forced exit.
+By hand: An approved. Note posted: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7724525914
+
+### 2026-12-15 — 02: branch pushed, PR #56 opened
+
+Commit: the commit that adds this entry; the PR was opened at `9e96399`.
+Tool: Claude Code (Claude Sonnet 5.5); `git push`, `gh pr create`.
+Asked for: push `feature/pa4-catalogue` and open the pull request.
+Kept: https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/56 into `main`, which had not moved (`a3ba0dd`). CI was still running when this was written.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the push and the PR; An merges after Khánh's review.
+
 ### 2026-12-14 — branch PR 2 (feature/pa4-05-bookings-pr2), write [05-đợt 4] Reschedule tests, verify isolated red suite, and post on #50
 Commit: the documentation commit adding this entry and its prompts on `feature/pa4-05-bookings-pr2` (branched from `aab2ab2`, leaving PR #55's `feature/pa4-05-bookings` untouched); the 2 new Wave 4 test files remain uncommitted pending An's Step 2 approval.
 Tool: Antigravity; `git worktree add`, `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh api`).

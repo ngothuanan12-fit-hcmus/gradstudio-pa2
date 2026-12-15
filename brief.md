@@ -615,6 +615,47 @@ An, asked whether to commit the review entries, merge and push:
 
 > đồng ý
 
+### 2026-12-14 (An) — 02-catalogue: test map and tests
+
+> Đồng ý, viết test map
+
+> có nên thêm các test dưới đây không
+> Kiểm tra rò rỉ kết nối pg.Pool (Pool exhaustion — D6)
+> Thứ tự ổn định khi trùng giá trị sắp xếp (ties)
+
+> Duyệt, bắt đầu đi
+
+> Cho xem diff trước
+
+A review by another session, relayed at An’s request (not typed by An):
+
+> Có 3 bản code sai vẫn qua cả 13 test. Hãy sửa test trước khi commit.
+
+> cập nhật bản đồ test theo test mới nhất đã
+
+An, asked whether to make the three commits (contract, the two test files, the logs):
+
+> Đồng ý
+
+### 2026-12-15 (An) — 02-catalogue: merge `main`, then the code
+
+An, asked whether to merge `origin/main` into `feature/pa4-catalogue` and then write the code:
+
+> Đồng ý
+
+An, asked to approve the two commits of the code and a third one for the test script, after the review by another session and the runs with the connection-leak version:
+
+> 1. Đồng ý 2 commit cho code 02.
+> 2. Đồng ý commit thứ 3 thêm `--test-timeout=60000 --test-force-exit` vào script `test` trong server/package.json, và soạn dòng báo Khánh trên #50 và đăng luôn
+
+### 2026-12-15 (An) — 02-catalogue: push and open the pull request
+
+> Đồng ý, push và mở PR
+
+An, asked to commit the two log files and push them to PR #56:
+
+> Đồng ý
+
 ### 2026-12-14 (Khánh) — approve PR #53, merge main into PR 2, and ask An on #50 to fix .body.busy -> .body.blocks in committed Wave 4 test
 
 > Làm theo thứ tự của bạn luôn
