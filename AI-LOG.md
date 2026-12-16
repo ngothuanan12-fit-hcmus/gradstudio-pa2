@@ -6138,3 +6138,53 @@ Kept: committed `server/test/s5-stored-name.test.js` (`a51f3ac`) and `server/src
 Changed: `server/test/s5-stored-name.test.js` (`a51f3ac`), `server/src/db/previews.js`, `server/src/routes/jobs.js` (`c7d8352`), `BACKEND.md`, `brief.md`, `AI-LOG.md` (this commit).
 Rejected: editing committed test `e93c93e` (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" lines (`NEVER 13`).
 By hand: opened `08-jobs` PR and posted Step 5 + PR link on #50; completes all of Khánh's PA#4 resources (`04-schedule`, `05-bookings`, `07-reminders`, `08-jobs`).
+
+### 2026-12-15 — 09-gallery: test map drafted, no test or code yet
+
+Commit: none yet; this entry is on `feature/pa4-gallery` (from `main` `a3ba0dd`, in its own worktree). The map is kept outside the repository.
+Tool: Claude Code (Claude Sonnet 5.5); reading `docs/api/09-gallery.md`, `payments.js`, the schema, the seed, the mock and the tests.
+Asked for: from An's other session, relayed: the test map for `09-gallery` (R5, R6) only. An then approved starting before PR #56 is merged.
+Kept: a draft map of 24 tests in five files, with five open questions for An.
+Changed: three points of the request or of my reading did not match the code: the seed has no `GS-1024` and the `shoot` job of `GS-1022` is already *Hoàn thành*; `r8-vnpay.test.js` already covers the 70% without a photo choice, only "shoot not done" is untested; the `selections` table keeps neither the order sent nor `savedAt`, so the schema has to change.
+Rejected: nothing.
+By hand: An's review of the map.
+
+### 2026-12-16 — 09-gallery: three findings added to the test map
+
+Commit: none yet. The map is kept outside the repository.
+Tool: Claude Code (Claude Sonnet 5.5).
+Asked for: relayed by An's other session, quoting An: add its three findings (order of previews with the same time, old test files, how the two 70% tests go red).
+Kept: all three, in the map.
+Changed: the map had said tests 10 and 11 would pass at once; wrong, because both save the choice through `PUT …/selection`, which does not exist yet. They fail for the missing route, and the proof for the two rules is a run with each check removed.
+Rejected: nothing.
+By hand: An's review of the map is pending.
+
+### 2026-12-16 — 09-gallery: `main` merged in and the test map brought up to date
+
+Commit: `c07d0fd` (the test map log), `535daf8` (merge of `origin/main` 1d54ebc with PR #56, #57, #58; only `AI-LOG.md` and `brief.md` conflicted, both sides kept), then the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); a `git archive` copy of `535daf8` with its own `npm ci --ignore-scripts`.
+Asked for: merge `main` before the tests, and correct two places in the map that PR #57 made stale.
+Kept: the map now says `PUT …/file-link` is on `main` and the 09 tests still set `file_link` by SQL; the guess that some `contract-check` examples of `09` would fail is gone. Baseline on the copy: 194 tests pass.
+Changed: `npm test` exits 1 on Windows: `test/conc-jobs.test.js` ends with the libuv assertion `UV_HANDLE_CLOSING` under `--test-force-exit` (195 tests, 1 file failed); run without that flag the file passes. A first run failed 197 of 201 because Docker Desktop was not running.
+Rejected: nothing.
+By hand: An approved the merge.
+
+### 2026-12-16 — 09-gallery: tests first (red), checked against a draft server
+
+Commit: the test commits that follow this step on `feature/pa4-gallery` (one for R5, one for R6, one each for S4 and S1, one for the gallery tests).
+Tool: Claude Code (Claude Sonnet 5.5); `git archive` copies; a private script of broken versions.
+Asked for: An's answers to the five questions of the test map, then the red tests.
+Kept: 27 tests in five new files. Red before any code, the same with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`: 222 tests, 196 pass, 26 fail; 25 are the new tests, each on a `404` of a missing route, and one is the known libuv crash of `conc-jobs.test.js`. Two added tests are green at once (a `PATCH` cannot make a booking *Hoàn thành*; no 70% and no deposit on a closed booking). With a draft server in a copy 221 pass and only the libuv file fails.
+Changed: tests 10 and 11 are red for the missing `PUT`, not for their rule. The proof for the rules: removing line 73 of `payments.js` fails only the shoot test; removing line 76 fails the choice test and one of `r8-vnpay.test.js`. The broken version proposed for the added 70% test (remove lines 84–86) fails nothing, because `checkRemainder` still refuses a booking that is not *Đã đặt lịch*; it fails only when that check is removed too. With An's approval the added test also asks for a deposit on a closed booking, which only lines 84–86 refuse; removing them now fails it.
+Rejected: nothing.
+By hand: An decided the five questions; approved the deposit requests and the six commits.
+
+### 2026-12-16 — 09-gallery: the code of the three routes (R5, R6, S1, S4)
+
+Commit: the commit that adds this entry, after the six test and log commits (`680cc92` to `8639bca`).
+Tool: Claude Code (Claude Sonnet 5.5); `git archive` copies with their own `npm ci --ignore-scripts`; `tools/contract-check.mjs`.
+Asked for: the code, after the red tests.
+Kept: `server/src/db/gallery.js` and `server/src/routes/gallery.js`, registered in `routes/index.js`; `selections` gains `position` and `saved_at` with defaults and the seed loads `savedAt`; `BACKEND.md` rows R5, R6, S1, S4 and "Built". The code is the draft that had been used to check the tests. On the copy `npm test` gives 221 passing tests in both zones; the whole `contract-check` gives 156 of 168, the twelve others all `10-admin.md`, not built.
+Changed: `npm test` still exits 1 on Windows: a test file, not always the same one (`conc-jobs`, and once `s1-catalogue`), ends with the libuv assertion `UV_HANDLE_CLOSING` under `--test-force-exit` after all its tests passed.
+Rejected: nothing.
+By hand: An approved the two commits, the push and the pull request.

@@ -745,3 +745,43 @@ An, asked to commit the two log files and push them to PR #56:
 > Tiếp tục
 
 > Chốt
+
+### 2026-12-15 (An) — 09-gallery: the test map
+
+Passed on by An's other session (its words, not typed by An in this session):
+
+> An nhờ bắt đầu **09-gallery (R5, R6)** theo đúng quy trình của 03 và 02. Bước này **chỉ làm bản đồ test**, chưa viết test, chưa viết code.
+
+An, asked whether to start the map before PR #56 is merged:
+
+> Đồng ý, làm ngay
+
+An, asked to approve the map and the merge of `origin/main` (the two log files committed first):
+
+> Duyệt merge origin/main vào feature/pa4-gallery trước khi viết test. Sửa thêm 2 chỗ đã cũ từ khi #57 merge: (1) dòng 65: route PUT …/file-link nay đã có trên main; test 09 vẫn đặt link bằng UPDATE bookings SET file_link để chỉ kiểm luật của 09, không phụ thuộc vào 3 điều kiện của R7-08; (2) mục 7: bỏ câu đoán contract-check của 09 sẽ có ví dụ chưa đạt vì thiếu file-link.
+
+### 2026-12-16 (An) — 09-gallery: answers to the five questions, then the red tests
+
+Pasted by An:
+
+> Trả lời 5 câu ở mục 6 của bản đồ test 09:
+> Câu 1: đồng ý. Đã kiểm `main` (`1d54ebc`): bảng `selections` không ai sửa từ commit nền móng, không nhánh hay PR nào đụng `schema.sql`/`seed.js`. Thêm `position` và `saved_at` có giá trị mặc định, vì `seed.js:199` và `r8-vnpay.test.js:180` chỉ ghi 2 cột.
+> Câu 2: giữ cả Test 10 và Test 11. Test 10 đặt tên bắt đầu bằng `R6`, đặt lựa chọn qua `PUT` nên đỏ ở commit test. Sau khi có code, chứng minh bằng bản sai bỏ dòng 73 của `payments.js` (hiện không test nào bắt được). Test 11 ghi rõ là trùng `r8-vnpay.test.js:172` ở phần chưa chọn ảnh; phần khác là lưu lựa chọn qua `PUT`.
+> Câu 3: không tự đặt thêm luật, và thêm 2 request vào file test R6:
+>
+> 1. `PATCH /api/bookings/GS-1022` gửi `status: "Hoàn thành"` kèm một trường hợp lệ → chỉ assert trạng thái booking không đổi, không assert mã lỗi. Bản sai để chứng minh: code chép `body.status` vào câu lệnh cập nhật.
+> 2. `POST /api/payments` phần `remainder` cho một booking Hoàn thành và một booking Đã hủy → `409`, booking không đổi. Bản sai: bỏ dòng chặn ở đầu `startPayment` (`payments.js` dòng 84–86).
+>
+> Cả hai xanh ngay vì code đã có; ghi là test bổ sung. Phần "viết trước" của R6 dựa vào Test 12–16.
+> Câu 4: chốt theo job. Dùng lại `isStaffAssignedToBooking` (server/src/db/jobs.js, có từ #58). Test 21 thêm ca đối chứng `staff3` trên GS-1022 (có job `edit`) → `200`, cạnh ca `staff3` trên GS-1020 → `403`.
+> Câu 5: kiểm `400` trước `409`, theo docs/api/README.md dòng 44 và 48 (`409` chỉ dành cho request hợp lệ) và theo mock. Thêm một test: GS-1019 (đã trả 70%) nhận 31 ảnh và `previewIds` sai kiểu → `400`, lựa chọn không đổi; ca đối chứng: body hợp lệ → `409`. Gói có `limit` là `null`: sai kiểu vẫn `400`, số lượng ảnh thì `409`, không test tổ hợp này.
+> Sửa thêm 2 chỗ đã cũ từ khi #57 merge: dòng 65: route `PUT …/file-link` nay đã có trên `main`; test vẫn đặt link bằng SQL để chỉ kiểm luật của 09. Mục 7: bỏ câu đoán `contract-check` thiếu `file-link`.
+> Duyệt merge `origin/main` vào `feature/pa4-gallery`, cập nhật bản đồ theo các ý trên, rồi viết test đỏ.
+
+An, asked to add two deposit requests to test 16c and make the six commits:
+
+> Đồng ý
+
+An, asked to commit the code and the logs, push and open the pull request:
+
+> Đồng ý
