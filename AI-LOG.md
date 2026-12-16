@@ -6158,3 +6158,23 @@ Kept: all three, in the map.
 Changed: the map had said tests 10 and 11 would pass at once; wrong, because both save the choice through `PUT …/selection`, which does not exist yet. They fail for the missing route, and the proof for the two rules is a run with each check removed.
 Rejected: nothing.
 By hand: An's review of the map is pending.
+
+### 2026-12-16 — 09-gallery: `main` merged in and the test map brought up to date
+
+Commit: `c07d0fd` (the test map log), `535daf8` (merge of `origin/main` 1d54ebc with PR #56, #57, #58; only `AI-LOG.md` and `brief.md` conflicted, both sides kept), then the commit that adds this entry.
+Tool: Claude Code (Claude Sonnet 5.5); a `git archive` copy of `535daf8` with its own `npm ci --ignore-scripts`.
+Asked for: merge `main` before the tests, and correct two places in the map that PR #57 made stale.
+Kept: the map now says `PUT …/file-link` is on `main` and the 09 tests still set `file_link` by SQL; the guess that some `contract-check` examples of `09` would fail is gone. Baseline on the copy: 194 tests pass.
+Changed: `npm test` exits 1 on Windows: `test/conc-jobs.test.js` ends with the libuv assertion `UV_HANDLE_CLOSING` under `--test-force-exit` (195 tests, 1 file failed); run without that flag the file passes. A first run failed 197 of 201 because Docker Desktop was not running.
+Rejected: nothing.
+By hand: An approved the merge.
+
+### 2026-12-16 — 09-gallery: tests first (red), checked against a draft server
+
+Commit: the test commits that follow this step on `feature/pa4-gallery` (one for R5, one for R6, one each for S4 and S1, one for the gallery tests).
+Tool: Claude Code (Claude Sonnet 5.5); `git archive` copies; a private script of broken versions.
+Asked for: An's answers to the five questions of the test map, then the red tests.
+Kept: 27 tests in five new files. Red before any code, the same with `TZ=UTC` and `TZ=Asia/Ho_Chi_Minh`: 222 tests, 196 pass, 26 fail; 25 are the new tests, each on a `404` of a missing route, and one is the known libuv crash of `conc-jobs.test.js`. Two added tests are green at once (a `PATCH` cannot make a booking *Hoàn thành*; no 70% and no deposit on a closed booking). With a draft server in a copy 221 pass and only the libuv file fails.
+Changed: tests 10 and 11 are red for the missing `PUT`, not for their rule. The proof for the rules: removing line 73 of `payments.js` fails only the shoot test; removing line 76 fails the choice test and one of `r8-vnpay.test.js`. The broken version proposed for the added 70% test (remove lines 84–86) fails nothing, because `checkRemainder` still refuses a booking that is not *Đã đặt lịch*; it fails only when that check is removed too. With An's approval the added test also asks for a deposit on a closed booking, which only lines 84–86 refuse; removing them now fails it.
+Rejected: nothing.
+By hand: An decided the five questions; approved the deposit requests and the six commits.
