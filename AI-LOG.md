@@ -5964,3 +5964,23 @@ Kept: both sides of the five conflicts: the sequences in `schema.sql`, the impor
 Changed: the `BACKEND.md` note that `05-bookings.md` waits for `03-conversations.md` now gives the result of the run: 03 answers 37/37, then 05 answers 22/31, the nine others being Waves 4–5 examples.
 Rejected: nothing.
 By hand: An approved; An merges #53 after Khánh's review.
+
+### 2026-12-15 — 09-gallery: test map drafted, no test or code yet
+
+Commit: none yet; this entry is on `feature/pa4-gallery` (from `main` `a3ba0dd`, in its own worktree). The map is kept outside the repository.
+Tool: Claude Code (Claude Sonnet 5.5); reading `docs/api/09-gallery.md`, `payments.js`, the schema, the seed, the mock and the tests.
+Asked for: from An's other session, relayed: the test map for `09-gallery` (R5, R6) only. An then approved starting before PR #56 is merged.
+Kept: a draft map of 24 tests in five files, with five open questions for An.
+Changed: three points of the request or of my reading did not match the code: the seed has no `GS-1024` and the `shoot` job of `GS-1022` is already *Hoàn thành*; `r8-vnpay.test.js` already covers the 70% without a photo choice, only "shoot not done" is untested; the `selections` table keeps neither the order sent nor `savedAt`, so the schema has to change.
+Rejected: nothing.
+By hand: An's review of the map.
+
+### 2026-12-16 — 09-gallery: three findings added to the test map
+
+Commit: none yet. The map is kept outside the repository.
+Tool: Claude Code (Claude Sonnet 5.5).
+Asked for: relayed by An's other session, quoting An: add its three findings (order of previews with the same time, old test files, how the two 70% tests go red).
+Kept: all three, in the map.
+Changed: the map had said tests 10 and 11 would pass at once; wrong, because both save the choice through `PUT …/selection`, which does not exist yet. They fail for the missing route, and the proof for the two rules is a run with each check removed.
+Rejected: nothing.
+By hand: An's review of the map is pending.

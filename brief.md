@@ -606,3 +606,17 @@ Passed on by An's other session (its words, not typed by An in this session):
 An, asked whether to commit the review entries, merge and push:
 
 > đồng ý
+
+### 2026-12-15 (An) — 09-gallery: the test map
+
+Passed on by An's other session (its words, not typed by An in this session):
+
+> An nhờ bắt đầu **09-gallery (R5, R6)** theo đúng quy trình của 03 và 02. Bước này **chỉ làm bản đồ test**, chưa viết test, chưa viết code.
+
+An, asked whether to start the map before PR #56 is merged:
+
+> Đồng ý, làm ngay
+
+An, asked to approve the map and the merge of `origin/main` (the two log files committed first):
+
+> Duyệt merge origin/main vào feature/pa4-gallery trước khi viết test. Sửa thêm 2 chỗ đã cũ từ khi #57 merge: (1) dòng 65: route PUT …/file-link nay đã có trên main; test 09 vẫn đặt link bằng UPDATE bookings SET file_link để chỉ kiểm luật của 09, không phụ thuộc vào 3 điều kiện của R7-08; (2) mục 7: bỏ câu đoán contract-check của 09 sẽ có ví dụ chưa đạt vì thiếu file-link.
