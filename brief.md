@@ -781,3 +781,7 @@ Pasted by An:
 An, asked to add two deposit requests to test 16c and make the six commits:
 
 > Đồng ý
+
+An, asked to commit the code and the logs, push and open the pull request:
+
+> Đồng ý

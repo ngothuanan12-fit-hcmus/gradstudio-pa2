@@ -6178,3 +6178,13 @@ Kept: 27 tests in five new files. Red before any code, the same with `TZ=UTC` an
 Changed: tests 10 and 11 are red for the missing `PUT`, not for their rule. The proof for the rules: removing line 73 of `payments.js` fails only the shoot test; removing line 76 fails the choice test and one of `r8-vnpay.test.js`. The broken version proposed for the added 70% test (remove lines 84–86) fails nothing, because `checkRemainder` still refuses a booking that is not *Đã đặt lịch*; it fails only when that check is removed too. With An's approval the added test also asks for a deposit on a closed booking, which only lines 84–86 refuse; removing them now fails it.
 Rejected: nothing.
 By hand: An decided the five questions; approved the deposit requests and the six commits.
+
+### 2026-12-16 — 09-gallery: the code of the three routes (R5, R6, S1, S4)
+
+Commit: the commit that adds this entry, after the six test and log commits (`680cc92` to `8639bca`).
+Tool: Claude Code (Claude Sonnet 5.5); `git archive` copies with their own `npm ci --ignore-scripts`; `tools/contract-check.mjs`.
+Asked for: the code, after the red tests.
+Kept: `server/src/db/gallery.js` and `server/src/routes/gallery.js`, registered in `routes/index.js`; `selections` gains `position` and `saved_at` with defaults and the seed loads `savedAt`; `BACKEND.md` rows R5, R6, S1, S4 and "Built". The code is the draft that had been used to check the tests. On the copy `npm test` gives 221 passing tests in both zones; the whole `contract-check` gives 156 of 168, the twelve others all `10-admin.md`, not built.
+Changed: `npm test` still exits 1 on Windows: a test file, not always the same one (`conc-jobs`, and once `s1-catalogue`), ends with the libuv assertion `UV_HANDLE_CLOSING` under `--test-force-exit` after all its tests passed.
+Rejected: nothing.
+By hand: An approved the two commits, the push and the pull request.
