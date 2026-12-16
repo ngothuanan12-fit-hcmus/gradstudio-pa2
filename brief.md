@@ -595,6 +595,14 @@ with a pasted table of eleven wrong servers (client names stored, half-saved req
 
 > Check thêm cái PR #55 nữa
 
+### 2026-12-14 (Khánh) — post [05-đợt 4] Step 1 reschedule case list, branch feature/pa4-05-bookings-pr2, write Wave 4 red tests with An's 5 adjustments, and post Step 2 on #50
+
+> Tiếp tục kiểm tra
+
+> Đồng ý
+
+> Tiếp tục nhận feedback công vịêc từ lead
+
 > Đồng ý
 
 ### 2026-12-14 (An) — 03-conversations: merge `main` into PR #53
@@ -606,6 +614,137 @@ Passed on by An's other session (its words, not typed by An in this session):
 An, asked whether to commit the review entries, merge and push:
 
 > đồng ý
+
+### 2026-12-14 (An) — 02-catalogue: test map and tests
+
+> Đồng ý, viết test map
+
+> có nên thêm các test dưới đây không
+> Kiểm tra rò rỉ kết nối pg.Pool (Pool exhaustion — D6)
+> Thứ tự ổn định khi trùng giá trị sắp xếp (ties)
+
+> Duyệt, bắt đầu đi
+
+> Cho xem diff trước
+
+A review by another session, relayed at An’s request (not typed by An):
+
+> Có 3 bản code sai vẫn qua cả 13 test. Hãy sửa test trước khi commit.
+
+> cập nhật bản đồ test theo test mới nhất đã
+
+An, asked whether to make the three commits (contract, the two test files, the logs):
+
+> Đồng ý
+
+### 2026-12-15 (An) — 02-catalogue: merge `main`, then the code
+
+An, asked whether to merge `origin/main` into `feature/pa4-catalogue` and then write the code:
+
+> Đồng ý
+
+An, asked to approve the two commits of the code and a third one for the test script, after the review by another session and the runs with the connection-leak version:
+
+> 1. Đồng ý 2 commit cho code 02.
+> 2. Đồng ý commit thứ 3 thêm `--test-timeout=60000 --test-force-exit` vào script `test` trong server/package.json, và soạn dòng báo Khánh trên #50 và đăng luôn
+
+### 2026-12-15 (An) — 02-catalogue: push and open the pull request
+
+> Đồng ý, push và mở PR
+
+An, asked to commit the two log files and push them to PR #56:
+
+> Đồng ý
+
+### 2026-12-14 (Khánh) — approve PR #53, merge main into PR 2, and ask An on #50 to fix .body.busy -> .body.blocks in committed Wave 4 test
+
+> Làm theo thứ tự của bạn luôn
+
+> Tôi đã merge xong bước tiếp theo là làm gì
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — commit 4-line .body.blocks fix, run Wave 4 Step 4 verification + 8/8 mutations, and post diff on #50
+
+> Tiếp tục nhận feedback
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — commit approved [05-đợt 4] Step 5 code and post [05-đợt 5] Step 1 case list on #50
+
+> Đã có feedback mới nhất trên Issue
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — write [05-đợt 5] 3 Cancel & File-link test files, run isolated red suite, and post on #50
+
+> Tiếp tục feedback
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — approve PR #56 (without merging), commit [05-đợt 5] test-only, implement cancel & file-link, verify + 7 mutations, and post Step 4 diff on #50
+
+> Đã có yêu cầu
+
+> Đồng ý việc kia, còn lại chỉ approve thôi
+
+### 2026-12-15 (Khánh) — add R7-08b isolated file-link tests, commit Wave 5 code, merge PR #56, update BACKEND.md, and open PR 2 (05-bookings Waves 4–5)
+
+> Bỏ qua câu hỏi chi phí vận hành đi tôi hỏi lộn session. Bây giờ quay lại tiếp tục với feedback trên Issue
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — create feature/pa4-08-jobs worktree and post [08-jobs] Step 1 (Q1–Q5 + 2-wave test map) on #50
+
+> Tiếp tuc
+
+> Đồng ý
+
+### 2026-12-15 (Khánh) — clarify Q4/Q5 and post proposed Q5 resolution on #50
+
+> cần giải thích kĩ câu hỏi Q4 và Q5
+
+> Cho tôi 1 và phương án gợi ý hợp lý để xử lý Q4 và Q5
+
+> Push phương án giải quyết Q5 lên
+
+### 2026-12-15 (Khánh) — create [08-jobs] pre-test commits (multer, preview_number, 08-jobs.md Q4) and post Wave 1 Jobs red tests on #50
+
+> Tiếp tục pull feedback về
+
+> Đồng ý
+
+> Đồng ý chốt
+
+### 2026-12-15 (Khánh) — add S4-02 same-booking staff case, commit [08-đợt 1] test-only (c3649b4), implement Jobs routes/DB, verify VN+UTC + 5 mutations, and post Step 4 diff on #50
+
+> Tiếp tục
+
+> Chốt
+
+### 2026-12-15 (Khánh) — add CONC-08-02 (2c53a2b), commit Wave 1 code (aee7d46), and post [08-đợt 2] Previews & S5 red tests on #50
+
+> Tiếp tục
+
+> Chốt
+
+### 2026-12-15 (Khánh) — diagnose conc-jobs.test.js --test-force-exit handles, fix S5-04/S4-04, and commit [08-đợt 2] test-only (e93c93e)
+
+> Tiếp tục
+
+> chốt
+
+### 2026-12-15 (Khánh) — implement [08-đợt 2] Previews & S5 routes/DB, verify 193/193 VN+UTC + CONC-08-01 3x + 6 mutations, and post Step 4 diff on #50
+
+> Lead mới cập nhật, tiếp tục nhận feedback
+
+> Chốt
+
+### 2026-12-15 (Khánh) — add S5-04b stored-name test (a51f3ac), commit Wave 2 code (c7d8352), update BACKEND.md, verify 194/194 VN+UTC, and open PR for 08-jobs
+
+> Tiếp tục
+
+> Chốt
 
 ### 2026-12-15 (An) — 09-gallery: the test map
 
