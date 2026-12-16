@@ -196,7 +196,11 @@ export async function seed(pool, { uploadDir = uploadDirFrom(process.env) } = {}
     }
     for (const s of read('selections')) {
       for (const previewId of s.previewIds ?? []) {
-        await insert('INSERT INTO selections (booking_id, preview_id) VALUES ($1, $2)', [s.bookingId, previewId]);
+        await insert('INSERT INTO selections (booking_id, preview_id, saved_at) VALUES ($1, $2, $3)', [
+          s.bookingId,
+          previewId,
+          s.savedAt,
+        ]);
       }
     }
   });

@@ -3,6 +3,7 @@
 import { Router } from 'express';
 import authRoutes from './auth.js';
 import conversationRoutes from './conversations.js';
+import galleryRoutes from './gallery.js';
 import bookingRoutes from './bookings.js';
 import catalogueRoutes from './catalogue.js';
 import jobRoutes from './jobs.js';
@@ -20,7 +21,7 @@ const RESOURCES = [
   paymentRoutes, //     06-payments.md      An (R8, R4)
   reminderRoutes, //    07-reminders.md     Khánh (R9, S1, S4)
   jobRoutes, //         08-jobs.md          Khánh (Wave 1: Jobs)
-  // './gallery.js'      09-gallery.md       An
+  galleryRoutes, //     09-gallery.md       An (R5, R6)
   // './admin.js'        10-admin.md         An
 ];
 
