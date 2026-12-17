@@ -785,3 +785,7 @@ An, asked to add two deposit requests to test 16c and make the six commits:
 An, asked to commit the code and the logs, push and open the pull request:
 
 > Đồng ý
+
+### 2026-12-17 (Khánh) — lock makeup/shoot jobs during active pending 70% payment (08-jobs, Issue #47 items 4 & 6)
+
+> Tôi đồng ý fix rồi tạo pr cho lead check

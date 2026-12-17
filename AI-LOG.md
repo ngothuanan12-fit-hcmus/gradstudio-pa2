@@ -6188,3 +6188,12 @@ Kept: `server/src/db/gallery.js` and `server/src/routes/gallery.js`, registered 
 Changed: `npm test` still exits 1 on Windows: a test file, not always the same one (`conc-jobs`, and once `s1-catalogue`), ends with the libuv assertion `UV_HANDLE_CLOSING` under `--test-force-exit` after all its tests passed.
 Rejected: nothing.
 By hand: An approved the two commits, the push and the pull request.
+
+### 2026-12-17 — lock `makeup`/`shoot` jobs while an active `pending` 70% remainder payment exists (`08-jobs`, Issue #47 items 4 & 6)
+Commit: `9ee5910` (contract `docs/api/08-jobs.md`), `72529fc` (pure test-only `server/test/r6-jobs-pending-remainder.test.js`), `337764d` (`server/src/db/jobs.js`), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git worktree add`, `edit_file`, `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr create`, `gh issue comment`).
+Asked for: Khánh's approval in `brief.md` to implement the PO ruling on Issue #47 items 4 & 6 (also listed in Issue #50 for `08-jobs`): lock `makeup` and `shoot` jobs (`409 CONFLICT` stating `HH:MM` expiry, and `canUpdate: false` in `GET /api/jobs`) while the booking has an active unexpired `pending` 70% remainder payment, expire overdue pending payments to `failed` before allowing updates, and open a PR for An to review.
+Kept: updated `docs/api/08-jobs.md` (`9ee5910`); added new test file `server/test/r6-jobs-pending-remainder.test.js` (`R6-08-01` & `CONC-08-03`) verified red (`0 pass / 2 fail`) on isolated `git archive 9ee5910` before committing (`72529fc`); implemented active pending 70% check in `server/src/db/jobs.js` (`SELECT_BASE` subquery for `GET /api/jobs`, and post-`FOR UPDATE OF j, b` expiry + fresh Read Committed pending-remainder check in `updateJobStatus`) (`337764d`); verified `R6-08-01` & `CONC-08-03` 3/3 consecutive pass, Mutation 1 (drop pending lock -> 0/2 FAIL), Mutation 2 (drop `FOR UPDATE OF j, b` -> `CONC-08-03` 3/3 FAIL), and full isolated `git archive` suite in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`.
+Changed: `docs/api/08-jobs.md` (`9ee5910`), `server/test/r6-jobs-pending-remainder.test.js` (`72529fc`), `server/src/db/jobs.js` (`337764d`), `BACKEND.md`, `brief.md`, `AI-LOG.md` (this commit).
+Rejected: editing committed test files `jobs.test.js` or `conc-jobs.test.js` (`NEVER 6`), or adding `Co-Authored-By` / "Generated with" lines (`NEVER 13`).
+By hand: opened PR against `main` for An's review and linked on Issues #47 and #50.
