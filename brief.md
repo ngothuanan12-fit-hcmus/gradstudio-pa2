@@ -785,3 +785,33 @@ An, asked to add two deposit requests to test 16c and make the six commits:
 An, asked to commit the code and the logs, push and open the pull request:
 
 > Đồng ý
+
+### 2026-12-18 (An) — the PA#3 mark: what cost points, what can be appealed
+
+> bạn kiểm tra lại PA#3
+>
+> Your team's mark: 87/100.
+>
+> Feedback:
+>
+> 87/100 (main flow 22/25, routing and sign-in 8/10, data from the API
+> 9/10, forms 9/10, contract and mock 14/15, responsive and semantic
+> 4/5, brief and rules file 10/10, AI-LOG 8/10, commit history 3/5).
+> You claimed 90: a gap of +3, within ±10, so no adjustment.
+> Your brief hands over every step with the story's facts, lists the
+> constraints the rubric names and says exactly how done is checked, and
+> your rules file grows a NEVER line after each incident. Your contract
+> has full field and error tables, all 175 examples are answered as
+> written, and every request the app made was in the contract; every
+> step of the flow is present, with the clash reason in words and a
+> payment that can fail. What cost marks: six Routes rows are patterns
+> rather than real paths, three screens have no nav landmark, Retry on
+> the home page stays after the server recovers, and several contract
+> changes landed in the same commit as the screen that needed them. For
+> PA#4, commit the contract change on its own first and commit before
+> each request to the assistant, so each change is its own diff.
+>
+> If you have a question about the mark, reply to this email within a
+> week and name the criterion and the file.
+>
+> xét các nhận xét ở trên, nêu cho mình sai những gì và có thể khiếu nại gì để nâng điểm lên
