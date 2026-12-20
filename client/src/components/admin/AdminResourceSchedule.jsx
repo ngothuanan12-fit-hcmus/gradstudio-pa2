@@ -256,7 +256,8 @@ export default function AdminResourceSchedule({
         });
       }
 
-      // 2. Agreed / pending-deposit bookings on this date (not in db.busy yet -> 'confirmed' when Chờ cọc / Đã chốt)
+      // 2. Bookings in Chờ cọc 30% on this date (agreed, not yet holding the slot): kind 'confirmed', shown as Chờ cọc 30%.
+      // The block says only the booking id, so it fits a two-hour block at 1280 px; its icon matches the legend.
       for (const bk of bookings) {
         if (bk.date !== viewDate || bk.status !== 'Chờ cọc 30%') continue;
         if (bk.makeup && res.type === 'staff' && bk.makeup.staffId === res.id) {
@@ -266,12 +267,12 @@ export default function AdminResourceSchedule({
             date: bk.date,
             from: bk.makeup.from,
             to: bk.makeup.to,
-            shortLabel: `${bk.id} · Đã chốt`,
+            shortLabel: bk.id,
             title: `${bk.id} · ${bk.customer.name}`,
             service: `${bk.serviceName} (Makeup)`,
             staff: bk.makeup.staffName,
             room: null,
-            statusLabel: 'Đã xác nhận · Chờ cọc 30%',
+            statusLabel: 'Đã thống nhất lịch · Chờ cọc 30%',
             note: 'Chưa giữ lịch cho đến khi khách cọc 30%.',
           });
         }
@@ -283,12 +284,12 @@ export default function AdminResourceSchedule({
             date: bk.date,
             from: bk.shoot.from,
             to: bk.shoot.to,
-            shortLabel: `${bk.id} · Đã chốt`,
+            shortLabel: bk.id,
             title: `${bk.id} · ${bk.customer.name}`,
             service: `${bk.serviceName} (${bk.packageName})`,
             staff: bk.shoot.staffName,
             room: bk.shoot.roomName,
-            statusLabel: 'Đã xác nhận · Chờ cọc 30%',
+            statusLabel: 'Đã thống nhất lịch · Chờ cọc 30%',
             note: 'Chưa giữ lịch cho đến khi khách cọc 30%.',
           });
         }

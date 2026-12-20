@@ -6198,3 +6198,13 @@ Kept: (1) "Đã xác nhận" is on screen, confirmed in the browser as `thao` af
 Changed: the first browser check read the `disabled` property of *Tạo booking* in the proposal form as `false` and looked like a fault; the source (`ProposalForm.jsx:723`) shows `aria-disabled="true"`, `type="button"`, no handler, and the reason on screen, so it is not reported. Pressing *Tư vấn lịch trống* in the check sent its canned message into the copy's own database (not the team's).
 Rejected: nothing yet; the choices for items 1–3 wait for An.
 By hand: none yet.
+
+### 2026-12-20 — item 1: the brief's status names in *Lịch thợ và phòng*
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy of `6a2d621`, rebuilt, and opened with headless Chromium as `thao` on the mock (port 3101, GS-1024 in *Chờ cọc 30%*) at 1280, 768 and 375 px.
+Asked for: item 1 of the 2026-12-20 request, option A as An chose ("các việc theo bạn đề xuất").
+Kept: the legend's `confirmed` kind reads *Chờ cọc 30%* (`utils/schedule.js`); the popover reads "Đã thống nhất lịch · Chờ cọc 30%", the form the original brief allows (`AdminResourceSchedule.jsx`, makeup and shoot blocks). Day view, week view and the narrow list: no "Đã xác nhận" and no "· Đã chốt" left on screen; no horizontal scroll; no console line.
+Changed: option A put "GS-1024 · Chờ cọc 30%" on the block; the check that compares each `.tl-word`'s `scrollWidth` with its `clientWidth` found it cut to "GS-1024 · Chờ cọc…" at 1280 px (the brief's *Fix these* forbids cut labels). The block now says only "GS-1024", like before the status word: the ⊙ icon matches the legend's "⊙ Chờ cọc 30%", the button's `aria-label` starts with "Chờ cọc 30%:", and the popover names the status. At 768 px the same check still lists "13:00" and "Trống 14:00–16:00" as cut: that was so before this change and is reported to An, not changed here.
+Rejected: renaming the internal kind `confirmed` and its CSS class (never on screen; a wider diff for nothing the user sees).
+By hand: none.
