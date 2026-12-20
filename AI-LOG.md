@@ -6218,3 +6218,13 @@ Kept: `CustomerLayout.jsx`: the sign-in screens' header holds `<nav aria-label="
 Changed: nothing was wrong in the checks.
 Rejected: option B (two links only, no fold) for `/cong-viec`: brand, name, two links and the icon do not fit one row at 375 px.
 By hand: none.
+
+### 2026-12-20 — item 3: one error and one *Thử lại* for the home page
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy, rebuilt, and checked with headless Chromium on `vite preview` (port 4274) in front of a mock on port 3102 that this session started and restarted: `error` for the first load, then `slow` before the button was pressed.
+Asked for: item 3 of the 2026-12-20 request, option A as An chose.
+Kept: `Home.jsx`: when a request fails, one block under the hero (`role="alert"`) gives the API's message once and the parts that did not load ("Chưa tải được gói chụp, dịch vụ thêm và đánh giá."), with one *Thử lại* that calls `retry()` of each failed request (`useApi`, no page reload); while the retry is out the block stays, its button reads "Đang tải lại…" with `aria-disabled` and sends nothing, so the focus stays on it. Each failed part says one line, "Chưa tải được … Bấm Thử lại ở thông báo phía trên.", through a new optional `errorNote` of `DataState`; `ErrorState` gains optional `children` and `busy`. Every other screen keeps its own Retry (both props default to the old behaviour). Checks: one button named *Thử lại* at 375, 768 and 1280 px, no horizontal scroll; after switching the mock to `slow`, Enter on the button sent exactly `GET /api/services`, `/extras`, `/photos`, `/reviews` once each (the mock's log), a second Enter during the retry sent nothing, the three parts showed their loading line, then the packages, the two extras and the reviews came in, with a marker set on `window` before the press still there (no reload); no console line other than the browser's own 500 lines of the `error` mode.
+Changed: two slips in my own checking, not in the app. The first run's Enter key events carried no `text`, so Chromium never pressed the button; the mock's log showed no request after the presses and the script was fixed before any conclusion. The muted colour first given to the part's line (`ui.css`) sat on the blurred photo of the reviews section, possibly too faint; the change was dropped, so the line takes the `.state` text colour. The copy kept that dropped `ui.css` until the sync script, which copied only files changed since `6a2d621`, was replaced by one that copies all of `client/src`.
+Rejected: option B (the button in the first part that failed).
+By hand: none.
