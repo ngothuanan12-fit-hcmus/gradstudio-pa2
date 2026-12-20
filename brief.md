@@ -1279,3 +1279,17 @@ An, asked whether the footer line "GradStudio · Đồ án môn CSC13008, 2026."
 An, after reading the pull request text at stop 3 and the note that `main` had moved to `c466be1`:
 
 > đồng ý, merge main rồi push và mở PR
+
+### 2026-12-20 (An) — checking the merges: PR #65 pushed and merged, PR #66 brought up to date
+
+An, asked to push feature/pa4-conv-request-change (#65) with its three new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #65:
+
+> đã merge
+
+An, asked whether the session that opened #66 had finished, and to recreate the PA2-wt-pa3faults worktree, merge origin/main into fix/pa4-client-pa3-faults and run parts C–E, nothing pushed yet:
+
+> #66 đã xong

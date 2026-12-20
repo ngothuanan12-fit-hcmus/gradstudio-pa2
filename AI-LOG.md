@@ -6815,3 +6815,13 @@ Kept: PR #66 into `main`, 17 commits, GitHub reports it mergeable; no commit mes
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-20 — PR #66 brought up to date with main (PR #64 and #65)
+
+Commit: cd69c35 (merge of `origin/main` ab8cefa into 717680e) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git worktree add`, `git merge`, `git merge-tree`; a `git archive cd69c35` copy with `npm ci --ignore-scripts` and a postgres:17 container of its own.
+Asked for: the #66 part of An's prompt for checking the merges (`brief.md`, 2026-12-20 (An)): merge `main`, resolve, run checks C–E, push only when An agrees. Before it: #65 pushed on An's word, CI green, merged by Khánh as ab8cefa (parents 68e9b3c and 41e764d, all 11 branch commits on `main`, its tree the same as 41e764d). #61's new head 247851d merges `main` up to #64 and adds a log, but `jobs.js` is unchanged, so the deadlock reported on #61 is still open and #61 waits.
+Kept: the worktree `PA2-wt-pa3faults` was gone; recreated from the branch once An said the session that opened #66 had finished. Conflicts in `AI-LOG.md` and `brief.md` only (the two sides change no other file in common), both appended to the same base (c466be1): rebuilt by command as `main`'s part, then the branch's (`AI-LOG.md` 6687 + 130 = 6817 lines, `brief.md` 1228 + 53 = 1281). C: no conflict markers; each part in its order, no heading twice; against `main` both files only gain lines at the end. D: outside the logs, the changed lines of `git diff origin/main...717680e` and `git diff origin/main cd69c35` are the same (10 files, 195 added, 44 removed, client and `FRONTEND.md` only); `BACKEND.md` as on `main`; no test changed; no `.skip`, `.only` or `todo`. E on the copy: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 270 tests, 267 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 3 the known libuv `UV_HANDLE_CLOSING` crash of `admin-order`, `conc-jobs` and `s5-stored-name` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172.
+Changed: nothing of mine went wrong in this step.
+Rejected: nothing.
+By hand: An's approval of the push, pending. Khánh merges #66 with "Create a merge commit"; An does not merge their own pull request.
