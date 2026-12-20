@@ -243,5 +243,8 @@ CREATE TABLE previews (
 CREATE TABLE selections (
   booking_id text NOT NULL REFERENCES bookings (id),
   preview_id text NOT NULL REFERENCES previews (id),
+  -- The order the photos were sent in, and when.
+  position serial NOT NULL,
+  saved_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (booking_id, preview_id)
 );
