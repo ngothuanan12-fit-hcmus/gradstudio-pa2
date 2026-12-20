@@ -849,3 +849,7 @@ An, asked to approve the test commit and the log commit:
 An, asked to approve the log commit after the checks of stop 3:
 
 > duyệt commit log, soạn nội dung PR
+
+An, asked to approve the pull request text, the push and the pull request:
+
+> đồng ý

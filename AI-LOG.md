@@ -6218,3 +6218,13 @@ Kept: `applyResult` reads the payment without a lock (`id`, `booking_id`, `amoun
 Changed: one broken version is not caught: the booking locked, the payment read again without `FOR UPDATE`. Every other writer of a pending payment either holds the booking first or only expires it, and `finish` writes the final status over that, so no request sees a difference; the lock stays, in the order the other paths take. My race script first gave every kind the same days, so later kinds found slots held by earlier ones and stopped part-way with `409` from `POST /api/payments`; rerun with days of their own for each kind.
 Rejected: nothing.
 By hand: An approved the test plan and the two commits, then asked to go on with the code; the code commit was made on that, before An saw these numbers.
+
+### 2026-12-20 — payment lock order (R8): the pull request text
+
+Commit: the commit that adds this entry, the last before the push.
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the title and body of the pull request, for An to approve before anything is pushed.
+Kept: a draft with the problem, the four commits, the red run, the checks of stop 3 with the race table, the broken version no test catches, and what is left out (`startPayment`, PR #61, the `AI-LOG.md` conflict with PR #62). `origin/main` was fetched first: still `6a2d621`, so no merge is needed.
+Changed: nothing.
+Rejected: nothing.
+By hand: An's approval of the text, the push and the pull request, pending. Khánh reviews it; its author does not merge it.
