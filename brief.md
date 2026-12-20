@@ -937,3 +937,7 @@ An, the prompt for this session:
 An, asked to merge origin/main into fix/pa4-payment-lock-order (#63) in PA2-wt-paylock and run parts C–F, nothing pushed yet:
 
 > đồng ý
+
+### 2026-12-20 (Khánh) — address PR #61 review (merge #63 lock-order fix, R6-08-02 expired message test & fix)
+
+> Sửa lại theo review của lead
