@@ -6238,3 +6238,13 @@ Kept: section 4 says that a route with an id starts with a path that opens on a 
 Changed: on the mock, the check script switched accounts by signing out and opening `/dang-nhap` 600 ms later; it timed out waiting for the form (the sign-out had not landed yet). A fresh browser per account fixed the script; the app was not changed.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-20 — the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." removed
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium on the mock (port 3101), signed out and as `customer2`, `thao`, `mai` and `superadmin`, at 375, 768 and 1280 px.
+Asked for: An's answer at stop 1, "chân trang chắc bỏ luôn cho mình", after the audit found this line the only wording of the "mock" kind left on screen.
+Kept: the line is gone from the four places it was (`CustomerLayout.jsx` once, `AdminLayout.jsx` three times). Where it was the footer's only content (the sign-in screens, the chat workspace, every studio screen) the `<footer>` goes with it; the customer's full footer keeps its columns. CSS no longer used is deleted (`.site-footer-bottom`, `.site-footer-short`, `.admin-footer`, `.admin-page-shell > .page-footer`) and the two `.admin-header` rules at 1280 px merged; comments that named the footer updated. Checks on `/`, `/dang-nhap`, `/tu-van/c-anh`, `/lich-chup`, `/quan-ly`, `/quan-ly/booking`, `/cong-viec`, `/quan-tri/admin`: the line nowhere in the page's text, no horizontal scroll, `/tu-van/c-anh`, `/quan-ly`, `/cong-viec` and `/quan-tri/admin` still exactly one screen tall at 1280 px with nothing cut off, no console line.
+Changed: the first `prettier --check` failed on `admin.css` (a blank line left where `.admin-footer` was); `prettier --write` on that file only, the diff read before keeping it.
+Rejected: an empty `<footer>` kept for the landmark: a landmark with nothing in it helps no one. Those screens now list `header` and `main` only, which An should know.
+By hand: none.
