@@ -6642,3 +6642,12 @@ Kept: merged `origin/main` (`c466be1`, which includes PR #63 `1260a10` locking b
 Changed: initially added the pending-70% lock to `mock/routes/jobs.mjs` (`8b88235`), but root `npm test` failed at `test/mock.test.mjs:798` (which explicitly asserts `200` on reverting `job-gs-1020-shoot` while a `pending` remainder exists on the PA#3 mock); reverted `mock/routes/jobs.mjs` in `6f79ab2` rather than editing the PA#3 test (`NEVER 16`).
 Rejected: editing committed `r6-jobs-pending-remainder.test.js` or `test/mock.test.mjs` (`NEVER 6`, `NEVER 16`).
 By hand: pushed fixes and replied on PR #61 for An's re-review.
+
+### 2026-12-20 — merge `origin/main` (`68e9b3c`, PR #64 `10-admin` & `S3`) into PR #61
+Commit: `4ffca8b` (merge of `origin/main` `68e9b3c` into `feature/pa4-08-jobs-pending-lock`) plus this documentation commit.
+Tool: Antigravity; `git merge`, `edit_file`, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr view`).
+Asked for: Khánh's prompt in `brief.md` to resolve the merge conflicts on PR #61 after PR #64 merged into `main`.
+Kept: merged `origin/main` (`68e9b3c`) with zero code conflicts; resolved the 3 documentation conflicts (`BACKEND.md` keeping both `08-jobs` 5-lock update and `10-admin`/`S3` "Every endpoint of the contract is built", `brief.md` and `AI-LOG.md` keeping both sides verbatim); verified on isolated `git archive 4ffca8b`: `format:check` & `lint` pass, `TZ=Asia/Ho_Chi_Minh npm test` **263/263 pass** (101.0s), `TZ=UTC npm test` **263/263 pass** (99.9s).
+Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: altering any test or dropping any log entry during conflict resolution.
+By hand: pushed to `origin/feature/pa4-08-jobs-pending-lock` and verified PR #61 is `MERGEABLE`.
