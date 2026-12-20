@@ -6248,3 +6248,13 @@ Kept: the line is gone from the four places it was (`CustomerLayout.jsx` once, `
 Changed: the first `prettier --check` failed on `admin.css` (a blank line left where `.admin-footer` was); `prettier --write` on that file only, the diff read before keeping it.
 Rejected: an empty `<footer>` kept for the landmark: a landmark with nothing in it helps no one. Those screens now list `header` and `main` only, which An should know.
 By hand: none.
+
+### 2026-12-20 — the five commits checked together on a fresh copy (stop 2)
+
+Commit: the commit that adds this entry; checked: `dfc3281`.
+Tool: Claude Code (Claude Opus 5.5); `git archive dfc3281` into a new folder, `npm ci --ignore-scripts` at the root and in `client/`; its build served by `vite preview` on ports 4280 (mock 3101, `normal`) and 4281 (a new mock 3105, `error`); headless Chromium.
+Asked for: stop 2 of the 2026-12-20 request: screenshots at 375, 768 and 1280 px, the four gates, the keyboard, the console.
+Kept: `npm run format:check`, `npm run lint`, `npm test` (22 of 22) and `npm run build` all exit 0. `git diff origin/main -- server docs/api mock client/src/components/admin/AdminBookingForm.jsx` is empty. At the three widths: no horizontal scroll on `/dang-nhap`, `/dang-ky`, `/cong-viec`, the home page in `error` mode (one *Thử lại*) and *Lịch thợ và phòng* (legend Bận, Trùng lịch, Trống, Đề xuất (chưa lưu), Chờ cọc 30%); "Đã xác nhận" and the footer line nowhere. Keyboard: on `/dang-nhap` Tab goes GradStudio, ‹ Trang chủ, Gói chụp, Đăng ký, E-mail, Mật khẩu; on the failing home page *Thử lại* comes right after the hero's two links; the staff Menu button opens with Enter at 375 and 768 px; a *Chờ cọc 30%* block opens its popover with Enter ("Đã thống nhất lịch · Chờ cọc 30%"). Console: nothing, apart from the browser's own 500 lines in `error` mode.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
