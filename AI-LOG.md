@@ -6664,3 +6664,13 @@ Kept: the two conflicts, `AI-LOG.md` and `brief.md`, came from both sides adding
 Changed: `git merge-tree` showed the conflicts split into two hunks with common lines between them; the files were rebuilt from the three versions instead of resolving hunk by hunk, so no entry is cut in two.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-20 — the branch pushed and opened as PR #66
+
+Commit: the commit that adds this entry; pushed: `30c46d3`.
+Tool: Claude Code (Claude Opus 5.5); `git push -u origin fix/pa4-client-pa3-faults`; `gh pr create` with the text shown to An at stop 3, unchanged; `gh pr checks 66`.
+Asked for: An's go-ahead at stop 3 ("đồng ý, merge main rồi push và mở PR").
+Kept: PR #66 into `main`, 17 commits, GitHub reports it mergeable; no commit message or PR text has a `Co-Authored-By` or "Generated with" line. CI on `30c46d3`: `gates` and `server` pass, on both the push and the pull request runs. The pull request is left for Khánh to review and merge.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
