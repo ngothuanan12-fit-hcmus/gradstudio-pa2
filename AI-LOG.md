@@ -6217,3 +6217,13 @@ Kept: 223 of 223 tests pass on `0ca9f9c`; both new tests fail on `72529fc` for t
 Changed: the first form of the probe stopped at the first 500; it was rewritten to count outcomes and to run on `main` too, which showed that `POST /api/bookings/:id/cancel` already has the same deadlock there (15 of 100 forced races).
 Rejected: nothing.
 By hand: An decides whether the review is posted.
+
+### 2026-12-20 — review of #61 posted; prompts for the sessions that finish PA#4
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `gh` (pull request #61, issues #47, #50, #60); the PA#4 rubric read with `pypdf`; the code and documents of `origin/main` (`6a2d621`); the log of `feature/pa4-admin` (`6f4179c`). No test was run for the prompts.
+Asked for: the requests in the two `brief.md` sections "2026-12-20 (An)" below the review of #61.
+Kept: the review on #61 (changes requested, on `0ca9f9c`). Three prompts for other sessions, given to An and not stored here: the payment lock order and question 5 of issue #47; the client faults left from PA#3; the documents, the clean run and the zip, once everything is merged. `10-admin`, S3, the NUL byte and the sign-up race are left out, because the session on `feature/pa4-admin` already has them. New finding: section 5 of `BACKEND.md` has no request written as an http pair, which the rubric asks for in every row of R1–R9 and S1–S5.
+Changed: the entry "what is left of PA#4" and my answers after it said the `10-admin` test map was waiting for An. An approved it on 2026-12-20 in the other session; its log showed it.
+Rejected: nothing.
+By hand: An approved posting the review and pushing this branch; An opens the sessions.

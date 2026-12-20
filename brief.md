@@ -824,3 +824,13 @@ An, asked to commit the code and the logs, push and open the pull request:
 
 > review kỹ PR #61 có chạy test đi
 > Không dùng rtk proxy nữa, cứ chạy git/gh/grep/ls bình thường.
+
+### 2026-12-20 (An) — post the review of #61
+
+> đăng review lên PR #61 và push nhánh log đi
+
+### 2026-12-20 (An) — prompts for the sessions that finish PA#4
+
+> bạn cho mình prompt để phiên khác sửa các công việc, xem thêm issue để biết các việc cần sửa để hoàn thành PA4
+
+> thực hiện tiếp
