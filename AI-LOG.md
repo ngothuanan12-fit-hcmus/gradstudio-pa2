@@ -6227,3 +6227,13 @@ Kept: the review on #61 (changes requested, on `0ca9f9c`). Three prompts for oth
 Changed: the entry "what is left of PA#4" and my answers after it said the `10-admin` test map was waiting for An. An approved it on 2026-12-20 in the other session; its log showed it.
 Rejected: nothing.
 By hand: An approved posting the review and pushing this branch; An opens the sessions.
+
+### 2026-12-20 — progress of PA#4, evening
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `git` and `gh` only: pull requests #61 to #64, issues #47, #50, #60, and the worktrees. No test was run.
+Asked for: the request in the `brief.md` section "2026-12-20 (An) — progress of PA#4".
+Kept: #62, #63 and #64 are open with green checks and no review; #61 still stands at `0ca9f9c` with changes requested; question 5 of issue #47 is being written on `feature/pa4-conv-request-change` (`97e0ccd`, not pushed). `git merge-tree` on each pair of open branches finds conflicts only in `AI-LOG.md`, `brief.md` and, for #61 with #64, `BACKEND.md`. Every uncommitted line of `AI-LOG.md` in the main folder is already in #62.
+Changed: nothing.
+Rejected: nothing.
+By hand: nothing.
