@@ -1309,3 +1309,21 @@ An, once CI was green and Khánh was asked to merge #65:
 An, asked whether the session that opened #66 had finished, and to recreate the PA2-wt-pa3faults worktree, merge origin/main into fix/pa4-client-pa3-faults and run parts C–E, nothing pushed yet:
 
 > #66 đã xong
+
+### 2026-12-20 (An) — checking the merges: PR #66 pushed, PR #61 rechecked, approved and merged
+
+An, asked to push fix/pa4-client-pa3-faults (#66) with its two new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #66:
+
+> #61 đã sửa, bạn kiểm tra lại
+
+An, asked whether to keep Khánh's 17/12 log entry where it is or have it moved to the end, and whether to post an approving review on #61:
+
+> giữ nguyên và đăng review approve
+
+An, after #61 was approved:
+
+> đã merge
