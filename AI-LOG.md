@@ -6138,3 +6138,23 @@ Kept: committed `server/test/s5-stored-name.test.js` (`a51f3ac`) and `server/src
 Changed: `server/test/s5-stored-name.test.js` (`a51f3ac`), `server/src/db/previews.js`, `server/src/routes/jobs.js` (`c7d8352`), `BACKEND.md`, `brief.md`, `AI-LOG.md` (this commit).
 Rejected: editing committed test `e93c93e` (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" lines (`NEVER 13`).
 By hand: opened `08-jobs` PR and posted Step 5 + PR link on #50; completes all of Khánh's PA#4 resources (`04-schedule`, `05-bookings`, `07-reminders`, `08-jobs`).
+
+### 2026-12-16 — 10-admin: test map before any test
+
+Commit: none yet; goes with the first 10-admin test commit on `feature/pa4-admin`.
+Tool: Claude Code (Claude Sonnet 5.5); two probe requests against a server on a copy.
+Asked for: a test map for `10-admin.md`, for An to approve.
+Kept: a map of 23 tests (kept outside the repository), waiting for An.
+Changed: reading the code found that `CORS_ORIGIN` is loaded but never used, and the probe found two faults already on `main` from 01-auth: a NUL byte in `name` or `email` of `POST /api/auth/register` answers `500`, and two sign-ups with different e-mails but the same local part, sent together, can give a false `409`. Neither was caught by the 01 tests.
+Rejected: nothing.
+By hand: An's answers to the map are pending.
+
+### 2026-12-20 — 10-admin: test map redone after An's four decisions, then approved
+
+Commit: the commit that adds this entry, on `feature/pa4-admin` at `1d54ebc`, before `origin/main` (`6a2d621`) is merged. It also carries the entry above. The map is kept outside the repository.
+Tool: Claude Code (Claude Opus 5.5); reading the PA#4 rubric, `docs/api/` (README, 01, 02, 04–08, 10), `mock/routes/admin.mjs`, `server/src`, `server/test/helpers.js` and `vnpay.js`, and the 09-gallery tests as a model. No request was run: Docker had no container running.
+Asked for: the map again, after An decided four points (a small CORS middleware, NUL bytes refused in two layers, the false `409` on sign-ups at the same moment, exception names trimmed before counting), with, for each test, what is sent, what must be seen, which line of the contract or rubric says so, which fault it blocks, and red or green before the code.
+Kept: 32 tests in six new files (`admin`, `conc-accounts`, `s1-admin`, `s1-nul-byte`, `s3-cors`, `s4-admin`), a list of 18 broken versions to try after the code, and the questions An answered.
+Changed: five places of the first draft. (1) The 16/12 map expected two CORS tests to pass at once; criterion 7 of the rubric does not count a test of a missing header as written first, so each S3 test now also sends the allowed origin and must get it back. (2) Settings are `jsonb`, where PostgreSQL refuses a NUL as 22P05, not 22021 (not run yet), so the route itself refuses a NUL in an exception name. (3) The draft let a NUL in an id answer `400` or `404`; An asked for `404`, which is what `05`–`08` and criterion 1 ("a missing id gets `404`") say, so the check moves before the query, into the id lookups. (4) A review An pasted noted that no test sends many refused requests and then checks the pool; test A11 was added. (5) Once the routes refuse NUL themselves, no HTTP test reaches the 22021 branch of `middleware/errors.js`; An asked for a direct test of `errorHandler`, with an ordinary error still answering `500` as a control.
+Rejected: a NUL check inside `db/jobs.js`, which open PR #61 also changes; the jobs route checks instead.
+By hand: An's four decisions; An's answers to Q1–Q8, changing Q1 (a hard `404`) and Q2 (`fields.sessionType`, a check added to Khánh's route); An's approval of the map and of starting `gradstudio-pg`.
