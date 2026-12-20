@@ -54,31 +54,35 @@ export default function ProposalForm({
 
   const latestProposal = [...(conv.messages || [])].reverse().find((m) => m.proposal)?.proposal || null;
   const openProposal = latestProposal?.status === 'open' ? latestProposal : null;
+  // The customer's booking request voided the latest proposal (03-conversations.md): Tạo booking says so, and the
+  // form starts from the new request, not from the time that no longer counts.
+  const voided = latestProposal?.status === 'voided';
+  const basis = voided ? null : latestProposal;
 
   const defaultHours = parseOpeningHours(null);
   const defaultDuration = selectedPkg?.durationMinutes || (selectedService?.id === 'ky-yeu' ? 120 : 60);
-  const initialShootFrom = latestProposal?.shoot?.from || latestRequest?.time || '09:00';
+  const initialShootFrom = basis?.shoot?.from || latestRequest?.time || '09:00';
   const initialShootTo =
-    latestProposal?.shoot?.to || clampEndTime(toMinutes(initialShootFrom), defaultDuration, defaultHours.closeMin);
+    basis?.shoot?.to || clampEndTime(toMinutes(initialShootFrom), defaultDuration, defaultHours.closeMin);
   const wantsMakeup = Boolean(
-    latestProposal?.makeup ||
+    basis?.makeup ||
     latestRequest?.extras?.some((x) => x.extraId === 'makeup') ||
     selectedPkg?.includes?.includes('makeup'),
   );
   const initialMakeupFrom =
-    latestProposal?.makeup?.from ||
+    basis?.makeup?.from ||
     (toMinutes(initialShootFrom) - 60 >= defaultHours.openMin
       ? addMinutesToTime(initialShootFrom, -60)
       : fmtTime(defaultHours.openMin));
   const initialMakeupTo =
-    latestProposal?.makeup?.to ||
+    basis?.makeup?.to ||
     (initialMakeupFrom < initialShootFrom
       ? initialShootFrom
       : clampEndTime(toMinutes(initialMakeupFrom), 60, defaultHours.closeMin));
 
   const [draft, setDraft] = useState(() => ({
     date: initialDraft?.date ?? (latestRequest?.date || latestProposal?.date || '2026-10-24'),
-    makeupStaffId: initialDraft?.makeupStaffId ?? (latestProposal?.makeup?.staffId || (wantsMakeup ? 'AUTO' : '')),
+    makeupStaffId: initialDraft?.makeupStaffId ?? (basis?.makeup?.staffId || (wantsMakeup ? 'AUTO' : '')),
     makeupFrom: initialDraft?.makeupFrom ?? initialMakeupFrom,
     makeupTo: initialDraft?.makeupTo ?? initialMakeupTo,
     shootFrom: initialDraft?.shootFrom ?? initialShootFrom,
@@ -724,7 +728,9 @@ export default function ProposalForm({
             Tạo booking
           </Button>
           <p id="proposal-disabled-why" className="field-hint">
-            Khách chưa đồng ý lịch đề xuất — hãy gửi đề xuất giờ và chờ khách xác nhận trong chat trước.
+            {voided
+              ? 'Khách đã gửi yêu cầu đổi giờ — hãy xem yêu cầu mới trong chat và gửi đề xuất giờ khác.'
+              : 'Khách chưa đồng ý lịch đề xuất — hãy gửi đề xuất giờ và chờ khách xác nhận trong chat trước.'}
           </p>
         </div>
       </form>

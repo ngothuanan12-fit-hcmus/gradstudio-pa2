@@ -13,7 +13,16 @@ The brief's names, exactly:
 | `Đã chốt lịch` | The customer agreed to the latest proposed time |
 | `Hoàn thành` | The booking made from it is *Hoàn thành* (`09-gallery.md`) |
 
-Moves: a new conversation starts as *Chưa trả lời*; a studio message or proposal on it makes it *Đang tư vấn*; the customer agreeing makes it *Đã chốt lịch*; the customer declining brings it back to *Đang tư vấn*, so the studio can propose another time ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)). Adding a customer message or request to an existing conversation through `POST /api/conversations` keeps its status unchanged.
+Moves: a new conversation starts as *Chưa trả lời*; a studio message or proposal on it makes it *Đang tư vấn*; the customer agreeing makes it *Đã chốt lịch*; the customer declining brings it back to *Đang tư vấn*, so the studio can propose another time ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)). A customer's plain message never moves the status. A booking request added to a conversation without a booking moves it only when it changes the time (below).
+
+**A request that changes the time** (product owners, 2026-12-10, [round 2 answer 3](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28912925911739539&reply_comment_id=28932811376417659)). A conversation without a booking has at most one proposal in force: the `open` one, or the `agreed` one while it is *Đã chốt lịch*. A booking request added to it changes the time when, compared with that proposal:
+
+- its `date` is another day;
+- its `time` is not the proposal's `shoot.from` (the customer's form asks when to start the shoot, *Giờ muốn chụp*);
+- it asks for make-up (`extras` has `makeup`) and the proposal has none, or the proposal has make-up and the request does not;
+- its `serviceId` or `packageId` differs from the latest booking request the customer sent before it in this conversation, not the first one (when there is none, they are not compared).
+
+Then the proposal becomes `voided`: it can no longer be answered, a *Đã chốt lịch* conversation goes back to *Đang tư vấn*, and while the voided proposal is the conversation's latest, `POST /api/bookings` (`05-bookings.md`) is refused with `409` `"Khách đã gửi yêu cầu đổi giờ."`. The Admin checks the new request and proposes again, even the same time as before; the customer agrees, and the conversation is *Đã chốt lịch* again. A request that changes none of these, for example one that only adds costumes (*Thuê trang phục*) or changes the number of people, keeps the proposal and the status; the Admin records them when creating the booking. A request on a conversation with no proposal in force, and a plain message such as "cho em đổi sang 16h", change nothing: the Admin reads it and proposes. The four comparisons, the open proposal, the number of people and make-up removed are the team's reading (An, 2026-12-20), not the product owners' words.
 
 ## Objects
 
@@ -45,7 +54,7 @@ Moves: a new conversation starts as *Chưa trả lời*; a studio message or pro
 
 **Booking request**: `serviceId`, `serviceName`, `packageId` (or `null`), `packageName` (or `null`), `date` (`YYYY-MM-DD`), `time` (`HH:MM`), `people` (integer), `extras` (a list of `{ "extraId", "name", "modelId", "modelName", "size", "quantity" }`; `modelId`, `modelName` and `size` are `null` except for a costume; `quantity` is how many of that size the customer wants for a costume, `1` for any other extra). A costume may appear once per size, all with the same model, so a class can ask for "Áo cử nhân M × 20, L × 12"; its quantities add up to at most `people` (fewer costumes than people is fine). These are the team's rules (2026-12-01), not a product-owner answer. They are a wish: the Admin's booking sets the costumes and counts it holds, and may change them (`05-bookings.md`).
 
-**Proposal**: `id` (`pr-…`), `date`, `makeup` (`{ "from", "to", "staffId", "staffName" }` or `null`), `shoot` (`{ "from", "to", "staffId", "staffName", "roomId", "roomName" }`), `status` (`open`, `agreed`, `declined`, or `replaced` when a newer proposal is made on the same conversation).
+**Proposal**: `id` (`pr-…`), `date`, `makeup` (`{ "from", "to", "staffId", "staffName" }` or `null`), `shoot` (`{ "from", "to", "staffId", "staffName", "roomId", "roomName" }`), `status` (`open`, `agreed`, `declined`, `replaced` when a newer proposal is made on the same conversation, or `voided` when a booking request changed the time, *A request that changes the time* above).
 
 ## GET /api/conversations
 
@@ -154,10 +163,10 @@ Content-Type: application/json
 
 Who: a customer (step G3). Sends a message (`text`), a booking request (`request`), or both, without choosing a conversation (from the services page or `/tu-van`). A message inside a conversation the customer has opened goes through `POST /api/conversations/:id/messages`. Per the product owners ([part II, answer 6](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108), which replaces the rule of [answer 5](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622) for this case), the message goes to:
 
-- the customer's conversation that has no booking (`bookingId` `null`) and is not *Hoàn thành*: a customer has at most one, and if the data holds more, the one with the newest message (`updatedAt`; on a tie, the one listed first by `GET /api/conversations`). The message is added to it, even a booking `request`; its `status` stays; answer `200` with that conversation;
+- the customer's conversation that has no booking (`bookingId` `null`) and is not *Hoàn thành*: a customer has at most one, and if the data holds more, the one with the newest message (`updatedAt`; on a tie, the one listed first by `GET /api/conversations`). The message is added to it, even a booking `request`; a request that changes the time voids the proposal in force (*A request that changes the time*, above), otherwise the `status` stays; answer `200` with that conversation;
 - when there is no such conversation, a booking `request` opens a new conversation in *Chưa trả lời* (`201`), and plain `text` is added to the conversation that is not *Hoàn thành* with the newest message (`200`), or opens a new conversation (`201`) when every conversation is *Hoàn thành* or there is none.
 
-A booking request is never added to a conversation that already has a booking: one conversation holds one booking.
+A booking request is never added to a conversation that already has a booking: one conversation holds one booking. A request and *Tạo booking* (`POST /api/bookings`) on the same conversation at the same moment are taken one after the other: when the request comes first and changes the time, it voids the agreement and the booking is refused (`409`); when the booking comes first, the request goes on as if the conversation already had it, so it opens a new conversation (`201`) unless the customer has another one without a booking.
 
 Body:
 
@@ -457,7 +466,7 @@ Content-Type: application/json
 
 ## POST /api/conversations/:id/proposals/:proposalId/answer
 
-Who: the conversation's customer (step G6, customer side). Answers the open proposal: `agree` makes the conversation *Đã chốt lịch* (the Admin may then create the booking, `05-bookings.md`); `decline` brings it back to *Đang tư vấn*. The answer becomes a message of kind `answer`. Per the product owners' answer ([follow-up answer 3](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28854602184238579)), an old proposal replaced by a newer one cannot be answered (`409` `"Đề xuất này đã được thay bằng đề xuất mới."`), distinct from one already answered (`409` `"Đề xuất này đã được trả lời."`).
+Who: the conversation's customer (step G6, customer side). Answers the open proposal: `agree` makes the conversation *Đã chốt lịch* (the Admin may then create the booking, `05-bookings.md`); `decline` brings it back to *Đang tư vấn*. The answer becomes a message of kind `answer`. Per the product owners' answer ([follow-up answer 3](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28854602184238579)), an old proposal replaced by a newer one cannot be answered (`409` `"Đề xuất này đã được thay bằng đề xuất mới."`), distinct from one already answered (`409` `"Đề xuất này đã được trả lời."`). Nor can a proposal voided by the customer's own booking request (*A request that changes the time*, above; `409` `"Đề xuất này không còn hiệu lực vì bạn đã gửi yêu cầu đổi giờ."`, the team's wording).
 
 Body: `answer`, string, required: `agree` or `decline`.
 
@@ -471,7 +480,7 @@ Errors:
 | `401` | `UNAUTHENTICATED` | no token | — |
 | `403` | `FORBIDDEN` | not a customer | — |
 | `404` | `NOT_FOUND` | unknown conversation or proposal, or another customer's conversation | — |
-| `409` | `CONFLICT` | the proposal is no longer open: already answered (`"Đề xuất này đã được trả lời."`), or replaced by a newer proposal (`"Đề xuất này đã được thay bằng đề xuất mới."`) | — |
+| `409` | `CONFLICT` | the proposal is no longer open: already answered (`"Đề xuất này đã được trả lời."`), replaced by a newer proposal (`"Đề xuất này đã được thay bằng đề xuất mới."`), or voided by a booking request that changed the time (`"Đề xuất này không còn hiệu lực vì bạn đã gửi yêu cầu đổi giờ."`) | — |
 
 Anh declines; the conversation goes back to *Đang tư vấn*:
 
@@ -677,7 +686,41 @@ Content-Type: application/json
 {"error": {"code": "CONFLICT", "message": "Khách chưa đồng ý lịch đề xuất."}}
 ```
 
-`c-anh` is Anh's conversation without a booking, so a booking request sent without choosing a conversation is added to it (`200`) and it stays *Đang tư vấn*:
+Anh agrees to `pr-5`; `c-anh` is *Đã chốt lịch* again:
+
+```http
+POST /api/conversations/c-anh/proposals/pr-5/answer
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"answer": "agree"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "c-anh", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "status": "Đã chốt lịch", "lastMessage": {"from": "customer", "text": "Đồng ý lịch đề xuất.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+A booking request sent without choosing a conversation is added to `c-anh`, her conversation without a booking (`200`). It keeps 15:00 on 27/10 and only adds a costume, so `pr-5` stays agreed and `c-anh` stays *Đã chốt lịch*; it is her first request here, so its service and package are not compared:
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"text": "Em giữ giờ 15:00, cho em thuê thêm áo dài trắng size M ạ.", "request": {"serviceId": "chan-dung", "packageId": "chan-dung-cv", "date": "2026-10-27", "time": "15:00", "people": 1, "extras": [{"extraId": "trang-phuc", "modelId": "ao-dai-trang", "size": "M"}]}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "c-anh", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "status": "Đã chốt lịch", "lastMessage": {"from": "customer", "text": "Em giữ giờ 15:00, cho em thuê thêm áo dài trắng size M ạ.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Another booking request added to `c-anh` (`200`) asks for 14:00, not the agreed 15:00, so it voids `pr-5` and `c-anh` goes back to *Đang tư vấn*:
 
 ```http
 POST /api/conversations
@@ -692,6 +735,40 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"id": "c-anh", "customer": {"id": "u-customer2", "name": "Trần Minh Anh"}, "status": "Đang tư vấn", "lastMessage": {"from": "customer", "text": "Em gửi thêm yêu cầu chụp chân dung chiều 27/10 ạ.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+The booking cannot be created while the voided `pr-5` is the latest proposal (`05-bookings.md`):
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-anh", "serviceId": "chan-dung", "packageId": "chan-dung-cv", "people": 1, "editStaffId": "u-tuan"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Khách đã gửi yêu cầu đổi giờ."}}
+```
+
+And `pr-5` can no longer be answered:
+
+```http
+POST /api/conversations/c-anh/proposals/pr-5/answer
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"answer": "agree"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Đề xuất này không còn hiệu lực vì bạn đã gửi yêu cầu đổi giờ."}}
 ```
 
 Anh writes in `c-customer2`, her conversation for `GS-1022`, which now has her newest message:
@@ -775,3 +852,4 @@ Content-Type: application/json
 - 2026-11-28 — A proposal outside opening hours is refused with the day's hours ("Chủ nhật studio mở 08:00–18:00."); the hours are per day of the week (`10-admin.md`) and binding by the product owners' decision ([part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108)), no longer a team rule.
 - 2026-12-01 — A booking request's costume carries `quantity` per size (1 to 200, `1` when left out): a costume may appear once per size, all with the same model, its quantities adding up to at most `people`; every other extra appears at most once and answers `quantity: 1`. New `request.extras` messages and a `400` example. The team's decision (An), not a product-owner answer; the Admin's booking still sets and may change the costumes it holds. Client code (G3, and the Admin's booking form) reads it from the commits after the mock's.
 - 2026-12-14 — A `text` made only of spaces or line breaks is refused like an empty one, on `POST /api/conversations` and `POST /api/conversations/:id/messages`, with the messages already listed; the text is otherwise stored as sent. Written before the server routes and their tests; the mock already does this. The team's decision (An), not a product-owner answer. No example changes.
+- 2026-12-20 — A booking request that changes the time voids the proposal in force (product owners, 2026-12-10, [round 2 answer 3](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28912925911739539&reply_comment_id=28932811376417659)): an agreed time stops counting, a *Đã chốt lịch* conversation goes back to *Đang tư vấn*, and while that proposal is the latest, `POST /api/bookings` answers `409` `"Khách đã gửi yêu cầu đổi giờ."`; an open proposal can no longer be answered (`409` `"Đề xuất này không còn hiệu lực vì bạn đã gửi yêu cầu đổi giờ."`). A request changes the time when its date, its time (the proposal's `shoot.from`) or its make-up differs from the proposal, or its service or package differs from the customer's latest earlier request in the conversation, not the first. `Proposal.status` gains `voided`. A request that only adds costumes or changes the number of people, and a plain message, change nothing. Until now a request kept the status. A request and *Tạo booking* on the same conversation at the same moment are taken one after the other. Four new examples on `c-anh` around Anh's request for 14:00, which now voids `pr-5`. The comparisons are the team's reading (An); the server, the mock and the Admin screen follow in the same pull request.

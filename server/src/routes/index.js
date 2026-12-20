@@ -1,6 +1,7 @@
 // Every resource router under /api, one module per file of docs/api/. Each is added by its own pull request, after
 // its tests (CLAUDE.md, How we work 6). Owner by the PA#3 contract files: An 01, 02, 03, 09, 10; Khánh 04-08.
 import { Router } from 'express';
+import adminRoutes from './admin.js';
 import authRoutes from './auth.js';
 import conversationRoutes from './conversations.js';
 import galleryRoutes from './gallery.js';
@@ -22,7 +23,7 @@ const RESOURCES = [
   reminderRoutes, //    07-reminders.md     Khánh (R9, S1, S4)
   jobRoutes, //         08-jobs.md          Khánh (Wave 1: Jobs)
   galleryRoutes, //     09-gallery.md       An (R5, R6)
-  // './admin.js'        10-admin.md         An
+  adminRoutes, //       10-admin.md         An (S4: Superadmin only)
 ];
 
 export function apiRouter(deps, resources = RESOURCES) {

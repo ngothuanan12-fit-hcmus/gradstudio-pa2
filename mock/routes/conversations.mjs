@@ -190,6 +190,29 @@ function checkText(text, fields, emptyMessage) {
   else if (text.length > 1000) fields.text = 'Tin nhắn tối đa 1000 ký tự.';
 }
 
+// 03-conversations.md, "A request that changes the time" (product owners, 2026-12-10, round 2 answer 3): a booking
+// request voids the proposal in force (the open one, or the agreed one while Đã chốt lịch) when its date, shoot start or
+// make-up differs, or its service or package differs from the latest earlier request (none: not compared); a Đã chốt
+// lịch conversation goes back to Đang tư vấn. Costumes and the number of people do not count.
+function voidIfMoved(db, c, request) {
+  const inForce = db.proposals.filter(
+    (p) => p.conversationId === c.id && (p.status === 'open' || (p.status === 'agreed' && c.status === 'Đã chốt lịch')),
+  );
+  const p = inForce[inForce.length - 1];
+  if (!p) return;
+  const previous = c.messages.filter((m) => m.kind === 'request').at(-1)?.request ?? null;
+  const makeup = new Set(db.extras.filter((e) => e.kind === 'makeup').map((e) => e.id));
+  const moved =
+    request.date !== p.date ||
+    request.time !== p.shoot.from ||
+    request.extras.some((x) => makeup.has(x.extraId)) !== (p.makeup != null) ||
+    (previous !== null &&
+      (request.serviceId !== previous.serviceId || request.packageId !== (previous.packageId ?? null)));
+  if (!moved) return;
+  p.status = 'voided';
+  if (c.status === 'Đã chốt lịch') c.status = 'Đang tư vấn';
+}
+
 function start({ req, db, body }) {
   const { user, error } = caller(req, db, ['customer']);
   if (error) return error;
@@ -210,6 +233,7 @@ function start({ req, db, body }) {
     : `Yêu cầu đặt lịch: ${request.serviceName}, ${vnDate(request.date)} lúc ${request.time}, ${request.people} người.`;
   const message = { from: 'customer', authorName: user.name, kind: request ? 'request' : 'text', text, request };
 
+  if (unbooked && request) voidIfMoved(db, unbooked, request);
   if (target) {
     addMessage(target, message);
     return ok(full(db, target));
@@ -316,6 +340,9 @@ function answer({ req, db, params, body }) {
   const p = db.proposals.find((x) => x.id === params.proposalId && x.conversationId === c.id);
   if (!p) return notFound();
   if (p.status === 'replaced') return fail(409, 'CONFLICT', 'Đề xuất này đã được thay bằng đề xuất mới.');
+  if (p.status === 'voided') {
+    return fail(409, 'CONFLICT', 'Đề xuất này không còn hiệu lực vì bạn đã gửi yêu cầu đổi giờ.');
+  }
   if (p.status !== 'open') return fail(409, 'CONFLICT', 'Đề xuất này đã được trả lời.');
   p.status = choice === 'agree' ? 'agreed' : 'declined';
   c.status = choice === 'agree' ? 'Đã chốt lịch' : 'Đang tư vấn';

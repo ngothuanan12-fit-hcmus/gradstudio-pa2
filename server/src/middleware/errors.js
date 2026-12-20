@@ -14,6 +14,9 @@ export function errorHandler(err, req, res, next) {
   if (!(error instanceof ApiError)) {
     if (err?.type === 'entity.parse.failed') error = invalid({}, 'Dữ liệu gửi lên không phải JSON hợp lệ.');
     else if (err?.type === 'entity.too.large') error = tooLarge();
+    // A value PostgreSQL cannot store (a NUL byte: 22021 in text, 22P05 in jsonb) is the request's fault, not the
+    // server's. The routes refuse it before any query; this is the last net (S1).
+    else if (err?.code === '22021' || err?.code === '22P05') error = invalid({});
     else {
       console.error('Unexpected error:', err);
       error = new ApiError(500, 'SERVER_ERROR', 'Máy chủ đang gặp lỗi. Thử lại sau.');

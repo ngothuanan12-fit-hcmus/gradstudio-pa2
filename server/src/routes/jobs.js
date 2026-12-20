@@ -8,7 +8,7 @@ import { JOB_STATUSES, findJob, isStaffAssignedToBooking, listJobs, updateJobSta
 import { createPreview, detectImageType, findBookingForPreview, findPreview } from '../db/previews.js';
 import { conflict, forbidden, invalid, notFound, tooLarge } from '../errors.js';
 import { requireRole } from '../middleware/auth.js';
-import { bodyOf } from '../validation.js';
+import { bodyOf, hasNul } from '../validation.js';
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -40,7 +40,8 @@ export default function jobRoutes({ config, pool }) {
     if (status !== undefined && (typeof status !== 'string' || !JOB_STATUSES.includes(status))) {
       throw invalid({ status: 'Trạng thái công việc không hợp lệ.' });
     }
-    if (bookingId !== undefined && typeof bookingId !== 'string') {
+    // A booking id that is not text, or has a NUL byte (S1), is a booking with no jobs.
+    if (bookingId !== undefined && (typeof bookingId !== 'string' || hasNul(bookingId))) {
       return res.json([]);
     }
     const staffId = req.user.role === 'staff' ? req.user.id : null;
@@ -53,7 +54,8 @@ export default function jobRoutes({ config, pool }) {
   });
 
   router.patch('/jobs/:id', staffOrAdmin, async (req, res) => {
-    const existing = await findJob(pool, req.params.id);
+    // A job id with a NUL byte is one that does not exist (S1); checked here, before findJob.
+    const existing = hasNul(req.params.id) ? null : await findJob(pool, req.params.id);
     if (!existing) throw notFound();
     if (req.user.role === 'staff' && existing.staff_id !== req.user.id) {
       throw forbidden();

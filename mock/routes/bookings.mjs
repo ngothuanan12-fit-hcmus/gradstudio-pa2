@@ -212,7 +212,10 @@ function create({ req, db, body }) {
   if (conv.bookingId !== null) return fail(409, 'CONFLICT', `Hội thoại này đã có booking ${conv.bookingId}.`);
   const proposal = db.proposals.find((p) => p.conversationId === conv.id && p.status === 'agreed');
   if (conv.status !== 'Đã chốt lịch' || !proposal) {
-    return fail(409, 'CONFLICT', 'Khách chưa đồng ý lịch đề xuất.');
+    // The customer's booking request voided the latest proposal (03-conversations.md): the reason the Admin sees.
+    const latest = db.proposals.filter((p) => p.conversationId === conv.id).at(-1);
+    const reason = latest?.status === 'voided' ? 'Khách đã gửi yêu cầu đổi giờ.' : 'Khách chưa đồng ý lịch đề xuất.';
+    return fail(409, 'CONFLICT', reason);
   }
 
   const resolvedMakeupStaffId = proposal.makeup ? b.makeupStaffId || proposal.makeup.staffId : null;
