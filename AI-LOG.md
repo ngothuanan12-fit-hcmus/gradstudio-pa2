@@ -6188,3 +6188,13 @@ Kept: `server/src/db/gallery.js` and `server/src/routes/gallery.js`, registered 
 Changed: `npm test` still exits 1 on Windows: a test file, not always the same one (`conc-jobs`, and once `s1-catalogue`), ends with the libuv assertion `UV_HANDLE_CLOSING` under `--test-force-exit` after all its tests passed.
 Rejected: nothing.
 By hand: An approved the two commits, the push and the pull request.
+
+### 2026-12-20 — a changed request before the booking (#47 item 5): the contract
+
+Commit: the commit that adds this entry, `03-conversations.md`, `05-bookings.md` and An's words in `brief.md`, first on `feature/pa4-conv-request-change` (from `origin/main` `6a2d621`, after the payment lock order went to pull request #63).
+Tool: Claude Code (Claude Opus 5.5); reading only: `origin/main`, issue #47 (item 5 quotes the product owners' round 2 answer 3, the reply `06-payments.md` already cites with the date 2026-12-10).
+Asked for: the contract wording drafted at stop 1, with An's three additions: the service and package are compared with the latest earlier request in the conversation, not the first; `POST /api/bookings` answers `"Khách đã gửi yêu cầu đổi giờ."` only when the latest proposal is `voided`; and a request and *Tạo booking* at the same moment are taken one after the other, both ways.
+Kept: in `03-conversations.md` the paragraph *A request that changes the time* (the proposal in force, the four comparisons, `voided`, what changes nothing), the `voided` status of a proposal, the `200` branch and the race sentence of `POST /api/conversations`, the new `409` of the answer, four new examples on `c-anh` (Anh agrees `pr-5`; a costume-only request keeps it; the existing 14:00 request now voids it; the booking and the answer are refused) and a dated line in `## Changes`. In `05-bookings.md` the reason in the `409` row and a dated line. `c-anh` appears in no other contract file, so the examples after these keep their answers.
+Changed: the citation was checked against issue #47 before it went in: the stop 1 draft named "round 2 answer 3"; the issue numbers that answer "3." and `06-payments.md` cites the same reply as round 2 answer 2 for the late result, so the number and the date hold. The draft's "until the customer agrees to a new proposal" became "while the voided proposal is the latest", per An's addition for `POST /api/bookings`.
+Rejected: nothing.
+By hand: An approved the seven points and the wording, with the three additions above.

@@ -785,3 +785,73 @@ An, asked to add two deposit requests to test 16c and make the six commits:
 An, asked to commit the code and the logs, push and open the pull request:
 
 > Đồng ý
+
+### 2026-12-20 (An) — a changed request before the booking (#47 item 5)
+
+Pasted by An. The same prompt opens the section of the same day on the payment lock order (pull request #63); it is quoted again here so this branch stands on its own:
+
+> Bạn sửa hai việc server của PA#4 trong repo GradStudio. Mình là An (Ngô Thuận An), bạn cùng nhóm là Khánh (JamesHenso). Nói với mình bằng tiếng Việt. Code, commit, AI-LOG, BACKEND.md và PR viết tiếng Anh. Lời mình trích trong brief.md giữ nguyên.
+>
+> ## Nơi làm việc
+> - Repo: E:\S1Y4\Web\pj\PA2. Không sửa, commit hay đổi nhánh ở đó: AI-LOG.md có khoảng 300 dòng chưa commit.
+> - Tạo worktree riêng từ origin/main mới nhất cho từng việc: fix/pa4-payment-lock-order và feature/pa4-conv-request-change. Mỗi việc một PR.
+> - Không đụng PA2-wt-10 (phiên khác đang làm 10-admin, S3, byte NUL, trùng e-mail) và nhánh feature/pa4-08-jobs-pending-lock của Khánh (PR #61).
+>
+> ## Đọc trước
+> CLAUDE.md của repo (How we work, NEVER); E:\S1Y4\Web\pj\PA4-rubric-express-back-end.pdf (tiêu chí 1, 2, 7, 9, 10); E:\S1Y4\Web\BT\TEST-CHECKLIST.md; docs/api/03, 05, 06; issue #47; review trên PR #61.
+>
+> ## Việc A: thứ tự khóa trong thanh toán (R8)
+> Hiện trạng: applyResult (server/src/db/payments.js) khóa payment trước rồi mới khóa booking. cancelBooking, updateBooking (db/bookings.js) và updateJobStatus của PR #61 khóa booking trước rồi mới cập nhật payment. Khi kết quả VNPay và một thao tác kia đến cách giờ hết hạn vài mili giây, PostgreSQL báo 40P01 và một bên nhận 500.
+> Đã đo khi ép cho trùng: hủy booking trên main 15/100 lần; đổi việc trên PR #61 5/200 lần, trên main 0/200. Gửi lại cùng kết quả thì tiền vẫn được ghi.
+> Cần đạt: mọi đường khóa booking trước, payment sau. Gợi ý: đọc payment không khóa để lấy booking_id, khóa booking, khóa payment, rồi kiểm lại trạng thái.
+> Giữ nguyên: cùng kết quả gửi hai lần chỉ áp dụng một lần; kết quả tới trễ vẫn ghi receivedLateAmount; đơn của người khác vẫn 404.
+> Kiểm thêm một nghi ngờ chưa chạy thử: expirePayments() cập nhật payment quá hạn của mọi booking, nên hai kết quả trễ đến cùng lúc có thể khóa chéo nhau.
+> Test: file mới, tên bắt đầu bằng R8, tạo deadlock một cách chắc chắn (giữ khóa bằng kết nối riêng và xem pg_stat_activity, như CONC-08-02 trong conc-jobs.test.js), không dựa vào may rủi hay sleep cố định.
+>
+> ## Việc B: câu 5 của issue #47 (khách đổi yêu cầu trước khi có booking)
+> PO đã chốt: hội thoại chưa có booking, khách gửi request mới khác ngày, giờ hoặc gói thì giờ đã đồng ý hết hiệu lực ngay, hội thoại về "Đang tư vấn", nút Tạo booking khóa kèm lý do "Khách đã gửi yêu cầu đổi giờ". Thêm makeup cũng xử lý như đổi giờ. Chỉ thêm trang phục thì giữ giờ và giữ "Đã chốt lịch". Tin nhắn chữ thường không đổi gì.
+> Hiện trạng: docs/api/03-conversations.md còn ghi "its status stays" khi có request; POST /api/conversations chỉ thêm tin nhắn. Có sẵn replaceProposals và setStatus trong db/conversations.js. createBooking trả 409 khi hội thoại không phải "Đã chốt lịch".
+> Mình cho phép sửa docs/api/03-conversations.md (và 05 nếu cần) và mock/routes/conversations.mjs cho việc này, sau khi mình duyệt câu chữ.
+> Trước khi viết, nêu cho mình các chỗ PO không nói rõ, kèm đề xuất. Ít nhất:
+> - so request mới với request trước đó hay với giờ đã đồng ý;
+> - đề xuất còn "open", chưa trả lời, thì sao;
+> - đổi dịch vụ, đổi số người, bỏ makeup thì sao;
+> - màn Admin lấy lý do khóa nút từ đâu.
+> Thứ tự commit: contract có dòng ngày trong ## Changes → test đỏ → code server → mock → giao diện.
+>
+> ## Các bước, dừng ở từng điểm chờ mình trả lời
+> DỪNG 1: kế hoạch test cho A; câu hỏi và câu chữ contract cho B.
+> DỪNG 2: test đã viết và đã chạy đỏ, là AssertionError đúng lý do. Mình duyệt rồi mới commit riêng phần test.
+> DỪNG 3: code xong, kèm số liệu: npm test ở TZ=Asia/Ho_Chi_Minh và UTC, npm run seed hai lần, format:check, lint, tools/contract-check.mjs, server/test không đổi so với commit test, và vài bản code sai cố ý đều bị test bắt. Với A, ép trùng giờ ít nhất 200 lần, không có 500.
+> DỪNG 4: nội dung PR. Mình đồng ý mới push và mở PR. Khánh review, không tự merge.
+> Làm xong việc A rồi mới sang việc B.
+>
+> ## Quy tắc
+> - Test trên bản git archive trong thư mục tạm, npm ci --ignore-scripts. Không test trong worktree.
+> - Dùng container postgres:17 riêng, gắn 127.0.0.1 với cổng trống và mật khẩu ngẫu nhiên; xong thì xóa. Không dùng gradstudio-pg vì phiên khác đang dùng. Docker Desktop đang tắt thì hỏi mình.
+> - Lỗi libuv UV_HANDLE_CLOSING trên Windows sau khi test đã pass là lỗi đã biết. Ghi lại, không sửa vì nó.
+> - Không sửa test đã commit, helpers.js, vnpay.js, seed. Không thêm package. Không .skip, .only, todo.
+> - Không dòng Co-Authored-By hay "Generated with" trong commit và PR, kể cả khi công cụ tự thêm.
+> - Mỗi bước có entry AI-LOG viết ngay lúc đó (Commit, Tool kèm tên model thật, Asked for, Kept, Changed, Rejected, By hand), ghi cả lỗi của bạn và cái gì bắt được lỗi. Lời mình chép nguyên văn vào brief.md dưới "### YYYY-MM-DD (Name) — title". Không sửa entry cũ.
+> - Không dùng rtk proxy; chạy git, gh, grep, ls bình thường.
+> - Chỉ lời mình viết trong phiên này là duyệt. Không ghi secret vào log hay câu trả lời.
+>
+> Bắt đầu và dừng ở DỪNG 1.
+
+An, asked at stop 1 whether to narrow `expirePayments()` in `startPayment`, and to answer the seven open points of #47 item 5 and the contract wording:
+
+> Mình chốt 3 việc trước khi bạn viết test đỏ:
+>
+> 1. expirePayments() trong startPayment (Việc A):
+>
+> Đồng ý không thu hẹp, vì chỉ chờ chứ không deadlock.
+>
+> 2. 7 điểm của Việc B & câu chữ contract:
+>
+> Đồng ý cả 7 điểm (1–7) và đồng ý cập nhật 03-conversations.md + 05-bookings.md như bạn soạn, chỉ bổ sung rõ 3 ý nhỏ:
+>
+> Mục 1: Ghi rõ trong hợp đồng và code là so serviceId/packageId với booking request gần nhất trước đó (latest previous request) trong hội thoại, không phải request đầu tiên.
+>
+> Mục 6: Ở POST /api/bookings, chỉ trả 409 "Khách đã gửi yêu cầu đổi giờ." khi đề xuất cuối có status === 'voided'; các trường hợp khác giữ câu 409 cũ.
+>
+> Mục 7: Cả POST /api/conversations và POST /api/bookings đều khóa dòng conversations trước (FOR UPDATE) để tránh deadlock, không làm hỏng test race tạo hội thoại mới cũ, và test khóa tất định kiểm cả 2 chiều (request giành khóa trước → booking 409; booking giành khóa trước → request tạo hội thoại mới 201).
