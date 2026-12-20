@@ -2351,7 +2351,8 @@ body.modal-open {
   color: var(--ink-muted);
 }
 
-/* Day Timeline (>= 768px) */
+/* Day Timeline (>= 1280px). Below 1280 px an hour of the timeline is about 50 px wide at 768 px, too small for a time or
+   a booking id, so the day is the readable list of blocks (.sched-narrow-list) instead: nothing is cut off. */
 .sched-tl {
   display: none;
 }
@@ -2409,7 +2410,7 @@ body.modal-open {
   font-variant-numeric: tabular-nums;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1280px) {
   .sched-narrow-list {
     display: none;
   }
@@ -2522,6 +2523,16 @@ body.modal-open {
   .tl-word {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* A block with a second line (a booking in Chờ cọc 30%: its id, then the status): two 18 px lines in the 44 px block. */
+  .tl-lines {
+    display: grid;
+    min-width: 0;
+    line-height: 18px;
+    text-align: start;
+  }
+  .tl-sub {
+    font-weight: 500;
   }
 }
 
@@ -2660,15 +2671,28 @@ body.modal-open {
   gap: 2px;
 }
 
+/* A chip wraps instead of being cut ("14:00 ·" over "GS-1019" in a cell at 768 px). Below 768 px a cell is about 38 px
+   wide, too narrow for a booking id: the chips are left out there, and the cell keeps its day, the number of bookings
+   (its aria-label says it too) and the tap that opens the day. */
 .month-chip {
   padding: 2px 4px;
   border-radius: 3px;
   background: var(--busy);
   font-size: 14px;
   line-height: 18px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .month-cell {
+    padding: var(--space-4);
+  }
+  .month-cell-top {
+    flex-wrap: wrap;
+  }
+  .month-chips {
+    display: none;
+  }
 }
 
 .payment-row-note {

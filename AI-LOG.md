@@ -6268,3 +6268,13 @@ Kept: the stop 2 report was wrong to treat the empty footers as harmless: the PA
 Changed: the first run of this check stopped on a syntax error in the check script (a `\n` mangled by `sed`); the script was rewritten, the app not touched.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-20 — no label cut off in *Lịch thợ và phòng*, at any width or view
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium as `thao` on the mock (port 3101, GS-1024 in *Chờ cọc 30%*); a check that lists every element of the sheet whose text overflows a box that clips it (`text-overflow: ellipsis` or `overflow` hidden or clip), and every element that spills out of a month cell, in the day, week and month views at 375, 768, 1024, 1280 and 1440 px.
+Asked for: An's request after stop 2, its first two notes: the block that said only "GS-1024", and the labels cut at 768 px.
+Kept: run before this change, the check found more than the stop 2 report said: the day view cut "13:00" and "Trống 14:00–16:00" at 768 px, and the month view cut every chip ("14:00 · GS-1019" …) at 375 and 768 px. Now (`admin.css`, `AdminResourceSchedule.jsx`): the day's timeline is shown from 1280 px (an hour is about 50 px wide at 768 px); below that the day is the readable list the sheet already had for 375 px, each block in words ("Chờ cọc 30% GS-1024 · Nguyễn Thùy Linh 14:00–16:00"). On the timeline a *Chờ cọc 30%* block of two hours or more says "GS-1024" over "Chờ cọc 30%" (`subLabel`, two 18 px lines in the 44 px block); a one-hour block says its time, its icon matching the legend. A month chip wraps instead of being cut; below 768 px (cells about 38 px wide) the chips are left out and the cell keeps its day, the count (also in its `aria-label`) and the tap that opens the day; the top row may wrap so the count stays inside the cell. After: the check lists nothing at the five widths in the three views; no horizontal scroll; a 09:00 make-up chosen on Mai's row at 1280 px shows "⚠ 09:00" and the API's words "Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: …", none cut; no console line.
+Changed: the first two-line block centred "GS-1024" (a button centres its text) over a left-aligned "Chờ cọc 30%"; `text-align: start` on the two lines.
+Rejected: a horizontal scroll inside the timeline at 768 px (the sheet would still not show a whole day at once), and wrapping booking ids letter by letter in 38 px month cells.
+By hand: none.

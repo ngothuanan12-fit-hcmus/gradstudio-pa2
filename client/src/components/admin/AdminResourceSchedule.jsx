@@ -257,7 +257,8 @@ export default function AdminResourceSchedule({
       }
 
       // 2. Bookings in Chờ cọc 30% on this date (agreed, not yet holding the slot): kind 'confirmed', shown as Chờ cọc 30%.
-      // The block says only the booking id, so it fits a two-hour block at 1280 px; its icon matches the legend.
+      // The block says the booking id, then the status on a second line (`subLabel`), so neither is cut at 1280 px;
+      // a one-hour block says its time only, its icon matching the legend.
       for (const bk of bookings) {
         if (bk.date !== viewDate || bk.status !== 'Chờ cọc 30%') continue;
         if (bk.makeup && res.type === 'staff' && bk.makeup.staffId === res.id) {
@@ -268,6 +269,7 @@ export default function AdminResourceSchedule({
             from: bk.makeup.from,
             to: bk.makeup.to,
             shortLabel: bk.id,
+            subLabel: 'Chờ cọc 30%',
             title: `${bk.id} · ${bk.customer.name}`,
             service: `${bk.serviceName} (Makeup)`,
             staff: bk.makeup.staffName,
@@ -285,6 +287,7 @@ export default function AdminResourceSchedule({
             from: bk.shoot.from,
             to: bk.shoot.to,
             shortLabel: bk.id,
+            subLabel: 'Chờ cọc 30%',
             title: `${bk.id} · ${bk.customer.name}`,
             service: `${bk.serviceName} (${bk.packageName})`,
             staff: bk.shoot.staffName,
@@ -658,7 +661,14 @@ export default function AdminResourceSchedule({
                                 onClick={(e) => openEventPopover(blk, e)}
                               >
                                 <Icon name={meta.icon} />
-                                <span className="tl-word">{short ? blk.from : blk.shortLabel}</span>
+                                {!short && blk.subLabel ? (
+                                  <span className="tl-lines">
+                                    <span className="tl-word">{blk.shortLabel}</span>
+                                    <span className="tl-word tl-sub">{blk.subLabel}</span>
+                                  </span>
+                                ) : (
+                                  <span className="tl-word">{short ? blk.from : blk.shortLabel}</span>
+                                )}
                               </button>
                             );
                           })}
@@ -668,7 +678,7 @@ export default function AdminResourceSchedule({
                   </div>
                 </div>
 
-                {/* Responsive readable block list (always accessible at 360px and below) */}
+                {/* The readable block list below 1280 px: narrower, an hour of the timeline is too small for its words */}
                 <div className="sched-narrow-list">
                   {dayRows.map((row) => (
                     <section key={row.id} className="sched-narrow-row" aria-labelledby={`mob-res-${row.id}`}>
