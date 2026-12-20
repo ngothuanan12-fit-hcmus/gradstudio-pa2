@@ -819,3 +819,8 @@ An, asked to commit the code and the logs, push and open the pull request:
 ### 2026-12-20 (An) — open pull requests and issues; what is left of PA#4; the PA#3 mark again
 
 > check pr và issue, chuẩn bị hoàn thành nốt PA4, xem lại các review chấm điểm để không mắc lỗi tương tự, nhắc mình xem lại 1 Luồng chính 23 22 thầy không nêu lý do vì sao không được full điểm
+
+### 2026-12-20 (An) — review of pull request #61
+
+> review kỹ PR #61 có chạy test đi
+> Không dùng rtk proxy nữa, cứ chạy git/gh/grep/ls bình thường.

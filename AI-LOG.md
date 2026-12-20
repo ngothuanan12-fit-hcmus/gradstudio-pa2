@@ -6207,3 +6207,13 @@ Kept: left for PA#4: pull request #61 (CI green, not reviewed); `10-admin` (four
 Changed: corrects the entry of 2026-12-18: it said `/quan-tri/*` has no `<nav>`. `QuanTri.jsx` has one (`qt-pills`), also at `pa3-submitted`. The three screens are `/dang-nhap`, `/dang-ky` and `/cong-viec`, which matches the lecturer's count. The mistake came from reading only the two layouts and not the pages.
 Rejected: nothing.
 By hand: An confirms the PA#4 and PA#5 deadlines: the rubrics say 2026-12-16 and 2026-12-23, issue #60 says 2026-12-30.
+
+### 2026-12-20 — review of pull request #61, with the tests run
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `git archive` copies of `0ca9f9c`, `72529fc` and `6a2d621` with `npm ci --ignore-scripts`; a throwaway `postgres:17` container on `127.0.0.1:55461` with one database per run (removed at the end); a private probe and four broken versions of `jobs.js`, not committed.
+Asked for: the request in the `brief.md` section "2026-12-20 (An) — review of pull request #61".
+Kept: 223 of 223 tests pass on `0ca9f9c`; both new tests fail on `72529fc` for the right reason (`canUpdate` still true; 200 instead of 409); each of the four broken versions makes one of them fail. Over HTTP: a real pending 70% locks *Trang điểm* and *Chụp ảnh* for staff and Admin, a failed result unlocks them, a success keeps them locked, and in 60 races of "pay 70%" against "reopen the shoot" exactly one won each time. Two problems found: (1) `PATCH /api/jobs/:id` stores "Hết thời gian thanh toán." on an expired payment, where contract 06 rule 6, `payments.js` and `bookings.js` say "Giao dịch đã hết hạn thanh toán (15 phút)."; (2) a VNPay result and the job change arriving within milliseconds of the expiry can deadlock (PostgreSQL 40P01) and one of them answers 500: 5 of 200 forced races, 0 of 200 on `main`. Sending the same result again recorded the money each time.
+Changed: the first form of the probe stopped at the first 500; it was rewritten to count outcomes and to run on `main` too, which showed that `POST /api/bookings/:id/cancel` already has the same deadlock there (15 of 100 forced races).
+Rejected: nothing.
+By hand: An decides whether the review is posted.
