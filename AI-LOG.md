@@ -6208,3 +6208,13 @@ Kept: the legend's `confirmed` kind reads *Chờ cọc 30%* (`utils/schedule.js`
 Changed: option A put "GS-1024 · Chờ cọc 30%" on the block; the check that compares each `.tl-word`'s `scrollWidth` with its `clientWidth` found it cut to "GS-1024 · Chờ cọc…" at 1280 px (the brief's *Fix these* forbids cut labels). The block now says only "GS-1024", like before the status word: the ⊙ icon matches the legend's "⊙ Chờ cọc 30%", the button's `aria-label` starts with "Chờ cọc 30%:", and the popover names the status. At 768 px the same check still lists "13:00" and "Trống 14:00–16:00" as cut: that was so before this change and is reported to An, not changed here.
 Rejected: renaming the internal kind `confirmed` and its CSS class (never on screen; a wider diff for nothing the user sees).
 By hand: none.
+
+### 2026-12-20 — item 2: a labelled menu on `/dang-nhap`, `/dang-ky` and `/cong-viec`
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy, rebuilt, and checked with headless Chromium on the mock (port 3101) at 375, 768 and 1280 px.
+Asked for: item 2 of the 2026-12-20 request, option A as An chose.
+Kept: `CustomerLayout.jsx`: the sign-in screens' header holds `<nav aria-label="Trang khách">` with "‹ Trang chủ", "Gói chụp" (`/#goi-chup`) and the other form ("Đăng ký" on `/dang-nhap`, "Đăng nhập" on `/dang-ky`), which carries the router state like the card's own link; `base.css`: that header may wrap, the menu going under the brand at 375 px. `AdminLayout.jsx`: a staff member gets `<nav aria-label="Điều hướng nhân viên">` with "Việc của tôi" (`aria-current="page"`), "Trang khách" and, below 1280 px, "Đăng xuất" last, folded under the Menu button like the Admin's (same markup and classes, no new CSS; the `admin.css` comment updated). Checks: no horizontal scroll at the three widths; every link 44 px tall; "Gói chụp" moves inside the app (same document) and the packages heading lands at the top; `/lich-chup` signed out, then "Đăng ký" in the header, keeps the way back; the Menu button opens the staff menu, Escape closes it and puts the focus back on the button; Tab at 1280 px goes GradStudio, Việc của tôi, Trang khách, Đăng xuất, then the page's filters; the Superadmin's header is unchanged (its tabs stay its menu); no console line.
+Changed: nothing was wrong in the checks.
+Rejected: option B (two links only, no fold) for `/cong-viec`: brand, name, two links and the icon do not fit one row at 375 px.
+By hand: none.

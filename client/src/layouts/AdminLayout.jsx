@@ -9,8 +9,9 @@ import '../styles/admin.css';
 
 // The studio's screens (Admin, staff, Superadmin), light theme. Access is checked by RequireRole on the route; this is
 // only the layout. Admin routes show Hội thoại + Booking in both workspace and page variants; staff and superadmin
-// never see Admin links. Below 1280 px the Admin's menu folds under a Menu button, as the customer's does
-// (useFoldMenu.js), and Đăng xuất is its last item, in words; from 1280 px the menu is a row and Đăng xuất the icon.
+// never see Admin links. A staff member's menu is Việc của tôi + Trang khách (/cong-viec has no other screen). Below
+// 1280 px the Admin's and the staff member's menu folds under a Menu button, as the customer's does (useFoldMenu.js),
+// and Đăng xuất is its last item, in words; from 1280 px the menu is a row and Đăng xuất the icon.
 export default function AdminLayout({
   title = 'Quản lý booking: GradStudio',
   sections = [],
@@ -26,13 +27,15 @@ export default function AdminLayout({
   const auth = useAuth();
   const { pathname } = useLocation();
   const isAdmin = auth.user?.role === 'admin';
+  const isStaff = auth.user?.role === 'staff';
+  const hasMenu = isAdmin || isStaff;
   const isConvRoute = pathname === '/quan-ly' || pathname.startsWith('/quan-ly/hoi-thoai');
   const isBookingRoute = pathname === '/quan-ly/booking' || pathname.startsWith('/quan-ly/booking/');
   const role = auth.user ? ROLE_NAME[auth.user.role] : null;
   const roleLabel = auth.user ? (auth.user.name === role ? role : `${role} · ${auth.user.name}`) : null;
   const menu = useFoldMenu();
   const { open, close } = menu;
-  const toggle = isAdmin ? (
+  const toggle = hasMenu ? (
     <button type="button" className="nav-toggle" aria-controls="admin-nav" {...menu.toggleProps}>
       <Icon name={open ? 'close' : 'menu'} />
     </button>
@@ -110,7 +113,7 @@ export default function AdminLayout({
   }
 
   const pageHeader = (
-    <header className={isAdmin ? 'page-header admin-page-header has-menu' : 'page-header admin-page-header'}>
+    <header className={hasMenu ? 'page-header admin-page-header has-menu' : 'page-header admin-page-header'}>
       <div className="admin-header-left">
         <Link className="page-brand" to="/">
           GradStudio
@@ -139,6 +142,27 @@ export default function AdminLayout({
                 onClick={close}
               >
                 Booking
+              </Link>
+            </li>
+            <li>
+              <Link to="/" onClick={close}>
+                Trang khách
+              </Link>
+            </li>
+            <SignOutItem guard={signOutGuard} onDone={close} />
+          </ul>
+        </nav>
+      ) : isStaff ? (
+        <nav id="admin-nav" className="page-nav" aria-label="Điều hướng nhân viên" data-open={open ? 'true' : 'false'}>
+          <ul>
+            <li>
+              <Link
+                to="/cong-viec"
+                className={pathname === '/cong-viec' ? 'is-active' : undefined}
+                aria-current={pathname === '/cong-viec' ? 'page' : undefined}
+                onClick={close}
+              >
+                Việc của tôi
               </Link>
             </li>
             <li>

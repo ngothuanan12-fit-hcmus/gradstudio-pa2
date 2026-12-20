@@ -348,12 +348,24 @@ a {
   }
 }
 
-/* The sign-in screen's header: the brand and a way back home, on one row at every width (flex here beats the grid
-   that .page-header takes from 1280 px). */
+/* The sign-in screens' header: the brand and a short menu (home, packages, the other form), on one row from 768 px
+   (flex here beats the grid that .page-header takes from 1280 px). Below 768 px the menu goes under the brand, so the
+   three links never push the page sideways. */
 .page-header.sign-in-header {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
+  row-gap: var(--space-4);
+}
+
+.sign-in-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .header-back {

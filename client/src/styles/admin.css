@@ -212,7 +212,8 @@ body.modal-open {
 
 /* The Admin's menu below 1280 px, as the customer's (base.css, .customer-header): brand, account and the Menu button on
    one row, the menu folding out under it as a column of full-width soft pills, the current page in the accent, and
-   Đăng xuất last (base.css, .nav-signout). Staff and the Superadmin have no such menu (no .has-menu). */
+   Đăng xuất last (base.css, .nav-signout). The staff member's menu (/cong-viec) is the same; the Superadmin has none
+   (no .has-menu): /quan-tri has its own tabs. */
 @media (max-width: 1279px) {
   .admin-header.has-menu,
   .page-header.admin-page-header.has-menu {
