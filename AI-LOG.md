@@ -6654,3 +6654,13 @@ Kept: a text in PR #59's shape (what changes, the shared files for Khánh, the c
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-20 — `main` (PR #62 and #63) merged into the branch before it is pushed
+
+Commit: the commit that adds this entry; merge: `db3206f`.
+Tool: Claude Code (Claude Opus 5.5); `git merge origin/main` (`c466be1`); `git archive db3206f` into a new folder with its own `npm ci --ignore-scripts` at the root and in `client/`.
+Asked for: An's go-ahead at stop 3 ("đồng ý, merge main rồi push và mở PR").
+Kept: the two conflicts, `AI-LOG.md` and `brief.md`, came from both sides adding at the end; the merge base's text is the start of both sides' files, unchanged. Each file is `main`'s text followed by this branch's additions, nothing dropped (line counts: `main` + branch − base = merged, 6656 and 988 before this entry). `BACKEND.md`, `server/src/db/payments.js` and the new R8 test come from `main` as they are; `git diff origin/main db3206f -- server docs/api mock BACKEND.md client/src/components/admin/AdminBookingForm.jsx` is empty. On the copy: `format:check`, `lint`, `test` (22 of 22) and `build` exit 0.
+Changed: `git merge-tree` showed the conflicts split into two hunks with common lines between them; the files were rebuilt from the three versions instead of resolving hunk by hunk, so no entry is cut in two.
+Rejected: nothing.
+By hand: none.
