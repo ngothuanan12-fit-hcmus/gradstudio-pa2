@@ -6712,3 +6712,12 @@ Kept: merged `origin/main` (`68e9b3c`) with zero code conflicts; resolved the 3 
 Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`.
 Rejected: altering any test or dropping any log entry during conflict resolution.
 By hand: pushed to `origin/feature/pa4-08-jobs-pending-lock` and verified PR #61 is `MERGEABLE`.
+
+### 2026-12-20 — merge `origin/main` (`ab8cefa`, PR #65), add `CONC-08-04`, and lock booking before job in `updateJobStatus`
+Commit: `255c1f3` (merge `origin/main` `ab8cefa`), `f83999b` (pure test-only `server/test/conc-jobs-lock-order.test.js`), `9c24e21` (`server/src/db/jobs.js` booking-first lock order), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git merge`, `write_file`, `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, 200-round real API reschedule-vs-job race script, `git commit`, `git push`, and GitHub CLI (`gh pr comment`, `gh pr view`).
+Asked for: Khánh's request in `brief.md` to fix An's PR #61 lock-order finding (`#issuecomment-7889719783`): `PATCH /api/jobs/:id` locked `j, b` in one statement (locking `jobs` before `bookings`), deadlocking with `PATCH /api/bookings/:id` reschedule (`syncHeldBooking` locks `bookings` then upserts `jobs`).
+Kept: merged `origin/main` (`ab8cefa`, PR #65) keeping both sides of `brief.md` and `AI-LOG.md` (`255c1f3`); wrote deterministic lock-order test `server/test/conc-jobs-lock-order.test.js` (`CONC-08-04`) using `pg_stat_activity` (`pg_blocking_pids`), confirmed it failed red with `500 SERVER_ERROR` (deadlock) on `255c1f3`, and committed test-only (`f83999b`); updated `updateJobStatus` in `server/src/db/jobs.js` to read `booking_id` unlocked, lock `bookings FOR UPDATE` first, then lock `jobs FOR UPDATE OF j` (`9c24e21`); verified on isolated `git archive 9c24e21`: `format:check` & `lint` pass, `CONC-08-04`/`CONC-08-02`/`R6-08-01`/`CONC-08-03` **3/3 consecutive green runs**, **200 real API races** (`PATCH /api/bookings/GS-1023` reschedule vs `PATCH /api/jobs/job-gs-1023-makeup`) gave **0/200 status 500**, `TZ=Asia/Ho_Chi_Minh npm test` **271/271 pass** (103.9s), and `TZ=UTC npm test` **271/271 pass** (101.9s).
+Changed: `server/test/conc-jobs-lock-order.test.js` (`f83999b`), `server/src/db/jobs.js` (`9c24e21`), `brief.md`, `AI-LOG.md` (this commit).
+Rejected: editing any committed test file (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" (`NEVER 13`).
+By hand: pushed and replied on PR #61 for An's final review.

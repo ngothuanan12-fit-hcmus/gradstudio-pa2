@@ -1238,3 +1238,7 @@ An, asked whether to draft a comment on #61 about the deadlock between a job cha
 ### 2026-12-20 (Khánh) — merge origin/main (PR #64 10-admin & S3) to resolve PR #61 conflicts
 
 > Đang có các confict hãy xử lý luôn
+
+### 2026-12-20 (Khánh) — merge origin/main (PR #65), add CONC-08-04, and lock booking before job in updateJobStatus
+
+> Tiếp tục sửa theo review
