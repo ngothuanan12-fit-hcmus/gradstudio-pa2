@@ -6288,3 +6288,13 @@ Kept: `format:check`, `lint`, `test` (22 of 22) and `build` exit 0; `git diff or
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-20 — the pull request text (stop 3)
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); PR #59 read with `gh` as the team's model for a pull request text; `git fetch` and `git merge-tree` against `origin/main`.
+Asked for: An's go-ahead for stop 3 ("ổn rồi, chuyển sang DỪNG 3 soạn nội dung PR"): the pull request text, shown to An before anything is pushed.
+Kept: a text in PR #59's shape (what changes, the shared files for Khánh, the checks on a `git archive` copy, what is left), every check in it taken from the entries above. `client/dist/` is ignored by `.gitignore`, so the text says it is rebuilt for the hand-in rather than committed. `origin/main` has moved to `c466be1` (the R8 lock order and the review log); `git merge-tree` finds conflicts in `AI-LOG.md` and `brief.md` only, both sides adding at the end. Nothing is pushed, and `main` is not merged in without An's word.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
