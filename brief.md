@@ -845,3 +845,7 @@ An, asked to approve the test plan for the lock order:
 An, asked to approve the test commit and the log commit:
 
 > duyệt hai commit, làm tiếp code A
+
+An, asked to approve the log commit after the checks of stop 3:
+
+> duyệt commit log, soạn nội dung PR
