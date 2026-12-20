@@ -1112,3 +1112,17 @@ An, on the S1 test that could not pass (rebuild the unpushed test commits, chang
 An, at stop 3 (the code and its checks):
 
 > duyệt
+
+### 2026-12-20 (An) — checking the merges: PR #63 pushed and merged, PR #64 brought up to date
+
+An, asked to push fix/pa4-payment-lock-order (#63) with its two new commits:
+
+> đồng ý cho push
+
+An, once CI was green and Khánh was asked to merge #63:
+
+> đã merge PR#63
+
+An, asked to merge origin/main into feature/pa4-admin (#64) in PA2-wt-10 and run parts C–F, nothing pushed yet:
+
+> đồng ý
