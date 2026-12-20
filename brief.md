@@ -855,3 +855,7 @@ An, asked at stop 1 whether to narrow `expirePayments()` in `startPayment`, and 
 > Mục 6: Ở POST /api/bookings, chỉ trả 409 "Khách đã gửi yêu cầu đổi giờ." khi đề xuất cuối có status === 'voided'; các trường hợp khác giữ câu 409 cũ.
 >
 > Mục 7: Cả POST /api/conversations và POST /api/bookings đều khóa dòng conversations trước (FOR UPDATE) để tránh deadlock, không làm hỏng test race tạo hội thoại mới cũ, và test khóa tất định kiểm cả 2 chiều (request giành khóa trước → booking 409; booking giành khóa trước → request tạo hội thoại mới 201).
+
+An, asked to approve the test commit and the log commit, and to allow `mock/routes/bookings.mjs`:
+
+> duyệt hai commit, cho sửa mock bookings, làm tiếp code B
