@@ -1208,3 +1208,17 @@ An, asked to approve the log commit after the checks of stop 3:
 An, asked to approve the pull request text, the push and the pull request:
 
 > đồng ý
+
+### 2026-12-20 (An) — checking the merges: PR #64 pushed and merged, PR #65 brought up to date
+
+An, asked to push feature/pa4-admin (#64) with its two new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #64:
+
+> đã merge
+
+An, asked to merge origin/main into feature/pa4-conv-request-change (#65) in PA2-wt-convreq and run parts C–F, nothing pushed yet:
+
+> đồng ý
