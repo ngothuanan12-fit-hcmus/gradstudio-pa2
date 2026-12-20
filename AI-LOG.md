@@ -6278,3 +6278,13 @@ Kept: run before this change, the check found more than the stop 2 report said: 
 Changed: the first two-line block centred "GS-1024" (a button centres its text) over a left-aligned "Chờ cọc 30%"; `text-align: start` on the two lines.
 Rejected: a horizontal scroll inside the timeline at 768 px (the sheet would still not show a whole day at once), and wrapping booking ids letter by letter in 38 px month cells.
 By hand: none.
+
+### 2026-12-20 — after An's request at stop 2: everything checked again on a fresh copy
+
+Commit: the commit that adds this entry; checked: `68cbf99`.
+Tool: Claude Code (Claude Opus 5.5); `git archive 68cbf99` into a new folder with its own `npm ci --ignore-scripts`; `vite preview` on ports 4282 (mock 3101, `normal`) and 4283 (mock 3105, `error`); headless Chromium.
+Asked for: An's request after stop 2. Its fourth note (the two slips in the check scripts) asks for nothing in the repository: both scripts live in the session's scratch folder and were fixed when the slips were found (entry "item 3" above); this entry says so rather than changing anything.
+Kept: `format:check`, `lint`, `test` (22 of 22) and `build` exit 0; `git diff origin/main 68cbf99 -- server docs/api mock client/src/components/admin/AdminBookingForm.jsx` is empty. The checks of stop 2 pass again (one *Thử lại*, the sign-in and staff menus, the keyboard order, the legend and the popover's "Đã thống nhất lịch · Chờ cọc 30%"); the clipped-text check of *Lịch thợ và phòng* lists nothing at 375, 768, 1024, 1280 and 1440 px in the three views; the nine screens checked list `header`, `nav`, `main` and `footer` at 375, 768 and 1280 px and end with "GradStudio · Đồ án môn CSC13008, 2026."; no horizontal scroll; no console line apart from the browser's own 500 lines in `error` mode.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
