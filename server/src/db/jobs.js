@@ -7,7 +7,7 @@ import { withTransaction } from './pool.js';
 
 export const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
 const ROLE_LABEL = { makeup: 'Makeup', shoot: 'Chụp', edit: 'Chỉnh ảnh' };
-const EXPIRED_PAYMENT = 'Hết thời gian thanh toán.';
+const EXPIRED_PAYMENT = 'Giao dịch đã hết hạn thanh toán (15 phút).';
 
 const SELECT_BASE = `
   SELECT j.id, j.booking_id, j.staff_id, j.role, j.date, j.time_from, j.time_to, j.room_name, j.status,
