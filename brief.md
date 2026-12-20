@@ -830,3 +830,7 @@ An, after the stop 2 report, quoting four of its notes:
 > Lỗi trong script kiểm tra (đã ghi trong AI-LOG): phím Enter qua CDP thiếu text, nên lần đầu không bấm được nút; script đồng bộ bỏ sót một file CSS đã hoàn tác. Cả hai lỗi nằm trong script, không phải trong app.
 >
 > sửa hết các phần trên để không vi phạm nữa cho mình
+
+An, asked whether the footer line "GradStudio · Đồ án môn CSC13008, 2026." is right and whether to go on to stop 3:
+
+> ổn rồi, chuyển sang DỪNG 3 soạn nội dung PR
