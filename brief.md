@@ -838,3 +838,11 @@ An, asked to commit the code and the logs, push and open the pull request:
 ### 2026-12-20 (An) — progress of PA#4
 
 > bạn xem PA4 tiến độ thế nào rồi
+
+### 2026-12-20 (An) — merging the open pull requests
+
+> push 2 commit log đó lên đi
+
+> giờ mình nên merge theo thứ tự nào, bạn chỉ cần nêu ngắn gọn merge PR#62 -> xử lý conflict cuối file -> merge PR#
+
+> bạn cho mình prompt để agent kiểm tra phần merge này

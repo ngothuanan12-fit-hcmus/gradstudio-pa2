@@ -6237,3 +6237,13 @@ Kept: #62, #63 and #64 are open with green checks and no review; #61 still stand
 Changed: nothing.
 Rejected: nothing.
 By hand: nothing.
+
+### 2026-12-20 — merge order and a prompt for the session that checks the merges
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `git` and `gh` only. No test was run.
+Asked for: the requests in the `brief.md` section "2026-12-20 (An) — merging the open pull requests".
+Kept: this branch pushed up to `2056086`. The order #62, #63, #61, #64, #65, the client faults, this log, then the hand-in documents; #64 goes before #61 if #61 is not corrected in time. One prompt, given to An and not stored here, for a session that brings `main` into each branch, checks the result and stops before every push.
+Changed: question 5 of issue #47 is now #65, and the client faults have a branch (`9257008`, not pushed); my two answers earlier this evening were written before that. Text conflicts are only in the logs and `BACKEND.md`, but two code files are changed by two pull requests each and merge without a conflict: `db/payments.js` (#63, #64) and `db/bookings.js` (#64, #65). The prompt asks for both to be read after the merge.
+Rejected: nothing.
+By hand: An merges or asks Khánh to.
