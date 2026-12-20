@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isoVn } from '../moment.js';
+import { hasNul } from '../validation.js';
 
 export function detectImageType(buf) {
   if (!Buffer.isBuffer(buf) || buf.length < 3) return null;
@@ -29,11 +30,15 @@ export function detectImageType(buf) {
 }
 
 export async function findBookingForPreview(db, bookingId) {
+  // An id with a NUL byte is one that does not exist (S1); PostgreSQL would refuse it as text.
+  if (hasNul(bookingId)) return null;
   const { rows } = await db.query('SELECT id, status FROM bookings WHERE id = $1', [bookingId]);
   return rows[0] ?? null;
 }
 
 export async function findPreview(db, previewId) {
+  // An id with a NUL byte is one that does not exist (S1); PostgreSQL would refuse it as text.
+  if (hasNul(previewId)) return null;
   const { rows } = await db.query(
     `SELECT p.id, p.booking_id, p.filename, p.mime_type, p.size, p.stored_name, p.uploaded_by, p.uploaded_at,
             b.customer_id

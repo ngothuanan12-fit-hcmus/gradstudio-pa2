@@ -938,6 +938,199 @@ An, asked to merge origin/main into fix/pa4-payment-lock-order (#63) in PA2-wt-p
 
 > đồng ý
 
+### 2026-12-16 (An) — 10-admin: the test map
+
+An, asked whether to write the test map for `10-admin` now:
+
+> Có
+
+### 2026-12-20 (An) — 10-admin: from the test map to the pull request
+
+Pasted by An:
+
+> Bạn làm phần 10-admin (Superadmin, kèm S1, S3, S4) của PA#4 trong repo GradStudio, từ bản đồ test đến PR. Mình là An (Ngô Thuận An), bạn cùng nhóm là Khánh (JamesHenso). Nói với mình bằng tiếng Việt. Mọi thứ ghi vào repo (code, commit, AI-LOG, BACKEND.md, PR) viết bằng tiếng Anh, theo giọng có sẵn. Phần trích lời mình trong brief.md giữ nguyên tiếng Việt.
+>
+> ## 1. Nơi làm việc
+> - Worktree: E:\S1Y4\Web\pj\PA2-wt-10, nhánh feature/pa4-admin. Nhánh đang ở 1d54ebc, sau origin/main (6a2d621, đã có 09-gallery). AI-LOG.md và brief.md ở đó có thay đổi chưa commit về bản đồ test; giữ lại.
+> - Không sửa, không commit và không đổi nhánh ở E:\S1Y4\Web\pj\PA2 hay các worktree PA2-wt-* khác. AI-LOG.md trong PA2 có phần chưa commit của phiên khác.
+> - PR #61 của Khánh (08-jobs) còn mở, có sửa BACKEND.md, brief.md, AI-LOG.md. Không đụng nhánh đó.
+>
+> ## 2. Đọc trước khi làm
+> 1. CLAUDE.md của repo: đọc hết, nhất là mục "How we work" và "NEVER".
+> 2. docs/api/README.md và docs/api/10-admin.md (4 route).
+> 3. Rubric: E:\S1Y4\Web\pj\PA4-rubric-express-back-end.pdf (tiêu chí 1, 5, 6, 7, 8).
+> 4. Bản đồ test: E:\S1Y4\Web\BT\test-maps\10-admin.md.
+> 5. Checklist: E:\S1Y4\Web\BT\TEST-CHECKLIST.md. Mục 0 trước khi viết test, mục A sau mỗi test, mục B trước khi commit test, mục D sau mỗi lượt code.
+> 6. mock/routes/admin.mjs, server/test/helpers.js, server/src/validation.js, db/users.js, db/schedule.js, app.js, config.js, middleware/errors.js, routes/index.js.
+> 7. Phần 09-gallery làm mẫu (git log 1d54ebc..6a2d621) cho cách chia commit và cách viết test.
+> Tài liệu nào mâu thuẫn nhau thì theo thứ tự: rubric, hợp đồng, CLAUDE.md, bản đồ. Nêu chỗ mâu thuẫn cho mình.
+>
+> ## 3. Bốn điểm mình đã chốt
+> 1. CORS: middleware nhỏ tự viết, không thêm package.
+>    - Chỉ khi Origin của request trùng đúng CORS_ORIGIN mới trả Access-Control-Allow-Origin bằng giá trị đó, kèm Vary: Origin.
+>    - Trả lời preflight OPTIONS cho các method API dùng và header authorization, content-type.
+>    - CORS_ORIGIN rỗng hoặc là "*" thì không có header CORS nào. Không bao giờ trả "*", không lặp lại origin lạ, không gửi Allow-Credentials.
+>    - Không sửa dòng S3 trong brief.md.
+> 2. Byte NUL: sửa hai lớp.
+>    - validation.js (checkEmail, accountFields) từ chối NUL và báo đúng trường. Cách này phủ đăng ký, đăng nhập và tạo Admin.
+>    - middleware/errors.js đổi lỗi PostgreSQL 22021 thành 400 VALIDATION_ERROR.
+>    - Đã chạy thử, các chỗ này đang trả 500: name và email của POST /api/auth/register; email của POST /api/auth/login; sessionType của PATCH /api/bookings/:id; bookingId của POST /api/payments; GET /api/reminders?bookingId=; GET /api/bookings/:id; PATCH /api/jobs/:id.
+>    - Viết test cho đủ các chỗ trên trong một file mới, ví dụ server/test/s1-nul-byte.test.js.
+> 3. Báo trùng e-mail sai: trong db/users.js, gặp 23505 thì xem ràng buộc nào bị trùng. Trùng id thì chọn id kế tiếp và thử lại, có giới hạn số lần. Trùng e-mail mới trả 409.
+> 4. Tên ngày ngoại lệ: cắt khoảng trắng hai đầu rồi mới đếm và lưu, giống mock. Không viết test cho việc cắt, vì hợp đồng không nói. Chỉ test biên có trong hợp đồng: 1 và 100 ký tự được nhận, rỗng và 101 bị 400.
+>
+> ## 4. Các bước. Có 4 điểm dừng, chờ mình trả lời rồi mới đi tiếp
+> Bước 1: Chuẩn bị và bản đồ.
+> - git fetch, xem main có gì mới sau 6a2d621.
+> - Cập nhật bản đồ theo mục 3 và theo main mới. Với mỗi test, nêu: gửi gì, phải thấy gì, dòng nào của hợp đồng hoặc rubric nói vậy, test chặn lỗi nào, sẽ đỏ hay xanh khi chưa có code.
+> - Bản đồ chỉ là file .md ngoài repo, không làm HTML.
+> - Chỗ nào hợp đồng không nói rõ: hỏi mình, kèm đề xuất và lý do. Không tự đoán.
+> DỪNG 1: mình duyệt bản đồ.
+> - Sau khi duyệt: commit phần log của bản đồ, rồi merge origin/main vào nhánh. Không rebase. Nếu có xung đột, giữ đủ nội dung của cả hai bên.
+>
+> Bước 2: Viết test đỏ, chưa viết code.
+> - Chỉ thêm file test mới. Không sửa test cũ, helpers.js, vnpay.js hay seed.
+> - Tên test bắt đầu bằng mã luật (S1, S3, S4).
+> - Mỗi test từ chối phải kèm một request được chấp nhận trong cùng test, và kiểm rằng dữ liệu không đổi sau khi bị từ chối.
+> - Kiểm status, code và tên trường trong fields. Không so câu chữ của message. Kiểm status trước khi đọc body.
+> - Test CORS đặt process.env.CORS_ORIGIN trước startServer, rồi trả lại giá trị cũ khi xong.
+> - Không có .skip, .only, todo. Không chờ bằng sleep cố định để thử việc chạy đồng thời.
+> - Chạy và xác nhận test đỏ đúng lý do: lỗi là AssertionError, không phải TypeError. Test nào xanh ngay thì giải thích và ghi là test bổ sung. Với S3, S4 và các test NUL, phải có ít nhất một test đỏ.
+> - Format check và lint phải qua.
+> DỪNG 2: báo số test, số đỏ, số xanh, lý do từng test xanh. Mình duyệt rồi mới commit.
+> - Commit chỉ chứa file test, tách theo nhóm: admin, S1, S3, S4. Sau đó commit AI-LOG riêng, có kết quả lần chạy đỏ.
+>
+> Bước 3: Viết code cho test xanh.
+> - Làm đúng 10-admin.md và mục 3, không thêm gì ngoài đó. Dùng lại hàm có sẵn (requireRole, accountFields, createAccount, hoursFor, outsideHours).
+> - Chỉ Superadmin vào được 4 route. Kiểm quyền trước khi kiểm body. Không lấy role hay id từ body.
+> - Mọi giá trị vào SQL bằng tham số $1.
+> - Nếu một test có vẻ sai, dừng và báo mình. Không sửa test, hợp đồng hay seed để cho xanh.
+> - Kiểm tra:
+>   a. Toàn bộ npm test ở TZ=Asia/Ho_Chi_Minh và TZ=UTC.
+>   b. npm run seed hai lần liên tiếp.
+>   c. Format check, lint.
+>   d. git diff so với các commit test: thư mục server/test phải không đổi.
+>   e. E:\S1Y4\Web\pj\PA3\contract-check.mjs (đọc README cạnh đó). Lần trước 156/168, 12 ví dụ thiếu là của 10-admin.
+>   f. Tạo các bản code sai ở mục 5 của bản đồ, từng bản một, trên bản sao. Chạy bản đúng trước để chắc là xanh. Mỗi bản sai phải làm ít nhất một test đỏ. Bản nào lọt thì báo mình, và thêm test trong file mới.
+>   g. Chạy trong container giống máy chấm: node:22-slim, 1 CPU, 1 GB RAM, postgres:17 trống, không có internet khi chạy test, dưới 5 phút. Chép repo vào trong container, không chạy từ thư mục Windows mount vì rất chậm. Xong thì dọn container, network và volume mình tạo.
+> DỪNG 3: báo kết quả từng mục a đến g và tóm tắt diff từng file. Mình duyệt rồi mới commit code.
+>
+> Bước 4: Tài liệu và PR.
+> - BACKEND.md: điền dòng S3, bổ sung S1 và S4 cho 10-admin, sửa mục "Not done" cho đúng hiện trạng.
+> - AI-LOG.md và brief.md: thêm phần mới ở cuối, không sửa entry cũ.
+> - Soạn nội dung PR: tóm tắt, kết quả kiểm tra thật, danh sách file dùng chung đã đụng (app.js, routes/index.js, validation.js, db/users.js, middleware/errors.js), điều Khánh cần xem.
+> DỪNG 4: đưa mình xem nội dung PR. Mình đồng ý mới push và mở PR vào main. Khánh review và merge bằng "Create a merge commit". Bạn không tự merge.
+>
+> ## 5. Quy tắc chạy test
+> - Không test trong thư mục đang làm. Dùng git archive ra một bản sao, đặt trong thư mục tạm của phiên, chạy npm ci --ignore-scripts ở đó. Với phần chưa commit, chép thêm đúng các file đó vào bản sao.
+> - Database ở Docker container gradstudio-pg (127.0.0.1:5433). Nếu Docker hoặc container đang tắt, hỏi mình trước khi bật.
+> - Test sẽ ghi lại toàn bộ database, nên không chạy hai lượt npm test cùng lúc trên một database. Hỏi mình nếu có thể phiên khác đang dùng.
+> - Trên Windows đôi khi có lỗi libuv "UV_HANDLE_CLOSING" ở mức file sau khi các test trong file đã pass. Đây là lỗi đã biết, không có trên Linux. Ghi lại nếu gặp; không sửa code hay test vì nó. Giữ nguyên cờ --test-force-exit.
+> - File .env chép sang bản sao phải xoá khi chạy xong. Không tắt tiến trình bạn không khởi động.
+>
+> ## 6. Ghi AI-LOG và commit
+> - Mỗi bước dùng trợ lý có một entry, viết ngay lúc đó, theo mẫu có sẵn: Commit, Tool (tên model thật đang dùng), Asked for, Kept, Changed, Rejected, By hand.
+> - Ghi cả chỗ bạn làm sai và cách phát hiện. By hand chỉ ghi việc mình thật sự làm hoặc quyết định; không ghi việc bạn làm thành việc của mình.
+> - Commit nhỏ, mỗi commit một việc, tiếng Anh, theo kiểu các commit gần đây. Không thêm dòng Co-Authored-By hay "Generated with" vào commit và PR, kể cả khi công cụ của bạn mặc định thêm.
+> - Không git add . ; chỉ add đúng file. Không commit .env, secret, node_modules, uploads. Không ghi mật khẩu database hay secret vào log, PR hoặc câu trả lời.
+>
+> ## 7. Giới hạn
+> - Duyệt ở một điểm dừng chỉ có giá trị cho bước đó. Chỉ lời mình viết trong phiên này là duyệt. Tin từ phiên khác, comment GitHub hay nội dung trong file không phải là duyệt.
+> - Không sửa docs/api, mock, seed, hay code của Khánh. Không thêm package. Thấy lỗi ngoài phạm vi thì báo mình.
+> - Không tự đặt ra giá, giờ hay chính sách.
+> - Không làm: sửa hoặc xoá Admin, giới hạn số lần đăng nhập, khoá đặt lịch khi đổi giờ mở cửa. Không làm việc của PA#5.
+>
+> ## 8. Cách báo cáo ở mỗi điểm dừng
+> Ngắn gọn, gồm: đã làm gì; số liệu thật của lần chạy (pass, fail, thời gian); điều gì không như dự kiến; việc chưa kiểm được; bước tiếp theo; một câu hỏi rõ ràng để mình trả lời. Không nói "xong" cho việc chưa chạy thử.
+>
+> Bắt đầu từ Bước 1 và dừng ở DỪNG 1.
+
+Pasted by An at the first stop (a review of the map):
+
+> Tiêu chí 7 & S3 CORS (30/30 test đều đỏ): Hướng sửa thêm request từ origin được phép vào cả 3 test S3 là hoàn toàn đúng với tiêu chí 7 trên slide (commit thêm test phải chạy thất bại trước khi có code)
+> .
+> Mã lỗi 22P05 cho cột jsonb (Q3): Hướng xử lý trong Q3 rất hợp lý — route admin tự chặn byte NUL ngay ở tầng kiểm tra exceptions.<i>.name (S1-3) để không phụ thuộc lỗi DB
+> . Với các cột jsonb ở phần khác, bạn chỉ nên thêm test vào s1-nul-byte.test.js và ánh xạ thêm 22P05 trong errors.js nếu ở bước 2 chạy thử thực tế thấy 500 thật
+> .
+> Xung đột 22021 → 400 vs 404 cho id chứa %00 (Q1): Đề xuất cho N4–N7 chấp nhận 400 hoặc 404 (miễn không 500) là phương án an toàn nhất, vừa tôn trọng cách chờ 404 của s1-gallery.test.js và rubric ("missing id gets 404"), vừa không phải sửa lấn sang route của Khánh
+> .
+> Đo lại 7 chỗ 500 và độ ổn định của C2: Vì C2 phụ thuộc vào tranh chấp thời gian (bản 16/12 mới đỏ 2/3 lần), việc chạy thử riêng C2 10 lần trên main trước khi commit là rất cần thiết để tránh lọt lỗi hoặc làm test mất tính ổn định ở tiêu chí 7
+> . Nếu chưa đỏ 10/10 lần, bạn nên tăng số lượng request gửi đồng thời ngay trước khi chốt commit
+> .
+> 3. Điểm nhỏ cần lưu ý thêm
+> Kiểm tra rò rỉ kết nối pg.Pool: Khác với 02-catalogue và 09-gallery, trong 10-admin hiện chưa thấy test gửi nhiều request lỗi (400/403/404) liên tiếp hoặc song song để kiểm tra việc giải phóng kết nối (release()). Vì các route như PUT /api/settings hay POST /api/admins có dùng transaction, bạn nên chú ý kiểm tra kỹ ở bước viết code để chắc chắn mọi nhánh thoát sớm đều giải phóng kết nối đúng cách.
+
+An, answering questions Q1–Q6 of the map:
+
+> Q1 Đổi → Mình không rõ có được ép cứng 404 hay không nhưng nên sửa ở các route/hàm tìm id của Khánh
+> Q2 Đổi → Kiểm đúng fields.sessionType, thêm validation vào route của Khánh
+> Q3 Giữ nguyên, nhưng nếu thấy 500 thì vừa chặn ở validation vừa map 22P05
+> Q4 Giữ nguyên — giữ docs/api sạch đúng checklist D4
+> Q5 Giữ
+> Q6 Giữ nguyên, thêm kiểm status !== 500 cho origin lạ
+> trên là các đề xuất của mình, bạn vẫn phải đối chiếu chắc chắn với đề để đánh giá lại
+
+An, answering Q7 and Q8 and approving the map:
+
+> Câu 1: Chặn NUL trước khi query tại route/hàm tìm id (id có NUL → 404, trường chữ có NUL → 400 kèm đúng fields). Vẫn giữ nhánh 22021 → 400 trong middleware/errors.js làm lưới phòng thủ cuối cùng, và viết thêm 1 unit test trực tiếp cho errors.js với lỗi giả { code: '22021' } (kèm đối chứng lỗi thường → 500) để nhánh này đỏ trước code và đỏ nếu ai đó xóa đi.
+>
+> Câu 2: Đồng ý quét toàn bộ :id, tham số id, trường chữ tự do và cột jsonb (gộp Q3) trên main ở Bước 2. Chỉ đưa các chỗ thực sự 500 vào s1-nul-byte.test.js để cả file đỏ 100% trước khi code (các chỗ đã 400/404 sẵn chỉ cần báo kết quả quét). Khi sửa thì gom qua helper dùng chung cho cả POST/PATCH/PUT, và ưu tiên chặn ở route với phần jobs (hoặc báo mình trước) nếu có nguy cơ đụng db/jobs.js của PR #61.
+> bạn cứ bật gradstudio-pg để dùng
+> Q7: Đồng ý giữ nhánh 22021 → 400 ở errors.js và thêm test gọi thẳng errorHandler. Lưu ý import đúng hàm đã export sẵn trên main để test đỏ bằng AssertionError (500 !== 400) chứ không crash import, và kiểm thêm 1 lỗi thường vẫn trả 500 đúng khuôn JSON làm đối chứng.
+>
+> Q8: Đồng ý. Nếu Bước 2 chạy trên main thấy POST /api/bookings với NUL trong sessionType ra 500 thật thì thêm test N3b (kiểm 400, đúng fields.sessionType, DB không đổi, kèm 1 request sạch → 201) và sửa dùng chung kiểm tra với PATCH.
+
+An, the final answers to Q1–Q10, given in the review session on 20/12 and carried here:
+
+> Mình ưu tiên làm đúng tuyệt đối theo quy trình slide và rubric PA#4 (đụng file nào ở các phần khác cũng được), chốt toàn bộ Q1–Q10 như sau:
+>
+> Q1: Ép cứng 404 cho N4–N7. Chặn NUL trước khi chạy SQL ở hàm tìm id/route tương ứng (vẫn giữ kiểm 401/403 chạy trước).
+>
+> Q2 & Q8: Ép cứng 400 VALIDATION_ERROR kèm đúng fields: { sessionType }. Dùng chung helper kiểm NUL từ validation.js cho cả PATCH và POST /api/bookings; chỉ thêm N3b vào s1-nul-byte.test.js nếu Bước 2 chạy trên main thấy POST ra 500 thật.
+>
+> Q3 & Q7: Đồng ý giữ errors.js làm lưới phòng thủ cuối cùng và map cả 22021 lẫn 22P05 → 400 VALIDATION_ERROR. Ở Bước 2 vẫn quét hết các cột jsonb và mọi :id/tham số id/trường chữ tự do — chỗ nào 500 thật trên main thì thêm test đỏ và chặn ngay trước SQL. Với test cho errorHandler, dùng một Express app nhỏ gắn errorHandler thật từ middleware/errors.js và gửi HTTP fetch thật (thử lỗi 22021, 22P05 → 400 và lỗi thường → 500 đúng khuôn JSON, nhớ dùng export có sẵn trên main để đỏ bằng AssertionError).
+>
+> Q4: Đồng ý dùng lại câu báo lỗi có sẵn trong hợp đồng (cho cả sessionType) để không phải sửa docs/api.
+>
+> Q5: Đồng ý; trong test A7 nhớ kiểm thêm Object.keys(fields).length > 0 trước .every(...).
+>
+> Q6: Đồng ý cả 3 ý; thêm kiểm status !== 500 với preflight từ origin lạ.
+>
+> Q9 & Q10: Đồng ý coi id chứa NUL như id không tồn tại (200 [] cho Q9; 200 không loại booking nào cho Q10) — chỉ đưa vào s1-nul-byte.test.js nếu trên main ra 500 thật. Test phải kiểm chống cắt \0 kèm đối chứng: Q9 (GS-1022%00 → 200 [] và GS-1022 → 200 có job), Q10 (khung giờ của GS-1023: "GS-1023\0" → 200 available: false, "GS-1023" → 200 available: true).
+>
+> Lưu ý Bước 2 trước Commit 1: Quét xong hết toàn bộ điểm 500 và đo C2 đỏ 10/10 lần trên main trước khi commit test để mọi test đều đỏ đúng lý do (D1–D2) và không phải sửa lại server/test sau khi có code (D4).
+
+An, on sign-in before the NUL check, then handing the rest of 10-admin to the review session:
+
+> Trong s1-nul-byte.test.js, ở các test của route yêu cầu đăng nhập (như N4–N7, Q9), ghép thêm 1 dòng kiểm gửi đúng request chứa NUL đó không có token → 401 (nằm chung trong test đang đỏ 500, không tách thành test riêng để tránh xanh trước khi có code) nhằm chắc chắn kiểm quyền luôn chạy trước kiểm NUL.
+> bạn thực hiện tiếp công việc của phiên 10-admin (worktree PA2-wt-10)
+
+An, at stop 2 (the red tests):
+
+> duyệt
+
+An, on the S1 test that could not pass (rebuild the unpushed test commits, change only `null` and the removal of the uploaded preview):
+
+> đồng ý
+
+An, at stop 3 (the code and its checks):
+
+> duyệt
+
+### 2026-12-20 (An) — checking the merges: PR #63 pushed and merged, PR #64 brought up to date
+
+An, asked to push fix/pa4-payment-lock-order (#63) with its two new commits:
+
+> đồng ý cho push
+
+An, once CI was green and Khánh was asked to merge #63:
+
+> đã merge PR#63
+
+An, asked to merge origin/main into feature/pa4-admin (#64) in PA2-wt-10 and run parts C–F, nothing pushed yet:
+
+> đồng ý
+
 ### 2026-12-20 (Khánh) — address PR #61 review (merge #63 lock-order fix, R6-08-02 expired message test & fix)
 
 > Sửa lại theo review của lead
