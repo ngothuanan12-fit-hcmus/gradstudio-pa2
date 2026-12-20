@@ -815,3 +815,7 @@ An, asked to commit the code and the logs, push and open the pull request:
 > week and name the criterion and the file.
 >
 > xét các nhận xét ở trên, nêu cho mình sai những gì và có thể khiếu nại gì để nâng điểm lên
+
+### 2026-12-20 (An) — open pull requests and issues; what is left of PA#4; the PA#3 mark again
+
+> check pr và issue, chuẩn bị hoàn thành nốt PA4, xem lại các review chấm điểm để không mắc lỗi tương tự, nhắc mình xem lại 1 Luồng chính 23 22 thầy không nêu lý do vì sao không được full điểm

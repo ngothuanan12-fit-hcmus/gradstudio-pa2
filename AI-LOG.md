@@ -6197,3 +6197,13 @@ Kept: findings. Claimed against marked: 1) 23/22, 2) 9/8, 3) 10/9, 4) 8/9, 5) 15
 Changed: nothing.
 Rejected: nothing.
 By hand: none. An decides whether to reply to the lecturer (within a week of the mark).
+
+### 2026-12-20 — what is left of PA#4, and a correction to the check of the PA#3 mark
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `gh` (pull request #61, issues #47, #50, #60); the rubrics of PA#4, PA#5 and PA#6; `git grep` and `git log` on `origin/main` (`6a2d621`) and `pa3-submitted`. Read only: no test, server or browser was run.
+Asked for: the request in the `brief.md` section "2026-12-20 (An)".
+Kept: left for PA#4: pull request #61 (CI green, not reviewed); `10-admin` (four routes, not registered in `routes/index.js`); S3 (`CORS_ORIGIN` is read by `config.js` and used nowhere); a NUL byte still answers 500 on several routes (found 2026-12-16); question 5 of issue #47 (a new request for another date, time or package ends the agreed time) is not in contract 03, which says the status stays; `BACKEND.md` rows S3 and sections 9 and 10, and `SELF_ASSESSMENT_REPORT.md`, still the PA#3 one. PA#3 faults still on `main`: six `FRONTEND.md` routes that start with a pattern, three screens with no `<nav>`, one *Thử lại* per section on the home page. A lead for the main flow's 22/25, not confirmed by the lecturer: the Admin schedule's popover says "Đã xác nhận · Chờ cọc 30%" (`AdminResourceSchedule.jsx`, and `utils/schedule.js`), a status name the brief's Fix these list forbids; it was in the submitted build's source and is still on `main`.
+Changed: corrects the entry of 2026-12-18: it said `/quan-tri/*` has no `<nav>`. `QuanTri.jsx` has one (`qt-pills`), also at `pa3-submitted`. The three screens are `/dang-nhap`, `/dang-ky` and `/cong-viec`, which matches the lecturer's count. The mistake came from reading only the two layouts and not the pages.
+Rejected: nothing.
+By hand: An confirms the PA#4 and PA#5 deadlines: the rubrics say 2026-12-16 and 2026-12-23, issue #60 says 2026-12-30.
