@@ -125,7 +125,12 @@ export async function findJob(db, id) {
 
 export async function updateJobStatus(pool, id, status) {
   return withTransaction(pool, async (client) => {
-    const { rows } = await client.query(`${SELECT_BASE}\n  WHERE j.id = $1 FOR UPDATE OF j, b`, [id]);
+    // Lock the booking first, then the job (same order as reschedule syncHeldBooking, cancelBooking, file-link, and
+    // applyResult), so PATCH /api/jobs/:id never deadlocks with a concurrent reschedule.
+    const { rows: seen } = await client.query('SELECT booking_id FROM jobs WHERE id = $1', [id]);
+    if (!seen[0]) throw notFound();
+    await client.query('SELECT id FROM bookings WHERE id = $1 FOR UPDATE', [seen[0].booking_id]);
+    const { rows } = await client.query(`${SELECT_BASE}\n  WHERE j.id = $1 FOR UPDATE OF j`, [id]);
     const row = rows[0];
     if (!row) throw notFound();
     await client.query(
