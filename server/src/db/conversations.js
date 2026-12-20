@@ -135,6 +135,38 @@ export async function createConversation(db, customerId) {
 export const lockCustomer = (db, customerId) =>
   db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`conversation:${customerId}`]);
 
+// The customer's conversation without a booking that is not Hoàn thành, its row locked (FOR UPDATE) as POST
+// /api/bookings locks it before anything else, or null. The row is read again under the lock: one booked while this
+// waited is passed over, so a message never joins a conversation that has just got its booking (R2).
+export async function lockUnbooked(db, customerId) {
+  for (;;) {
+    const id = await newestOf(db, customerId, { unbooked: true });
+    if (!id) return null;
+    const row = await findConversation(db, id, { lock: true });
+    if (row.booking_id === null && row.status !== 'Hoàn thành') return row;
+  }
+}
+
+// The proposal in force on a conversation without a booking: the open one, or the agreed one while it is Đã chốt lịch.
+export async function proposalInForce(db, conversation) {
+  const { rows } = await db.query(
+    `SELECT id, date, makeup, shoot FROM proposals
+     WHERE conversation_id = $1 AND (status = 'open' OR (status = 'agreed' AND $2::text = 'Đã chốt lịch'))
+     ORDER BY position DESC LIMIT 1`,
+    [conversation.id, conversation.status],
+  );
+  return rows[0] ?? null;
+}
+
+// The latest booking request already in the conversation, or null.
+export async function latestRequest(db, conversationId) {
+  const { rows } = await db.query(
+    "SELECT request FROM messages WHERE conversation_id = $1 AND kind = 'request' ORDER BY position DESC LIMIT 1",
+    [conversationId],
+  );
+  return rows[0]?.request ?? null;
+}
+
 // The services, packages and extras a booking request may name.
 export async function readCatalogue(db) {
   const services = await db.query('SELECT id, name FROM services');

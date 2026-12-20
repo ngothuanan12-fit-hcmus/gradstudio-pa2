@@ -9,9 +9,12 @@ import {
   findProposal,
   fullConversation,
   insertProposal,
+  latestRequest,
   listConversations,
   lockCustomer,
+  lockUnbooked,
   newestOf,
+  proposalInForce,
   readCatalogue,
   replaceProposals,
   setProposalStatus,
@@ -74,6 +77,18 @@ function checkExtras(list, people, catalogue) {
   return { extras };
 }
 
+// Whether a booking request changes the time of the proposal in force (03-conversations.md, "A request that changes
+// the time"; product owners, 2026-12-10, round 2 answer 3): another date, another start of the shoot, make-up added or
+// dropped, or another service or package than the latest earlier request (none: not compared). Costumes and the
+// number of people do not count.
+function changesTime(request, proposal, previous, catalogue) {
+  const makeup = new Set(catalogue.extras.filter((e) => e.kind === 'makeup').map((e) => e.id));
+  if (request.date !== proposal.date || request.time !== proposal.shoot.from) return true;
+  if (request.extras.some((x) => makeup.has(x.extraId)) !== (proposal.makeup !== null)) return true;
+  if (!previous) return false;
+  return request.serviceId !== previous.serviceId || request.packageId !== (previous.packageId ?? null);
+}
+
 function checkRequest(raw, catalogue, fields) {
   if (!isPlainObject(raw)) {
     fields['request.serviceId'] = 'Không có dịch vụ này.';
@@ -134,14 +149,24 @@ export default function conversationRoutes({ config, pool }) {
     if (!hasText && !hasRequest) throw invalid({ text: EMPTY_FIRST });
     const fields = {};
     if (hasText) checkText(body.text, fields, EMPTY_FIRST);
-    const request = hasRequest ? checkRequest(body.request, await readCatalogue(pool), fields) : null;
+    const catalogue = hasRequest ? await readCatalogue(pool) : null;
+    const request = hasRequest ? checkRequest(body.request, catalogue, fields) : null;
     if (Object.keys(fields).length > 0) throw invalid(fields);
 
     const answer = await withTransaction(pool, async (db) => {
       await lockCustomer(db, req.user.id);
       // Product owners, part II answer 6: the conversation without a booking first, then (plain text) the newest open one.
-      let id = await newestOf(db, req.user.id, { unbooked: true });
+      // Its row is locked, so a request and Tạo booking on it are taken one after the other (R2).
+      const unbooked = await lockUnbooked(db, req.user.id);
+      let id = unbooked?.id ?? null;
       if (!id && !request) id = await newestOf(db, req.user.id, { unbooked: false });
+      if (unbooked && request) {
+        const proposal = await proposalInForce(db, unbooked);
+        if (proposal && changesTime(request, proposal, await latestRequest(db, unbooked.id), catalogue)) {
+          await setProposalStatus(db, proposal.id, 'voided');
+          if (unbooked.status === 'Đã chốt lịch') await setStatus(db, unbooked.id, 'Đang tư vấn');
+        }
+      }
       const created = !id;
       if (created) id = await createConversation(db, req.user.id);
       const text = hasText
@@ -247,6 +272,7 @@ export default function conversationRoutes({ config, pool }) {
       const proposal = await findProposal(db, c.id, req.params.proposalId);
       if (!proposal) throw notFound();
       if (proposal.status === 'replaced') throw conflict('Đề xuất này đã được thay bằng đề xuất mới.');
+      if (proposal.status === 'voided') throw conflict('Đề xuất này không còn hiệu lực vì bạn đã gửi yêu cầu đổi giờ.');
       if (proposal.status !== 'open') throw conflict('Đề xuất này đã được trả lời.');
       const agreed = answer === 'agree';
       await setProposalStatus(db, proposal.id, agreed ? 'agreed' : 'declined');

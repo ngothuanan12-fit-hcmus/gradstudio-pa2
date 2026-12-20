@@ -118,13 +118,14 @@ CREATE TABLE conversations (
 );
 
 -- A proposed time; makeup ({from, to, staffId}) is null when the shoot has no make-up; shoot holds roomId too.
+-- voided: the customer's booking request changed the time (03-conversations.md).
 CREATE TABLE proposals (
   id text PRIMARY KEY,
   conversation_id text NOT NULL REFERENCES conversations (id) ON DELETE CASCADE,
   date date NOT NULL,
   makeup jsonb,
   shoot jsonb NOT NULL,
-  status text NOT NULL CHECK (status IN ('open', 'agreed', 'declined', 'replaced')),
+  status text NOT NULL CHECK (status IN ('open', 'agreed', 'declined', 'replaced', 'voided')),
   position serial NOT NULL
 );
 

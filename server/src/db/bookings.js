@@ -66,6 +66,7 @@ export async function readBookingCatalog(db) {
 
 // Creates a booking from an agreed conversation in Chờ cọc 30% (05-bookings.md, R2, CONC-05-01).
 // Locks the conversation row (`FOR UPDATE`) and guards against duplicate creation via both lock and unique index.
+// POST /api/conversations locks the same row first, so a booking request and this are taken one after the other.
 export async function createBooking(
   pool,
   {
@@ -91,7 +92,16 @@ export async function createBooking(
     const conv = convRows[0];
     if (!conv) throw notFound();
     if (conv.booking_id) throw conflict(`Hội thoại này đã có booking ${conv.booking_id}.`);
-    if (conv.status !== 'Đã chốt lịch') throw conflict('Khách chưa đồng ý lịch đề xuất.');
+    if (conv.status !== 'Đã chốt lịch') {
+      // The reason the Admin's button shows: the customer's request voided the latest proposal (03-conversations.md).
+      const { rows: latest } = await client.query(
+        'SELECT status FROM proposals WHERE conversation_id = $1 ORDER BY position DESC LIMIT 1',
+        [conversationId],
+      );
+      throw conflict(
+        latest[0]?.status === 'voided' ? 'Khách đã gửi yêu cầu đổi giờ.' : 'Khách chưa đồng ý lịch đề xuất.',
+      );
+    }
 
     const { rows: propRows } = await client.query(
       `SELECT date, makeup, shoot
