@@ -1222,3 +1222,7 @@ An, once CI was green and Khánh was asked to merge #64:
 An, asked to merge origin/main into feature/pa4-conv-request-change (#65) in PA2-wt-convreq and run parts C–F, nothing pushed yet:
 
 > đồng ý
+
+An, asked whether to draft a comment on #61 about the deadlock between a job change and a reschedule, and whether to push #65:
+
+> #65 bị conflict, check lại, push comment lên #61 luôn để Khánh sửa

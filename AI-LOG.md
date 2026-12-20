@@ -6675,3 +6675,13 @@ Lock order (D), each path: `POST /api/conversations` (#65) takes the customer's 
 Changed: nothing of mine went wrong in this step.
 Rejected: nothing.
 By hand: An's approval of the push, pending; An decides how the deadlock goes to Khánh. Khánh merges #65 with "Create a merge commit"; An does not merge their own pull request.
+
+### 2026-12-20 — PR #65 conflict on GitHub rechecked; the deadlock reported on PR #61
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `git merge-tree`, `gh`.
+Asked for: An saw #65 marked as conflicting and asked to check again, and to post the deadlock on #61 for Khánh to fix.
+Kept: `main` is still 68e9b3c. GitHub compares its head, still 3b84171, which conflicts with `main` in `AI-LOG.md` and `brief.md`; the merge that resolves them (0855365, 1a19cfd) is not pushed yet, and against `main` it has no conflict (`main` is its ancestor). #61 (3626a60) merges with `main` without a conflict. The comment on #61 (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/61#issuecomment-7889719783) gives the two lock orders with file and line, the three probe results (55P03 on the held job row; `deadlock detected` and 500 when the holder updates it; 15 of 200 raced rounds answering 500), that the queries are on `main` since aee7d46 and 7abdb62, and a suggested fix and red test for Khánh to decide.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved posting the comment; the push of #65 waits for An's word.
