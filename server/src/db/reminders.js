@@ -1,6 +1,7 @@
 // Data access and delivery loop for docs/api/07-reminders.md (R9, S1, S4).
 // Each due reminder is claimed and updated in its own transaction using `FOR UPDATE OF r SKIP LOCKED LIMIT 1` (Q4).
 import { isoVn } from '../moment.js';
+import { hasNul } from '../validation.js';
 import { withTransaction } from './pool.js';
 
 export function reminderOut(row) {
@@ -18,6 +19,8 @@ export function reminderOut(row) {
 }
 
 export async function bookingAccessible(db, bookingId, customerId = null) {
+  // An id with a NUL byte is one that does not exist (S1); PostgreSQL would refuse it as text.
+  if (hasNul(bookingId)) return false;
   if (customerId !== null) {
     const { rows } = await db.query('SELECT 1 FROM bookings WHERE id = $1 AND customer_id = $2', [
       bookingId,

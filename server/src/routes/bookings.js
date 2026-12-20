@@ -14,12 +14,12 @@ import { listRooms, listStaff } from '../db/schedule.js';
 import { invalid, notFound } from '../errors.js';
 import { requireRole } from '../middleware/auth.js';
 import { isoVn } from '../moment.js';
-import { bodyOf, isDate, isPlainObject, validateSlot } from '../validation.js';
+import { bodyOf, hasNul, isDate, isPlainObject, validateSlot } from '../validation.js';
 
 const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy'];
 
 function isHttpUrl(value) {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 500) return false;
+  if (typeof value !== 'string' || value.length === 0 || value.length > 500 || hasNul(value)) return false;
   try {
     const u = new URL(value);
     return u.protocol === 'http:' || u.protocol === 'https:';
@@ -27,6 +27,10 @@ function isHttpUrl(value) {
     return false;
   }
 }
+
+// The session type of POST and PATCH: 1 to 100 characters, no NUL byte (S1).
+const isSessionType = (value) =>
+  typeof value === 'string' && value.trim().length > 0 && value.length <= 100 && !hasNul(value);
 
 function parseExtras(raw, extrasById, fields) {
   if (raw === undefined) return [];
@@ -113,11 +117,7 @@ export default function bookingRoutes({ pool }) {
 
     let sessionType = service ? service.name : '';
     if (body.sessionType !== undefined) {
-      if (
-        typeof body.sessionType !== 'string' ||
-        body.sessionType.trim().length === 0 ||
-        body.sessionType.length > 100
-      ) {
+      if (!isSessionType(body.sessionType)) {
         fields.sessionType = 'Loại buổi chụp từ 1 đến 100 ký tự.';
       } else {
         sessionType = body.sessionType.trim();
@@ -225,11 +225,7 @@ export default function bookingRoutes({ pool }) {
 
     let sessionType;
     if (hasSessionType) {
-      if (
-        typeof body.sessionType !== 'string' ||
-        body.sessionType.trim().length === 0 ||
-        body.sessionType.length > 100
-      ) {
+      if (!isSessionType(body.sessionType)) {
         fields.sessionType = 'Loại buổi chụp từ 1 đến 100 ký tự.';
       } else {
         sessionType = body.sessionType.trim();
