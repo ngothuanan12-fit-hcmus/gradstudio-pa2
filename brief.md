@@ -952,3 +952,15 @@ An, on sign-in before the NUL check, then handing the rest of 10-admin to the re
 
 > Trong s1-nul-byte.test.js, ở các test của route yêu cầu đăng nhập (như N4–N7, Q9), ghép thêm 1 dòng kiểm gửi đúng request chứa NUL đó không có token → 401 (nằm chung trong test đang đỏ 500, không tách thành test riêng để tránh xanh trước khi có code) nhằm chắc chắn kiểm quyền luôn chạy trước kiểm NUL.
 > bạn thực hiện tiếp công việc của phiên 10-admin (worktree PA2-wt-10)
+
+An, at stop 2 (the red tests):
+
+> duyệt
+
+An, on the S1 test that could not pass (rebuild the unpushed test commits, change only `null` and the removal of the uploaded preview):
+
+> đồng ý
+
+An, at stop 3 (the code and its checks):
+
+> duyệt

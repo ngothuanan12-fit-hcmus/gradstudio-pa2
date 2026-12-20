@@ -6248,3 +6248,13 @@ Kept: (a) `npm test` on the copy: GMT+7 258 tests, 256 pass; UTC 257, 256 pass; 
 Changed: wrong version M06, `GET /api/admins` without `ORDER BY`, passed every planned test: the rows came back in the order they were written, which was also the order of creation. As the request says, a test in a new file, `admin-order.test.js`, inserts by SQL an Admin created before everyone but written last, with an id that sorts after `u-thao`; it passes on the code and fails without `ORDER BY` and with `ORDER BY id`. It was written after the code, so it is a supplementary test. M47 (a client not released) makes A5 fail, then the file hangs in `pool.end()` until killed (150 s here), which the marking run's 5-minute limit would also show. On Windows the new file ends with the libuv crash under `--test-force-exit` in 3 of 3 runs while its test passes; it passes in the container. My script for the wrong versions failed twice on printing Vietnamese names (cp1252, and `-I` ignores `PYTHONIOENCODING`); the files were restored each time and the runs were repeated.
 Rejected: nothing.
 By hand: none yet; An reviews at stop 3.
+
+### 2026-12-20 — 10-admin: BACKEND.md and the pull request text
+
+Commit: the commit that adds this entry, after the `BACKEND.md` commit; nothing pushed yet.
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: step 4 of the 10-admin request: `BACKEND.md` (S3, the 10-admin parts of S1 and S4, "Not done"), `AI-LOG.md`, `brief.md`, and the pull request text for An to read before anything is pushed.
+Kept: S3 filled (where, the three tests, the requests); S1 and S4 name the admin routes, the NUL checks and their tests in place of "to do (An)"; `CORS_ORIGIN` in section 2 says `*` sends no header; "Not done" lists 10-admin as built and every endpoint of the contract as built, and adds two known gaps (a trailing NUL in a password, the Windows libuv crash).
+Changed: nothing.
+Rejected: rewriting the request column of the other rows as http pairs or curl lines (noted on 2026-12-15 as a rubric point): it touches Khánh's rows and is not part of 10-admin.
+By hand: An's answers at stops 2 and 3 and on the rebuilt test commit, in `brief.md`.
