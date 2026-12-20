@@ -859,3 +859,7 @@ An, asked at stop 1 whether to narrow `expirePayments()` in `startPayment`, and 
 An, asked to approve the test commit and the log commit, and to allow `mock/routes/bookings.mjs`:
 
 > duyệt hai commit, cho sửa mock bookings, làm tiếp code B
+
+An, asked to approve the log commit after the checks of stop 3:
+
+> duyệt commit log, soạn nội dung PR
