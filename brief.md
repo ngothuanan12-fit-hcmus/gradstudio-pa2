@@ -927,3 +927,28 @@ An, answering Q7 and Q8 and approving the map:
 > Q7: Đồng ý giữ nhánh 22021 → 400 ở errors.js và thêm test gọi thẳng errorHandler. Lưu ý import đúng hàm đã export sẵn trên main để test đỏ bằng AssertionError (500 !== 400) chứ không crash import, và kiểm thêm 1 lỗi thường vẫn trả 500 đúng khuôn JSON làm đối chứng.
 >
 > Q8: Đồng ý. Nếu Bước 2 chạy trên main thấy POST /api/bookings với NUL trong sessionType ra 500 thật thì thêm test N3b (kiểm 400, đúng fields.sessionType, DB không đổi, kèm 1 request sạch → 201) và sửa dùng chung kiểm tra với PATCH.
+
+An, the final answers to Q1–Q10, given in the review session on 20/12 and carried here:
+
+> Mình ưu tiên làm đúng tuyệt đối theo quy trình slide và rubric PA#4 (đụng file nào ở các phần khác cũng được), chốt toàn bộ Q1–Q10 như sau:
+>
+> Q1: Ép cứng 404 cho N4–N7. Chặn NUL trước khi chạy SQL ở hàm tìm id/route tương ứng (vẫn giữ kiểm 401/403 chạy trước).
+>
+> Q2 & Q8: Ép cứng 400 VALIDATION_ERROR kèm đúng fields: { sessionType }. Dùng chung helper kiểm NUL từ validation.js cho cả PATCH và POST /api/bookings; chỉ thêm N3b vào s1-nul-byte.test.js nếu Bước 2 chạy trên main thấy POST ra 500 thật.
+>
+> Q3 & Q7: Đồng ý giữ errors.js làm lưới phòng thủ cuối cùng và map cả 22021 lẫn 22P05 → 400 VALIDATION_ERROR. Ở Bước 2 vẫn quét hết các cột jsonb và mọi :id/tham số id/trường chữ tự do — chỗ nào 500 thật trên main thì thêm test đỏ và chặn ngay trước SQL. Với test cho errorHandler, dùng một Express app nhỏ gắn errorHandler thật từ middleware/errors.js và gửi HTTP fetch thật (thử lỗi 22021, 22P05 → 400 và lỗi thường → 500 đúng khuôn JSON, nhớ dùng export có sẵn trên main để đỏ bằng AssertionError).
+>
+> Q4: Đồng ý dùng lại câu báo lỗi có sẵn trong hợp đồng (cho cả sessionType) để không phải sửa docs/api.
+>
+> Q5: Đồng ý; trong test A7 nhớ kiểm thêm Object.keys(fields).length > 0 trước .every(...).
+>
+> Q6: Đồng ý cả 3 ý; thêm kiểm status !== 500 với preflight từ origin lạ.
+>
+> Q9 & Q10: Đồng ý coi id chứa NUL như id không tồn tại (200 [] cho Q9; 200 không loại booking nào cho Q10) — chỉ đưa vào s1-nul-byte.test.js nếu trên main ra 500 thật. Test phải kiểm chống cắt \0 kèm đối chứng: Q9 (GS-1022%00 → 200 [] và GS-1022 → 200 có job), Q10 (khung giờ của GS-1023: "GS-1023\0" → 200 available: false, "GS-1023" → 200 available: true).
+>
+> Lưu ý Bước 2 trước Commit 1: Quét xong hết toàn bộ điểm 500 và đo C2 đỏ 10/10 lần trên main trước khi commit test để mọi test đều đỏ đúng lý do (D1–D2) và không phải sửa lại server/test sau khi có code (D4).
+
+An, on sign-in before the NUL check, then handing the rest of 10-admin to the review session:
+
+> Trong s1-nul-byte.test.js, ở các test của route yêu cầu đăng nhập (như N4–N7, Q9), ghép thêm 1 dòng kiểm gửi đúng request chứa NUL đó không có token → 401 (nằm chung trong test đang đỏ 500, không tách thành test riêng để tránh xanh trước khi có code) nhằm chắc chắn kiểm quyền luôn chạy trước kiểm NUL.
+> bạn thực hiện tiếp công việc của phiên 10-admin (worktree PA2-wt-10)
