@@ -6218,3 +6218,13 @@ Kept: the server as in the draft tried at stop 2. `lockUnbooked` finds the custo
 Changed: my first `UTC` run gave 1 `AssertionError` in `S1-02 … previews`: a file it had uploaded was gone, because I had seeded the contract-check database and started that server from the same copy, which shares `server/uploads` with the running tests; rerun alone on a fresh database, it passes. My first contract check read the port from the wrong folder and sent every example to an empty port (`0/172`, `ECONNREFUSED`); rerun with the right file. The pre-filled times of `ProposalForm` were not asked for; they follow the product owners' "Admin kiểm tra 16:00 rồi gửi đề xuất mới". The screens were built and linted, not opened in a browser.
 Rejected: nothing.
 By hand: An approved the test commit, allowed `mock/routes/bookings.mjs`, and asked to go on with the code; the three commits were made on that, before An saw these numbers.
+
+### 2026-12-20 — a changed request before the booking (#47 item 5): the pull request text
+
+Commit: the commit that adds this entry, the last before the push.
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the title and body of the pull request, for An to approve before anything is pushed.
+Kept: a draft with the product owners' decision and the race on `main`, what changes in the contract, the server, the mock and the screens, the team's reading, the seven commits, the red run, the checks of stop 3, the two message-only broken versions no test catches, and what is left out (the screens not opened in a browser, `FRONTEND.md` section 5, the `brief.md` and `AI-LOG.md` conflicts with PR #62 and #63). `origin/main` was fetched first: still `6a2d621`, so no merge is needed.
+Changed: nothing.
+Rejected: nothing.
+By hand: An's approval of the text, the push and the pull request, pending. Khánh reviews it; its author does not merge it.
