@@ -8,12 +8,14 @@ const STATUS = {
     agreed: 'Bạn đã đồng ý',
     declined: 'Bạn chưa đồng ý',
     replaced: 'Đã có đề xuất mới',
+    voided: 'Hết hiệu lực vì bạn đã gửi yêu cầu đổi giờ',
   },
   studio: {
     open: 'Đang chờ khách trả lời',
     agreed: 'Khách đã đồng ý',
     declined: 'Khách chưa đồng ý',
     replaced: 'Đã có đề xuất mới',
+    voided: 'Hết hiệu lực: khách đã gửi yêu cầu đổi giờ',
   },
 };
 
