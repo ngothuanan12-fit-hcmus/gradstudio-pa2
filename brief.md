@@ -821,3 +821,12 @@ An, asked to commit the code and the logs, push and open the pull request:
 An, asked to choose A or B for items 1–3 and whether the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." should change too:
 
 > các việc theo bạn đề xuất, chân trang chắc bỏ luôn cho mình
+
+An, after the stop 2 report, quoting four of its notes:
+
+> Nhãn khối lịch: ghi "GS-1024 · Chờ cọc 30%" thì bị cắt ở 1280 px, nên khối chỉ ghi "GS-1024". Trạng thái vẫn thể hiện qua biểu tượng ⊙ khớp chú thích, qua aria-label và qua popover.
+> Lỗi cũ chưa sửa: ở 768 px, lịch đã cắt chữ "13:00" và "Trống 14:00–16:00" từ trước khi mình sửa. Lỗi này thuộc mục "labels cut off" trong Fix these, có thể bị trừ điểm. Mình chỉ báo, chưa sửa.
+> Mất footer: màn đăng nhập/đăng ký, khu chat và các màn studio vì vậy chỉ còn landmark header và main.
+> Lỗi trong script kiểm tra (đã ghi trong AI-LOG): phím Enter qua CDP thiếu text, nên lần đầu không bấm được nút; script đồng bộ bỏ sót một file CSS đã hoàn tác. Cả hai lỗi nằm trong script, không phải trong app.
+>
+> sửa hết các phần trên để không vi phạm nữa cho mình
