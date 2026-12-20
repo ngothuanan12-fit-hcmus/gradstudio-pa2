@@ -6,11 +6,11 @@ import usePageMeta from '../hooks/usePageMeta.js';
 import useFoldMenu from './useFoldMenu.js';
 
 // Customer screens, dark theme. Includes the header, menu and footer landmarks. The main part grows, so the footer
-// stays at the foot of the screen. /dang-nhap and /dang-ky are kept to one screen: a short header and the card, no
-// footer.
+// stays at the foot of the screen. /dang-nhap and /dang-ky are kept to one screen: a short header, the card, and only the footer's
+// bottom line.
 // `wide` lets a page run edge to edge and set its own section widths.
-// `variant="workspace"` (/tu-van, /tu-van/:id): no footer, and from 1280 px the page is one screen tall, like
-// /quan-ly: the main part takes what the header leaves, and the page's own parts scroll.
+// `variant="workspace"` (/tu-van, /tu-van/:id): the footer is only its bottom line, and from 1280 px the page is one
+// screen tall, like /quan-ly: the main part takes what the header and footer leave, and the page's own parts scroll.
 export default function CustomerLayout({
   title = 'GradStudio: chụp ảnh tốt nghiệp',
   theme = 'cinema',
@@ -29,6 +29,8 @@ export default function CustomerLayout({
   // Below 1280 px the menu folds under a Menu button (useFoldMenu.js), with Đăng xuất as its last item.
   const menu = useFoldMenu();
   const { open, close } = menu;
+
+  const bottomLine = <p className="site-footer-bottom">GradStudio · Đồ án môn CSC13008, 2026.</p>;
 
   return (
     <div className={shellClass}>
@@ -100,7 +102,12 @@ export default function CustomerLayout({
         </header>
       )}
       <main className={wide ? 'page-main-wide' : 'page-main'}>{children}</main>
-      {signIn || workspace ? null : (
+      {signIn || workspace ? (
+        // The sign-in screen and the chat workspace: the footer landmark with only its bottom line.
+        <footer className="page-footer site-footer site-footer-short">
+          <div className="site-footer-inner">{bottomLine}</div>
+        </footer>
+      ) : (
         <footer className="page-footer site-footer">
           <div className="site-footer-inner">
             <div className="site-footer-cols">
@@ -157,6 +164,7 @@ export default function CustomerLayout({
                 <p>Lịch được giữ khi bạn cọc 30% thành công.</p>
               </div>
             </div>
+            {bottomLine}
           </div>
         </footer>
       )}

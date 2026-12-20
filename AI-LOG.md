@@ -6258,3 +6258,13 @@ Kept: `npm run format:check`, `npm run lint`, `npm test` (22 of 22) and `npm run
 Changed: nothing.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-20 — the footers put back, with a neutral line
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium on the mock (port 3101), signed out and as `customer2`, `thao`, `mai`, `superadmin`, at 375, 768 and 1280 px; the PA#2 rubric re-read with `pdftotext`.
+Asked for: An's request after stop 2 ("sửa hết các phần trên để không vi phạm nữa"), its third note: the screens left with only `header` and `main`.
+Kept: the stop 2 report was wrong to treat the empty footers as harmless: the PA#2 rubric, whose semantic rules the PA#3 rubric keeps, asks for `<header>`, `<nav>`, `<main>` and `<footer>` "where they belong". `dfc3281`'s removal is reversed in `client/` (`git diff dfc3281^ dfc3281 -- client | git apply -R`, layouts and CSS as on `main`), and the line in all four footers reads "GradStudio · Đồ án môn CSC13008, 2026." (no "bản mẫu", no "dữ liệu minh họa"). Checks on `/`, `/dang-nhap`, `/dang-ky`, `/tu-van/c-anh`, `/lich-chup`, `/quan-ly`, `/quan-ly/booking`, `/cong-viec`, `/quan-tri/admin`: every one lists `header`, `nav`, `main` and `footer` and ends with the new line; no horizontal scroll; the one-screen pages are still 900 px tall in a 900 px window; no console line.
+Changed: the first run of this check stopped on a syntax error in the check script (a `\n` mangled by `sed`); the script was rewritten, the app not touched.
+Rejected: nothing.
+By hand: none.

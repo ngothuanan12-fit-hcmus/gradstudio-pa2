@@ -107,6 +107,7 @@ export default function AdminLayout({
           <AccountBar iconOnly guard={signOutGuard} />
         </header>
         <main className="admin-workspace-main">{children}</main>
+        <footer className="admin-footer">GradStudio · Đồ án môn CSC13008, 2026.</footer>
       </div>
     );
   }
@@ -194,15 +195,18 @@ export default function AdminLayout({
         <div className="admin-page-scroll">
           <main className="page-main admin-main">{children}</main>
         </div>
+        <footer className="page-footer">GradStudio · Đồ án môn CSC13008, 2026.</footer>
       </div>
     );
   }
 
-  // The page variant: header and main in a column at least a screen tall, the main part taking the rest of the screen.
+  // The page variant: header, main and footer in a column at least a screen tall, so on a short page (the Admin tab of
+  // /quan-tri) the footer sits at the bottom of the screen instead of halfway up it.
   return (
     <div className="page-shell page-shell-short">
       {pageHeader}
       <main className="page-main admin-main">{children}</main>
+      <footer className="page-footer">GradStudio · Đồ án môn CSC13008, 2026.</footer>
     </div>
   );
 }
