@@ -6188,3 +6188,23 @@ Kept: `server/src/db/gallery.js` and `server/src/routes/gallery.js`, registered 
 Changed: `npm test` still exits 1 on Windows: a test file, not always the same one (`conc-jobs`, and once `s1-catalogue`), ends with the libuv assertion `UV_HANDLE_CLOSING` under `--test-force-exit` after all its tests passed.
 Rejected: nothing.
 By hand: An approved the two commits, the push and the pull request.
+
+### 2026-12-20 — payment lock order (R8): test plan; #47 item 5: open questions and contract wording
+
+Commit: none yet. This entry and An's prompt in `brief.md` wait in the worktree of `fix/pa4-payment-lock-order` (from `origin/main` `6a2d621`) for An's answer.
+Tool: Claude Code (Claude Opus 5.5); reading only: `origin/main` exported with `git archive`, issue #47, the review on PR #61, the PA#4 rubric and `TEST-CHECKLIST.md`. Nothing run against a database yet.
+Asked for: stop 1 of An's prompt: a test plan for the lock order of `applyResult`, and for #47 item 5 the points the product owners left open, with proposals and the contract wording.
+Kept: three deterministic R8 tests in a new file, each holding a lock on its own connection and waiting on `pg_stat_activity` as CONC-08-02 does: a result that waits for a booking held by a cancel, the same with the cancel committing (the result must re-read what changed), and a late result while another booking's payment row is held. The suspicion about `expirePayments()` holds on reading: `applyResult` locks its payment, then the sweep asks for every expired pending payment, so two late results can each hold what the other asks for. For #47 item 5: seven open points with a proposal each, and the wording for `03-conversations.md` and `05-bookings.md`.
+Changed: my first reading also counted `startPayment` as a deadlock, since it sweeps every booking's payments while holding its booking. Following every transaction that locks a payment row showed none that then asks for another booking, so it can only wait, not deadlock; it stays out of the fix unless An wants it scoped too.
+Rejected: nothing.
+By hand: An's answers to the questions, pending.
+
+### 2026-12-20 — payment lock order (R8): the three tests, red on `main`
+
+Commit: none yet. The test file waits for An's approval, then goes in a commit of its own.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of `6a2d621` with the new test file copied in, its own `npm ci --ignore-scripts`, and a `postgres:17` container of its own on `127.0.0.1` with a random password.
+Asked for: the tests of the approved plan, run and seen red.
+Kept: `server/test/r8-payment-lock-order.test.js`, three tests. Each holds a lock on a connection of its own and waits in `pg_stat_activity` (`pg_blocking_pids`) until the request is blocked by it, with no fixed sleep. On `main` all three fail in six runs (three with `TZ=Asia/Ho_Chi_Minh`, three with `TZ=UTC`), each an `AssertionError`: `500 !== 200`, `500 !== 409`, `500 !== 409`. The server logs `40P01 deadlock detected` at `payments.js:202` (the booking locked after the payment) in the first two, and at `payments.js:189` (`expirePayments()`) in the third. Prettier and ESLint pass; the course's skip/only/todo pattern finds nothing.
+Changed: to see that the tests can pass at all, a draft fix was tried in the copy only, not in the worktree: booking first, then payment, re-read after both locks, and a late result expires only its own payment. With it the three pass three times, and the whole suite gives 226 tests, 224 passing in both zones; the other 2 are the known libuv `UV_HANDLE_CLOSING` crash of `conc-jobs.test.js` and `s5-stored-name.test.js` after all their tests passed. A broken draft that takes the locks in the right order but keeps the payment row it read before them fails the second test: it answers 200 and marks the deposit paid on a cancelled booking whose payment had expired. My first full run in the Vietnamese zone did not run at all: I named its log after the zone, `full-Asia/Ho_Chi_Minh.txt`, and the shell found no such folder; rerun under another name.
+Rejected: nothing.
+By hand: An approved the test plan. The test commit waits for An.
