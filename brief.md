@@ -786,6 +786,10 @@ An, asked to commit the code and the logs, push and open the pull request:
 
 > Đồng ý
 
+### 2026-12-17 (Khánh) — lock makeup/shoot jobs during active pending 70% payment (08-jobs, Issue #47 items 4 & 6)
+
+> Tôi đồng ý fix rồi tạo pr cho lead check
+
 ### 2026-12-20 (An) — payment lock order (R8), then a changed request before the booking (#47 item 5)
 
 Pasted by An:
@@ -1226,3 +1230,15 @@ An, asked to merge origin/main into feature/pa4-conv-request-change (#65) in PA2
 An, asked whether to draft a comment on #61 about the deadlock between a job change and a reschedule, and whether to push #65:
 
 > #65 bị conflict, check lại, push comment lên #61 luôn để Khánh sửa
+
+### 2026-12-20 (Khánh) — address PR #61 review (merge #63 lock-order fix, R6-08-02 expired message test & fix)
+
+> Sửa lại theo review của lead
+
+### 2026-12-20 (Khánh) — merge origin/main (PR #64 10-admin & S3) to resolve PR #61 conflicts
+
+> Đang có các confict hãy xử lý luôn
+
+### 2026-12-20 (Khánh) — merge origin/main (PR #65), add CONC-08-04, and lock booking before job in updateJobStatus
+
+> Tiếp tục sửa theo review

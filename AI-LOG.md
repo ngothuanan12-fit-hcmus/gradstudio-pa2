@@ -6189,6 +6189,15 @@ Changed: `npm test` still exits 1 on Windows: a test file, not always the same o
 Rejected: nothing.
 By hand: An approved the two commits, the push and the pull request.
 
+### 2026-12-17 — lock `makeup`/`shoot` jobs while an active `pending` 70% remainder payment exists (`08-jobs`, Issue #47 items 4 & 6)
+Commit: `9ee5910` (contract `docs/api/08-jobs.md`), `72529fc` (pure test-only `server/test/r6-jobs-pending-remainder.test.js`), `337764d` (`server/src/db/jobs.js`), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git worktree add`, `edit_file`, `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr create`, `gh issue comment`).
+Asked for: Khánh's approval in `brief.md` to implement the PO ruling on Issue #47 items 4 & 6 (also listed in Issue #50 for `08-jobs`): lock `makeup` and `shoot` jobs (`409 CONFLICT` stating `HH:MM` expiry, and `canUpdate: false` in `GET /api/jobs`) while the booking has an active unexpired `pending` 70% remainder payment, expire overdue pending payments to `failed` before allowing updates, and open a PR for An to review.
+Kept: updated `docs/api/08-jobs.md` (`9ee5910`); added new test file `server/test/r6-jobs-pending-remainder.test.js` (`R6-08-01` & `CONC-08-03`) verified red (`0 pass / 2 fail`) on isolated `git archive 9ee5910` before committing (`72529fc`); implemented active pending 70% check in `server/src/db/jobs.js` (`SELECT_BASE` subquery for `GET /api/jobs`, and post-`FOR UPDATE OF j, b` expiry + fresh Read Committed pending-remainder check in `updateJobStatus`) (`337764d`); verified `R6-08-01` & `CONC-08-03` 3/3 consecutive pass, Mutation 1 (drop pending lock -> 0/2 FAIL), Mutation 2 (drop `FOR UPDATE OF j, b` -> `CONC-08-03` 3/3 FAIL), and full isolated `git archive` suite in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`.
+Changed: `docs/api/08-jobs.md` (`9ee5910`), `server/test/r6-jobs-pending-remainder.test.js` (`72529fc`), `server/src/db/jobs.js` (`337764d`), `BACKEND.md`, `brief.md`, `AI-LOG.md` (this commit).
+Rejected: editing committed test files `jobs.test.js` or `conc-jobs.test.js` (`NEVER 6`), or adding `Co-Authored-By` / "Generated with" lines (`NEVER 13`).
+By hand: opened PR against `main` for An's review and linked on Issues #47 and #50.
+
 ### 2026-12-14 — PR #53 rechecked after main was merged into it
 Commit: none (check of PR #53 head 5f017ca)
 Tool: Claude Code (Claude Opus 5.5); `git diff` against `origin/main`; `git archive 5f017ca` copy with `npm ci --ignore-scripts`.
@@ -6685,3 +6694,30 @@ Kept: `main` is still 68e9b3c. GitHub compares its head, still 3b84171, which co
 Changed: nothing.
 Rejected: nothing.
 By hand: An approved posting the comment; the push of #65 waits for An's word.
+
+### 2026-12-20 — address PR #61 review (merge PR #63 lock-order fix, add `R6-08-02` & fix `EXPIRED_PAYMENT`)
+Commit: `8640dd9` (merge `origin/main` `c466be1` including PR #63 `1260a10`), `64c7ffd` (pure test-only `server/test/r6-jobs-expired-message.test.js`), `c9750cd` (`server/src/db/jobs.js` `EXPIRED_PAYMENT` fix), `8b88235` + `6f79ab2` (attempted mock sync reverted after root `npm test` caught `test/mock.test.mjs:798`), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git merge`, `write_file`, `edit_file`, `git revert`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, 200-round forced deadlock race script, `git commit`, `git push`, and GitHub CLI (`gh pr comment`).
+Asked for: Khánh's request in `brief.md` to fix PR #61 according to An's `CHANGES_REQUESTED` review (`#pullrequestreview-6428980816`): (1) match `06-payments.md` rule 6 expiry message (`"Giao dịch đã hết hạn thanh toán (15 phút)."`), (2) eliminate deadlock with `applyResult`, and check the minor note on `mock/routes/jobs.mjs`.
+Kept: merged `origin/main` (`c466be1`, which includes PR #63 `1260a10` locking booking before payment in `applyResult`) keeping both sides of `brief.md` and `AI-LOG.md` (`8640dd9`); added `server/test/r6-jobs-expired-message.test.js` (`R6-08-02`) and confirmed red (`'Hết thời gian thanh toán.' !== 'Giao dịch đã hết hạn thanh toán (15 phút).'`) before committing (`64c7ffd`); fixed `EXPIRED_PAYMENT` in `server/src/db/jobs.js` (`c9750cd`); verified on isolated `git archive 6f79ab2`: `format:check` & `lint` pass, root `npm test` **22/22 pass**, 200 forced races of `PATCH /api/jobs/:id` vs `POST /api/payments/vnpay/return` at `expires_at` gave **0 deadlocks / 0 500s**, `TZ=Asia/Ho_Chi_Minh npm test` **227/227 pass** (81.4s), and `TZ=UTC npm test` **227/227 pass** (81.7s).
+Changed: initially added the pending-70% lock to `mock/routes/jobs.mjs` (`8b88235`), but root `npm test` failed at `test/mock.test.mjs:798` (which explicitly asserts `200` on reverting `job-gs-1020-shoot` while a `pending` remainder exists on the PA#3 mock); reverted `mock/routes/jobs.mjs` in `6f79ab2` rather than editing the PA#3 test (`NEVER 16`).
+Rejected: editing committed `r6-jobs-pending-remainder.test.js` or `test/mock.test.mjs` (`NEVER 6`, `NEVER 16`).
+By hand: pushed fixes and replied on PR #61 for An's re-review.
+
+### 2026-12-20 — merge `origin/main` (`68e9b3c`, PR #64 `10-admin` & `S3`) into PR #61
+Commit: `4ffca8b` (merge of `origin/main` `68e9b3c` into `feature/pa4-08-jobs-pending-lock`) plus this documentation commit.
+Tool: Antigravity; `git merge`, `edit_file`, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr view`).
+Asked for: Khánh's prompt in `brief.md` to resolve the merge conflicts on PR #61 after PR #64 merged into `main`.
+Kept: merged `origin/main` (`68e9b3c`) with zero code conflicts; resolved the 3 documentation conflicts (`BACKEND.md` keeping both `08-jobs` 5-lock update and `10-admin`/`S3` "Every endpoint of the contract is built", `brief.md` and `AI-LOG.md` keeping both sides verbatim); verified on isolated `git archive 4ffca8b`: `format:check` & `lint` pass, `TZ=Asia/Ho_Chi_Minh npm test` **263/263 pass** (101.0s), `TZ=UTC npm test` **263/263 pass** (99.9s).
+Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: altering any test or dropping any log entry during conflict resolution.
+By hand: pushed to `origin/feature/pa4-08-jobs-pending-lock` and verified PR #61 is `MERGEABLE`.
+
+### 2026-12-20 — merge `origin/main` (`ab8cefa`, PR #65), add `CONC-08-04`, and lock booking before job in `updateJobStatus`
+Commit: `255c1f3` (merge `origin/main` `ab8cefa`), `f83999b` (pure test-only `server/test/conc-jobs-lock-order.test.js`), `9c24e21` (`server/src/db/jobs.js` booking-first lock order), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git merge`, `write_file`, `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, 200-round real API reschedule-vs-job race script, `git commit`, `git push`, and GitHub CLI (`gh pr comment`, `gh pr view`).
+Asked for: Khánh's request in `brief.md` to fix An's PR #61 lock-order finding (`#issuecomment-7889719783`): `PATCH /api/jobs/:id` locked `j, b` in one statement (locking `jobs` before `bookings`), deadlocking with `PATCH /api/bookings/:id` reschedule (`syncHeldBooking` locks `bookings` then upserts `jobs`).
+Kept: merged `origin/main` (`ab8cefa`, PR #65) keeping both sides of `brief.md` and `AI-LOG.md` (`255c1f3`); wrote deterministic lock-order test `server/test/conc-jobs-lock-order.test.js` (`CONC-08-04`) using `pg_stat_activity` (`pg_blocking_pids`), confirmed it failed red with `500 SERVER_ERROR` (deadlock) on `255c1f3`, and committed test-only (`f83999b`); updated `updateJobStatus` in `server/src/db/jobs.js` to read `booking_id` unlocked, lock `bookings FOR UPDATE` first, then lock `jobs FOR UPDATE OF j` (`9c24e21`); verified on isolated `git archive 9c24e21`: `format:check` & `lint` pass, `CONC-08-04`/`CONC-08-02`/`R6-08-01`/`CONC-08-03` **3/3 consecutive green runs**, **200 real API races** (`PATCH /api/bookings/GS-1023` reschedule vs `PATCH /api/jobs/job-gs-1023-makeup`) gave **0/200 status 500**, `TZ=Asia/Ho_Chi_Minh npm test` **271/271 pass** (103.9s), and `TZ=UTC npm test` **271/271 pass** (101.9s).
+Changed: `server/test/conc-jobs-lock-order.test.js` (`f83999b`), `server/src/db/jobs.js` (`9c24e21`), `brief.md`, `AI-LOG.md` (this commit).
+Rejected: editing any committed test file (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" (`NEVER 13`).
+By hand: pushed and replied on PR #61 for An's final review.
