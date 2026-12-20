@@ -6228,3 +6228,13 @@ Kept: `Home.jsx`: when a request fails, one block under the hero (`role="alert"`
 Changed: two slips in my own checking, not in the app. The first run's Enter key events carried no `text`, so Chromium never pressed the button; the mock's log showed no request after the presses and the script was fixed before any conclusion. The muted colour first given to the part's line (`ui.css`) sat on the blurred photo of the reviews section, possibly too faint; the change was dropped, so the line takes the `.state` text colour. The copy kept that dropped `ui.css` until the sync script, which copied only files changed since `6a2d621`, was replaced by one that copies all of `client/src`.
 Rejected: option B (the button in the first part that failed).
 By hand: none.
+
+### 2026-12-20 — item 4: the six id routes in `FRONTEND.md` start with a path that opens
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); headless Chromium on the test copy's build, once in front of the Express server (port 3104, its own seeded `postgres:17`) and once in front of the mock (port 3101).
+Asked for: item 4 of the 2026-12-20 request.
+Kept: section 4 says that a route with an id starts with a path that opens on a fresh seed, with its account, the pattern in brackets; the six rows now start with `/tu-van/c-anh`, `/lich-chup/GS-1022/anh`, `/thanh-toan/pay-gs-1022-deposit`, `/thanh-toan/pay-gs-1022-deposit/ket-qua` (as `customer2`), `/quan-ly/hoi-thoai/c-anh` and `/quan-ly/booking/GS-1022` (as `thao`), and each names its path after the flow step with the account (`linh` for the customer's). Opened directly, signed in as the account the row names, on the server and on the mock: those six, `/tu-van/c-customer2`, and after G3–G7 sent through the API `/tu-van/c-linh`, `/lich-chup/GS-1024/anh`, `/thanh-toan/pay-1`, `/thanh-toan/pay-1/ket-qua` (`linh`), `/quan-ly/hoi-thoai/c-linh`, `/quan-ly/booking/GS-1024` (`thao`): each shows its own `h1` and data, no error, no console line. Both the mock (`nextPayment`) and the server (sequence `payment_number`) number the first new payment `pay-1`; the server answered `pay-1` for GS-1024's deposit.
+Changed: on the mock, the check script switched accounts by signing out and opening `/dang-nhap` 600 ms later; it timed out waiting for the form (the sign-out had not landed yet). A fresh browser per account fixed the script; the app was not changed.
+Rejected: nothing.
+By hand: none.

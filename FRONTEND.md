@@ -43,7 +43,7 @@ Linh is the customer of the brief's example. `customer2` has a booking and a con
 
 ## 4. Routes
 
-One row per route, as the browser shows it (`BrowserRouter`). A route that exists only after a step of the flow says so (`after G6`); opened earlier, it shows a message, not a blank screen.
+One row per route, as the browser shows it (`BrowserRouter`). A route with an id starts with a path that opens on a fresh seed (the mock's `mock/data/` and the server's `npm run seed` hold the same ids), with the account that opens it; the route's pattern follows in brackets. A route that exists only after a step of the flow says so (`after G6`); opened earlier, it shows a message, not a blank screen.
 
 | Path | Role | Steps | Endpoints |
 |---|---|---|---|
@@ -52,16 +52,16 @@ One row per route, as the browser shows it (`BrowserRouter`). A route that exist
 | `/dang-ky` (a customer signs up, then is signed in) | anyone; a signed-in user is sent to their home | G2 | `POST /api/auth/register` |
 | `/tu-van` | customer (protected) | G3 | `GET /api/conversations`, `GET /api/services`, `GET /api/extras`, `GET /api/opening-hours`, `POST /api/conversations` |
 | `/tu-van/moi` (a new message, with the booking form) | customer (protected) | G3 | `GET /api/conversations`, `GET /api/services`, `GET /api/extras`, `GET /api/opening-hours`, `POST /api/conversations` |
-| `/tu-van/:id` (e.g. `/tu-van/c-anh` as `customer2`; `/tu-van/c-linh` after G3) | customer (protected) | G3, G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals/:proposalId/answer` |
+| `/tu-van/c-anh` as `customer2` (route `/tu-van/:id`; also `/tu-van/c-customer2` as `customer2`; `/tu-van/c-linh` as `linh` after G3) | customer (protected) | G3, G6 | `GET /api/conversations/:id`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals/:proposalId/answer` |
 | `/lich-chup` | customer (protected) | G7 | `GET /api/bookings`, `GET /api/reminders`, `GET /api/payments`, `POST /api/payments` |
-| `/lich-chup/:id/anh` (e.g. `/lich-chup/GS-1022/anh` as `customer2`; `/lich-chup/GS-1024/anh` after G7) | customer (protected) | G9 | `GET /api/bookings/:id`, `GET /api/bookings/:id/previews`, `GET /api/previews/:id` (each photo), `PUT /api/bookings/:id/selection`, `POST /api/payments`, `POST /api/bookings/:id/receive` |
-| `/thanh-toan/:paymentId` (e.g. `/thanh-toan/pay-1` after G7) | customer (protected) | G7, G9 | `GET /api/payments/:id`, `GET /api/bookings/:id`, `POST /api/payments` (the page links to VNPay's `paymentUrl`) |
+| `/lich-chup/GS-1022/anh` as `customer2` (route `/lich-chup/:id/anh`; `/lich-chup/GS-1024/anh` as `linh` after G7) | customer (protected) | G9 | `GET /api/bookings/:id`, `GET /api/bookings/:id/previews`, `GET /api/previews/:id` (each photo), `PUT /api/bookings/:id/selection`, `POST /api/payments`, `POST /api/bookings/:id/receive` |
+| `/thanh-toan/pay-gs-1022-deposit` as `customer2`, a deposit already paid (route `/thanh-toan/:paymentId`; `/thanh-toan/pay-1` as `linh` after G7) | customer (protected) | G7, G9 | `GET /api/payments/:id`, `GET /api/bookings/:id`, `POST /api/payments` (the page links to VNPay's `paymentUrl`) |
 | `/thanh-toan/ket-qua` (where VNPay sends the browser back) | customer (protected) | G7, G9 | `POST /api/payments/vnpay/return` |
-| `/thanh-toan/:paymentId/ket-qua` (e.g. `/thanh-toan/pay-1/ket-qua` after G7) | customer (protected) | G7, G9 | `GET /api/payments/:id`, `GET /api/bookings/:id`, `POST /api/payments` |
+| `/thanh-toan/pay-gs-1022-deposit/ket-qua` as `customer2` (route `/thanh-toan/:paymentId/ket-qua`; `/thanh-toan/pay-1/ket-qua` as `linh` after G7) | customer (protected) | G7, G9 | `GET /api/payments/:id`, `GET /api/bookings/:id`, `POST /api/payments` |
 | `/quan-ly` | admin (protected) | G4–G6 | `GET /api/conversations`, `GET /api/conversations/:id`, `GET /api/services`, `GET /api/extras`, `GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`, `GET /api/bookings`, `GET /api/bookings/:id`, `GET /api/payments`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals`, `POST /api/bookings` |
-| `/quan-ly/hoi-thoai/:id` (e.g. `/quan-ly/hoi-thoai/c-anh`; `/quan-ly/hoi-thoai/c-linh` after G3) | admin (protected) | G4–G6 | `GET /api/conversations`, `GET /api/conversations/:id`, `GET /api/services`, `GET /api/extras`, `GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`, `GET /api/bookings`, `GET /api/bookings/:id`, `GET /api/payments`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals`, `POST /api/bookings` |
+| `/quan-ly/hoi-thoai/c-anh` as `thao` (route `/quan-ly/hoi-thoai/:id`; `/quan-ly/hoi-thoai/c-linh` after G3) | admin (protected) | G4–G6 | `GET /api/conversations`, `GET /api/conversations/:id`, `GET /api/services`, `GET /api/extras`, `GET /api/staff`, `GET /api/rooms`, `GET /api/schedule`, `POST /api/schedule/check`, `GET /api/bookings`, `GET /api/bookings/:id`, `GET /api/payments`, `POST /api/conversations/:id/messages`, `POST /api/conversations/:id/proposals`, `POST /api/bookings` |
 | `/quan-ly/booking` | admin (protected) | G10 | `GET /api/bookings` |
-| `/quan-ly/booking/:id` (e.g. `/quan-ly/booking/GS-1022`; `/quan-ly/booking/GS-1024` after G6) | admin (protected) | G10 | `GET /api/bookings/:id`, `GET /api/jobs`, `GET /api/staff`, `GET /api/rooms`, `GET /api/extras`, `GET /api/payments`, `POST /api/schedule/check`, `PATCH /api/bookings/:id`, `PUT /api/bookings/:id/file-link`, `POST /api/bookings/:id/cancel` |
+| `/quan-ly/booking/GS-1022` as `thao` (route `/quan-ly/booking/:id`; `/quan-ly/booking/GS-1024` after G6) | admin (protected) | G10 | `GET /api/bookings/:id`, `GET /api/jobs`, `GET /api/staff`, `GET /api/rooms`, `GET /api/extras`, `GET /api/payments`, `POST /api/schedule/check`, `PATCH /api/bookings/:id`, `PUT /api/bookings/:id/file-link`, `POST /api/bookings/:id/cancel` |
 | `/cong-viec` | staff (protected) | G8 | `GET /api/jobs`, `PATCH /api/jobs/:id`, `GET /api/bookings/:id/previews`, `GET /api/previews/:id` (each photo), `POST /api/bookings/:id/previews` |
 | `/quan-tri` (opens `/quan-tri/admin`) | Superadmin (protected) | G11 | — |
 | `/quan-tri/admin` (tab *Tài khoản Admin*) | Superadmin (protected) | G11 | `GET /api/admins`, `POST /api/admins` |
