@@ -32,7 +32,9 @@ export function paymentOut(row) {
   };
 }
 
-// Pending payments past their time are failed (rule 6).
+// Pending payments past their time are failed (rule 6). It locks every booking's expired payment, so it runs only where
+// no payment of another booking is held: on its own (the lists) or holding one booking (startPayment), where it can
+// wait but never deadlock. applyResult fails only its own payment (R8).
 export async function expirePayments(db) {
   await db.query(
     `UPDATE payments SET status = 'failed', message = $1, completed_at = expires_at
@@ -169,19 +171,24 @@ async function applySuccess(db, booking, kind) {
   return 'Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.';
 }
 
-// A result whose signature is already checked. The payment row is locked first, so the same result sent twice, even
-// at the same moment, is applied once (rule 8). Answers { payment, booking }.
+// A result whose signature is already checked. Answers { payment, booking }.
+// Locks in the order every other path takes them, the booking and then its payment (cancelBooking, updateBooking,
+// PATCH /api/jobs/:id), so a result and one of those never deadlock (R8). The payment is read once without a lock to
+// find its booking, then read again under both locks: whatever a cancel or the same result sent twice changed in
+// between is what counts, and the same result is applied once (rule 8).
 export async function applyResult(pool, { customerId, txnRef, amount, code, status }) {
   // A reference with a NUL byte is one that does not exist (S1).
   if (hasNul(txnRef)) throw notFound();
   const outcome = await withTransaction(pool, async (db) => {
-    const found = await db.query('SELECT * FROM payments WHERE txn_ref = $1 AND customer_id = $2 FOR UPDATE', [
-      txnRef,
-      customerId,
-    ]);
-    let payment = found.rows[0];
-    if (!payment) throw notFound();
-    if (amount !== String(payment.amount * 100)) throw conflict('Số tiền không khớp với giao dịch.');
+    const found = await db.query(
+      'SELECT id, booking_id, amount FROM payments WHERE txn_ref = $1 AND customer_id = $2',
+      [txnRef, customerId],
+    );
+    const seen = found.rows[0];
+    if (!seen) throw notFound();
+    if (amount !== String(seen.amount * 100)) throw conflict('Số tiền không khớp với giao dịch.');
+    const booking = await findBooking(db, seen.booking_id, { lock: true });
+    let payment = (await db.query('SELECT * FROM payments WHERE id = $1 FOR UPDATE', [seen.id])).rows[0];
     const resultCode = `${code}:${status}`;
     const paid = code === '00' && status === '00';
     const answer = async (row) => {
@@ -191,7 +198,15 @@ export async function applyResult(pool, { customerId, txnRef, amount, code, stat
     if (payment.result_code === resultCode) return answer(payment);
     if (payment.result_code !== null) throw conflict(RECORDED);
     const expired = payment.status === 'pending' && payment.expires_at <= new Date();
-    if (expired) await expirePayments(db);
+    // Only this payment: sweeping every booking's (expirePayments) would wait for payments other results hold, and
+    // two late results would each hold what the other asks for (R8).
+    if (expired) {
+      await db.query(
+        `UPDATE payments SET status = 'failed', message = $2, completed_at = expires_at
+         WHERE id = $1 AND status = 'pending'`,
+        [payment.id, EXPIRED],
+      );
+    }
     if (expired || payment.status === 'failed') {
       // Too late (rule 7): nothing moves; money the gateway took is recorded for the Admin, once.
       if (paid) {
@@ -204,7 +219,6 @@ export async function applyResult(pool, { customerId, txnRef, amount, code, stat
       return { late: true };
     }
     if (payment.status !== 'pending') throw conflict(RECORDED);
-    const booking = await findBooking(db, payment.booking_id, { lock: true });
     if (booking.status === 'Hoàn thành') throw conflict('Booking không ở trạng thái thanh toán.');
     if (!paid) {
       const still = payment.kind === 'deposit' ? 'chờ cọc' : 'chờ thanh toán 70% còn lại';
