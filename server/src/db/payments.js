@@ -4,6 +4,7 @@ import { conflict, notFound } from '../errors.js';
 import { isoVn } from '../moment.js';
 import { paymentUrl } from '../payments/vnpay.js';
 import { bookingOut, clashDetails, clashMessage, findBooking, findClashes, holdSlot, pricingOf } from './bookings.js';
+import { hasNul } from '../validation.js';
 import { withTransaction } from './pool.js';
 
 const MINUTES = 15;
@@ -51,6 +52,8 @@ export async function listPayments(db, { customerId, bookingId }) {
 }
 
 export async function findPayment(db, id) {
+  // An id with a NUL byte is one that does not exist (S1); PostgreSQL would refuse it as text.
+  if (hasNul(id)) return null;
   await expirePayments(db);
   const { rows } = await db.query('SELECT * FROM payments WHERE id = $1', [id]);
   return rows[0] ?? null;
@@ -169,6 +172,8 @@ async function applySuccess(db, booking, kind) {
 // A result whose signature is already checked. The payment row is locked first, so the same result sent twice, even
 // at the same moment, is applied once (rule 8). Answers { payment, booking }.
 export async function applyResult(pool, { customerId, txnRef, amount, code, status }) {
+  // A reference with a NUL byte is one that does not exist (S1).
+  if (hasNul(txnRef)) throw notFound();
   const outcome = await withTransaction(pool, async (db) => {
     const found = await db.query('SELECT * FROM payments WHERE txn_ref = $1 AND customer_id = $2 FOR UPDATE', [
       txnRef,
