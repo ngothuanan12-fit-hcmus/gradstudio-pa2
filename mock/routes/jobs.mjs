@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { currentUser, fail, forbidden, invalid, notFound, ok, unauthenticated } from '../lib.mjs';
 import { bookingOut } from './bookings.mjs';
+import { expirePendingPayments } from './payments.mjs';
 import { roomName, userName } from './schedule.mjs';
 
 const PHOTOS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/public/photos');
@@ -50,13 +51,23 @@ function caller(req, db, roles) {
   return { user };
 }
 
-function computeJobLock(job, booking) {
+function computeJobLock(db, job, booking) {
   if (!booking) return { canUpdate: false, lockReason: 'Không tìm thấy booking.' };
   if (booking.status === 'Đã hủy') {
     return { canUpdate: false, lockReason: 'Booking đã hủy, không thể cập nhật trạng thái công việc.' };
   }
   if ((job.role === 'makeup' || job.role === 'shoot') && booking.payment?.remainderStatus === 'paid') {
     return { canUpdate: false, lockReason: 'Khách đã thanh toán 70%, công việc này đã khóa.' };
+  }
+  if (job.role === 'makeup' || job.role === 'shoot') {
+    expirePendingPayments(db);
+    const pending = (db.payments || []).find(
+      (p) => p.bookingId === booking.id && p.kind === 'remainder' && p.status === 'pending',
+    );
+    if (pending) {
+      const hhmm = String(pending.expiresAt || '').slice(11, 16);
+      return { canUpdate: false, lockReason: `Khách đang thanh toán 70%, không thể cập nhật đến ${hhmm}.` };
+    }
   }
   if (job.role === 'edit') {
     if (booking.payment?.remainderStatus !== 'paid') {
@@ -72,7 +83,7 @@ function computeJobLock(job, booking) {
 function jobOut(db, job) {
   const booking = db.bookings.find((b) => b.id === job.bookingId);
   const view = bookingOut(db, booking);
-  const lock = computeJobLock(job, booking);
+  const lock = computeJobLock(db, job, booking);
   return {
     id: job.id,
     bookingId: job.bookingId,
@@ -238,7 +249,7 @@ function updateStatus({ req, db, params, body }) {
     return invalid({ status: 'Trạng thái công việc không hợp lệ.' });
   }
   const booking = db.bookings.find((b) => b.id === job.bookingId);
-  const lock = computeJobLock(job, booking);
+  const lock = computeJobLock(db, job, booking);
   if (!lock.canUpdate) {
     return fail(409, 'CONFLICT', lock.lockReason);
   }
