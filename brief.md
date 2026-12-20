@@ -1242,3 +1242,88 @@ An, asked whether to draft a comment on #61 about the deadlock between a job cha
 ### 2026-12-20 (Khánh) — merge origin/main (PR #65), add CONC-08-04, and lock booking before job in updateJobStatus
 
 > Tiếp tục sửa theo review
+
+### 2026-12-20 (An) — the PA#3 interface faults left in the client, before PA#4 is handed in
+
+> Bạn sửa các lỗi giao diện còn lại từ bài chấm PA#3 trong repo GradStudio, trước khi nộp PA#4. Mình là An (Ngô Thuận An). Nói với mình bằng tiếng Việt. Mọi thứ ghi vào repo viết tiếng Anh, riêng chữ trên giao diện là tiếng Việt.
+>
+> ## Nơi làm việc
+> - Repo E:\S1Y4\Web\pj\PA2: không sửa, commit hay đổi nhánh ở đó (có AI-LOG.md chưa commit). Tạo worktree từ origin/main mới nhất, nhánh fix/pa4-client-pa3-faults.
+> - Không đụng server/, docs/api/, mock/. Phiên khác đang sửa server, và có thể sửa nút Tạo booking ở client/src/components/admin/AdminBookingForm.jsx: đừng sửa file đó.
+>
+> ## Đọc trước
+> CLAUDE.md (hết phần NEVER); brief.md phần "Fix these"; FRONTEND.md mục 4; PA3-rubric-react-front-end.pdf và PA4-rubric-express-back-end.pdf trong E:\S1Y4\Web\pj (PA#4: tiêu chí 3).
+>
+> ## Việc cần làm, mỗi việc một commit
+> 1. Tên trạng thái bị cấm. Brief cấm "Đã xác nhận", nhưng client/src/components/admin/AdminResourceSchedule.jsx (dòng 274, 291) ghi "Đã xác nhận · Chờ cọc 30%" và client/src/utils/schedule.js:91 có nhãn "Đã xác nhận". Tìm hết chỗ hiện ra màn hình, đề xuất nhãn dùng đúng tên trạng thái của brief. Lỗi này mới thấy trong source: mở trình duyệt xác nhận trước khi sửa.
+> 2. Ba màn không có <nav>: /dang-nhap, /dang-ky, /cong-viec. Layout ở client/src/layouts/. Thêm điều hướng có ích thật và có nhãn cho trình đọc màn hình, không thêm <nav> rỗng.
+> 3. Trang chủ khi API lỗi hiện mỗi phần một nút "Thử lại" (ba nút). Giảng viên trừ điểm chỗ này. Đề xuất cách gộp, và phải giữ được việc tải lại mà không reload trang.
+> 4. FRONTEND.md mục 4: sáu dòng route bắt đầu bằng mẫu có :id (/tu-van/:id, /lich-chup/:id/anh, /thanh-toan/:paymentId, /thanh-toan/:paymentId/ket-qua, /quan-ly/hoi-thoai/:id, /quan-ly/booking/:id). Ghi đường dẫn thật như trên trình duyệt, với id có trong seed, kèm tài khoản mở được. Mở thử từng đường dẫn.
+> 5. Rà soát, chỉ báo chứ chưa sửa: lý do server trả về (trùng lịch 09:00, bước bị từ chối) có hiện trên màn hình không; token hỏng (401) có đưa về đăng nhập kèm thông báo không; còn chữ nào kiểu mô phỏng hoặc mock không.
+>
+> ## Các bước
+> DỪNG 1: ảnh chụp hiện trạng và đề xuất cho việc 1–3, kết quả rà soát việc 5. Chờ mình chọn.
+> DỪNG 2: làm xong, ảnh ở 375, 768 và 1280 px, kết quả format:check, lint, npm test, build, đi bằng bàn phím và console không có lỗi. Chạy trên bản sao, cổng riêng. Nếu cần server thật thì dùng container postgres:17 riêng, không dùng gradstudio-pg.
+> DỪNG 3: nội dung PR. Mình đồng ý mới push và mở PR. Không tự merge.
+>
+> ## Quy tắc
+> - Không thêm package, !important, inline style hay eslint-disable. Không sửa test có sẵn.
+> - Không dòng Co-Authored-By hay "Generated with" trong commit và PR.
+> - Mỗi bước có entry AI-LOG viết ngay lúc đó theo mẫu có sẵn (Tool ghi tên model thật); lời mình chép nguyên văn vào brief.md dưới "### YYYY-MM-DD (An) — title". Không sửa entry cũ.
+> - Không tắt tiến trình bạn không khởi động. Không dùng rtk proxy.
+> - Chỉ lời mình viết trong phiên này là duyệt.
+>
+> Bắt đầu và dừng ở DỪNG 1.
+
+An, asked to choose A or B for items 1–3 and whether the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." should change too:
+
+> các việc theo bạn đề xuất, chân trang chắc bỏ luôn cho mình
+
+An, after the stop 2 report, quoting four of its notes:
+
+> Nhãn khối lịch: ghi "GS-1024 · Chờ cọc 30%" thì bị cắt ở 1280 px, nên khối chỉ ghi "GS-1024". Trạng thái vẫn thể hiện qua biểu tượng ⊙ khớp chú thích, qua aria-label và qua popover.
+> Lỗi cũ chưa sửa: ở 768 px, lịch đã cắt chữ "13:00" và "Trống 14:00–16:00" từ trước khi mình sửa. Lỗi này thuộc mục "labels cut off" trong Fix these, có thể bị trừ điểm. Mình chỉ báo, chưa sửa.
+> Mất footer: màn đăng nhập/đăng ký, khu chat và các màn studio vì vậy chỉ còn landmark header và main.
+> Lỗi trong script kiểm tra (đã ghi trong AI-LOG): phím Enter qua CDP thiếu text, nên lần đầu không bấm được nút; script đồng bộ bỏ sót một file CSS đã hoàn tác. Cả hai lỗi nằm trong script, không phải trong app.
+>
+> sửa hết các phần trên để không vi phạm nữa cho mình
+
+An, asked whether the footer line "GradStudio · Đồ án môn CSC13008, 2026." is right and whether to go on to stop 3:
+
+> ổn rồi, chuyển sang DỪNG 3 soạn nội dung PR
+
+An, after reading the pull request text at stop 3 and the note that `main` had moved to `c466be1`:
+
+> đồng ý, merge main rồi push và mở PR
+
+### 2026-12-20 (An) — checking the merges: PR #65 pushed and merged, PR #66 brought up to date
+
+An, asked to push feature/pa4-conv-request-change (#65) with its three new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #65:
+
+> đã merge
+
+An, asked whether the session that opened #66 had finished, and to recreate the PA2-wt-pa3faults worktree, merge origin/main into fix/pa4-client-pa3-faults and run parts C–E, nothing pushed yet:
+
+> #66 đã xong
+
+### 2026-12-20 (An) — checking the merges: PR #66 pushed, PR #61 rechecked, approved and merged
+
+An, asked to push fix/pa4-client-pa3-faults (#66) with its two new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #66:
+
+> #61 đã sửa, bạn kiểm tra lại
+
+An, asked whether to keep Khánh's 17/12 log entry where it is or have it moved to the end, and whether to post an approving review on #61:
+
+> giữ nguyên và đăng review approve
+
+An, after #61 was approved:
+
+> đã merge

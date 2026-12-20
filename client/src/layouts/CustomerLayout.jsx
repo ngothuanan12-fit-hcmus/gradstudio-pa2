@@ -19,7 +19,7 @@ export default function CustomerLayout({
   children,
 }) {
   usePageMeta(title, theme);
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const auth = useAuth();
   const signIn = pathname === '/dang-nhap' || pathname === '/dang-ky';
   const workspace = variant === 'workspace';
@@ -30,19 +30,43 @@ export default function CustomerLayout({
   const menu = useFoldMenu();
   const { open, close } = menu;
 
-  const bottomLine = <p className="site-footer-bottom">GradStudio. Bản mẫu cho môn CSC13008, dữ liệu minh họa.</p>;
+  const bottomLine = <p className="site-footer-bottom">GradStudio · Đồ án môn CSC13008, 2026.</p>;
 
   return (
     <div className={shellClass}>
       {signIn ? (
-        // The sign-in screen keeps only the way back: no menu (its pages all need a sign-in) and no account part.
+        // The sign-in screens keep a short menu instead of the customer's (its pages all need a sign-in) and no account
+        // part: the way home, the packages a visitor may want to see first, and the other form. The other form keeps
+        // the router state, so a sign-up started from a protected page still returns there.
         <header className="page-header sign-in-header">
           <Link className="page-brand" to="/">
             GradStudio
           </Link>
-          <Link className="header-back" to="/">
-            <span aria-hidden="true">‹</span> Trang chủ
-          </Link>
+          <nav className="sign-in-nav" aria-label="Trang khách">
+            <ul>
+              <li>
+                <Link className="header-back" to="/">
+                  <span aria-hidden="true">‹</span> Trang chủ
+                </Link>
+              </li>
+              <li>
+                <Link className="header-back" to="/#goi-chup">
+                  Gói chụp
+                </Link>
+              </li>
+              <li>
+                {pathname === '/dang-nhap' ? (
+                  <Link className="header-back" to="/dang-ky" state={state}>
+                    Đăng ký
+                  </Link>
+                ) : (
+                  <Link className="header-back" to="/dang-nhap" state={state}>
+                    Đăng nhập
+                  </Link>
+                )}
+              </li>
+            </ul>
+          </nav>
         </header>
       ) : (
         // Source order brand, Menu, menu, account: the links follow the button that opens them. The stylesheet shows

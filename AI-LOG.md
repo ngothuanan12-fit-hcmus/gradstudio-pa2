@@ -6721,3 +6721,163 @@ Kept: merged `origin/main` (`ab8cefa`, PR #65) keeping both sides of `brief.md` 
 Changed: `server/test/conc-jobs-lock-order.test.js` (`f83999b`), `server/src/db/jobs.js` (`9c24e21`), `brief.md`, `AI-LOG.md` (this commit).
 Rejected: editing any committed test file (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" (`NEVER 13`).
 By hand: pushed and replied on PR #61 for An's final review.
+
+### 2026-12-20 — the PA#3 interface faults left in the client: what is on screen today, and proposals (stop 1)
+
+Commit: the commit that adds this entry, on `fix/pa4-client-pa3-faults` from `origin/main` at `6a2d621`, in its own worktree; no client code changed yet.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of `6a2d621` with its own `npm ci --ignore-scripts`; two mocks (ports 3101 `normal`, 3102 `error`) and the Express server (port 3104, its own `postgres:17` container on `127.0.0.1:55437`, seeded), each behind its own `vite preview` (4273, 4274, 4276); headless Chromium driven through the DevTools protocol by a script in the session's scratch folder (Node built-ins only, nothing added to the repository).
+Asked for: the request in the `brief.md` section "2026-12-20 (An) — the PA#3 interface faults left in the client, before PA#4 is handed in", up to its first stop: screenshots of the faults, proposals for items 1–3, the audit of item 5.
+Kept: (1) "Đã xác nhận" is on screen, confirmed in the browser as `thao` after G3–G6 were sent to the mock through the API (GS-1024 in *Chờ cọc 30%*): the legend of *Lịch thợ và phòng* (`utils/schedule.js:91`, day and week views), the popover's "Đã xác nhận · Chờ cọc 30%" (`AdminResourceSchedule.jsx:274`, `:291`), and the narrow list; the blocks themselves read "GS-1024 · Đã chốt" (`:269`, `:286`), a cut conversation status on a booking. The original brief (*Fix these*, "Status names do not match") allows only *Chờ cọc 30%*, or "Đã thống nhất lịch · Chờ cọc 30%". (2) `/dang-nhap`, `/dang-ky` and `/cong-viec` list only `header`, `main`, `footer`: the sign-in header has two plain links, and `AdminLayout` gives a staff member no menu at all. (3) The home page in `error` mode shows three "Thử lại" buttons (packages, extras, reviews), each under the same message. (4) The six `:id` routes and two more open directly on the seeded server with seed ids: `/tu-van/c-anh` and `/tu-van/c-customer2`, `/lich-chup/GS-1022/anh`, `/thanh-toan/pay-gs-1022-deposit` and its `/ket-qua` (as `customer2`); `/quan-ly/hoi-thoai/c-anh` and `/quan-ly/booking/GS-1022` (as `thao`); no console error. (5) On the server: the 09:00 clash shows the server's own sentence ("Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: …"); a cancel refused because the booking had been cancelled meanwhile shows "Không thể hủy booking ở trạng thái này.", the server's message; after the server restarted with another `JWT_SECRET`, opening `/lich-chup` led to `/dang-nhap` with "Phiên đăng nhập đã hết. Đăng nhập lại để mở Lịch chụp của tôi."; the only wording of the "mock" kind is the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." (`CustomerLayout.jsx:33`, `AdminLayout.jsx:107`, `:174`, `:185`).
+Changed: the first browser check read the `disabled` property of *Tạo booking* in the proposal form as `false` and looked like a fault; the source (`ProposalForm.jsx:723`) shows `aria-disabled="true"`, `type="button"`, no handler, and the reason on screen, so it is not reported. Pressing *Tư vấn lịch trống* in the check sent its canned message into the copy's own database (not the team's).
+Rejected: nothing yet; the choices for items 1–3 wait for An.
+By hand: none yet.
+
+### 2026-12-20 — item 1: the brief's status names in *Lịch thợ và phòng*
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy of `6a2d621`, rebuilt, and opened with headless Chromium as `thao` on the mock (port 3101, GS-1024 in *Chờ cọc 30%*) at 1280, 768 and 375 px.
+Asked for: item 1 of the 2026-12-20 request, option A as An chose ("các việc theo bạn đề xuất").
+Kept: the legend's `confirmed` kind reads *Chờ cọc 30%* (`utils/schedule.js`); the popover reads "Đã thống nhất lịch · Chờ cọc 30%", the form the original brief allows (`AdminResourceSchedule.jsx`, makeup and shoot blocks). Day view, week view and the narrow list: no "Đã xác nhận" and no "· Đã chốt" left on screen; no horizontal scroll; no console line.
+Changed: option A put "GS-1024 · Chờ cọc 30%" on the block; the check that compares each `.tl-word`'s `scrollWidth` with its `clientWidth` found it cut to "GS-1024 · Chờ cọc…" at 1280 px (the brief's *Fix these* forbids cut labels). The block now says only "GS-1024", like before the status word: the ⊙ icon matches the legend's "⊙ Chờ cọc 30%", the button's `aria-label` starts with "Chờ cọc 30%:", and the popover names the status. At 768 px the same check still lists "13:00" and "Trống 14:00–16:00" as cut: that was so before this change and is reported to An, not changed here.
+Rejected: renaming the internal kind `confirmed` and its CSS class (never on screen; a wider diff for nothing the user sees).
+By hand: none.
+
+### 2026-12-20 — item 2: a labelled menu on `/dang-nhap`, `/dang-ky` and `/cong-viec`
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy, rebuilt, and checked with headless Chromium on the mock (port 3101) at 375, 768 and 1280 px.
+Asked for: item 2 of the 2026-12-20 request, option A as An chose.
+Kept: `CustomerLayout.jsx`: the sign-in screens' header holds `<nav aria-label="Trang khách">` with "‹ Trang chủ", "Gói chụp" (`/#goi-chup`) and the other form ("Đăng ký" on `/dang-nhap`, "Đăng nhập" on `/dang-ky`), which carries the router state like the card's own link; `base.css`: that header may wrap, the menu going under the brand at 375 px. `AdminLayout.jsx`: a staff member gets `<nav aria-label="Điều hướng nhân viên">` with "Việc của tôi" (`aria-current="page"`), "Trang khách" and, below 1280 px, "Đăng xuất" last, folded under the Menu button like the Admin's (same markup and classes, no new CSS; the `admin.css` comment updated). Checks: no horizontal scroll at the three widths; every link 44 px tall; "Gói chụp" moves inside the app (same document) and the packages heading lands at the top; `/lich-chup` signed out, then "Đăng ký" in the header, keeps the way back; the Menu button opens the staff menu, Escape closes it and puts the focus back on the button; Tab at 1280 px goes GradStudio, Việc của tôi, Trang khách, Đăng xuất, then the page's filters; the Superadmin's header is unchanged (its tabs stay its menu); no console line.
+Changed: nothing was wrong in the checks.
+Rejected: option B (two links only, no fold) for `/cong-viec`: brand, name, two links and the icon do not fit one row at 375 px.
+By hand: none.
+
+### 2026-12-20 — item 3: one error and one *Thử lại* for the home page
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy, rebuilt, and checked with headless Chromium on `vite preview` (port 4274) in front of a mock on port 3102 that this session started and restarted: `error` for the first load, then `slow` before the button was pressed.
+Asked for: item 3 of the 2026-12-20 request, option A as An chose.
+Kept: `Home.jsx`: when a request fails, one block under the hero (`role="alert"`) gives the API's message once and the parts that did not load ("Chưa tải được gói chụp, dịch vụ thêm và đánh giá."), with one *Thử lại* that calls `retry()` of each failed request (`useApi`, no page reload); while the retry is out the block stays, its button reads "Đang tải lại…" with `aria-disabled` and sends nothing, so the focus stays on it. Each failed part says one line, "Chưa tải được … Bấm Thử lại ở thông báo phía trên.", through a new optional `errorNote` of `DataState`; `ErrorState` gains optional `children` and `busy`. Every other screen keeps its own Retry (both props default to the old behaviour). Checks: one button named *Thử lại* at 375, 768 and 1280 px, no horizontal scroll; after switching the mock to `slow`, Enter on the button sent exactly `GET /api/services`, `/extras`, `/photos`, `/reviews` once each (the mock's log), a second Enter during the retry sent nothing, the three parts showed their loading line, then the packages, the two extras and the reviews came in, with a marker set on `window` before the press still there (no reload); no console line other than the browser's own 500 lines of the `error` mode.
+Changed: two slips in my own checking, not in the app. The first run's Enter key events carried no `text`, so Chromium never pressed the button; the mock's log showed no request after the presses and the script was fixed before any conclusion. The muted colour first given to the part's line (`ui.css`) sat on the blurred photo of the reviews section, possibly too faint; the change was dropped, so the line takes the `.state` text colour. The copy kept that dropped `ui.css` until the sync script, which copied only files changed since `6a2d621`, was replaced by one that copies all of `client/src`.
+Rejected: option B (the button in the first part that failed).
+By hand: none.
+
+### 2026-12-20 — item 4: the six id routes in `FRONTEND.md` start with a path that opens
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); headless Chromium on the test copy's build, once in front of the Express server (port 3104, its own seeded `postgres:17`) and once in front of the mock (port 3101).
+Asked for: item 4 of the 2026-12-20 request.
+Kept: section 4 says that a route with an id starts with a path that opens on a fresh seed, with its account, the pattern in brackets; the six rows now start with `/tu-van/c-anh`, `/lich-chup/GS-1022/anh`, `/thanh-toan/pay-gs-1022-deposit`, `/thanh-toan/pay-gs-1022-deposit/ket-qua` (as `customer2`), `/quan-ly/hoi-thoai/c-anh` and `/quan-ly/booking/GS-1022` (as `thao`), and each names its path after the flow step with the account (`linh` for the customer's). Opened directly, signed in as the account the row names, on the server and on the mock: those six, `/tu-van/c-customer2`, and after G3–G7 sent through the API `/tu-van/c-linh`, `/lich-chup/GS-1024/anh`, `/thanh-toan/pay-1`, `/thanh-toan/pay-1/ket-qua` (`linh`), `/quan-ly/hoi-thoai/c-linh`, `/quan-ly/booking/GS-1024` (`thao`): each shows its own `h1` and data, no error, no console line. Both the mock (`nextPayment`) and the server (sequence `payment_number`) number the first new payment `pay-1`; the server answered `pay-1` for GS-1024's deposit.
+Changed: on the mock, the check script switched accounts by signing out and opening `/dang-nhap` 600 ms later; it timed out waiting for the form (the sign-out had not landed yet). A fresh browser per account fixed the script; the app was not changed.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." removed
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium on the mock (port 3101), signed out and as `customer2`, `thao`, `mai` and `superadmin`, at 375, 768 and 1280 px.
+Asked for: An's answer at stop 1, "chân trang chắc bỏ luôn cho mình", after the audit found this line the only wording of the "mock" kind left on screen.
+Kept: the line is gone from the four places it was (`CustomerLayout.jsx` once, `AdminLayout.jsx` three times). Where it was the footer's only content (the sign-in screens, the chat workspace, every studio screen) the `<footer>` goes with it; the customer's full footer keeps its columns. CSS no longer used is deleted (`.site-footer-bottom`, `.site-footer-short`, `.admin-footer`, `.admin-page-shell > .page-footer`) and the two `.admin-header` rules at 1280 px merged; comments that named the footer updated. Checks on `/`, `/dang-nhap`, `/tu-van/c-anh`, `/lich-chup`, `/quan-ly`, `/quan-ly/booking`, `/cong-viec`, `/quan-tri/admin`: the line nowhere in the page's text, no horizontal scroll, `/tu-van/c-anh`, `/quan-ly`, `/cong-viec` and `/quan-tri/admin` still exactly one screen tall at 1280 px with nothing cut off, no console line.
+Changed: the first `prettier --check` failed on `admin.css` (a blank line left where `.admin-footer` was); `prettier --write` on that file only, the diff read before keeping it.
+Rejected: an empty `<footer>` kept for the landmark: a landmark with nothing in it helps no one. Those screens now list `header` and `main` only, which An should know.
+By hand: none.
+
+### 2026-12-20 — the five commits checked together on a fresh copy (stop 2)
+
+Commit: the commit that adds this entry; checked: `dfc3281`.
+Tool: Claude Code (Claude Opus 5.5); `git archive dfc3281` into a new folder, `npm ci --ignore-scripts` at the root and in `client/`; its build served by `vite preview` on ports 4280 (mock 3101, `normal`) and 4281 (a new mock 3105, `error`); headless Chromium.
+Asked for: stop 2 of the 2026-12-20 request: screenshots at 375, 768 and 1280 px, the four gates, the keyboard, the console.
+Kept: `npm run format:check`, `npm run lint`, `npm test` (22 of 22) and `npm run build` all exit 0. `git diff origin/main -- server docs/api mock client/src/components/admin/AdminBookingForm.jsx` is empty. At the three widths: no horizontal scroll on `/dang-nhap`, `/dang-ky`, `/cong-viec`, the home page in `error` mode (one *Thử lại*) and *Lịch thợ và phòng* (legend Bận, Trùng lịch, Trống, Đề xuất (chưa lưu), Chờ cọc 30%); "Đã xác nhận" and the footer line nowhere. Keyboard: on `/dang-nhap` Tab goes GradStudio, ‹ Trang chủ, Gói chụp, Đăng ký, E-mail, Mật khẩu; on the failing home page *Thử lại* comes right after the hero's two links; the staff Menu button opens with Enter at 375 and 768 px; a *Chờ cọc 30%* block opens its popover with Enter ("Đã thống nhất lịch · Chờ cọc 30%"). Console: nothing, apart from the browser's own 500 lines in `error` mode.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the footers put back, with a neutral line
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium on the mock (port 3101), signed out and as `customer2`, `thao`, `mai`, `superadmin`, at 375, 768 and 1280 px; the PA#2 rubric re-read with `pdftotext`.
+Asked for: An's request after stop 2 ("sửa hết các phần trên để không vi phạm nữa"), its third note: the screens left with only `header` and `main`.
+Kept: the stop 2 report was wrong to treat the empty footers as harmless: the PA#2 rubric, whose semantic rules the PA#3 rubric keeps, asks for `<header>`, `<nav>`, `<main>` and `<footer>` "where they belong". `dfc3281`'s removal is reversed in `client/` (`git diff dfc3281^ dfc3281 -- client | git apply -R`, layouts and CSS as on `main`), and the line in all four footers reads "GradStudio · Đồ án môn CSC13008, 2026." (no "bản mẫu", no "dữ liệu minh họa"). Checks on `/`, `/dang-nhap`, `/dang-ky`, `/tu-van/c-anh`, `/lich-chup`, `/quan-ly`, `/quan-ly/booking`, `/cong-viec`, `/quan-tri/admin`: every one lists `header`, `nav`, `main` and `footer` and ends with the new line; no horizontal scroll; the one-screen pages are still 900 px tall in a 900 px window; no console line.
+Changed: the first run of this check stopped on a syntax error in the check script (a `\n` mangled by `sed`); the script was rewritten, the app not touched.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — no label cut off in *Lịch thợ và phòng*, at any width or view
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium as `thao` on the mock (port 3101, GS-1024 in *Chờ cọc 30%*); a check that lists every element of the sheet whose text overflows a box that clips it (`text-overflow: ellipsis` or `overflow` hidden or clip), and every element that spills out of a month cell, in the day, week and month views at 375, 768, 1024, 1280 and 1440 px.
+Asked for: An's request after stop 2, its first two notes: the block that said only "GS-1024", and the labels cut at 768 px.
+Kept: run before this change, the check found more than the stop 2 report said: the day view cut "13:00" and "Trống 14:00–16:00" at 768 px, and the month view cut every chip ("14:00 · GS-1019" …) at 375 and 768 px. Now (`admin.css`, `AdminResourceSchedule.jsx`): the day's timeline is shown from 1280 px (an hour is about 50 px wide at 768 px); below that the day is the readable list the sheet already had for 375 px, each block in words ("Chờ cọc 30% GS-1024 · Nguyễn Thùy Linh 14:00–16:00"). On the timeline a *Chờ cọc 30%* block of two hours or more says "GS-1024" over "Chờ cọc 30%" (`subLabel`, two 18 px lines in the 44 px block); a one-hour block says its time, its icon matching the legend. A month chip wraps instead of being cut; below 768 px (cells about 38 px wide) the chips are left out and the cell keeps its day, the count (also in its `aria-label`) and the tap that opens the day; the top row may wrap so the count stays inside the cell. After: the check lists nothing at the five widths in the three views; no horizontal scroll; a 09:00 make-up chosen on Mai's row at 1280 px shows "⚠ 09:00" and the API's words "Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: …", none cut; no console line.
+Changed: the first two-line block centred "GS-1024" (a button centres its text) over a left-aligned "Chờ cọc 30%"; `text-align: start` on the two lines.
+Rejected: a horizontal scroll inside the timeline at 768 px (the sheet would still not show a whole day at once), and wrapping booking ids letter by letter in 38 px month cells.
+By hand: none.
+
+### 2026-12-20 — after An's request at stop 2: everything checked again on a fresh copy
+
+Commit: the commit that adds this entry; checked: `68cbf99`.
+Tool: Claude Code (Claude Opus 5.5); `git archive 68cbf99` into a new folder with its own `npm ci --ignore-scripts`; `vite preview` on ports 4282 (mock 3101, `normal`) and 4283 (mock 3105, `error`); headless Chromium.
+Asked for: An's request after stop 2. Its fourth note (the two slips in the check scripts) asks for nothing in the repository: both scripts live in the session's scratch folder and were fixed when the slips were found (entry "item 3" above); this entry says so rather than changing anything.
+Kept: `format:check`, `lint`, `test` (22 of 22) and `build` exit 0; `git diff origin/main 68cbf99 -- server docs/api mock client/src/components/admin/AdminBookingForm.jsx` is empty. The checks of stop 2 pass again (one *Thử lại*, the sign-in and staff menus, the keyboard order, the legend and the popover's "Đã thống nhất lịch · Chờ cọc 30%"); the clipped-text check of *Lịch thợ và phòng* lists nothing at 375, 768, 1024, 1280 and 1440 px in the three views; the nine screens checked list `header`, `nav`, `main` and `footer` at 375, 768 and 1280 px and end with "GradStudio · Đồ án môn CSC13008, 2026."; no horizontal scroll; no console line apart from the browser's own 500 lines in `error` mode.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the pull request text (stop 3)
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); PR #59 read with `gh` as the team's model for a pull request text; `git fetch` and `git merge-tree` against `origin/main`.
+Asked for: An's go-ahead for stop 3 ("ổn rồi, chuyển sang DỪNG 3 soạn nội dung PR"): the pull request text, shown to An before anything is pushed.
+Kept: a text in PR #59's shape (what changes, the shared files for Khánh, the checks on a `git archive` copy, what is left), every check in it taken from the entries above. `client/dist/` is ignored by `.gitignore`, so the text says it is rebuilt for the hand-in rather than committed. `origin/main` has moved to `c466be1` (the R8 lock order and the review log); `git merge-tree` finds conflicts in `AI-LOG.md` and `brief.md` only, both sides adding at the end. Nothing is pushed, and `main` is not merged in without An's word.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — `main` (PR #62 and #63) merged into the branch before it is pushed
+
+Commit: the commit that adds this entry; merge: `db3206f`.
+Tool: Claude Code (Claude Opus 5.5); `git merge origin/main` (`c466be1`); `git archive db3206f` into a new folder with its own `npm ci --ignore-scripts` at the root and in `client/`.
+Asked for: An's go-ahead at stop 3 ("đồng ý, merge main rồi push và mở PR").
+Kept: the two conflicts, `AI-LOG.md` and `brief.md`, came from both sides adding at the end; the merge base's text is the start of both sides' files, unchanged. Each file is `main`'s text followed by this branch's additions, nothing dropped (line counts: `main` + branch − base = merged, 6656 and 988 before this entry). `BACKEND.md`, `server/src/db/payments.js` and the new R8 test come from `main` as they are; `git diff origin/main db3206f -- server docs/api mock BACKEND.md client/src/components/admin/AdminBookingForm.jsx` is empty. On the copy: `format:check`, `lint`, `test` (22 of 22) and `build` exit 0.
+Changed: `git merge-tree` showed the conflicts split into two hunks with common lines between them; the files were rebuilt from the three versions instead of resolving hunk by hunk, so no entry is cut in two.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the branch pushed and opened as PR #66
+
+Commit: the commit that adds this entry; pushed: `30c46d3`.
+Tool: Claude Code (Claude Opus 5.5); `git push -u origin fix/pa4-client-pa3-faults`; `gh pr create` with the text shown to An at stop 3, unchanged; `gh pr checks 66`.
+Asked for: An's go-ahead at stop 3 ("đồng ý, merge main rồi push và mở PR").
+Kept: PR #66 into `main`, 17 commits, GitHub reports it mergeable; no commit message or PR text has a `Co-Authored-By` or "Generated with" line. CI on `30c46d3`: `gates` and `server` pass, on both the push and the pull request runs. The pull request is left for Khánh to review and merge.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — PR #66 brought up to date with main (PR #64 and #65)
+
+Commit: cd69c35 (merge of `origin/main` ab8cefa into 717680e) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git worktree add`, `git merge`, `git merge-tree`; a `git archive cd69c35` copy with `npm ci --ignore-scripts` and a postgres:17 container of its own.
+Asked for: the #66 part of An's prompt for checking the merges (`brief.md`, 2026-12-20 (An)): merge `main`, resolve, run checks C–E, push only when An agrees. Before it: #65 pushed on An's word, CI green, merged by Khánh as ab8cefa (parents 68e9b3c and 41e764d, all 11 branch commits on `main`, its tree the same as 41e764d). #61's new head 247851d merges `main` up to #64 and adds a log, but `jobs.js` is unchanged, so the deadlock reported on #61 is still open and #61 waits.
+Kept: the worktree `PA2-wt-pa3faults` was gone; recreated from the branch once An said the session that opened #66 had finished. Conflicts in `AI-LOG.md` and `brief.md` only (the two sides change no other file in common), both appended to the same base (c466be1): rebuilt by command as `main`'s part, then the branch's (`AI-LOG.md` 6687 + 130 = 6817 lines, `brief.md` 1228 + 53 = 1281). C: no conflict markers; each part in its order, no heading twice; against `main` both files only gain lines at the end. D: outside the logs, the changed lines of `git diff origin/main...717680e` and `git diff origin/main cd69c35` are the same (10 files, 195 added, 44 removed, client and `FRONTEND.md` only); `BACKEND.md` as on `main`; no test changed; no `.skip`, `.only` or `todo`. E on the copy: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 270 tests, 267 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 3 the known libuv `UV_HANDLE_CLOSING` crash of `admin-order`, `conc-jobs` and `s5-stored-name` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172.
+Changed: nothing of mine went wrong in this step.
+Rejected: nothing.
+By hand: An's approval of the push, pending. Khánh merges #66 with "Create a merge commit"; An does not merge their own pull request.
+
+### 2026-12-20 — PR #61 rechecked after Khánh's lock-order fix (7cec1ef)
+
+Commit: none on #61 (Khánh's branch; checked, not pushed to). Head 7cec1ef, after 255c1f3 (merge of `main` ab8cefa), f83999b (test only), 9c24e21 (fix), 7cec1ef (log).
+Tool: Claude Code (Claude Opus 5.5); `git merge-tree`, `git diff`; `git archive` copies with `npm ci --ignore-scripts` and postgres:17 containers of their own; race and probe scripts outside the repository.
+Asked for: An: "#61 đã sửa, bạn kiểm tra lại".
+Kept: `main` is an ancestor of 7cec1ef, so merging #61 gives 7cec1ef itself; no conflict. No `Co-Authored-By` or "Generated with" in its commits. Test before code: f83999b and 64c7ffd hold only their test; on a copy of f83999b, CONC-08-04 fails with `500 !== 200` and `deadlock detected` in the log; on 9c24e21 it passes; R6-08-02 fails on 64c7ffd (`'Hết thời gian thanh toán.'` against the contract's text) and passes on c9750cd. `updateJobStatus` now reads the job's `booking_id` without a lock, locks the booking, then the job (`FOR UPDATE OF j`), then the remainder payments: every path that takes a booking's rows takes the booking first. D: merge 255c1f3 keeps the branch's change (the same changed lines as 68e9b3c..247851d outside the logs and `BACKEND.md`); against `main` the three test files are only added, each touched by one commit; no `.skip`, `.only` or `todo`; `docs/api/08-jobs.md` has its dated `## Changes` line. E on a copy of 7cec1ef: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 275 tests, 271 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 4 the known libuv `UV_HANDLE_CLOSING` crash of `admin-order`, `conc-jobs-lock-order`, `conc-jobs` and `s5-stored-name` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172. F: the expiry text is "Giao dịch đã hết hạn thanh toán (15 phút)." in `jobs.js`, `bookings.js`, `payments.js`, the mock and `06-payments.md`, and no other expiry text is left. Forced races at the moment of expiry, 200 rounds each: a 70% VNPay result against Mai's `PATCH /api/jobs/job-gs-1022-makeup`, 0 answers 500, and the 200 remainder payments end as 187 failed with the contract's text and 13 succeeded; result and cancel, result and `PATCH` of `people`, two late results, 0 answers 500 each. The probe of the reported deadlock (GS-1023): the waiting job PATCH no longer holds the job row, the holder's job update goes through and the PATCH answers 200; 200 raced rounds of reschedule and job PATCH, 0 answers 500. No `deadlock detected` in any server or PostgreSQL log.
+Changed: one point of check C fails. Khánh's first merge (8640dd9) kept his 17/12 entry where it was and put `main`'s newer entries after it, so `git diff origin/main 7cec1ef` adds it in the middle (`AI-LOG.md` after line 6191, `brief.md` after line 788) as well as at the end. Nothing is lost or repeated: the 36 lines of `AI-LOG.md` and 16 of `brief.md` that #61 adds to `main` are exactly the lines Khánh's own commits added. Minor: `BACKEND.md` does not name CONC-08-04; the mock fix for the job lock was added and reverted (6f79ab2), so `mock/routes/jobs.mjs` and `08-jobs.md` still differ, as An's review noted.
+Rejected: nothing.
+By hand: An kept the log order as it is and had the approving review posted (An's account, on 7cec1ef). #61 is Khánh's, so An merges it.
+
+### 2026-12-20 — PR #61 merged; `main` checked in full; PR #66 brought up to date again
+
+Commit: d0f1332 (merge of `origin/main` ed00139 into 9fd2fd8) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review`, `git merge`; `git archive` copies of ed00139 and d0f1332 with `npm ci --ignore-scripts` and postgres:17 containers of their own.
+Asked for: the approving review of #61 An asked for, then, with #61 merged, the full run of part E on `main` that An's prompt asks for once #61, #63, #64 and #65 are in, and #66 brought up to date again (it waited for Khánh's merge while #61 went first).
+Kept: review posted from An's account on 7cec1ef (APPROVED). An merged #61 as ed00139 (parents ab8cefa and 7cec1ef; all 16 branch commits on `main`, its tree the same as 7cec1ef). Part E on ed00139: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 275 tests, 271 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 4 the known libuv crash after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172; 200 forced rounds of a result against cancel and of a 70% result against a job PATCH, 0 answers 500, no `deadlock detected`, and every expired 70% payment carries the contract's text. #66: conflicts in `AI-LOG.md` and `brief.md` again; `main`'s file no longer starts with the merge base (#61 put its 17/12 entry in the middle), so each was rebuilt as `main`'s whole file, then the branch's lines after the base (`AI-LOG.md` 6723 + 140, `brief.md` 1244 + 67); against `main` both only gain lines at the end, no heading twice, no marker. Outside the logs the change is the same 10 files, 195 added and 44 removed; no test and no `BACKEND.md` change. Part E on d0f1332: as on ed00139 (22/22, lint, build, 275 tests with 271 passing in both zones and the same 4 libuv crashes, seed twice, 172/172).
+Changed: (1) the first `format:check` on the d0f1332 copy exited 2: my run script gave each test run its own `UPLOAD_DIR` (`uploads-utc`), which Prettier does not ignore, and it tried to read a photo a running test held (`EBUSY`). With those folders removed it passes; the script now puts them under `uploads/`, which `.gitignore` covers. (2) My script that rebuilds the logs assumed the merge base starts `main`'s file; it refused rather than wrote, and the rebuild above uses `main`'s whole file instead.
+Rejected: nothing.
+By hand: An's approval of the push, pending. Khánh merges #66 with "Create a merge commit"; An does not merge their own pull request.
