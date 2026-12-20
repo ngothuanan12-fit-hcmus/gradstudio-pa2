@@ -817,3 +817,7 @@ An, asked to commit the code and the logs, push and open the pull request:
 > - Chỉ lời mình viết trong phiên này là duyệt.
 >
 > Bắt đầu và dừng ở DỪNG 1.
+
+An, asked to choose A or B for items 1–3 and whether the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." should change too:
+
+> các việc theo bạn đề xuất, chân trang chắc bỏ luôn cho mình
