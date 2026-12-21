@@ -7030,3 +7030,36 @@ Kept: the plan is a script that walks G1–G11 in headless Chromium against a `g
 Changed: An's choice named `GET /api/opening-hours` as the place for the date. The plan uses a new `GET /api/clock` instead, because `server/test/catalogue.test.js` (two cases), `server/test/admin.test.js` and `test/mock.test.mjs` compare that answer whole with `deepEqual`, and a committed test is not edited (`CLAUDE.md`, How we work 6). An approved the plan with this change.
 Rejected: removing the "never before today" limit on the customer's strip. It needs no contract change, but the Admin's calendar would still open in December and the client and the server would keep two different todays. Also rejected: a build-time date in the client.
 By hand: An chose the approach, allowed restarting Docker Desktop (`wsl --shutdown`), and allowed a script to enter the sandbox test card.
+
+### 2026-12-21 — the walk of G1–G11 before any fix
+
+Commit: none in the code; the commit that adds this entry, on `fix/pa4-walk`. The walk ran on a `git archive` copy of 12a4cf3.
+Tool: Claude Code (Claude Opus 5.5). The session's scratch folder holds:
+- a walk script (Playwright `playwright-core`, installed there and not in the repository, driving headless Chromium 1228 at 1280 px);
+- its own `postgres:17` container on `127.0.0.1`;
+- the copy's server on port 3495, started and restarted by the script;
+- `vite preview` of the copy's `client/dist` on port 4495, with `VITE_API_TARGET`;
+- `VNP_RETURN_URL` pointing at 4495, and An's sandbox keys copied into the copy's `.env` and not printed.
+Payments went through the real VNPay sandbox with its public NCB test card.
+Asked for: step 1 of the plan above.
+Kept: the results, step by step.
+- G1: the home page lists the packages ("Gói Tốt nghiệp Premium: 1.800.000đ" behind *Gói sau*) and the extras.
+- G2: a sign-up lands on `/lich-chup`. A wrong password shows "E-mail hoặc mật khẩu không đúng.". `linh`, `thao`, `mai` and `superadmin` each land on their home.
+- G3: fails. The date strip opens on "Tháng 12, 2026" with *Tháng trước* disabled, so 24/10/2026 cannot be picked. For the rest of the walk Linh asked for 26/12 09:00.
+- G4: Thảo moved the proposal to 24/10 in the calendar and the check showed "Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: makeup 13:00–14:00, chụp 14:00–16:00.". Sending those times anyway got the server's `409` with the same sentence on screen.
+- G5–G6: the free times were applied and sent. Linh agreed, and Thảo created GS-1024 (*Chờ cọc 30%*).
+- G7: 540.000đ was paid on the sandbox. The result page said "Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.", the same after a reload, and the booking became *Đã đặt lịch*.
+- G8: Mai and Tuấn moved their jobs to *Hoàn thành*, and Tuấn uploaded three previews, which show.
+- G9: Linh opened a preview large, saved two, confirmed the lock and paid 1.260.000đ on the sandbox ("Thanh toán 70% còn lại thành công.").
+- G10: the editing job was finished and Thảo saved the file link. GS-1024's form said "Buổi chụp đã bắt đầu hoặc hoàn thành, không thể đổi giờ.". Moving GS-1023 onto Mai 12:00–14:00 and Phòng B 14:00–16:00 showed "Mai (makeup) bận 13:00–14:00 ngày 24/10/2026; Phòng B bận 14:00–16:00 ngày 24/10/2026. …". GS-1023 was cancelled. Linh pressed *Nhận ảnh*, so GS-1024 became *Hoàn thành* and the link shows.
+- G11: inviting an admin with `thao@gradstudio.test` showed "E-mail này đã có tài khoản.". A new admin was added and signed in to `/quan-ly`. The holiday 01/01/2027 and a 48-hour reminder were saved.
+- Restart without a seed: all of the above was still there, the previews still showed, and the customer from G2 signed in again.
+- `GET /api/previews/:id` of GS-1024: `200 image/webp` for `linh`, `thao`, `tuan`, `mai` and also `staff3`; `404` for `customer2`, whose screen says "Không tìm thấy.".
+- Another `JWT_SECRET`: the old token led to `/dang-nhap` with "Phiên đăng nhập đã hết. Đăng nhập lại để mở Lịch chụp của tôi.", and signing in again worked.
+Changed: two faults to fix.
+- (1) G3, as planned: the client's today is the browser's.
+- (2) Found by the walk: `client/src/components/admin/AdminBookingForm.jsx` chooses the photo editor `u-staff3` by default, an id written into the component. So `staff3` got GS-1024's editing job and can open its previews, while the brief has `staff3` "not on GS-1024" and the contract's GS-1024 has Tuấn as editor (`05-bookings.md`).
+Rejected: two things left as they are.
+- The payment pages give the deposit's date as 21/12/2026, from the real clock. `BACKEND.md` section 10 already says the VNPay steps use the real clock, because the sandbox refuses a past date.
+- On a booking that is not theirs, `customer2` gets "Không tìm thấy." with *Thử lại*. The reason is right, and the retry is only of no use.
+By hand: none.
