@@ -6891,3 +6891,13 @@ Kept: the rubric says "Before each contract file and each check we stop the serv
 Changed: (1) the copies of my earlier checks in this session filled drive C: (87 MB left) and Docker Desktop stopped, and with it the other session's `gradstudio-pg` container; seen when `docker ps` answered "Docker Desktop is unable to start". I deleted my copies; five API servers from my earlier checks still held their folders, and I stopped them by process id after checking that their parent was my own run script (NEVER 14). `gradstudio-pg` is not mine and stays stopped. (2) Values only: 09 shows `pay-2` for Minh Anh's 70% payment, and a fresh seed gives `pay-1`. It is a note, not a failure, and the example is left as it is.
 Rejected: nothing.
 By hand: An approved the change and allowed me to start Docker Desktop. Not changed, waiting for An: `docs/api/README.md` line 61 and `mock/data/README.md` line 3 still say every file is sent in order to one mock (NEVER 2). The push and the pull request wait for An.
+
+### 2026-12-21 — the two sentences about the run order; pushed, pull request opened
+
+Commit: 6e81bf3 (`docs/api/README.md`), 83dca60 (`mock/data/README.md`) and the commit that adds this entry, on `docs/pa4-contract-fresh-seed`.
+Tool: Claude Code (Claude Opus 5.5); `git archive` copy of 83dca60; `gh`.
+Asked for: An's answer in the `brief.md` section "2026-12-21 (An) — each contract file on its own fresh seed".
+Kept: the *Files* section of the contract README and the first paragraph of `mock/data/README.md` now say that each file is sent on its own fresh seed, and that a file uses only the seed and what it creates itself; one dated line under the README's `## Changes`. On the copy, root `npm test` 32/32 and `format:check` pass. `main` is still 34395d4, so nothing was merged in; #67 and this branch both add at the end of `AI-LOG.md` and `brief.md`, so the second one merged needs `main` brought in first.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the two sentences, the push and the pull request. Khánh reviews and merges it.
