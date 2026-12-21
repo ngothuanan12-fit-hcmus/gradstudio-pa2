@@ -7124,3 +7124,13 @@ Kept: `origin/main` is still 1ff5a34 and is in the branch, and no pull request w
 Changed: nothing.
 Rejected: a second pull request for `docs/pa4-hand-in`. Its commits are already in this one.
 By hand: An approved the push and the pull request. Khánh reviews and merges it.
+
+### 2026-12-21 — `SELF_ASSESSMENT_REPORT.md` after CI of #69
+
+Commit: the commit that changes `SELF_ASSESSMENT_REPORT.md` and adds this entry, on `fix/pa4-walk` (pull request #69).
+Tool: Claude Code (Claude Opus 5.5); `gh pr checks 69`, `gh run view --log`.
+Asked for: "đồng ý, sửa câu đó rồi push" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: CI of #69 is green (`gates` and `server`, both runs). The server job's log shows CLOCK-01 to CLOCK-03 `ok` with no libuv assertion. The report now says that on Linux the whole suite passes, `clock.test.js` included, in place of "to be seen there after the push".
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the change and the push. Khánh reviews and merges #69.

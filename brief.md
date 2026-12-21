@@ -1446,3 +1446,7 @@ An then approved the plan, which puts the date in a new `GET /api/clock` instead
 An, after the walk, asked whether to push `fix/pa4-walk` and open one pull request into `main`:
 
 > đồng ý, push và mở PR đi
+
+An, once CI of #69 was green, asked to change the sentence of `SELF_ASSESSMENT_REPORT.md` that waited for it and push:
+
+> đồng ý, sửa câu đó rồi push
