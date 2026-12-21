@@ -32,7 +32,7 @@ npm run reminders      # sends the reminders that are due (section 8)
 | `PORT` | Port the API listens on, every interface (3001; the client's Vite proxy forwards `/api` here) |
 | `DATABASE_URL` | PostgreSQL connection string, the only way the server finds its database |
 | `JWT_SECRET` | Signs the JWTs; the server stops with a message without it |
-| `APP_NOW` | "Now" for every date comparison, so the brief's October 2026 story still works (`2026-10-23T14:00:00+07:00`) |
+| `APP_NOW` | "Now" for every date comparison, so the brief's October 2026 story still works (`2026-10-23T14:00:00+07:00`); `GET /api/clock` gives it to the client, whose calendars start on its date |
 | `CORS_ORIGIN` | The one origin allowed to call the API from a browser (only a request from exactly that origin gets it back); empty or `*` means no CORS header at all |
 | `UPLOAD_DIR` | Folder of uploaded preview photos, relative to `server/`, outside `src/`, never committed |
 | `VNP_TMN_CODE` | The merchant (terminal) code of the VNPay sandbox account; the server stops without it |
