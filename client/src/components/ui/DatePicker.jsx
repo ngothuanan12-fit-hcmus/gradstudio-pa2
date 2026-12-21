@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import useStudioClock from '../../clock/useStudioClock.js';
 import Icon from '../Icon.jsx';
 import {
   WEEKDAY_SHORT,
@@ -6,7 +7,6 @@ import {
   addMonths,
   isValidIsoDate,
   monthGridDates,
-  todayStudioIso,
   vnDateLong,
   vnWeekday,
 } from '../../utils/date.js';
@@ -36,7 +36,8 @@ export default function DatePicker({
   const errorId = error ? `${fieldId}-error` : null;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
-  const today = todayStudioIso();
+  // The studio's today (the server's clock), so the calendar opens on the story's month on the marking day.
+  const { today } = useStudioClock();
   const validValue = isValidIsoDate(value) ? value : today;
 
   const [open, setOpen] = useState(false);

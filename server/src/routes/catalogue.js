@@ -1,9 +1,10 @@
-// docs/api/02-catalogue.md: five read-only routes, open to visitors.
+// docs/api/02-catalogue.md: six read-only routes, open to visitors.
 import { Router } from 'express';
+import { studioClock } from '../clock.js';
 import { hasService, listExtras, listPhotos, listReviews, listServices, readOpeningHours } from '../db/catalogue.js';
 import { invalid } from '../errors.js';
 
-export default function catalogueRoutes({ pool }) {
+export default function catalogueRoutes({ config, pool }) {
   const router = Router();
 
   router.get('/services', async (_req, res) => {
@@ -29,6 +30,10 @@ export default function catalogueRoutes({ pool }) {
 
   router.get('/opening-hours', async (_req, res) => {
     res.json(await readOpeningHours(pool));
+  });
+
+  router.get('/clock', (_req, res) => {
+    res.json(studioClock(config));
   });
 
   return router;

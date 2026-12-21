@@ -6980,3 +6980,157 @@ Kept: #67 was merged as 9dc6465, which changes only `AI-LOG.md` and `brief.md` a
 Changed: nothing.
 Rejected: nothing.
 By hand: An asked for the merge; Khánh reviews and merges #68.
+
+### 2026-12-21 — `main` checked after #68
+
+Commit: none in the code; the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); `gh` for CI; a `git archive` copy of 1ff5a34 with its own `npm ci` (root and `client/`; `server/` with `--ignore-scripts`) and its own `postgres:17` container on `127.0.0.1`.
+Asked for: "#68 đã merge, kiểm tra lại main" (`brief.md` section "2026-12-21 (An) — `main` after #68, a trial mark, and the hand-in documents").
+Kept: `main` 1ff5a34 has the same tree as a3a8c04, the head of #68, and no `Co-Authored-By` line; CI green (gates and server). On the copy: root and client `npm ci`, `format:check`, `lint`, root `npm test` 32/32 and the client build pass; in `server/`, `npm test` on an empty database: 271 passed, no failed assertion, three files (`admin-order`, `conc-jobs`, `conc-jobs-lock-order`) end with the Windows libuv assertion after their tests passed (177 s here, 94 s in CI); `npm run seed` twice, exit 0; each file of `docs/api/` on a freshly seeded server: 183/183.
+Changed: nothing.
+Rejected: nothing.
+By hand: none. The first part of this session, a run of checks before Docker Desktop stopped (before the entries of #68), was not logged at the time and its prompts are lost.
+
+### 2026-12-21 — a trial mark of PA#4 against the rubric
+
+Commit: none in the code; the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); the PA#4 rubric; the copy and container above; a private probe script in the session's scratch folder (185 checks, 233 requests, with its own small SMTP server for R9); a private script that runs each test file at the commit that added it, and its first version against the final code (62 files, 37 commits); `git log --all -p` searches.
+Asked for: "chấm điểm thử cho mình" (same `brief.md` section).
+Kept: on a fresh seed, criterion 5 34/34, criterion 1 55/55, S1 24/24, S3 3/3, R1–R9 39/39, S4 26/26, S5 4/4, no `500` and no stack trace; no `.env` or secret in any commit of any branch, and the server stops without `JWT_SECRET`. Test first: every id R1–R9 and S1–S5 has a test that fails at the commit that added it, except that `R9-10` (`b5bded1`) passed when added; the first version of `r7-bookings-reschedule.test.js` (`125339f`) fails `R7-01` and `R7-03` against the final code (the field renamed in `592bffb`). Estimate 90/100, given to An with what is left before the hand-in: `SELF_ASSESSMENT_REPORT.md` for PA#4, a working `marking.env`, `BACKEND.md` (line 3, the `SMTP_` rows, section 5 as requests that work on a fresh seed, section 9), `client/dist/` rebuilt before zipping, a full walk of G1–G11 with a sandbox payment and a restart, and the deadline (the rubric says 2026-12-16, issue #60 says 2026-12-30).
+Changed: the probe's first run said R9 failed and the 20 MB + 1 B upload ended with `ECONNRESET`. Both were faults of the probe: `spawnSync` blocked its own SMTP server, so `npm run reminders` could not connect, and `fetch` drops the connection when the server stops reading; run again with an async child process and with `curl` (`413`).
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-21 — `BACKEND.md`: each check as requests on a fresh seed, the `SMTP_` variables, the product owners' posts
+
+Commit: 5c48771 (`BACKEND.md`) and the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of 1ff5a34 with its own `postgres:17` container; a private script that sends the requests of a file and prints the answers; `tools/contract-check.mjs --only <check> --strict-values` on each check copied into the copy's `docs/api/`, the server seeded again and restarted before each; a small SMTP server of the session's for R9.
+Asked for: "sửa BACKEND.md …" (same `brief.md` section).
+Kept: line 3 no longer speaks of rows to do; section 2 lists the five `SMTP_` variables and `npm run reminders`; section 5 keeps the table, cites the R6 job tests, and gives each id a check written like the contract examples that makes its own state through the API (GS-1024 from `c-linh`); R4 and R8 show the refusals and describe the sandbox steps; section 9 links the twelve posts the contract cites, with what each decided and where the server applies it; section 10 notes the two limits of the checks. On fresh seeds, with `--strict-values`: R1 to R8 and S1 pass; S3 2/2 (then the Windows libuv assertion, exit 127); S4 and S5 pass but for the preview file itself, which has no JSON body to compare. R9 was run with the session's script and the reminder command between its steps: one e-mail to `khoa@gradstudio.test` naming GS-1023, 24/10/2026, the times and Phòng A; then 0 sent, and 0 sent after the reschedule and the cancel. S3 with `CORS_ORIGIN` empty was read in `server/src/middleware/cors.js` (no CORS header at all), not run.
+Changed: (1) one answer in S4 had a typo ("không has quyền"), caught by `--strict-values` and fixed. (2) The S2 command `env -u JWT_SECRET node src/server.js` loads no `.env`, so it printed "set DATABASE_URL and JWT_SECRET …", not the message `BACKEND.md` promised; replaced by `JWT_SECRET= npm start`, which prints the `JWT_SECRET` message and exits 1. (3) The session's reseed script removed `uploads/` after seeding, which deletes the seed's preview files; moved before the seed (no check reads those files). (4) A second run of R9 through `contract-check` hung: Docker Desktop stopped again (WSL, exit 143) and the server lost its database. The processes this session started were stopped; Docker Desktop was left as it is, since restarting it means shutting down WSL on An's machine; the container `cc-be-pg` is still to be removed.
+Rejected: adding a JPEG to the repository for S5 (a WebP photo of `client/public/photos/` is a real image, and the test `S5-04` sends a JPEG); adding Khoa, who has no password in the seed, to the demo accounts.
+By hand: none yet; An reviews before the push.
+
+### 2026-12-21 — `SELF_ASSESSMENT_REPORT.md` for PA#4, and the rules files
+
+Commit: 0ccd1b0 (`SELF_ASSESSMENT_REPORT.md`) and the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); the rubrics of PA#3, PA#4 and PA#5 and the final project document; the trial mark above; `AI-LOG.md` (`## PA#4`) and `git log` for the evidence.
+Asked for: the same request: the report, and whether a rule speaks of `AGENTS.md` and `CLAUDE.md`.
+Kept: one row per criterion with its evidence, 89 in all (14, 13, 7, 5, 10, 15, 8, 5, 8, 4), and *What we did not manage*; the zip is then `23120206-24120340_89.zip`. Criterion 3 is 7, one below the trial's 8: the walk of G1–G11 is recorded only in pieces. On the rules files: no rubric asks for both. PA#3 and PA#5 name "the project rules file your assistant reads (CLAUDE.md, AGENTS.md, .cursor/rules or .github/copilot-instructions.md)", PA#4 asks for it "updated for the server", and criterion 8 for the server stack and a never list. `CLAUDE.md` is that file and has both; `AGENTS.md` only sends other assistants to it. Neither changed.
+Changed: `server/src/reminders.js` reads its `SMTP_` variables itself, while the rubric speaks of one module that reads the environment; criterion 4 says so instead of leaving it out.
+Rejected: nothing.
+By hand: none yet; An reviews the marks.
+
+### 2026-12-21 — a plan to walk G1–G11 on the server
+
+Commit: none in the code; the commit that adds this entry, on `fix/pa4-walk` (from `docs/pa4-hand-in`).
+Tool: Claude Code (Claude Opus 5.5) in plan mode; reading the client, the server, the tests and the brief.
+Asked for: "lên kế hoạch để sửa đi trọn được G1-G11" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: the plan is a script that walks G1–G11 in headless Chromium against a `git archive` copy. It runs first on the unchanged branch to list what fails, then after the fixes, and the final walk is recorded here. Reading found one fault before any walk. The story is Saturday 24/10/2026 and the server's today is `APP_NOW` (23/10). But the customer's date strip in the booking form (`client/src/pages/Conversations.jsx`: `DateStrip`, `HourPicker`, `pickDate`), the Admin's `DatePicker` and `QuanTriGio` take today from the browser's clock. On the marking day, after 24/10, Linh cannot pick 24/10, so G3 cannot be done as the brief tells it. An chose that the server tells the client its date.
+Changed: An's choice named `GET /api/opening-hours` as the place for the date. The plan uses a new `GET /api/clock` instead, because `server/test/catalogue.test.js` (two cases), `server/test/admin.test.js` and `test/mock.test.mjs` compare that answer whole with `deepEqual`, and a committed test is not edited (`CLAUDE.md`, How we work 6). An approved the plan with this change.
+Rejected: removing the "never before today" limit on the customer's strip. It needs no contract change, but the Admin's calendar would still open in December and the client and the server would keep two different todays. Also rejected: a build-time date in the client.
+By hand: An chose the approach, allowed restarting Docker Desktop (`wsl --shutdown`), and allowed a script to enter the sandbox test card.
+
+### 2026-12-21 — the walk of G1–G11 before any fix
+
+Commit: none in the code; the commit that adds this entry, on `fix/pa4-walk`. The walk ran on a `git archive` copy of 12a4cf3.
+Tool: Claude Code (Claude Opus 5.5). The session's scratch folder holds:
+- a walk script (Playwright `playwright-core`, installed there and not in the repository, driving headless Chromium 1228 at 1280 px);
+- its own `postgres:17` container on `127.0.0.1`;
+- the copy's server on port 3495, started and restarted by the script;
+- `vite preview` of the copy's `client/dist` on port 4495, with `VITE_API_TARGET`;
+- `VNP_RETURN_URL` pointing at 4495, and An's sandbox keys copied into the copy's `.env` and not printed.
+Payments went through the real VNPay sandbox with its public NCB test card.
+Asked for: step 1 of the plan above.
+Kept: the results, step by step.
+- G1: the home page lists the packages ("Gói Tốt nghiệp Premium: 1.800.000đ" behind *Gói sau*) and the extras.
+- G2: a sign-up lands on `/lich-chup`. A wrong password shows "E-mail hoặc mật khẩu không đúng.". `linh`, `thao`, `mai` and `superadmin` each land on their home.
+- G3: fails. The date strip opens on "Tháng 12, 2026" with *Tháng trước* disabled, so 24/10/2026 cannot be picked. For the rest of the walk Linh asked for 26/12 09:00.
+- G4: Thảo moved the proposal to 24/10 in the calendar and the check showed "Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: makeup 13:00–14:00, chụp 14:00–16:00.". Sending those times anyway got the server's `409` with the same sentence on screen.
+- G5–G6: the free times were applied and sent. Linh agreed, and Thảo created GS-1024 (*Chờ cọc 30%*).
+- G7: 540.000đ was paid on the sandbox. The result page said "Thanh toán cọc 30% thành công. Lịch chụp đã được giữ.", the same after a reload, and the booking became *Đã đặt lịch*.
+- G8: Mai and Tuấn moved their jobs to *Hoàn thành*, and Tuấn uploaded three previews, which show.
+- G9: Linh opened a preview large, saved two, confirmed the lock and paid 1.260.000đ on the sandbox ("Thanh toán 70% còn lại thành công.").
+- G10: the editing job was finished and Thảo saved the file link. GS-1024's form said "Buổi chụp đã bắt đầu hoặc hoàn thành, không thể đổi giờ.". Moving GS-1023 onto Mai 12:00–14:00 and Phòng B 14:00–16:00 showed "Mai (makeup) bận 13:00–14:00 ngày 24/10/2026; Phòng B bận 14:00–16:00 ngày 24/10/2026. …". GS-1023 was cancelled. Linh pressed *Nhận ảnh*, so GS-1024 became *Hoàn thành* and the link shows.
+- G11: inviting an admin with `thao@gradstudio.test` showed "E-mail này đã có tài khoản.". A new admin was added and signed in to `/quan-ly`. The holiday 01/01/2027 and a 48-hour reminder were saved.
+- Restart without a seed: all of the above was still there, the previews still showed, and the customer from G2 signed in again.
+- `GET /api/previews/:id` of GS-1024: `200 image/webp` for `linh`, `thao`, `tuan`, `mai` and also `staff3`; `404` for `customer2`, whose screen says "Không tìm thấy.".
+- Another `JWT_SECRET`: the old token led to `/dang-nhap` with "Phiên đăng nhập đã hết. Đăng nhập lại để mở Lịch chụp của tôi.", and signing in again worked.
+Changed: two faults to fix.
+- (1) G3, as planned: the client's today is the browser's.
+- (2) Found by the walk: `client/src/components/admin/AdminBookingForm.jsx` chooses the photo editor `u-staff3` by default, an id written into the component. So `staff3` got GS-1024's editing job and can open its previews, while the brief has `staff3` "not on GS-1024" and the contract's GS-1024 has Tuấn as editor (`05-bookings.md`).
+Rejected: two things left as they are.
+- The payment pages give the deposit's date as 21/12/2026, from the real clock. `BACKEND.md` section 10 already says the VNPay steps use the real clock, because the sandbox refuses a past date.
+- On a booking that is not theirs, `customer2` gets "Không tìm thấy." with *Thử lại*. The reason is right, and the retry is only of no use.
+By hand: none.
+
+### 2026-12-21 — `GET /api/clock`: contract, mock, server test first, server, client
+
+Commit: 2419672 and 5fe10f9 (`docs/api/02-catalogue.md`, `docs/api/README.md`), 9bd0d9d (mock test, red), 5efa162 (mock), e0a66fe (server test, red), db830ca (server), feefc8c (client), and the commit that adds this entry, on `fix/pa4-walk`.
+Tool: Claude Code (Claude Opus 5.5). Root `node --test test/mock.test.mjs`. The server tests ran on a `git archive` copy with an empty database. `npm run lint` and `format:check` ran on a copy of feefc8c.
+Asked for: step 2 of the plan.
+Kept: the work, in order.
+- **Contract.** `GET /api/clock`, open to visitors, answers `{"now": "2026-10-23T14:00:00+07:00", "today": "2026-10-23"}` with the `APP_NOW` of `.env.example`, and the clock when `APP_NOW` is unset. It has a dated line under `## Changes` and a row in the README's endpoint table.
+- **Mock.** One new case, added at the end of `test/mock.test.mjs`, failed first: `404 !== 200` (`test/mock.test.mjs:1769`, 1 test, 1 failed). Then `mock/data/clock.json` and the route went in: 33/33.
+- **Server.** The new file `server/test/clock.test.js` failed first: CLOCK-01, CLOCK-02 and CLOCK-03 each `404 !== 200`. Then came `studioClock(config)` in `server/src/clock.js`, which uses `now(config)`, written in `+07:00` to the second, and the route in `server/src/routes/catalogue.js`. CLOCK-01 to 03 and the 12 cases of `catalogue.test.js` pass.
+- **Client.** `client/src/clock/ClockContext.jsx` reads `/api/clock` once, beside `AuthProvider`, and keeps it as an offset from the browser's clock (0 until it answers). `useStudioClock()` gives the date strip, the hour list and the day pick of `/tu-van/moi`, `DatePicker` and `QuanTriGio` their today and their minutes.
+Changed:
+- (1) The first contract commit missed the README's endpoint table. The mock test that runs `contract-check --only` on each file caught it ("GET /api/clock is not in the endpoint table"), and 5fe10f9 adds the row.
+- (2) On Windows, `clock.test.js` under `--test-force-exit` ends with the libuv assertion `UV_HANDLE_CLOSING` after its three cases pass (3 runs of 3). Without the flag it exits 0. Its pool opens no connection, so `after()` returns at once and the forced exit meets `fetch`'s sockets still closing. A pause in `after()` stops it (tried on the copy only), but a committed test is not edited, so the file stays as it is, like the three files of the earlier entries. It is to be checked in CI on Linux.
+Rejected: a date put into the client at build time.
+By hand: none.
+
+### 2026-12-21 — the photo editor of a new booking
+
+Commit: 83026ad (`client/src/components/admin/AdminBookingForm.jsx`) and the commit that adds this entry, on `fix/pa4-walk`.
+Tool: Claude Code (Claude Opus 5.5); the walk above; `grep` for seed ids written in `client/src`.
+Asked for: step 3 of the plan, fault (2) of the walk before any fix.
+Kept: the editor of a new booking starts as the shoot's photographer (Tuấn for GS-1024, as in `05-bookings.md`), and the Admin can still choose another. No other seed id is written in `client/src`.
+Changed: nothing.
+Rejected: no default at all. It would add a step to G6 with nothing in the brief to choose from.
+By hand: none.
+
+### 2026-12-21 — the walk of G1–G11 after the fixes
+
+Commit: none in the code. The walk ran on a `git archive` copy of 405750b (`fix/pa4-walk`). The commits that add this entry and 90d7a84 (`SELF_ASSESSMENT_REPORT.md`) are on the same branch.
+Tool: Claude Code (Claude Opus 5.5); the same walk script, container and ports as the walk before any fix, on a fresh seed. The script ran the server itself, so it could restart it. A per-file `contract-check` loop gave each file its own fresh seed.
+Asked for: steps 4 and 5 of the plan: the documents, the final walk, the evidence and the self-assessment.
+Kept: all 14 steps of the walk pass.
+- G1, G2 and G7 to G11 as in the walk before any fix.
+- G3: the date strip opens on "Tháng 10, 2026" with "Thứ Sáu, 23/10/2026, hôm nay", and Linh asks for Thứ Bảy 24/10/2026 at 09:00.
+- G4: the proposal opens on 24/10/2026 with the clash "Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: makeup 13:00–14:00, chụp 14:00–16:00.", and the server's `409` shows the same sentence.
+- G6: GS-1024 is created with the editor Tuấn.
+- G8: `staff3` does not see GS-1024.
+- G10: Tuấn finishes the editing job.
+- Restart, previews and 401: after a restart without seeding, everything made is there. `GET /api/previews/prv-1` answers `200 image/webp` to `linh`, `thao`, `tuan` and `mai`, `403` to `staff3`, and `404` to `customer2`. Another `JWT_SECRET` leads to "Phiên đăng nhập đã hết. Đăng nhập lại để mở Lịch chụp của tôi.".
+- Errors: every `4xx` of the walk is a refusal it asked for. No `500`, and no page error.
+Checks on the copy:
+- Root `npm ci`, `format:check` and `lint` pass, and `npm test` gives 33/33.
+- The client builds.
+- Server `npm test` on an empty database: 274 cases pass and none fail. Four files end with the Windows libuv assertion after their cases pass: `admin-order`, `conc-jobs` and `conc-jobs-lock-order` as before, and `clock.test.js`.
+- `contract-check`, each file on its own fresh seed: 184/184 (8, 8, 41, 16, 34, 16, 6, 17, 26, 12). `02-catalogue.md` then exits 127 with the same libuv assertion. The file as it was before `GET /api/clock` does the same, 3 runs of 3.
+- With `--strict-values` only values that the marking does not compare differ: the times of new messages in `03`, `pay-1` for `pay-2` in `09`, and two `outsideHours` items for three in `10`.
+`FRONTEND.md` section 2 now tells how to run the client on the server, the routes section names `GET /api/clock`, and the out-of-date sentence about the payment pages is gone. `BACKEND.md` notes that the client reads `APP_NOW` through `GET /api/clock`. `SELF_ASSESSMENT_REPORT.md` gives criterion 3 a 9 for a total of 91, so the zip is `23120206-24120340_91.zip`. It is 9 and not 10 because the walk was scripted and ran on the branch, not on `main`.
+Changed: the first draft of the self-assessment said the whole suite passes on Linux. `clock.test.js` has not run in CI yet, so it now says so.
+Rejected: moving the clock example earlier in `02-catalogue.md` so the file would end on a slower request. The exit code 127 is there without it.
+By hand: An approved the plan, Docker's restart and the scripted card. Khánh reviews the pull request.
+
+### 2026-12-21 — `fix/pa4-walk` pushed, pull request opened
+
+Commit: the commit that adds this entry, on `fix/pa4-walk`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `git push`, `gh pr create`.
+Asked for: "đồng ý, push và mở PR đi" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: `origin/main` is still 1ff5a34 and is in the branch, and no pull request was open. The branch carries the three commits of `docs/pa4-hand-in` (`BACKEND.md`, `SELF_ASSESSMENT_REPORT.md` and their log), so one pull request into `main` holds both. No commit has a `Co-Authored-By` or "Generated with" line.
+Changed: nothing.
+Rejected: a second pull request for `docs/pa4-hand-in`. Its commits are already in this one.
+By hand: An approved the push and the pull request. Khánh reviews and merges it.
+
+### 2026-12-21 — `SELF_ASSESSMENT_REPORT.md` after CI of #69
+
+Commit: the commit that changes `SELF_ASSESSMENT_REPORT.md` and adds this entry, on `fix/pa4-walk` (pull request #69).
+Tool: Claude Code (Claude Opus 5.5); `gh pr checks 69`, `gh run view --log`.
+Asked for: "đồng ý, sửa câu đó rồi push" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: CI of #69 is green (`gates` and `server`, both runs). The server job's log shows CLOCK-01 to CLOCK-03 `ok` with no libuv assertion. The report now says that on Linux the whole suite passes, `clock.test.js` included, in place of "to be seen there after the push".
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the change and the push. Khánh reviews and merges #69.

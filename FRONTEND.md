@@ -1,6 +1,6 @@
 # FRONTEND — GradStudio (PA#3)
 
-The React front end of GradStudio, in `client/`, on the contract in `docs/api/` and the mock in `mock/server.mjs`. Sections follow the PA#3 rubric. Rows are added as each step is built; *Not done* lists what does not work yet.
+The React front end of GradStudio, in `client/`, on the contract in `docs/api/`, run on the mock in `mock/server.mjs` or on the Express server in `server/` (PA#4). Sections follow the PA#3 rubric. Rows are added as each step is built; *Not done* lists what does not work yet.
 
 ## 1. Team
 
@@ -21,7 +21,9 @@ npm ci
 npm run dev
 ```
 
-Preview the build: in `client/`, `npm run build`, then `npx vite preview` (port 4173). Both forward `/api` to the mock on port 3001.
+Preview the build: in `client/`, `npm run build`, then `npx vite preview` (port 4173). Both forward `/api` to port 3001, or to `VITE_API_TARGET` when it is set.
+
+On the real server (PA#4): stop the mock, then in `server/` copy `.env.example` to `.env` and fill it in (`BACKEND.md`, section 2), `npm ci --ignore-scripts`, `npm run seed`, `npm start` (port 3001). Build the client and run `npx vite preview` as above. VNPay sends the browser back to `VNP_RETURN_URL`, `http://localhost:4173/thanh-toan/ket-qua`, so the preview stays on port 4173.
 
 Payments on the mock: VNPay cannot be reached from it, so the *Sang VNPay* link cannot be paid. To give a payment a result, send `{"result":"success"}` or `{"result":"fail"}` to the mock's `POST /api/payments/:id/result` with the customer's token. That route is the PA#3 test gateway and exists only in the mock: it is not in the contract, and the real server changes a payment only from a VNPay return with a valid signature.
 
@@ -69,6 +71,8 @@ One row per route, as the browser shows it (`BrowserRouter`). A route with an id
 | any other path | anyone | not-found screen | — |
 
 G11 follows the Minimal Soft UI design (AdminAccess, InviteAdminDialog, BusinessHours) within the contract, and leaves out what the contract or the product owners do not have: roles, editing or deleting an Admin, "Hồ sơ của tôi", a time-zone picker, several windows a day, a second reminder and a choice of channels (the product owners set the account and e-mail). Times are native 24-hour `<select>`s and the unsaved hours are kept across the two tabs, in place of the design's own listbox and its leave-the-tab guard.
+
+Every route also reads `GET /api/clock` once, when the app starts (`client/src/clock/`): the studio's today, from `APP_NOW` on the server, which the booking form (G3), the Admin's date picker and the hours tab of G11 start from.
 
 A protected route opened while signed out goes to `/dang-nhap` (step G2) and back after sign-in; opened with another role it is turned away with a link to that role's home. Homes: customer `/lich-chup`, admin `/quan-ly`, staff `/cong-viec`, Superadmin `/quan-tri`. Booking and payment ids sit in the path, never in the query (CLAUDE.md, NEVER 4).
 
@@ -127,7 +131,5 @@ Built on the API: G1–G11 (every screen in the main flow). Not built yet: none.
 The product owners' 2026-11-28 and 2026-11-29 decisions (section 5) are built, contract first: the Admin choosing a person for each job when creating a booking, and the edit job created with the others when the booking becomes *Đã đặt lịch* (`05-bookings.md`, `08-jobs.md`); the final link only after the 70% and a finished edit job (`05-bookings.md`, `09-gallery.md`); the 15-minute payment limit (`06-payments.md`).
 
 No live update between two browsers: each screen loads once and then shows the API's answer to its own actions (`brief.md` rule 5, one request per thing loaded); a message sent from another browser shows after a reload. The contract has no push or polling endpoint.
-
-The payment pages (`/thanh-toan/…`) show the payment and its result from `GET /api/payments/:id` alone; the booking details on them need the booking routes of `05-bookings.md`, which the Express server does not have yet (PA#4).
 
 Known issue, left on purpose: below 1280 px on `/quan-ly/hoi-thoai/:id`, **Quay lại hội thoại** links to the same path, so React Router replaces the booking entry with a second chat entry. After using it, the first press of the browser's Back changes nothing on screen, and the second goes to the list. A clean fix steps back in history from the button (`navigate(-1)` in an `onClick`), which `CLAUDE.md` NEVER 5 does not allow (review of PR #16, 2026-11-30).

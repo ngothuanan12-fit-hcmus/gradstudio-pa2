@@ -10,6 +10,7 @@ import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
 import useChatBox from '../components/chat/useChatBox.js';
+import useStudioClock from '../clock/useStudioClock.js';
 import useMediaQuery from '../components/useMediaQuery.js';
 import useForm from '../forms/useForm.js';
 import useApi from '../hooks/useApi.js';
@@ -239,6 +240,10 @@ const WEEKDAY_NAME = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Th�
 const pad2 = (n) => String(n).padStart(2, '0');
 const isoDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const dayAfter = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const dayOf = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
 
 const firstOfMonth = (d, delta) => new Date(d.getFullYear(), d.getMonth() + delta, 1);
 
@@ -259,15 +264,17 @@ function monthLabel(first, last) {
 
 // The preferred day, as the plain date strip of An's design (SlotPicker without availability, used with TimePicker):
 // the month between "Tháng trước" and "Tháng sau" (to the 1st of that month), then seven days between "Tuần trước"
-// and "Tuần sau", never before today; today underlined, the chosen day filled. No day is marked or blocked: free times
+// and "Tuần sau", never before the studio's today (useStudioClock: the server's, so the story's 24/10/2026 can be
+// picked on the marking day); today underlined, the chosen day filled. No day is marked or blocked: free times
 // need the studio's calendar, which a customer cannot read (docs/api/04-schedule.md and 10-admin.md are for the Admin
 // and the Superadmin). Written for this project, not copied from the design's source. The days are one tab stop: the
 // arrow keys, Home and End move between them, Enter or Space picks one. The tab stop carries the field's name, so a
 // check that fails puts the focus on it.
 function DateStrip({ id, label, name, value, error, onPick, closedOn = () => false }) {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const [start, setStart] = useState(() => startHolding(value, today));
+  const today = dayOf(useStudioClock().today);
+  // null: the seven days from today, which follow the studio's today when the server's clock arrives.
+  const [shown, setShown] = useState(() => (DATE.test(value) ? startHolding(value, today) : null));
+  const start = shown ?? today;
   const [active, setActive] = useState(null);
   const strip = useRef(null);
   const atToday = start <= today;
@@ -278,7 +285,7 @@ function DateStrip({ id, label, name, value, error, onPick, closedOn = () => fal
   const errorId = error ? `${id}-error` : undefined;
 
   function show(next) {
-    setStart(next < today ? today : next);
+    setShown(next < today ? today : next);
     setActive(null);
     if (strip.current) strip.current.scrollLeft = 0;
   }
@@ -394,9 +401,9 @@ const TIME_GROUPS = [
 // it, wrapping at the ends, as radio buttons do. Before a day is picked, or while the hours load, it says so; if they
 // fail, it offers to try again. The design's "any time" box is left out: the contract needs a time (HH:MM).
 function HourPicker({ id, label, name, value, day, query, error, onPick }) {
-  const now = new Date();
-  const isToday = day?.date === isoDate(now);
-  const past = (t) => isToday && minutesOf(t) <= now.getHours() * 60 + now.getMinutes();
+  const clock = useStudioClock();
+  const isToday = day?.date === clock.today;
+  const past = (t) => isToday && minutesOf(t) <= clock.minutes;
   const grid = useRef(null);
   const times = day?.times || [];
   const picked = times.indexOf(value);
@@ -542,6 +549,7 @@ export default function Conversations({ view = 'list' }) {
   const services = useApi('/services');
   const extras = useApi('/extras');
   const openingHours = useApi('/opening-hours');
+  const clock = useStudioClock();
   // The booking form: open or not, whether "Xong" was pressed once (its messages show from then), and the values it
   // had when opened, so "Huỷ" puts them back. A package from the home page opens it at once, and so does the note
   // button of an open conversation (router state `openBooking`, a flag only, never booking data).
@@ -650,8 +658,7 @@ export default function Conversations({ view = 'list' }) {
     form.setValue('request.date', iso);
     const time = v['request.time'];
     const next = dayTimes(iso, openingHours.data);
-    const now = new Date();
-    const gone = iso === isoDate(now) && TIME.test(time) && minutesOf(time) <= now.getHours() * 60 + now.getMinutes();
+    const gone = iso === clock.today && TIME.test(time) && minutesOf(time) <= clock.minutes;
     if (time && (!next || !next.times.includes(time) || gone)) form.setValue('request.time', '');
   }
 

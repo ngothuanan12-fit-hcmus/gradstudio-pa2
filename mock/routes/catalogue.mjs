@@ -1,5 +1,5 @@
-// docs/api/02-catalogue.md: GET /api/services, /api/extras, /api/photos, /api/reviews, /api/opening-hours. Open to
-// visitors, read only.
+// docs/api/02-catalogue.md: GET /api/services, /api/extras, /api/photos, /api/reviews, /api/opening-hours, /api/clock.
+// Open to visitors, read only.
 import { invalid, ok } from '../lib.mjs';
 
 function photos({ query, db }) {
@@ -21,4 +21,6 @@ export default [
     path: '/api/opening-hours',
     handler: ({ db }) => ok({ days: db.settings.openingHours, exceptions: db.settings.exceptions }),
   },
+  // The story's now (server/.env.example's APP_NOW) and its date, so the client's calendars start on the story's day.
+  { method: 'GET', path: '/api/clock', handler: ({ db }) => ok(db.clock) },
 ];

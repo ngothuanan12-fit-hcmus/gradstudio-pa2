@@ -115,17 +115,31 @@ export function vnPeriodTitle(iso, view) {
   return `${vnWeekday(iso)}, ${vnDateLong(iso)}`;
 }
 
-export function todayStudioIso() {
+// The date in Vietnam of a moment (the browser's now by default; the server's, from useStudioClock).
+export function todayStudioIso(at = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(new Date());
+  }).formatToParts(at);
   const y = parts.find((p) => p.type === 'year')?.value;
   const m = parts.find((p) => p.type === 'month')?.value;
   const d = parts.find((p) => p.type === 'day')?.value;
   return `${y}-${m}-${d}`;
+}
+
+// The minutes since midnight in Vietnam of a moment, to tell which of today's times have passed.
+export function studioMinutes(at = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const h = Number(parts.find((p) => p.type === 'hour')?.value);
+  const m = Number(parts.find((p) => p.type === 'minute')?.value);
+  return h * 60 + m;
 }
 
 export function formatConvListTime(iso, refDate) {
