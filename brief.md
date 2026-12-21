@@ -1327,3 +1327,13 @@ An, asked whether to keep Khánh's 17/12 log entry where it is or have it moved 
 An, after #61 was approved:
 
 > đã merge
+
+### 2026-12-21 (An) — each contract file on its own fresh seed
+
+An, told that drive C: was full and Docker Desktop had stopped, asked how to get Docker back:
+
+> Cho phép mình bật Docker
+
+An, asked to approve "Before the examples" at the start of 05, 06 and 09 (the requests that make `c-linh` agreed and GS-1024), a line under `## Changes`, and the mock test running each file on its own fresh mock:
+
+> Duyệt sửa (Recommended)
