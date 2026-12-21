@@ -1450,3 +1450,7 @@ An, after the walk, asked whether to push `fix/pa4-walk` and open one pull reque
 An, once CI of #69 was green, asked to change the sentence of `SELF_ASSESSMENT_REPORT.md` that waited for it and push:
 
 > đồng ý, sửa câu đó rồi push
+
+An, once #69 was merged:
+
+> #69 đã merge, kiểm tra lại main
