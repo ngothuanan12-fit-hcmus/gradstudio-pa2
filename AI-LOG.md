@@ -7250,3 +7250,19 @@ Changed:
 Rejected: from the design, 15 px text in the box, and `outline: none` on focus (the site's outline stays).
 Found, for step 5: in the invite dialog at 360 px, "Tạo tài khoản" wraps onto two lines, as its two buttons share the width; it did so before this branch (`superadmin.css`).
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 4: panels, message boxes and status badges
+
+Commit: the commit that changes `client/src/styles/ui.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 465905e; the script now also counts a `.panel` inside another (two shadows on top of each other) and a status badge taller than one line. Screenshots of nine screens on the "after" build: the Admin chat and booking at 1280 px, the booking at 360, the booking list at 768, the staff jobs, "Lịch chụp của tôi" and the payment result at 360, the hours page at 768, sign-in at 1280.
+Asked for: step 4 of the plan, under the `/loop` of step 2.
+Kept:
+- **Panels** (`.panel`): the design's card, 28 px corners (`--radius-card`), the 1 px `--line` edge and one shadow (`--shadow-panel` of each theme). The padding stays 16 px; the screenshots show no text cramped in a corner.
+- **Message boxes** (`.state`, `.form-error`, `.form-done`, `.status-line`, `.empty`): 16 px corners, as the fields.
+- **Status badges**: pills, the design's status chips, with 12 px inside (was 8). Each keeps its own edge style and symbol.
+- **Measured.** 63 screens and dialogs at three widths: the changes are 18 `section.panel`, the job, booking and preview cards, the booking toolbar and top panel, 77 badges and 6 empty states. No panel sits inside another, no badge wraps, no sideways scroll, no control under 44 px, no stretched rows, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: nothing.
+Rejected: the design's 20 px corner for a notice (ours takes the field's 16, so a form's messages match its boxes), and its 32 px dialog corner here (the dialogs live in the page files, step 5).
+Found, for step 5: boxes inside a card keep 8 px corners (the Admin booking's summary), the payment status select of the booking toolbar keeps 4 px next to a 16 px search box, and the payment result's notice (`.schedule-alert`) keeps 4 px.
+By hand: none before the commit (see the `/loop` in step 2).

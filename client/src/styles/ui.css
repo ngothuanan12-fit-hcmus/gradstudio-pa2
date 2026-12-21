@@ -1,4 +1,6 @@
-/* Shared page primitives: panels, fields, empty states and status badges. */
+/* Shared page primitives: panels, fields, empty states and status badges. Minimal Soft UI (2026-12-22): a panel is the
+   design's card (28 px corners, a 1 px edge and one soft shadow), a message box has the field's 16 px corners, and a
+   status badge is a pill. */
 .panel {
   display: grid;
   gap: var(--space-12);
@@ -6,7 +8,8 @@
   padding: var(--space-16);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-panel);
 }
 
 .panel h2 {
@@ -45,14 +48,14 @@
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
   border-left: 4px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface);
 }
 
 .empty {
   padding: var(--space-16);
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink-muted);
 }
 
@@ -138,8 +141,8 @@
   gap: var(--space-4);
   max-width: 100%;
   min-height: 28px;
-  padding: var(--space-4) var(--space-8);
-  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
@@ -216,7 +219,7 @@
   margin: var(--space-16) 0;
   padding: var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink);
 }
 .state-loading,
@@ -235,7 +238,7 @@
   margin: 0;
   padding: var(--space-12);
   border: 1px solid var(--danger);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink);
   background: var(--danger-soft);
 }
@@ -256,7 +259,7 @@
   padding: var(--space-12);
   border: 1px solid var(--free);
   border-left-width: 4px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--free-soft);
 }
 
