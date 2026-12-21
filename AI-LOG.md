@@ -7063,3 +7063,29 @@ Rejected: two things left as they are.
 - The payment pages give the deposit's date as 21/12/2026, from the real clock. `BACKEND.md` section 10 already says the VNPay steps use the real clock, because the sandbox refuses a past date.
 - On a booking that is not theirs, `customer2` gets "Không tìm thấy." with *Thử lại*. The reason is right, and the retry is only of no use.
 By hand: none.
+
+### 2026-12-21 — `GET /api/clock`: contract, mock, server test first, server, client
+
+Commit: 2419672 and 5fe10f9 (`docs/api/02-catalogue.md`, `docs/api/README.md`), 9bd0d9d (mock test, red), 5efa162 (mock), e0a66fe (server test, red), db830ca (server), feefc8c (client), and the commit that adds this entry, on `fix/pa4-walk`.
+Tool: Claude Code (Claude Opus 5.5). Root `node --test test/mock.test.mjs`. The server tests ran on a `git archive` copy with an empty database. `npm run lint` and `format:check` ran on a copy of feefc8c.
+Asked for: step 2 of the plan.
+Kept: the work, in order.
+- **Contract.** `GET /api/clock`, open to visitors, answers `{"now": "2026-10-23T14:00:00+07:00", "today": "2026-10-23"}` with the `APP_NOW` of `.env.example`, and the clock when `APP_NOW` is unset. It has a dated line under `## Changes` and a row in the README's endpoint table.
+- **Mock.** One new case, added at the end of `test/mock.test.mjs`, failed first: `404 !== 200` (`test/mock.test.mjs:1769`, 1 test, 1 failed). Then `mock/data/clock.json` and the route went in: 33/33.
+- **Server.** The new file `server/test/clock.test.js` failed first: CLOCK-01, CLOCK-02 and CLOCK-03 each `404 !== 200`. Then came `studioClock(config)` in `server/src/clock.js`, which uses `now(config)`, written in `+07:00` to the second, and the route in `server/src/routes/catalogue.js`. CLOCK-01 to 03 and the 12 cases of `catalogue.test.js` pass.
+- **Client.** `client/src/clock/ClockContext.jsx` reads `/api/clock` once, beside `AuthProvider`, and keeps it as an offset from the browser's clock (0 until it answers). `useStudioClock()` gives the date strip, the hour list and the day pick of `/tu-van/moi`, `DatePicker` and `QuanTriGio` their today and their minutes.
+Changed:
+- (1) The first contract commit missed the README's endpoint table. The mock test that runs `contract-check --only` on each file caught it ("GET /api/clock is not in the endpoint table"), and 5fe10f9 adds the row.
+- (2) On Windows, `clock.test.js` under `--test-force-exit` ends with the libuv assertion `UV_HANDLE_CLOSING` after its three cases pass (3 runs of 3). Without the flag it exits 0. Its pool opens no connection, so `after()` returns at once and the forced exit meets `fetch`'s sockets still closing. A pause in `after()` stops it (tried on the copy only), but a committed test is not edited, so the file stays as it is, like the three files of the earlier entries. It is to be checked in CI on Linux.
+Rejected: a date put into the client at build time.
+By hand: none.
+
+### 2026-12-21 — the photo editor of a new booking
+
+Commit: 83026ad (`client/src/components/admin/AdminBookingForm.jsx`) and the commit that adds this entry, on `fix/pa4-walk`.
+Tool: Claude Code (Claude Opus 5.5); the walk above; `grep` for seed ids written in `client/src`.
+Asked for: step 3 of the plan, fault (2) of the walk before any fix.
+Kept: the editor of a new booking starts as the shoot's photographer (Tuấn for GS-1024, as in `05-bookings.md`), and the Admin can still choose another. No other seed id is written in `client/src`.
+Changed: nothing.
+Rejected: no default at all. It would add a step to G6 with nothing in the brief to choose from.
+By hand: none.
