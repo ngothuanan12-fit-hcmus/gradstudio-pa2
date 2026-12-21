@@ -63,7 +63,7 @@ Each file is sent on its own to a freshly started API (the mock started again, o
 | File | Resource | Written by |
 |---|---|---|
 | `01-auth.md` | Sign-in, customer sign-up, the signed-in user | An |
-| `02-catalogue.md` | Services and packages, extras, sample photos, reviews, opening hours | An |
+| `02-catalogue.md` | Services and packages, extras, sample photos, reviews, opening hours, the studio's date | An |
 | `03-conversations.md` | Conversations, messages, booking requests, proposed times and the customer's answer | An (Khánh reviews) |
 | `04-schedule.md` | Staff, rooms, the clash check | Khánh |
 | `05-bookings.md` | Bookings: create, read, change, cancel, file link | Khánh |

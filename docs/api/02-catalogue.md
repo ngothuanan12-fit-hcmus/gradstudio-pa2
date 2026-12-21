@@ -1,6 +1,6 @@
 # Catalogue
 
-What a visitor sees before signing in (step G1): the services with their packages and prices, the extras, sample photos and reviews; and the studio's opening hours, which the booking form (G3) uses to offer a wished time. All five endpoints are open to visitors and only read.
+What a visitor sees before signing in (step G1): the services with their packages and prices, the extras, sample photos and reviews; the studio's opening hours, which the booking form (G3) uses to offer a wished time; and the studio's date, which every calendar of the client starts from. All six endpoints are open to visitors and only read.
 
 Prices follow the brief: Kỷ yếu lớp from 350.000đ per person, Tốt nghiệp from 1.800.000đ, Chân dung/CV from 690.000đ; Gói Tốt nghiệp Premium is 1.800.000đ for 2 hours and 30 edited photos. Per the product owners ([2026-11-27 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)), the brief fixes only Gói Tốt nghiệp Premium and the team sets the other packages so long as every service has at least one package with a name, duration, edited-photo count and price, and a service's "từ …đ" price (`priceFrom`) is the lowest price among its packages: the team sets Gói Kỷ yếu lớp (`ky-yeu-lop`) to 240 minutes, 60 edited photos and 350.000đ per person (booking price = per-person price × people, computed with the 30% deposit by the server, R3), and Gói Chân dung/CV (`chan-dung-cv`) to 60 minutes, 10 edited photos and 690.000đ. The product owners also decided ([2026-11-22 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28787637377601727&reply_comment_id=28808596665505798)): an extra has no price of its own, a booking costs its package's price (GS-1024: 1.800.000đ, make-up included), and extras are recorded only so the Admin can plan people and costumes; costume stock is not checked. A package's `includes` is part of its description on the price list.
 
@@ -198,6 +198,27 @@ Content-Type: application/json
 {"days": {"mon": {"open": "08:00", "close": "18:00"}, "tue": {"open": "08:00", "close": "18:00"}, "wed": {"open": "08:00", "close": "18:00"}, "thu": {"open": "08:00", "close": "18:00"}, "fri": {"open": "08:00", "close": "18:00"}, "sat": {"open": "08:00", "close": "18:00"}, "sun": {"open": "08:00", "close": "18:00"}}, "exceptions": []}
 ```
 
+## GET /api/clock
+
+Who: anyone. The moment the server takes as now, and its date. `now` is `APP_NOW` when it is set, the clock otherwise, written in Vietnam's time (`+07:00`); `today` is the date of `now` in Vietnam (`YYYY-MM-DD`). The brief's story is in October 2026, which is in the past when the course marks, so the client takes its today from here and not from the browser's clock. The booking form's days (G3) start at `today` and a time already past on `today` is off; the Admin's and the Superadmin's calendars open on `today`. The team's decision, not a product-owner answer.
+
+Success: `200` with `{ "now", "today" }`.
+
+Errors: none besides `500`.
+
+With `APP_NOW=2026-10-23T14:00:00+07:00` (`server/.env.example`):
+
+```http
+GET /api/clock
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"now": "2026-10-23T14:00:00+07:00", "today": "2026-10-23"}
+```
+
 ## Changes
 
 - 2026-11-20 — First version. No client code calls these endpoints yet.
@@ -208,3 +229,4 @@ Content-Type: application/json
 - 2026-12-01 — New `GET /api/opening-hours`, open to visitors: the opening hours kept in the settings (`10-admin.md`), so the customer's booking form (G3) offers a wished time inside the hours of the chosen day instead of every hour of the day. The team's decision (An); the API still does not check a customer's wished time. No client code calls it yet.
 - 2026-12-02 — `GET /api/opening-hours` answers `{ "days", "exceptions" }`: the hours of each day of the week (`mon` … `sun`, `null` when closed) and the dated exceptions, as `10-admin.md` now keeps them. The team's decision (An). Client: the booking form (step G3), after the mock.
 - 2026-12-14 — `GET /api/reviews`: reviews of the same `date` keep the order of the studio’s data, so the answer is the same every time. The mock already answers this way. No client change.
+- 2026-12-21 — New `GET /api/clock`, open to visitors: `now` (`APP_NOW`, else the clock) and `today`, its date in Vietnam. On the marking day the browser's today is after the story's 24/10/2026, so the booking form could not offer that day; the client now takes its today from the server. `GET /api/opening-hours` keeps its answer. The team's decision (An). Client: the booking form (`/tu-van/moi`, G3), the Admin's date picker (`/quan-ly`, G4–G6 and G10) and `/quan-tri/gio-nhac-lich` (G11), after the mock.
