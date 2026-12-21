@@ -87,6 +87,7 @@ Every endpoint the client calls **and that has an example** in its file. contrac
 | `GET` | `/api/photos` | visitor | `02-catalogue.md` |
 | `GET` | `/api/reviews` | visitor | `02-catalogue.md` |
 | `GET` | `/api/opening-hours` | visitor | `02-catalogue.md` |
+| `GET` | `/api/clock` | visitor | `02-catalogue.md` |
 | `GET` | `/api/conversations` | customer (own), admin | `03-conversations.md` |
 | `POST` | `/api/conversations` | customer | `03-conversations.md` |
 | `GET` | `/api/conversations/:id` | customer (own), admin | `03-conversations.md` |
@@ -147,3 +148,4 @@ Once client code calls an endpoint, every change to it gets a line here or in it
 - 2026-12-01 — Add `POST /api/auth/register` (`01-auth.md`, a team assumption) to the table. No client code calls it yet.
 - 2026-12-13 — PA#4, R8: `POST /api/payments/:id/result` replaced by `POST /api/payments/vnpay/return` in the table (`06-payments.md`).
 - 2026-12-21 — *Files*: each file is sent on its own fresh seed, as the PA#4 marking does, instead of all files in order to one mock; `05-bookings.md`, `06-payments.md` and `09-gallery.md` start with the requests that make the state they need. No endpoint changes.
+- 2026-12-21 — Add `GET /api/clock` (`02-catalogue.md`) to the table.
