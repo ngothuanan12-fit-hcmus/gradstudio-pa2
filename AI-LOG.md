@@ -7266,3 +7266,19 @@ Changed: nothing.
 Rejected: the design's 20 px corner for a notice (ours takes the field's 16, so a form's messages match its boxes), and its 32 px dialog corner here (the dialogs live in the page files, step 5).
 Found, for step 5: boxes inside a card keep 8 px corners (the Admin booking's summary), the payment status select of the booking toolbar keeps 4 px next to a 16 px search box, and the payment result's notice (`.schedule-alert`) keeps 4 px.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `superadmin.css`
+
+Commit: the commit that changes `client/src/styles/superadmin.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 4dc8237, with screenshots of the invite dialog at 360 and 768 px, the admins at 1280, the copy menu open and the save bar at 360 and 1280, and the exception dialog at 768.
+Asked for: step 5 of the plan (the page files, one commit each), under the `/loop` of step 2.
+Kept:
+- Cards (`.qt-card`) 28 px; the dialogs 28 px, 32 px from 1280 (`--radius-panel`, the design's large panel), the sheet under 768 px 28 px at the top; the small dialog under 768 px and the floating save bar 28 px (`--radius-card`).
+- Boxes inside them (`.qt-fieldset`, `.qt-cred`, `.qt-preview`, `.qt-warn`) and the copy menu 16 px, as the fields; the menu's rows 12 px, its corner less its padding. The toast's corner is half its one-line height: a pill, as the design's toast, and a rounded box if it wraps. The eye in the password box 14 px, as on sign-in.
+- Under 768 px the two dialog buttons share the width with 16 px inside (was 24), and "Tạo tài khoản" no longer wraps at 360 px.
+- The tooltips keep their 4 px corners, and the cards keep 0 px where they run edge to edge at 360 px.
+- **Measured.** 63 screens and dialogs at three widths: only the Superadmin pages change (18 cards, the dialogs, 42 copy menus and their rows, 6 previews, the eye). No sideways scroll, no control under 44 px, no stretched rows, no page error. The screenshots show one glowing button in each (Lưu, Tạo tài khoản).
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: nothing.
+Rejected: the design's full-width save bar at the top of the page; ours stays the floating bar at the bottom, with the card's corner.
+By hand: none before the commit (see the `/loop` in step 2).
