@@ -8,8 +8,9 @@ import Icon from '../components/Icon.jsx';
 import TextField from '../components/TextField.jsx';
 import TimeListbox from '../components/TimeListbox.jsx';
 import DatePicker from '../components/ui/DatePicker.jsx';
+import useStudioClock from '../clock/useStudioClock.js';
 import useApi from '../hooks/useApi.js';
-import { isValidIsoDate, todayStudioIso, vnDateLong, vnWeekday } from '../utils/date.js';
+import { isValidIsoDate, vnDateLong, vnWeekday } from '../utils/date.js';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -235,7 +236,7 @@ function SettingsForm({ settings, onSaved }) {
   const [adding, setAdding] = useState(false);
   const sending = useRef(false);
   const addRef = useRef(null);
-  const today = todayStudioIso();
+  const { today } = useStudioClock();
 
   const checkErrors = validate(values);
   // The reminder is checked as it is typed; the times once a save has been tried (a select is never half-filled).
