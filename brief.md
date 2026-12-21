@@ -1412,3 +1412,17 @@ An, asked to change the two sentences that still said every file runs in order o
 An, once #67 was merged:
 
 > #67 đã merge, gộp main vào #68 đi
+
+### 2026-12-21 (An) — `main` after #68, a trial mark, and the hand-in documents
+
+An, once #68 was merged:
+
+> #68 đã merge, kiểm tra lại main
+
+An, after the check:
+
+> chấm điểm thử cho mình
+
+An, after the trial mark and its list of what is left before the hand-in:
+
+> sửa BACKEND.md và viết SELF_ASSESSMENT_REPORT cho PA4, chung nhán luôn cũng được, bạn xem có quy tắc nào nói về file AGENT với file CLAUDE không

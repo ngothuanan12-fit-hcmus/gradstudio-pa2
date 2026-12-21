@@ -6980,3 +6980,43 @@ Kept: #67 was merged as 9dc6465, which changes only `AI-LOG.md` and `brief.md` a
 Changed: nothing.
 Rejected: nothing.
 By hand: An asked for the merge; Khánh reviews and merges #68.
+
+### 2026-12-21 — `main` checked after #68
+
+Commit: none in the code; the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); `gh` for CI; a `git archive` copy of 1ff5a34 with its own `npm ci` (root and `client/`; `server/` with `--ignore-scripts`) and its own `postgres:17` container on `127.0.0.1`.
+Asked for: "#68 đã merge, kiểm tra lại main" (`brief.md` section "2026-12-21 (An) — `main` after #68, a trial mark, and the hand-in documents").
+Kept: `main` 1ff5a34 has the same tree as a3a8c04, the head of #68, and no `Co-Authored-By` line; CI green (gates and server). On the copy: root and client `npm ci`, `format:check`, `lint`, root `npm test` 32/32 and the client build pass; in `server/`, `npm test` on an empty database: 271 passed, no failed assertion, three files (`admin-order`, `conc-jobs`, `conc-jobs-lock-order`) end with the Windows libuv assertion after their tests passed (177 s here, 94 s in CI); `npm run seed` twice, exit 0; each file of `docs/api/` on a freshly seeded server: 183/183.
+Changed: nothing.
+Rejected: nothing.
+By hand: none. The first part of this session, a run of checks before Docker Desktop stopped (before the entries of #68), was not logged at the time and its prompts are lost.
+
+### 2026-12-21 — a trial mark of PA#4 against the rubric
+
+Commit: none in the code; the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); the PA#4 rubric; the copy and container above; a private probe script in the session's scratch folder (185 checks, 233 requests, with its own small SMTP server for R9); a private script that runs each test file at the commit that added it, and its first version against the final code (62 files, 37 commits); `git log --all -p` searches.
+Asked for: "chấm điểm thử cho mình" (same `brief.md` section).
+Kept: on a fresh seed, criterion 5 34/34, criterion 1 55/55, S1 24/24, S3 3/3, R1–R9 39/39, S4 26/26, S5 4/4, no `500` and no stack trace; no `.env` or secret in any commit of any branch, and the server stops without `JWT_SECRET`. Test first: every id R1–R9 and S1–S5 has a test that fails at the commit that added it, except that `R9-10` (`b5bded1`) passed when added; the first version of `r7-bookings-reschedule.test.js` (`125339f`) fails `R7-01` and `R7-03` against the final code (the field renamed in `592bffb`). Estimate 90/100, given to An with what is left before the hand-in: `SELF_ASSESSMENT_REPORT.md` for PA#4, a working `marking.env`, `BACKEND.md` (line 3, the `SMTP_` rows, section 5 as requests that work on a fresh seed, section 9), `client/dist/` rebuilt before zipping, a full walk of G1–G11 with a sandbox payment and a restart, and the deadline (the rubric says 2026-12-16, issue #60 says 2026-12-30).
+Changed: the probe's first run said R9 failed and the 20 MB + 1 B upload ended with `ECONNRESET`. Both were faults of the probe: `spawnSync` blocked its own SMTP server, so `npm run reminders` could not connect, and `fetch` drops the connection when the server stops reading; run again with an async child process and with `curl` (`413`).
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-21 — `BACKEND.md`: each check as requests on a fresh seed, the `SMTP_` variables, the product owners' posts
+
+Commit: 5c48771 (`BACKEND.md`) and the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of 1ff5a34 with its own `postgres:17` container; a private script that sends the requests of a file and prints the answers; `tools/contract-check.mjs --only <check> --strict-values` on each check copied into the copy's `docs/api/`, the server seeded again and restarted before each; a small SMTP server of the session's for R9.
+Asked for: "sửa BACKEND.md …" (same `brief.md` section).
+Kept: line 3 no longer speaks of rows to do; section 2 lists the five `SMTP_` variables and `npm run reminders`; section 5 keeps the table, cites the R6 job tests, and gives each id a check written like the contract examples that makes its own state through the API (GS-1024 from `c-linh`); R4 and R8 show the refusals and describe the sandbox steps; section 9 links the twelve posts the contract cites, with what each decided and where the server applies it; section 10 notes the two limits of the checks. On fresh seeds, with `--strict-values`: R1 to R8 and S1 pass; S3 2/2 (then the Windows libuv assertion, exit 127); S4 and S5 pass but for the preview file itself, which has no JSON body to compare. R9 was run with the session's script and the reminder command between its steps: one e-mail to `khoa@gradstudio.test` naming GS-1023, 24/10/2026, the times and Phòng A; then 0 sent, and 0 sent after the reschedule and the cancel. S3 with `CORS_ORIGIN` empty was read in `server/src/middleware/cors.js` (no CORS header at all), not run.
+Changed: (1) one answer in S4 had a typo ("không has quyền"), caught by `--strict-values` and fixed. (2) The S2 command `env -u JWT_SECRET node src/server.js` loads no `.env`, so it printed "set DATABASE_URL and JWT_SECRET …", not the message `BACKEND.md` promised; replaced by `JWT_SECRET= npm start`, which prints the `JWT_SECRET` message and exits 1. (3) The session's reseed script removed `uploads/` after seeding, which deletes the seed's preview files; moved before the seed (no check reads those files). (4) A second run of R9 through `contract-check` hung: Docker Desktop stopped again (WSL, exit 143) and the server lost its database. The processes this session started were stopped; Docker Desktop was left as it is, since restarting it means shutting down WSL on An's machine; the container `cc-be-pg` is still to be removed.
+Rejected: adding a JPEG to the repository for S5 (a WebP photo of `client/public/photos/` is a real image, and the test `S5-04` sends a JPEG); adding Khoa, who has no password in the seed, to the demo accounts.
+By hand: none yet; An reviews before the push.
+
+### 2026-12-21 — `SELF_ASSESSMENT_REPORT.md` for PA#4, and the rules files
+
+Commit: 0ccd1b0 (`SELF_ASSESSMENT_REPORT.md`) and the commit that adds this entry, on `docs/pa4-hand-in`.
+Tool: Claude Code (Claude Opus 5.5); the rubrics of PA#3, PA#4 and PA#5 and the final project document; the trial mark above; `AI-LOG.md` (`## PA#4`) and `git log` for the evidence.
+Asked for: the same request: the report, and whether a rule speaks of `AGENTS.md` and `CLAUDE.md`.
+Kept: one row per criterion with its evidence, 89 in all (14, 13, 7, 5, 10, 15, 8, 5, 8, 4), and *What we did not manage*; the zip is then `23120206-24120340_89.zip`. Criterion 3 is 7, one below the trial's 8: the walk of G1–G11 is recorded only in pieces. On the rules files: no rubric asks for both. PA#3 and PA#5 name "the project rules file your assistant reads (CLAUDE.md, AGENTS.md, .cursor/rules or .github/copilot-instructions.md)", PA#4 asks for it "updated for the server", and criterion 8 for the server stack and a never list. `CLAUDE.md` is that file and has both; `AGENTS.md` only sends other assistants to it. Neither changed.
+Changed: `server/src/reminders.js` reads its `SMTP_` variables itself, while the rubric speaks of one module that reads the environment; criterion 4 says so instead of leaving it out.
+Rejected: nothing.
+By hand: none yet; An reviews the marks.
