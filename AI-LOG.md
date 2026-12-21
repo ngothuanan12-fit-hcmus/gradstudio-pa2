@@ -6940,3 +6940,13 @@ Kept: this branch pushed up to `2056086`. The order #62, #63, #61, #64, #65, the
 Changed: question 5 of issue #47 is now #65, and the client faults have a branch (`9257008`, not pushed); my two answers earlier this evening were written before that. Text conflicts are only in the logs and `BACKEND.md`, but two code files are changed by two pull requests each and merge without a conflict: `db/payments.js` (#63, #64) and `db/bookings.js` (#64, #65). The prompt asks for both to be read after the merge.
 Rejected: nothing.
 By hand: An merges or asks Khánh to.
+
+### 2026-12-21 — `main` merged into `log/pa3-mark-review`; pull request opened
+
+Commit: 1021dca (merge of `origin/main` 34395d4 into b36fd67) and the commit that adds this entry, on `log/pa3-mark-review`, in its own worktree (`PA2-wt-pa3mark`; the branch's two earlier worktrees no longer existed).
+Tool: Claude Code (Claude Opus 5.5); `git merge`, `git merge-base`, `cmp`; `gh`. No test was run: the branch changes only `AI-LOG.md` and `brief.md`.
+Asked for: An's answer in the `brief.md` section "2026-12-21 (An) — the log branch".
+Kept: b36fd67 was already on `origin`, with no pull request. Conflicts only in `AI-LOG.md` and `brief.md`, both sides adding at the end after 6a2d621. Each file is now `main`'s whole file followed by the branch's lines (59 and 61), byte for byte (checked with `cmp`); against `main` the branch adds only those 120 lines and this entry.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the push and the pull request. Khánh merges it, before the hand-in documents, as the merge order in this branch says.

@@ -1388,3 +1388,9 @@ An, after #61 was approved:
 > giờ mình nên merge theo thứ tự nào, bạn chỉ cần nêu ngắn gọn merge PR#62 -> xử lý conflict cuối file -> merge PR#
 
 > bạn cho mình prompt để agent kiểm tra phần merge này
+
+### 2026-12-21 (An) — the log branch
+
+An, asked what to do with `log/pa3-mark-review` (six log entries with no pull request, its worktree in another session's folder):
+
+> Push và mở PR (Recommended)
