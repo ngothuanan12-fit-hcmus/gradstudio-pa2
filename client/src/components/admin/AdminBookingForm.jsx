@@ -294,8 +294,9 @@ function DraftBookingForm({
   const selectedPkg = resolvedPair?.pkg || null;
 
   const resolvedShootStaffId = shootStaffId || photographers[0]?.id || '';
-  const resolvedEditStaffId =
-    editStaffId || staff.find((s) => s.id === 'u-staff3')?.id || photographers[0]?.id || staff[0]?.id || '';
+  // The editor starts as the shoot's photographer (GS-1024's Tuấn in docs/api/05-bookings.md), never as an id written
+  // here; the Admin can choose another.
+  const resolvedEditStaffId = editStaffId || resolvedShootStaffId || staff[0]?.id || '';
   const resolvedRoomId = roomId || rooms[0]?.id || '';
 
   const lastTokenRef = useRef(initialDraft?.appliedScheduleToken ?? 0);
