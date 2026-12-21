@@ -1761,3 +1761,14 @@ test('POST /api/auth/register: a customer account, signed in; checks, a taken e-
     await broken.stop();
   }
 });
+
+test("GET /api/clock answers the story's now and today, open to visitors (02-catalogue.md)", async () => {
+  const mock = await startMock('normal', 3250);
+  try {
+    const res = await fetch(`${mock.base}/api/clock`);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { now: '2026-10-23T14:00:00+07:00', today: '2026-10-23' });
+  } finally {
+    await mock.stop();
+  }
+});
