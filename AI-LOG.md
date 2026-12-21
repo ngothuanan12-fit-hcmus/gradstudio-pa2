@@ -7089,3 +7089,28 @@ Kept: the editor of a new booking starts as the shoot's photographer (Tuấn for
 Changed: nothing.
 Rejected: no default at all. It would add a step to G6 with nothing in the brief to choose from.
 By hand: none.
+
+### 2026-12-21 — the walk of G1–G11 after the fixes
+
+Commit: none in the code. The walk ran on a `git archive` copy of 405750b (`fix/pa4-walk`). The commits that add this entry and 90d7a84 (`SELF_ASSESSMENT_REPORT.md`) are on the same branch.
+Tool: Claude Code (Claude Opus 5.5); the same walk script, container and ports as the walk before any fix, on a fresh seed. The script ran the server itself, so it could restart it. A per-file `contract-check` loop gave each file its own fresh seed.
+Asked for: steps 4 and 5 of the plan: the documents, the final walk, the evidence and the self-assessment.
+Kept: all 14 steps of the walk pass.
+- G1, G2 and G7 to G11 as in the walk before any fix.
+- G3: the date strip opens on "Tháng 10, 2026" with "Thứ Sáu, 23/10/2026, hôm nay", and Linh asks for Thứ Bảy 24/10/2026 at 09:00.
+- G4: the proposal opens on 24/10/2026 with the clash "Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: makeup 13:00–14:00, chụp 14:00–16:00.", and the server's `409` shows the same sentence.
+- G6: GS-1024 is created with the editor Tuấn.
+- G8: `staff3` does not see GS-1024.
+- G10: Tuấn finishes the editing job.
+- Restart, previews and 401: after a restart without seeding, everything made is there. `GET /api/previews/prv-1` answers `200 image/webp` to `linh`, `thao`, `tuan` and `mai`, `403` to `staff3`, and `404` to `customer2`. Another `JWT_SECRET` leads to "Phiên đăng nhập đã hết. Đăng nhập lại để mở Lịch chụp của tôi.".
+- Errors: every `4xx` of the walk is a refusal it asked for. No `500`, and no page error.
+Checks on the copy:
+- Root `npm ci`, `format:check` and `lint` pass, and `npm test` gives 33/33.
+- The client builds.
+- Server `npm test` on an empty database: 274 cases pass and none fail. Four files end with the Windows libuv assertion after their cases pass: `admin-order`, `conc-jobs` and `conc-jobs-lock-order` as before, and `clock.test.js`.
+- `contract-check`, each file on its own fresh seed: 184/184 (8, 8, 41, 16, 34, 16, 6, 17, 26, 12). `02-catalogue.md` then exits 127 with the same libuv assertion. The file as it was before `GET /api/clock` does the same, 3 runs of 3.
+- With `--strict-values` only values that the marking does not compare differ: the times of new messages in `03`, `pay-1` for `pay-2` in `09`, and two `outsideHours` items for three in `10`.
+`FRONTEND.md` section 2 now tells how to run the client on the server, the routes section names `GET /api/clock`, and the out-of-date sentence about the payment pages is gone. `BACKEND.md` notes that the client reads `APP_NOW` through `GET /api/clock`. `SELF_ASSESSMENT_REPORT.md` gives criterion 3 a 9 for a total of 91, so the zip is `23120206-24120340_91.zip`. It is 9 and not 10 because the walk was scripted and ran on the branch, not on `main`.
+Changed: the first draft of the self-assessment said the whole suite passes on Linux. `clock.test.js` has not run in CI yet, so it now says so.
+Rejected: moving the clock example earlier in `02-catalogue.md` so the file would end on a slower request. The exit code 127 is there without it.
+By hand: An approved the plan, Docker's restart and the scripted card. Khánh reviews the pull request.
