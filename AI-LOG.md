@@ -6970,3 +6970,13 @@ Kept: the *Files* section of the contract README and the first paragraph of `moc
 Changed: nothing.
 Rejected: nothing.
 By hand: An approved the two sentences, the push and the pull request. Khánh reviews and merges it.
+
+### 2026-12-21 — `main` merged into #68 after #67
+
+Commit: 1cff598 (merge of `origin/main` 9dc6465 into ba19bca) and the commit that adds this entry, on `docs/pa4-contract-fresh-seed`.
+Tool: Claude Code (Claude Opus 5.5); `git merge`, `git merge-base`, `cmp`; `git archive` copy of 1cff598.
+Asked for: An's request in the `brief.md` section "2026-12-21 (An) — each contract file on its own fresh seed".
+Kept: #67 was merged as 9dc6465, which changes only `AI-LOG.md` and `brief.md` after 34395d4. Conflicts only there, both sides adding at the end. Each file is `main`'s whole file followed by this branch's lines (20 and 14), byte for byte (`cmp`); against `main` the branch changes the same 9 files as before (+287, −9). On the copy, root `npm test` 32/32 and `format:check` pass.
+Changed: nothing.
+Rejected: nothing.
+By hand: An asked for the merge; Khánh reviews and merges #68.
