@@ -7202,3 +7202,22 @@ Kept:
 Changed: the first `git diff main -- docs/api mock server` listed 94 files. The worktree's local `main` was behind `origin/main`, from which the branch was made; `git merge-base` showed d123dad, and against `origin/main` the list is empty.
 Rejected: nothing.
 By hand: An approved this step before the commit.
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 2: the buttons
+
+Commit: the commit that changes `client/src/styles/base.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy of the working tree (from `git stash create`) had its own `npm ci` and was served by `vite preview` on 4302; the build of step 1 (67134f4) ran on 4301 as the "before", and the mock on 3301. Playwright (`playwright-core`, Chromium 1228) opened 18 screens, each as the account that can open it (a visitor, customer2, thao, mai, superadmin), at 360, 768 and 1280 px.
+Asked for: "đồng ý, commit bước 1 rồi làm tiếp bước 2, kiểm tra ở các kích thước 360px, 768px và 1280px có tuân thủ đúng các thiết kế chuyên nghiệp và quen thuộc với người dùng chưa" (`brief.md` section "2026-12-22 (An) — Minimal Soft UI on the rest of the client").
+Kept:
+- **Shape.** The corner of `.btn` is half the control's height (24 px). A 48 or 44 px button is a pill, as in the design, and a button whose label wraps is a rounded box. The header's sign-out icon (`.account-logout-btn`) is a circle, as the design's IconButton.
+- **States.** A primary button has `--glow`, and `--glow-strong` on hover; it no longer lifts. Secondary and ghost buttons keep their hover (a light fill and an `--ink` edge). Pressed, any button moves 1 px down, where it shrank to 98 % before. A busy or disabled button has no glow. Reduced motion still turns off the transition and the movement. Measured on the sign-in button: the glow at rest, the strong glow on hover, 1 px down when pressed; keyboard focus keeps the 2 px `--focus` outline 2 px away, round with the corner.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, and the client builds.
+- **Screens, measured.** 54 screen and width pairs and 116 buttons: no sideways scroll, no button under 44 px, no page error and no `5xx`. On every screen at most one glowing button is in the first view. The home page has two in all (the hero's and one further down). `/cong-viec` has five, one per job card, and one in view at a time at 1280 px; the design allows one per panel.
+- **Screens, looked at.** Screenshots of sign-in, home and Superadmin at 360 px, "Lịch chụp của tôi" and the payment result at 768, and home, the Admin chat and the staff jobs at 1280. Each has one action that stands out. On a phone the actions are full width and stacked, the main one first. Secondary buttons are outlined pills. The header buttons, filters, quick replies and send button now share the round shape.
+- **Rules.** `git diff origin/main -- docs/api mock server` is empty, and the added lines have no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- With a 999 px corner, three buttons became ovals: the two of the payment result (84 px tall at 768 px, 73 at 1280) and a holiday suggestion whose label wraps at 360 px (66 px). The audit's list of buttons taller than 48 px caught them; the corner became half the control's height.
+- The audit counted the 48 px round send button as two lines of text, and took the five upload forms of `/cong-viec` as one region because they share a class. The screenshots showed both were misreadings.
+Rejected: from the design, the 40 px button and 14 px text, a secondary button filled with `bg-300` behind a `line` edge (ours keeps a transparent fill and the `line-strong` edge, 3:1), and a ghost button with an edge.
+Found, not changed in this step: `main.page-main` is a grid as tall as the screen that shares its free space among its rows. On the 404 page the three rows grow by 579 to 813 px at every width; on the payment result they grow by 426 px at 768 px and 303 at 1280, which is what makes its buttons tall. It was so before this branch, and its fix is a layout change of its own, in the next commit.
+By hand: none before the commit. An was shown this step and then asked, with `/loop`, for the assistant to check each step on screen itself and go on to the end of the plan (`brief.md`); so it was committed on the assistant's checks. An reviews the branch before the pull request.

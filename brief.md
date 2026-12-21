@@ -1474,3 +1474,11 @@ An's answers to three questions: how to hand over the design, since the link cou
 > Để mình đề xuất
 
 An then approved the plan. Round 1 is the shared tokens, then `.btn`, the fields, the panels and the page files, one commit each, each approved by An before it is made. Round 2 (the Admin chat and the Segmented filters) is An's choice afterwards.
+
+An, after step 1:
+
+> đồng ý, commit bước 1 rồi làm tiếp bước 2, kiểm tra ở các kích thước 360px, 768px và 1280px có tuân thủ đúng các thiết kế chuyên nghiệp và quen thuộc với người dùng chưa
+
+An, shown step 2 and asked whether to commit it and fix the stretched `.page-main` rows in a commit of their own:
+
+> /loop bạn thực hiện tự kiểm tra thực tế ở các kích thước và độ phù hợp theo thực tế đến khi hoàn thành kế hoạch giao diện
