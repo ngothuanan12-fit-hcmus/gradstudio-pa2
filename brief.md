@@ -1327,3 +1327,70 @@ An, asked whether to keep Khánh's 17/12 log entry where it is or have it moved 
 An, after #61 was approved:
 
 > đã merge
+
+### 2026-12-18 (An) — the PA#3 mark: what cost points, what can be appealed
+
+> bạn kiểm tra lại PA#3
+>
+> Your team's mark: 87/100.
+>
+> Feedback:
+>
+> 87/100 (main flow 22/25, routing and sign-in 8/10, data from the API
+> 9/10, forms 9/10, contract and mock 14/15, responsive and semantic
+> 4/5, brief and rules file 10/10, AI-LOG 8/10, commit history 3/5).
+> You claimed 90: a gap of +3, within ±10, so no adjustment.
+> Your brief hands over every step with the story's facts, lists the
+> constraints the rubric names and says exactly how done is checked, and
+> your rules file grows a NEVER line after each incident. Your contract
+> has full field and error tables, all 175 examples are answered as
+> written, and every request the app made was in the contract; every
+> step of the flow is present, with the clash reason in words and a
+> payment that can fail. What cost marks: six Routes rows are patterns
+> rather than real paths, three screens have no nav landmark, Retry on
+> the home page stays after the server recovers, and several contract
+> changes landed in the same commit as the screen that needed them. For
+> PA#4, commit the contract change on its own first and commit before
+> each request to the assistant, so each change is its own diff.
+>
+> If you have a question about the mark, reply to this email within a
+> week and name the criterion and the file.
+>
+> xét các nhận xét ở trên, nêu cho mình sai những gì và có thể khiếu nại gì để nâng điểm lên
+
+### 2026-12-20 (An) — open pull requests and issues; what is left of PA#4; the PA#3 mark again
+
+> check pr và issue, chuẩn bị hoàn thành nốt PA4, xem lại các review chấm điểm để không mắc lỗi tương tự, nhắc mình xem lại 1 Luồng chính 23 22 thầy không nêu lý do vì sao không được full điểm
+
+### 2026-12-20 (An) — review of pull request #61
+
+> review kỹ PR #61 có chạy test đi
+> Không dùng rtk proxy nữa, cứ chạy git/gh/grep/ls bình thường.
+
+### 2026-12-20 (An) — post the review of #61
+
+> đăng review lên PR #61 và push nhánh log đi
+
+### 2026-12-20 (An) — prompts for the sessions that finish PA#4
+
+> bạn cho mình prompt để phiên khác sửa các công việc, xem thêm issue để biết các việc cần sửa để hoàn thành PA4
+
+> thực hiện tiếp
+
+### 2026-12-20 (An) — progress of PA#4
+
+> bạn xem PA4 tiến độ thế nào rồi
+
+### 2026-12-20 (An) — merging the open pull requests
+
+> push 2 commit log đó lên đi
+
+> giờ mình nên merge theo thứ tự nào, bạn chỉ cần nêu ngắn gọn merge PR#62 -> xử lý conflict cuối file -> merge PR#
+
+> bạn cho mình prompt để agent kiểm tra phần merge này
+
+### 2026-12-21 (An) — the log branch
+
+An, asked what to do with `log/pa3-mark-review` (six log entries with no pull request, its worktree in another session's folder):
+
+> Push và mở PR (Recommended)

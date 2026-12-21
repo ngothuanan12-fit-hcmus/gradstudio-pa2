@@ -6881,3 +6881,72 @@ Kept: review posted from An's account on 7cec1ef (APPROVED). An merged #61 as ed
 Changed: (1) the first `format:check` on the d0f1332 copy exited 2: my run script gave each test run its own `UPLOAD_DIR` (`uploads-utc`), which Prettier does not ignore, and it tried to read a photo a running test held (`EBUSY`). With those folders removed it passes; the script now puts them under `uploads/`, which `.gitignore` covers. (2) My script that rebuilds the logs assumed the merge base starts `main`'s file; it refused rather than wrote, and the rebuild above uses `main`'s whole file instead.
 Rejected: nothing.
 By hand: An's approval of the push, pending. Khánh merges #66 with "Create a merge commit"; An does not merge their own pull request.
+
+### 2026-12-18 — the PA#3 mark (87/100) checked against the submitted repository
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review` (from `main` at `6a2d621`, in its own worktree).
+Tool: Claude Code (Claude Opus 5.5); the PA#3 rubric (text read with `pypdf`); `git archive pa3-submitted` (`7567235`); the submitted zip `23120206-24120340_90.zip` (its `client/dist` and `mock/`), served by a small static server with an `/api` proxy like the grader's (port 4230) and its own mock on 3128 (both stopped by the script, NEVER 14), Playwright at 1280 px; `git log pa2-submitted..pa3-submitted`.
+Asked for: the request in the `brief.md` section "2026-12-18 (An) — the PA#3 mark".
+Kept: findings. Claimed against marked: 1) 23/22, 2) 9/8, 3) 10/9, 4) 8/9, 5) 15/14, 6) 5/4, 7) 9/10, 8) 8/8, 9) 3/3. Routes: six rows of `FRONTEND.md` section 4 start with a pattern (`/tu-van/:id`, `/lich-chup/:id/anh`, `/thanh-toan/:paymentId`, `/thanh-toan/:paymentId/ket-qua`, `/quan-ly/hoi-thoai/:id`, `/quan-ly/booking/:id`); the rubric asks for the path as the browser shows it with ids the mock starts with; four rows give a seed path after "e.g.", the two payment rows only `pay-1` after G7, though the seed has `pay-gs-1023-deposit`. Nav: `AdminLayout` renders a `<nav>` only for the admin role (no page passes `sections`), and the sign-in screens have a short header with no `<nav>`, so the self-assessment's "header, nav, main and footer" on every route was not true. Home Retry: reproduced on the submitted build: in `error` mode `/` shows three error blocks, each with its own *Thử lại*; with the mock back in `normal`, each press loads only its section (the mock log shows 200 for `services` and `photos`, then `extras`, then `reviews`), so after the first press two *Thử lại* remain until each is pressed. Contract in the same commit as screens: 6 of 529 non-merge commits touch both `docs/api/` and `client/src/`; four (`10c59ac`, `fc57f00`, `b050d70`, `50ea087`, 2026-11-28) change a contract, the mock and a screen together, each with a `## Changes` line for an endpoint committed earlier; `0300048` and `a42afe5` add only a "called by the client" line. Possible appeals given to An: criterion 3 (each Retry does load its data without a reload, as the rubric's wording asks), criterion 5 (every endpoint's first contract commit came before its client code; the four later changes carry their `## Changes` lines), criterion 2 at most one point (four rows name a seed path in the same cell); criterion 6 not advised (the finding is right and our evidence line overstated); criteria 8 and 9 marked as claimed.
+Changed: nothing.
+Rejected: nothing.
+By hand: none. An decides whether to reply to the lecturer (within a week of the mark).
+
+### 2026-12-20 — what is left of PA#4, and a correction to the check of the PA#3 mark
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `gh` (pull request #61, issues #47, #50, #60); the rubrics of PA#4, PA#5 and PA#6; `git grep` and `git log` on `origin/main` (`6a2d621`) and `pa3-submitted`. Read only: no test, server or browser was run.
+Asked for: the request in the `brief.md` section "2026-12-20 (An)".
+Kept: left for PA#4: pull request #61 (CI green, not reviewed); `10-admin` (four routes, not registered in `routes/index.js`); S3 (`CORS_ORIGIN` is read by `config.js` and used nowhere); a NUL byte still answers 500 on several routes (found 2026-12-16); question 5 of issue #47 (a new request for another date, time or package ends the agreed time) is not in contract 03, which says the status stays; `BACKEND.md` rows S3 and sections 9 and 10, and `SELF_ASSESSMENT_REPORT.md`, still the PA#3 one. PA#3 faults still on `main`: six `FRONTEND.md` routes that start with a pattern, three screens with no `<nav>`, one *Thử lại* per section on the home page. A lead for the main flow's 22/25, not confirmed by the lecturer: the Admin schedule's popover says "Đã xác nhận · Chờ cọc 30%" (`AdminResourceSchedule.jsx`, and `utils/schedule.js`), a status name the brief's Fix these list forbids; it was in the submitted build's source and is still on `main`.
+Changed: corrects the entry of 2026-12-18: it said `/quan-tri/*` has no `<nav>`. `QuanTri.jsx` has one (`qt-pills`), also at `pa3-submitted`. The three screens are `/dang-nhap`, `/dang-ky` and `/cong-viec`, which matches the lecturer's count. The mistake came from reading only the two layouts and not the pages.
+Rejected: nothing.
+By hand: An confirms the PA#4 and PA#5 deadlines: the rubrics say 2026-12-16 and 2026-12-23, issue #60 says 2026-12-30.
+
+### 2026-12-20 — review of pull request #61, with the tests run
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `git archive` copies of `0ca9f9c`, `72529fc` and `6a2d621` with `npm ci --ignore-scripts`; a throwaway `postgres:17` container on `127.0.0.1:55461` with one database per run (removed at the end); a private probe and four broken versions of `jobs.js`, not committed.
+Asked for: the request in the `brief.md` section "2026-12-20 (An) — review of pull request #61".
+Kept: 223 of 223 tests pass on `0ca9f9c`; both new tests fail on `72529fc` for the right reason (`canUpdate` still true; 200 instead of 409); each of the four broken versions makes one of them fail. Over HTTP: a real pending 70% locks *Trang điểm* and *Chụp ảnh* for staff and Admin, a failed result unlocks them, a success keeps them locked, and in 60 races of "pay 70%" against "reopen the shoot" exactly one won each time. Two problems found: (1) `PATCH /api/jobs/:id` stores "Hết thời gian thanh toán." on an expired payment, where contract 06 rule 6, `payments.js` and `bookings.js` say "Giao dịch đã hết hạn thanh toán (15 phút)."; (2) a VNPay result and the job change arriving within milliseconds of the expiry can deadlock (PostgreSQL 40P01) and one of them answers 500: 5 of 200 forced races, 0 of 200 on `main`. Sending the same result again recorded the money each time.
+Changed: the first form of the probe stopped at the first 500; it was rewritten to count outcomes and to run on `main` too, which showed that `POST /api/bookings/:id/cancel` already has the same deadlock there (15 of 100 forced races).
+Rejected: nothing.
+By hand: An decides whether the review is posted.
+
+### 2026-12-20 — review of #61 posted; prompts for the sessions that finish PA#4
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `gh` (pull request #61, issues #47, #50, #60); the PA#4 rubric read with `pypdf`; the code and documents of `origin/main` (`6a2d621`); the log of `feature/pa4-admin` (`6f4179c`). No test was run for the prompts.
+Asked for: the requests in the two `brief.md` sections "2026-12-20 (An)" below the review of #61.
+Kept: the review on #61 (changes requested, on `0ca9f9c`). Three prompts for other sessions, given to An and not stored here: the payment lock order and question 5 of issue #47; the client faults left from PA#3; the documents, the clean run and the zip, once everything is merged. `10-admin`, S3, the NUL byte and the sign-up race are left out, because the session on `feature/pa4-admin` already has them. New finding: section 5 of `BACKEND.md` has no request written as an http pair, which the rubric asks for in every row of R1–R9 and S1–S5.
+Changed: the entry "what is left of PA#4" and my answers after it said the `10-admin` test map was waiting for An. An approved it on 2026-12-20 in the other session; its log showed it.
+Rejected: nothing.
+By hand: An approved posting the review and pushing this branch; An opens the sessions.
+
+### 2026-12-20 — progress of PA#4, evening
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `git` and `gh` only: pull requests #61 to #64, issues #47, #50, #60, and the worktrees. No test was run.
+Asked for: the request in the `brief.md` section "2026-12-20 (An) — progress of PA#4".
+Kept: #62, #63 and #64 are open with green checks and no review; #61 still stands at `0ca9f9c` with changes requested; question 5 of issue #47 is being written on `feature/pa4-conv-request-change` (`97e0ccd`, not pushed). `git merge-tree` on each pair of open branches finds conflicts only in `AI-LOG.md`, `brief.md` and, for #61 with #64, `BACKEND.md`. Every uncommitted line of `AI-LOG.md` in the main folder is already in #62.
+Changed: nothing.
+Rejected: nothing.
+By hand: nothing.
+
+### 2026-12-20 — merge order and a prompt for the session that checks the merges
+
+Commit: the commit that adds this entry (log only), on `log/pa3-mark-review`.
+Tool: Claude Code (Claude Opus 5.5); `git` and `gh` only. No test was run.
+Asked for: the requests in the `brief.md` section "2026-12-20 (An) — merging the open pull requests".
+Kept: this branch pushed up to `2056086`. The order #62, #63, #61, #64, #65, the client faults, this log, then the hand-in documents; #64 goes before #61 if #61 is not corrected in time. One prompt, given to An and not stored here, for a session that brings `main` into each branch, checks the result and stops before every push.
+Changed: question 5 of issue #47 is now #65, and the client faults have a branch (`9257008`, not pushed); my two answers earlier this evening were written before that. Text conflicts are only in the logs and `BACKEND.md`, but two code files are changed by two pull requests each and merge without a conflict: `db/payments.js` (#63, #64) and `db/bookings.js` (#64, #65). The prompt asks for both to be read after the merge.
+Rejected: nothing.
+By hand: An merges or asks Khánh to.
+
+### 2026-12-21 — `main` merged into `log/pa3-mark-review`; pull request opened
+
+Commit: 1021dca (merge of `origin/main` 34395d4 into b36fd67) and the commit that adds this entry, on `log/pa3-mark-review`, in its own worktree (`PA2-wt-pa3mark`; the branch's two earlier worktrees no longer existed).
+Tool: Claude Code (Claude Opus 5.5); `git merge`, `git merge-base`, `cmp`; `gh`. No test was run: the branch changes only `AI-LOG.md` and `brief.md`.
+Asked for: An's answer in the `brief.md` section "2026-12-21 (An) — the log branch".
+Kept: b36fd67 was already on `origin`, with no pull request. Conflicts only in `AI-LOG.md` and `brief.md`, both sides adding at the end after 6a2d621. Each file is now `main`'s whole file followed by the branch's lines (59 and 61), byte for byte (checked with `cmp`); against `main` the branch adds only those 120 lines and this entry.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the push and the pull request. Khánh merges it, before the hand-in documents, as the merge order in this branch says.
