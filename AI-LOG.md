@@ -7156,3 +7156,13 @@ Kept:
 Changed: on the copy, `npm run lint` first failed to load a module because it ran before `client/`'s `npm ci`. It passed once `client/` was installed. That was the order of this check, not a fault of the repository.
 Rejected: nothing.
 By hand: none.
+
+### 2026-12-21 — `SELF_ASSESSMENT_REPORT.md` after the walk on `main`; pushed, pull request opened
+
+Commit: the commit that changes `SELF_ASSESSMENT_REPORT.md` and adds this entry, on `docs/pa4-main-after-69`.
+Tool: Claude Code (Claude Opus 5.5); `git push`, `gh pr create`.
+Asked for: "đồng ý, sửa dòng đó rồi push và mở PR" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: criterion 3 now cites the walk on `main` at 654f74f next to the one on 405750b. Its reason for 9 and not 10 is only that the walk was scripted, since it no longer waits for a merge. The same holds for the line under *What we did not manage*. The mark stays 9 and the total stays 91. `origin/main` is still 654f74f.
+Changed: nothing.
+Rejected: raising criterion 3 to 10. The rubric's walk is by a person, and ours was a script.
+By hand: An approved the change, the push and the pull request. Khánh reviews and merges it.

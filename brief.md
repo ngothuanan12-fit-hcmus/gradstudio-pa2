@@ -1454,3 +1454,7 @@ An, once CI of #69 was green, asked to change the sentence of `SELF_ASSESSMENT_R
 An, once #69 was merged:
 
 > #69 đã merge, kiểm tra lại main
+
+An, asked to bring criterion 3 of `SELF_ASSESSMENT_REPORT.md` up to date with the walk on `main`, then push and open a pull request:
+
+> đồng ý, sửa dòng đó rồi push và mở PR
