@@ -1394,3 +1394,21 @@ An, after #61 was approved:
 An, asked what to do with `log/pa3-mark-review` (six log entries with no pull request, its worktree in another session's folder):
 
 > Push và mở PR (Recommended)
+
+### 2026-12-21 (An) — each contract file on its own fresh seed
+
+An, told that drive C: was full and Docker Desktop had stopped, asked how to get Docker back:
+
+> Cho phép mình bật Docker
+
+An, asked to approve "Before the examples" at the start of 05, 06 and 09 (the requests that make `c-linh` agreed and GS-1024), a line under `## Changes`, and the mock test running each file on its own fresh mock:
+
+> Duyệt sửa (Recommended)
+
+An, asked to change the two sentences that still said every file runs in order on one mock (`docs/api/README.md` line 61, `mock/data/README.md` line 3), then push the branch and open the pull request:
+
+> đồng ý, sửa hai câu rồi push và mở PR
+
+An, once #67 was merged:
+
+> #67 đã merge, gộp main vào #68 đi

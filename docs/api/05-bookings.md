@@ -9,6 +9,61 @@ Only bookings in *Đã đặt lịch* hold staff and rooms (R1). Creating a book
 2. Extras have no price of their own: a booking costs its package's price (`pack.price * people` when `pack.priceUnit` is `"người"`, otherwise `pack.price`), computed by the server. The Admin cannot edit or discount a price. Extras are recorded only so the Admin can plan make-up staff and prepare costumes; costume stock is not checked. Per the product owners ([2026-11-29 answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28889064580792339&reply_comment_id=28891001313931999)), every package may record Makeup and Thuê trang phục at no price, and costumes are recorded only without checking stock.
 3. For a class yearbook (`Kỷ yếu lớp`, `350.000đ/người`), per the product owners' 2026-11-27 decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28854602184238579)), the customer or class representative enters the estimated head count in the booking request, the Admin confirms `people` (integer `1` to `200`) when creating the booking, the server computes total and 30% deposit from `people` (no manual price entry), and `people` is locked once the 30% deposit is paid (editable only while *Chờ cọc 30%* with `depositStatus === "unpaid"`).
 
+## Before the examples
+
+Each contract file is run on its own fresh seed. The seed has no conversation for Linh: `03-conversations.md` opens `c-linh`, and there Linh agrees to the free time Thảo proposes (step G6). The examples below create GS-1024 from that agreed conversation, so this file first makes it through the API, with the same requests as `03-conversations.md`.
+
+Linh asks about 24/10 at 09:00, with make-up, which opens `c-linh`:
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "request": {"serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "date": "2026-10-24", "time": "09:00", "people": 1, "extras": [{"extraId": "makeup"}]}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Chưa trả lời", "lastMessage": {"from": "customer", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Thảo proposes the free time (Mai is busy 08:00–12:00):
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "roomId": "r-b"}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Đang tư vấn", "lastMessage": {"from": "studio", "text": "Studio đề xuất ngày 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Linh agrees; the conversation is *Đã chốt lịch*:
+
+```http
+POST /api/conversations/c-linh/proposals/pr-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "agree"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Đã chốt lịch", "lastMessage": {"from": "customer", "text": "Đồng ý lịch đề xuất.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
 ## Statuses
 
 | Status | When |
@@ -695,3 +750,4 @@ Content-Type: application/json
 - 2026-11-29 — Update rule 2 to the product owners' 2026-11-29 decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28889064580792339&reply_comment_id=28891001313931999): every package may record Makeup and Thuê trang phục at no price, costumes recorded only); update rule 3 to the product owners' 2026-11-27 decision ([answer](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28854602184238579)); add `edit: { "staffId", "staffName" }` to `Booking` and `makeupStaffId`/`shootStaffId`/`editStaffId` to `POST /api/bookings` (`u-tuan` for `GS-1024` so `08-jobs.md` `staff3` stays unchanged) and require `remainderStatus === "paid"` and `edit` job *Hoàn thành* on `PUT /api/bookings/:id/file-link` (changing `GS-1022` here to `409` before `09-gallery.md` pays 70%) per [2026-11-28 parts III–IV](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858454523853345); block rescheduling and cancelling with `409` while an active `pending` payment exists (`06-payments.md`, [2026-11-28 time-limit reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28865135763185221&reply_comment_id=28865342853164512)).
 - 2026-12-14 — Clarify that `PATCH /api/bookings/:id` also refuses changing `people` with `409 CONFLICT` (message stating the `HH:MM` expiry) while the booking has an active (non-expired) `pending` payment, so a pending deposit amount cannot go out of sync with `pricing.deposit` (agreed on Issue #50).
 - 2026-12-20 — `POST /api/bookings` answers `409` `"Khách đã gửi yêu cầu đổi giờ."` when the conversation's latest proposal is `voided`, because the customer's booking request changed the time (`03-conversations.md`, product owners, 2026-12-10, [round 2 answer 3](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28912925911739539&reply_comment_id=28932811376417659)); any other conversation not *Đã chốt lịch* keeps `"Khách chưa đồng ý lịch đề xuất."`. A booking and a booking request on the same conversation at the same moment are taken one after the other. The example is in `03-conversations.md`, on `c-anh`.
+- 2026-12-21 — The PA#4 marking runs each contract file on its own fresh seed (rubric, how it is marked, step 5), and the seed has no conversation for Linh. This file now starts with *Before the examples*: the three requests of `03-conversations.md` that open `c-linh`, propose the free time and agree to it (`pr-1`), sent through the API before GS-1024 is created. No endpoint, field or rule changes.

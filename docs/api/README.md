@@ -58,7 +58,7 @@ Every error, from every endpoint, has this body:
 
 ## Files
 
-Sent in this order to a freshly started mock: this file, then the others alphabetically. Examples that need an earlier state come after the examples that create it.
+Each file is sent on its own to a freshly started API (the mock started again, or the server seeded again and started), its examples from top to bottom, as the PA#4 marking does. Examples that need an earlier state come after the examples that create it; a file whose examples need a state the seed does not have starts with the requests that make it, under *Before the examples* (`05-bookings.md`, `06-payments.md`, `09-gallery.md`).
 
 | File | Resource | Written by |
 |---|---|---|
@@ -146,3 +146,4 @@ Once client code calls an endpoint, every change to it gets a line here or in it
 - 2026-12-01 — Add `GET /api/opening-hours` (`02-catalogue.md`) to the table. No client code calls it yet.
 - 2026-12-01 — Add `POST /api/auth/register` (`01-auth.md`, a team assumption) to the table. No client code calls it yet.
 - 2026-12-13 — PA#4, R8: `POST /api/payments/:id/result` replaced by `POST /api/payments/vnpay/return` in the table (`06-payments.md`).
+- 2026-12-21 — *Files*: each file is sent on its own fresh seed, as the PA#4 marking does, instead of all files in order to one mock; `05-bookings.md`, `06-payments.md` and `09-gallery.md` start with the requests that make the state they need. No endpoint changes.

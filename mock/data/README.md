@@ -1,6 +1,6 @@
 # The mock's starting data: the seed story
 
-What exists when `node mock/server.mjs` starts. The mock keeps every change in memory and starts over from these files on restart. contract-check sends every example of `docs/api/` to one freshly started mock, in file order, so **each file's examples use the items below, or items an earlier file creates**, never something a later file creates.
+What exists when `node mock/server.mjs` starts. The mock keeps every change in memory and starts over from these files on restart. contract-check sends each file of `docs/api/` to its own freshly started mock (`test/mock.test.mjs`), so **each file's examples use the items below, or items the same file creates before them**, never something another file creates.
 
 Values come from the GradStudio brief and its example. A value the brief does not give is marked *sample* (a name, a count, a date that only fills the story) or *waiting* (a policy or price the product owners decide).
 
