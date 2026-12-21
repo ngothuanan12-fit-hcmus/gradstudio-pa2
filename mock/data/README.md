@@ -103,6 +103,7 @@ Ids: the mock gives a new booking the next number, so the booking created from `
 | `busy.json` | Times when a person or a room is held by a booking in *Đã đặt lịch* (R1: a booking in *Chờ cọc 30%* holds nothing) | the clash check in `conversations`; `04-schedule.md` and `06-payments.md` (a successful deposit adds the booking's blocks) |
 | `freeTimes.json` | Candidate free windows per date (plus `default`); the clash check picks the first window still free against held blocks | the clash check (`conversations`, `schedule`) |
 | `settings.json` | Opening hours per day of the week, `mon` … `sun` (*sample*, 08:00–18:00 every day), `exceptions` (none at start) and `reminderHoursBefore` (24, from the brief) | `admin`, `catalogue`, the clash check in `schedule`; the reminders of `07-reminders.md` |
+| `clock.json` | The story's now, `2026-10-23T14:00:00+07:00` (`APP_NOW` of `server/.env.example`), and its date | `catalogue` (`GET /api/clock`) |
 | `holidays.json` | The four fixed-date public holidays of the Labour Code 2019, article 112 (01-01, 04-30, 05-01, 09-02), offered to the Superadmin as exceptions; they close nothing by themselves | `admin` (`GET /api/settings`) |
 
 ## Changes
@@ -118,3 +119,4 @@ Ids: the mock gives a new booking the next number, so the booking created from `
 - 2026-11-27 — `services.json` sets `durationMinutes` and `editedPhotos` for `ky-yeu-lop` (`240`, `60`) and `chan-dung-cv` (`60`, `10`), matching `02-catalogue.md` ([product owners](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28852226657809465&reply_comment_id=28852825087749622)).
 - 2026-11-28 — `settings.json` holds `openingHours.weekday` and `openingHours.weekend` (sample `08:00`–`18:00` both), for the product owners' decision that hours bind by the day of the week (`10-admin.md`).
 - 2026-12-02 — `settings.json` holds hours per day of the week (`mon` … `sun`, sample `08:00`–`18:00`) and `exceptions` (empty); new `holidays.json` (Labour Code 2019, article 112), for `10-admin.md`. The team's decision (An).
+- 2026-12-21 — New `clock.json` for `GET /api/clock` (`02-catalogue.md`): the story's now and today, so the client's calendars start on 23/10/2026. The team's decision (An).
