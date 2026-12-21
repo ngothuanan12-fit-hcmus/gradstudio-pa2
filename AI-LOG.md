@@ -7166,3 +7166,39 @@ Kept: criterion 3 now cites the walk on `main` at 654f74f next to the one on 405
 Changed: nothing.
 Rejected: raising criterion 3 to 10. The rubric's walk is by a person, and ours was a script.
 By hand: An approved the change, the push and the pull request. Khánh reviews and merges it.
+
+### 2026-12-22 — Minimal Soft UI read again, and a plan to take it beyond /tu-van
+
+Commit: none in the code; the plan is in the commit of the next entry, on `ui/soft-shapes` (from `main` d123dad).
+Tool: Claude Code (Claude Opus 5.5). The design was read from An's download `Minimal Soft UI.zip` (81 files) with `unzip -l` and `unzip -p`; it was not extracted and nothing from it was copied into the repository.
+Asked for: "mình muốn bạn xem bản thiết kế Minimal Soft UI … áp dụng thử xem cái nào có thể thay đổi mà không sai quy định …" (`brief.md` section "2026-12-22 (An) — Minimal Soft UI on the rest of the client").
+Kept: a plan in two rounds, on its own branch so it does not mix with the PA#5 dossier.
+- Round 1: shared corner and glow tokens in `tokens.css`; `.btn` as a pill with one glow on the main action; fields with a 16 px corner and a focus ring; panels and cards with the soft corner; then the page CSS files, one commit each.
+- Round 2, if An wants it: the Admin chat (G4) and the Segmented status filters.
+- Checks for each step: the gates on a `git archive` copy; no change under `docs/api`, `mock` or `server`; screenshots at 360, 768 and 1280 px; the walk of G1–G11 again after round 1.
+- To merge before 28/12 to be in the `final` tag of PA#5; after that it counts only for the PA#6 demo.
+Changed: the link could not be read. `read_artifact` answered that the artifact belongs to another organisation, and the fetch got only the viewer's frame, so the assistant asked An for the files. It also said that the three skills An named do not make web pages (two make phone widgets, one makes mods of Claude) and that `artifact-emulator` does not exist. At An's request it proposed `run`, `code-review` and `simplify` instead.
+Rejected, from the design, with the reason in the plan:
+- text of 15 and 12 px, and 36 px controls (team rule of 16 px text and 48/44 px controls; rejected in PA#3 too);
+- a 360 px breakpoint and container queries (CLAUDE.md fixes 768 and 1280 px);
+- "delivered", "read", typing and presence states (the contract has none of them);
+- a send button disabled while the field is empty (rejected in PA#3: the message never shows);
+- Google Fonts, and copying `bundle.css`, `controls.js`, `longchat.js` or the previews (NEVER 10 and 12);
+- removing the navigation, and filter state in the URL (NEVER 4);
+- the design's light palette for the `studio` theme, until each colour pair is measured at 4.5:1.
+By hand: An approved the plan.
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 1: shared corner and glow tokens
+
+Commit: the commit that changes `client/src/styles/tokens.css` and `client/src/styles/chat.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy of the working tree (from `git stash create`) had its own `npm ci`, root and `client/`. A second copy, of `main` d123dad, was built to compare with. Both builds ran under `vite preview` on ports 4301 and 4302, against the mock on 3301; Playwright (`playwright-core`, Chromium 1228) compared them, and all three processes were stopped afterwards.
+Asked for: step 1 of the plan in the entry above.
+Kept:
+- **Tokens.** `tokens.css` gains `--radius-tail` 6 px, `--radius-field` 16, `--radius-bubble` 20, `--radius-card` 28 and `--radius-panel` 28 (32 from 1280 px), and `--glow`, `--glow-strong` and `--halo`. The three shadows mix `--accent`, so they follow the `cinema` and `studio` themes. The values are the design's, and the ones `chat.css` has set for /tu-van since 2026-12-01. The file's header still says it was generated from `tokens.json`; no script regenerates it, so the new lines say they were added by hand.
+- **Chat.** The eight `--conv-*` variables of `.conv-workspace` now point at the shared tokens, and its own 1280 px rule is gone. Its comment no longer says that `tokens.css` has no corner above 8 px.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, and the client builds. The warning about a chunk over 500 kB is about JavaScript and was there before.
+- **Same look.** Signed in as customer2 on the mock, at 360, 768 and 1280 px, on /tu-van, /tu-van/moi and /tu-van/c-anh, and on c-anh again after typing (field focused) and with the pointer on the send button: 15 states and 952 elements, of which 61 have a shadow and 65 a corner of 10 px or more. Every border radius and box shadow is the same on both builds. No page scrolls sideways, and neither build logs a console error or a failed API call.
+- **Rules.** `git diff origin/main -- docs/api mock server` is empty, and the added lines have no `!important`, `overflow-x: hidden` or `style=`.
+Changed: the first `git diff main -- docs/api mock server` listed 94 files. The worktree's local `main` was behind `origin/main`, from which the branch was made; `git merge-base` showed d123dad, and against `origin/main` the list is empty.
+Rejected: nothing.
+By hand: An approved this step before the commit.

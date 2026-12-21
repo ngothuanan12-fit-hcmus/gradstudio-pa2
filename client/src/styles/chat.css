@@ -419,22 +419,17 @@
   flex-basis: 100%;
 }
 /* Minimal Soft UI on /tu-van and /tu-van/:id (An's design, 2026-12-01): round corners and one warm glow, on the
-   send button only. tokens.css has no corner above 8 px and no glow, so the design's values are set here for G3
-   alone; the glows mix --accent, so they follow the theme. */
+   send button only. The values were set here for G3 alone until 2026-12-22; they now come from the shared tokens
+   in tokens.css (the panel still widens to 32 px from 1280 px there). */
 .conv-workspace {
-  --conv-radius-panel: 28px;
-  --conv-radius-card: 28px;
-  --conv-radius-bubble: 20px;
-  --conv-radius-tail: 6px;
-  --conv-radius-field: 16px;
-  --conv-glow: 0 6px 20px color-mix(in srgb, var(--accent) 32%, transparent);
-  --conv-glow-strong: 0 8px 28px color-mix(in srgb, var(--accent) 48%, transparent);
-  --conv-halo: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
-}
-@media (min-width: 1280px) {
-  .conv-workspace {
-    --conv-radius-panel: 32px;
-  }
+  --conv-radius-panel: var(--radius-panel);
+  --conv-radius-card: var(--radius-card);
+  --conv-radius-bubble: var(--radius-bubble);
+  --conv-radius-tail: var(--radius-tail);
+  --conv-radius-field: var(--radius-field);
+  --conv-glow: var(--glow);
+  --conv-glow-strong: var(--glow-strong);
+  --conv-halo: var(--halo);
 }
 .conv-workspace .conv-thread {
   border-radius: var(--conv-radius-panel);

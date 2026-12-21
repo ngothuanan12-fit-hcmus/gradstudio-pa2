@@ -1458,3 +1458,19 @@ An, once #69 was merged:
 An, asked to bring criterion 3 of `SELF_ASSESSMENT_REPORT.md` up to date with the walk on `main`, then push and open a pull request:
 
 > đồng ý, sửa dòng đó rồi push và mở PR
+
+### 2026-12-22 (An) — Minimal Soft UI on the rest of the client
+
+An's question whether the interface may still change, and its answer, are in the section "2026-12-22 (An) — `HARNESS.md` section 1 (A1.1)" on `docs/pa5-an`. Then An asked:
+
+> mình muốn bạn xem bản thiết kế Minimal Soft UI https://claude.ai/artifact/W27DENjvq4UQtv7LgkksDs áp dụng thử xem cái nào có thể thay đổi mà không sai quy định để áp dụng cho web của mình dùng thêm các skill /android-widget-builder /iphone-widget-builder /plugin-authoring artifact-emulator
+
+An's answers to three questions: how to hand over the design, since the link could not be read; what to do with the skills named, which make phone widgets and mods of Claude, not web pages; and which screens to consider:
+
+> mình đã tải zip và để trong thư mục gốc
+
+> gợi ý skill nào khác có thể áp dụng
+
+> Để mình đề xuất
+
+An then approved the plan. Round 1 is the shared tokens, then `.btn`, the fields, the panels and the page files, one commit each, each approved by An before it is made. Round 2 (the Admin chat and the Segmented filters) is An's choice afterwards.
