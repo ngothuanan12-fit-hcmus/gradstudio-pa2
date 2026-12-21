@@ -7134,3 +7134,35 @@ Kept: CI of #69 is green (`gates` and `server`, both runs). The server job's log
 Changed: nothing.
 Rejected: nothing.
 By hand: An approved the change and the push. Khánh reviews and merges #69.
+
+### 2026-12-21 — `main` checked after #69, and the walk of G1–G11 on it
+
+Commit: none in the code; the commit that adds this entry, on `docs/pa4-main-after-69` (from `main` 654f74f).
+Tool: Claude Code (Claude Opus 5.5); `gh` for the merge and CI. A `git archive` copy of 654f74f had its own `npm ci` (root and `client/`; `server/` with `--ignore-scripts`) and its own `postgres:17` container on `127.0.0.1`, removed afterwards. The same walk script and per-file `contract-check` loop as on 405750b.
+Asked for: "#69 đã merge, kiểm tra lại main" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept:
+- **Merge.** #69 was merged as 654f74f, whose tree is the same as c7d1fc4, the head of #69. No commit since 1ff5a34 has a `Co-Authored-By` or "Generated with" line.
+- **CI on `main`.** Green (`gates` and `server`).
+- **On the copy.** `format:check` and `lint` pass, and root `npm test` gives 33/33. The client builds. Server `npm test` on an empty database: 274 cases pass and none fail; the four files of the earlier entry end with the Windows libuv assertion, as before. `npm run seed` twice, exit 0. `contract-check`, each file on its own fresh seed: 184/184, with `02-catalogue.md` exiting 127 after its 8/8, as before.
+- **The walk on `main`.** On a fresh seed, with both payments on the VNPay sandbox, all 14 steps pass, with the same answers as on 405750b:
+  - G3 on 24/10/2026 09:00;
+  - the 09:00 clash and its `409` on screen;
+  - GS-1024 with editor Tuấn;
+  - `staff3` `403` and `customer2` `404` on the preview;
+  - everything kept after a restart without seeding;
+  - "Phiên đăng nhập đã hết…" after another `JWT_SECRET`.
+  
+  Every `4xx` is a refusal the walk asked for. No `500`.
+Changed: on the copy, `npm run lint` first failed to load a module because it ran before `client/`'s `npm ci`. It passed once `client/` was installed. That was the order of this check, not a fault of the repository.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-21 — `SELF_ASSESSMENT_REPORT.md` after the walk on `main`; pushed, pull request opened
+
+Commit: the commit that changes `SELF_ASSESSMENT_REPORT.md` and adds this entry, on `docs/pa4-main-after-69`.
+Tool: Claude Code (Claude Opus 5.5); `git push`, `gh pr create`.
+Asked for: "đồng ý, sửa dòng đó rồi push và mở PR" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: criterion 3 now cites the walk on `main` at 654f74f next to the one on 405750b. Its reason for 9 and not 10 is only that the walk was scripted, since it no longer waits for a merge. The same holds for the line under *What we did not manage*. The mark stays 9 and the total stays 91. `origin/main` is still 654f74f.
+Changed: nothing.
+Rejected: raising criterion 3 to 10. The rubric's walk is by a person, and ours was a script.
+By hand: An approved the change, the push and the pull request. Khánh reviews and merges it.
