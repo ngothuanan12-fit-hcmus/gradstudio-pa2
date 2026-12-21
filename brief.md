@@ -786,6 +786,548 @@ An, asked to commit the code and the logs, push and open the pull request:
 
 > Đồng ý
 
+### 2026-12-17 (Khánh) — lock makeup/shoot jobs during active pending 70% payment (08-jobs, Issue #47 items 4 & 6)
+
+> Tôi đồng ý fix rồi tạo pr cho lead check
+
+### 2026-12-20 (An) — payment lock order (R8), then a changed request before the booking (#47 item 5)
+
+Pasted by An:
+
+> Bạn sửa hai việc server của PA#4 trong repo GradStudio. Mình là An (Ngô Thuận An), bạn cùng nhóm là Khánh (JamesHenso). Nói với mình bằng tiếng Việt. Code, commit, AI-LOG, BACKEND.md và PR viết tiếng Anh. Lời mình trích trong brief.md giữ nguyên.
+>
+> ## Nơi làm việc
+> - Repo: E:\S1Y4\Web\pj\PA2. Không sửa, commit hay đổi nhánh ở đó: AI-LOG.md có khoảng 300 dòng chưa commit.
+> - Tạo worktree riêng từ origin/main mới nhất cho từng việc: fix/pa4-payment-lock-order và feature/pa4-conv-request-change. Mỗi việc một PR.
+> - Không đụng PA2-wt-10 (phiên khác đang làm 10-admin, S3, byte NUL, trùng e-mail) và nhánh feature/pa4-08-jobs-pending-lock của Khánh (PR #61).
+>
+> ## Đọc trước
+> CLAUDE.md của repo (How we work, NEVER); E:\S1Y4\Web\pj\PA4-rubric-express-back-end.pdf (tiêu chí 1, 2, 7, 9, 10); E:\S1Y4\Web\BT\TEST-CHECKLIST.md; docs/api/03, 05, 06; issue #47; review trên PR #61.
+>
+> ## Việc A: thứ tự khóa trong thanh toán (R8)
+> Hiện trạng: applyResult (server/src/db/payments.js) khóa payment trước rồi mới khóa booking. cancelBooking, updateBooking (db/bookings.js) và updateJobStatus của PR #61 khóa booking trước rồi mới cập nhật payment. Khi kết quả VNPay và một thao tác kia đến cách giờ hết hạn vài mili giây, PostgreSQL báo 40P01 và một bên nhận 500.
+> Đã đo khi ép cho trùng: hủy booking trên main 15/100 lần; đổi việc trên PR #61 5/200 lần, trên main 0/200. Gửi lại cùng kết quả thì tiền vẫn được ghi.
+> Cần đạt: mọi đường khóa booking trước, payment sau. Gợi ý: đọc payment không khóa để lấy booking_id, khóa booking, khóa payment, rồi kiểm lại trạng thái.
+> Giữ nguyên: cùng kết quả gửi hai lần chỉ áp dụng một lần; kết quả tới trễ vẫn ghi receivedLateAmount; đơn của người khác vẫn 404.
+> Kiểm thêm một nghi ngờ chưa chạy thử: expirePayments() cập nhật payment quá hạn của mọi booking, nên hai kết quả trễ đến cùng lúc có thể khóa chéo nhau.
+> Test: file mới, tên bắt đầu bằng R8, tạo deadlock một cách chắc chắn (giữ khóa bằng kết nối riêng và xem pg_stat_activity, như CONC-08-02 trong conc-jobs.test.js), không dựa vào may rủi hay sleep cố định.
+>
+> ## Việc B: câu 5 của issue #47 (khách đổi yêu cầu trước khi có booking)
+> PO đã chốt: hội thoại chưa có booking, khách gửi request mới khác ngày, giờ hoặc gói thì giờ đã đồng ý hết hiệu lực ngay, hội thoại về "Đang tư vấn", nút Tạo booking khóa kèm lý do "Khách đã gửi yêu cầu đổi giờ". Thêm makeup cũng xử lý như đổi giờ. Chỉ thêm trang phục thì giữ giờ và giữ "Đã chốt lịch". Tin nhắn chữ thường không đổi gì.
+> Hiện trạng: docs/api/03-conversations.md còn ghi "its status stays" khi có request; POST /api/conversations chỉ thêm tin nhắn. Có sẵn replaceProposals và setStatus trong db/conversations.js. createBooking trả 409 khi hội thoại không phải "Đã chốt lịch".
+> Mình cho phép sửa docs/api/03-conversations.md (và 05 nếu cần) và mock/routes/conversations.mjs cho việc này, sau khi mình duyệt câu chữ.
+> Trước khi viết, nêu cho mình các chỗ PO không nói rõ, kèm đề xuất. Ít nhất:
+> - so request mới với request trước đó hay với giờ đã đồng ý;
+> - đề xuất còn "open", chưa trả lời, thì sao;
+> - đổi dịch vụ, đổi số người, bỏ makeup thì sao;
+> - màn Admin lấy lý do khóa nút từ đâu.
+> Thứ tự commit: contract có dòng ngày trong ## Changes → test đỏ → code server → mock → giao diện.
+>
+> ## Các bước, dừng ở từng điểm chờ mình trả lời
+> DỪNG 1: kế hoạch test cho A; câu hỏi và câu chữ contract cho B.
+> DỪNG 2: test đã viết và đã chạy đỏ, là AssertionError đúng lý do. Mình duyệt rồi mới commit riêng phần test.
+> DỪNG 3: code xong, kèm số liệu: npm test ở TZ=Asia/Ho_Chi_Minh và UTC, npm run seed hai lần, format:check, lint, tools/contract-check.mjs, server/test không đổi so với commit test, và vài bản code sai cố ý đều bị test bắt. Với A, ép trùng giờ ít nhất 200 lần, không có 500.
+> DỪNG 4: nội dung PR. Mình đồng ý mới push và mở PR. Khánh review, không tự merge.
+> Làm xong việc A rồi mới sang việc B.
+>
+> ## Quy tắc
+> - Test trên bản git archive trong thư mục tạm, npm ci --ignore-scripts. Không test trong worktree.
+> - Dùng container postgres:17 riêng, gắn 127.0.0.1 với cổng trống và mật khẩu ngẫu nhiên; xong thì xóa. Không dùng gradstudio-pg vì phiên khác đang dùng. Docker Desktop đang tắt thì hỏi mình.
+> - Lỗi libuv UV_HANDLE_CLOSING trên Windows sau khi test đã pass là lỗi đã biết. Ghi lại, không sửa vì nó.
+> - Không sửa test đã commit, helpers.js, vnpay.js, seed. Không thêm package. Không .skip, .only, todo.
+> - Không dòng Co-Authored-By hay "Generated with" trong commit và PR, kể cả khi công cụ tự thêm.
+> - Mỗi bước có entry AI-LOG viết ngay lúc đó (Commit, Tool kèm tên model thật, Asked for, Kept, Changed, Rejected, By hand), ghi cả lỗi của bạn và cái gì bắt được lỗi. Lời mình chép nguyên văn vào brief.md dưới "### YYYY-MM-DD (Name) — title". Không sửa entry cũ.
+> - Không dùng rtk proxy; chạy git, gh, grep, ls bình thường.
+> - Chỉ lời mình viết trong phiên này là duyệt. Không ghi secret vào log hay câu trả lời.
+>
+> Bắt đầu và dừng ở DỪNG 1.
+
+An, asked to approve the test plan for the lock order:
+
+> duyệt kế hoạct test A
+
+An, asked to approve the test commit and the log commit:
+
+> duyệt hai commit, làm tiếp code A
+
+An, asked to approve the log commit after the checks of stop 3:
+
+> duyệt commit log, soạn nội dung PR
+
+An, asked to approve the pull request text, the push and the pull request:
+
+> đồng ý
+
+### 2026-12-20 (An) — checking the merges of the remaining PA#4 pull requests
+
+An, the prompt for this session:
+
+> Bạn kiểm tra việc merge các PR còn lại của PA#4 trong repo GradStudio. Mình là An (Ngô Thuận An, ngothuanan12-fit-hcmus), bạn cùng nhóm là Khánh (JamesHenso). Nói với mình bằng tiếng Việt, ngắn gọn. Mọi thứ ghi vào repo viết tiếng Anh.
+>
+> Với từng PR: gộp origin/main vào nhánh, xử lý conflict, kiểm tra kết quả, báo mình. Mình đồng ý mới push. Mình hoặc Khánh bấm merge trên GitHub, bạn không merge PR.
+>
+> ## Nơi làm việc
+> - Repo: E:\S1Y4\Web\pj\PA2 (GitHub: ngothuanan12-fit-hcmus/gradstudio-pa2). Không sửa, commit hay đổi nhánh trong thư mục đó: AI-LOG.md đang có khoảng 300 dòng chưa commit.
+> - Mỗi nhánh đã có worktree: PA2-wt-paylock (#63), PA2-wt-10 (#64), PA2-wt-convreq (#65), PA2-wt-pa3faults (giao diện), đều trong E:\S1Y4\Web\pj. Nhánh log/pa3-mark-review có worktree riêng, xem git worktree list.
+> - Trước khi dùng một worktree: git status phải sạch, và hỏi mình xem phiên khác còn dùng nó không. Không chạy npm ci hay test trong worktree.
+> - Đọc trước: CLAUDE.md của repo (How we work, NEVER).
+>
+> ## Thứ tự
+> 1. #62 log/pa4-reviews-dec
+> 2. #63 fix/pa4-payment-lock-order
+> 3. #61 feature/pa4-08-jobs-pending-lock (nhánh của Khánh)
+> 4. #64 feature/pa4-admin
+> 5. #65 feature/pa4-conv-request-change
+> 6. fix/pa4-client-pa3-faults (chưa push, chưa có PR lúc viết prompt)
+> 7. log/pa3-mark-review (chưa có PR)
+> #61 đang bị Request changes. Nếu Khánh chưa sửa thì làm #64 và #65 trước, rồi quay lại #61.
+> Đây là trạng thái tối 20/12/2026. Kiểm lại bằng git fetch và gh trước khi bắt đầu, có gì khác thì báo mình.
+>
+> ## Với mỗi PR
+> A. Gộp: git fetch, rồi git merge origin/main vào nhánh. Không rebase, không squash, không force-push, vì rubric chấm thứ tự commit test trước, code sau.
+>
+> B. Conflict:
+> - AI-LOG.md, brief.md: hai file chỉ thêm vào cuối. Giữ nguyên văn phần của main trước, rồi tới phần của nhánh. Không sửa, không sắp lại, không bỏ entry nào. Không dùng merge=union.
+> - BACKEND.md (chắc chắn gặp giữa #61 và #64): giữ nội dung của cả hai bên theo từng dòng của bảng. Mục "Not done" chỉ còn những gì thật sự chưa làm sau khi gộp.
+> - Conflict ở file code, test, contract hoặc seed: dừng, cho mình xem hai bên, không tự chọn.
+>
+> C. Kiểm phần log và tài liệu bằng lệnh, không bằng mắt:
+> - không còn dấu <<<<<<<, =======, >>>>>>>;
+> - mọi dòng của AI-LOG.md và brief.md ở main và ở nhánh trước khi gộp đều còn, đúng thứ tự trong từng phần, không bị lặp;
+> - git diff origin/main -- AI-LOG.md brief.md chỉ có dòng thêm vào cuối.
+>
+> D. Kiểm phần code:
+> - so thay đổi của nhánh trước và sau khi gộp (git diff origin/main...<head cũ> với git diff origin/main HEAD): ngoài log và BACKEND.md phải là cùng một thay đổi;
+> - các file test đã commit không bị đổi bởi lần gộp; không có .skip, .only, todo;
+> - đọc kỹ những chỗ Git tự gộp không báo conflict nhưng hai PR cùng sửa:
+>   * server/src/db/payments.js (#63 và #64): applyResult phải khóa booking trước, payment sau như #63, và mã có byte NUL phải bị chặn trước câu truy vấn đầu tiên như #64.
+>   * server/src/db/bookings.js (#64 và #65): createBooking vừa chặn byte NUL ở mã hội thoại, vừa trả đúng lý do 409 mới "Khách đã gửi yêu cầu đổi giờ."
+>   * thứ tự khóa giữa #61, #63 và #65: liệt kê mỗi đường khóa conversation, booking, payment, job theo thứ tự nào, và chỉ ra nếu có hai đường ngược nhau.
+>
+> E. Chạy thật trên bản git archive của commit gộp, trong thư mục tạm:
+> - npm ci --ignore-scripts ở gốc, client, server; container postgres:17 riêng gắn 127.0.0.1, cổng trống, mật khẩu ngẫu nhiên; database trống cho mỗi lần test. Không dùng gradstudio-pg.
+> - npm test của server ở TZ=Asia/Ho_Chi_Minh và TZ=UTC; npm test ở gốc; format:check; lint; build client; npm run seed hai lần; tools/contract-check.mjs. Chạy song song được thì mỗi lần test server dùng một database riêng.
+> - Ghi số test, số pass, exit code. Lỗi libuv UV_HANDLE_CLOSING trên Windows sau khi mọi test của file đã pass là lỗi đã biết. Mọi AssertionError là lỗi thật.
+> - PR chỉ có log (#62, log/pa3-mark-review) thì chỉ cần phần C và format:check.
+>
+> F. Kiểm riêng:
+> - #61: câu báo payment hết hạn phải là "Giao dịch đã hết hạn thanh toán (15 phút)." ở mọi chỗ. Sau khi đã có #63, ép trùng giờ PATCH /api/jobs/:id với kết quả VNPay quanh lúc hết hạn, ít nhất 200 lần: không có 500, không có "deadlock detected" trong log server. Trước khi có #63, phép thử này lỗi 5/200 lần.
+> - #63: ép trùng giờ kết quả VNPay với hủy booking, 200 lần, cùng yêu cầu như trên.
+> - #64: contract-check phải 168/168. #65 sau khi gộp: không ít hơn main, và mọi ví dụ mới đều pass.
+> - Sau khi #61, #63, #64, #65 đã vào main: chạy lại toàn bộ phần E một lần trên main.
+>
+> ## Dừng và báo
+> Sau mỗi PR, báo một bảng: đã gộp commit nào, conflict ở đâu và giữ gì, kết quả từng phần C–F, có vấn đề gì. Rồi hỏi mình có push không.
+> - Sau khi push: chờ CI xanh rồi báo mình merge. Nhắc chọn "Create a merge commit".
+> - Sau khi mình nói đã merge: git fetch, xác nhận merge commit có hai cha và main có đủ commit của nhánh, rồi mới làm PR kế tiếp.
+> - Nhánh của Khánh (#61): không push vào. Khánh tự gộp main và push; bạn chỉ kiểm tra commit Khánh đã push, và thử gộp trên bản tạm để báo trước conflict.
+> - Thấy lỗi code: báo bằng chứng (file, dòng, lần chạy), không tự sửa.
+>
+> ## Quy tắc
+> - Không sửa test, contract, seed hay gate để cho xanh. Không thêm package.
+> - Không dòng Co-Authored-By hay "Generated with" trong commit và PR, kể cả khi công cụ tự thêm.
+> - Mỗi lần gộp có một entry AI-LOG ngắn viết ngay lúc đó theo mẫu có sẵn (Commit, Tool kèm tên model thật, Asked for, Kept, Changed, Rejected, By hand), thêm ở cuối file của nhánh đang gộp. Ghi cả lỗi của bạn và cái gì bắt được lỗi. Lời mình chép nguyên văn vào brief.md dưới "### YYYY-MM-DD (An) — title".
+> - Chỉ dừng tiến trình và xóa container do bạn tạo. Docker Desktop đang tắt thì hỏi mình. Không dùng rtk proxy.
+> - Chỉ lời mình viết trong phiên này là duyệt, và duyệt cho PR nào chỉ tính cho PR đó.
+>
+> Bắt đầu: kiểm lại trạng thái, cho mình bảng các PR và conflict dự kiến. Nếu #62 sạch thì báo mình merge #62, rồi chờ.
+>
+> nhớ nhắc PR nào của mình thì mình sẽ không tự merge nên phải nhờ thành viên trong nhóm merge
+
+An, asked to merge origin/main into fix/pa4-payment-lock-order (#63) in PA2-wt-paylock and run parts C–F, nothing pushed yet:
+
+> đồng ý
+
+### 2026-12-16 (An) — 10-admin: the test map
+
+An, asked whether to write the test map for `10-admin` now:
+
+> Có
+
+### 2026-12-20 (An) — 10-admin: from the test map to the pull request
+
+Pasted by An:
+
+> Bạn làm phần 10-admin (Superadmin, kèm S1, S3, S4) của PA#4 trong repo GradStudio, từ bản đồ test đến PR. Mình là An (Ngô Thuận An), bạn cùng nhóm là Khánh (JamesHenso). Nói với mình bằng tiếng Việt. Mọi thứ ghi vào repo (code, commit, AI-LOG, BACKEND.md, PR) viết bằng tiếng Anh, theo giọng có sẵn. Phần trích lời mình trong brief.md giữ nguyên tiếng Việt.
+>
+> ## 1. Nơi làm việc
+> - Worktree: E:\S1Y4\Web\pj\PA2-wt-10, nhánh feature/pa4-admin. Nhánh đang ở 1d54ebc, sau origin/main (6a2d621, đã có 09-gallery). AI-LOG.md và brief.md ở đó có thay đổi chưa commit về bản đồ test; giữ lại.
+> - Không sửa, không commit và không đổi nhánh ở E:\S1Y4\Web\pj\PA2 hay các worktree PA2-wt-* khác. AI-LOG.md trong PA2 có phần chưa commit của phiên khác.
+> - PR #61 của Khánh (08-jobs) còn mở, có sửa BACKEND.md, brief.md, AI-LOG.md. Không đụng nhánh đó.
+>
+> ## 2. Đọc trước khi làm
+> 1. CLAUDE.md của repo: đọc hết, nhất là mục "How we work" và "NEVER".
+> 2. docs/api/README.md và docs/api/10-admin.md (4 route).
+> 3. Rubric: E:\S1Y4\Web\pj\PA4-rubric-express-back-end.pdf (tiêu chí 1, 5, 6, 7, 8).
+> 4. Bản đồ test: E:\S1Y4\Web\BT\test-maps\10-admin.md.
+> 5. Checklist: E:\S1Y4\Web\BT\TEST-CHECKLIST.md. Mục 0 trước khi viết test, mục A sau mỗi test, mục B trước khi commit test, mục D sau mỗi lượt code.
+> 6. mock/routes/admin.mjs, server/test/helpers.js, server/src/validation.js, db/users.js, db/schedule.js, app.js, config.js, middleware/errors.js, routes/index.js.
+> 7. Phần 09-gallery làm mẫu (git log 1d54ebc..6a2d621) cho cách chia commit và cách viết test.
+> Tài liệu nào mâu thuẫn nhau thì theo thứ tự: rubric, hợp đồng, CLAUDE.md, bản đồ. Nêu chỗ mâu thuẫn cho mình.
+>
+> ## 3. Bốn điểm mình đã chốt
+> 1. CORS: middleware nhỏ tự viết, không thêm package.
+>    - Chỉ khi Origin của request trùng đúng CORS_ORIGIN mới trả Access-Control-Allow-Origin bằng giá trị đó, kèm Vary: Origin.
+>    - Trả lời preflight OPTIONS cho các method API dùng và header authorization, content-type.
+>    - CORS_ORIGIN rỗng hoặc là "*" thì không có header CORS nào. Không bao giờ trả "*", không lặp lại origin lạ, không gửi Allow-Credentials.
+>    - Không sửa dòng S3 trong brief.md.
+> 2. Byte NUL: sửa hai lớp.
+>    - validation.js (checkEmail, accountFields) từ chối NUL và báo đúng trường. Cách này phủ đăng ký, đăng nhập và tạo Admin.
+>    - middleware/errors.js đổi lỗi PostgreSQL 22021 thành 400 VALIDATION_ERROR.
+>    - Đã chạy thử, các chỗ này đang trả 500: name và email của POST /api/auth/register; email của POST /api/auth/login; sessionType của PATCH /api/bookings/:id; bookingId của POST /api/payments; GET /api/reminders?bookingId=; GET /api/bookings/:id; PATCH /api/jobs/:id.
+>    - Viết test cho đủ các chỗ trên trong một file mới, ví dụ server/test/s1-nul-byte.test.js.
+> 3. Báo trùng e-mail sai: trong db/users.js, gặp 23505 thì xem ràng buộc nào bị trùng. Trùng id thì chọn id kế tiếp và thử lại, có giới hạn số lần. Trùng e-mail mới trả 409.
+> 4. Tên ngày ngoại lệ: cắt khoảng trắng hai đầu rồi mới đếm và lưu, giống mock. Không viết test cho việc cắt, vì hợp đồng không nói. Chỉ test biên có trong hợp đồng: 1 và 100 ký tự được nhận, rỗng và 101 bị 400.
+>
+> ## 4. Các bước. Có 4 điểm dừng, chờ mình trả lời rồi mới đi tiếp
+> Bước 1: Chuẩn bị và bản đồ.
+> - git fetch, xem main có gì mới sau 6a2d621.
+> - Cập nhật bản đồ theo mục 3 và theo main mới. Với mỗi test, nêu: gửi gì, phải thấy gì, dòng nào của hợp đồng hoặc rubric nói vậy, test chặn lỗi nào, sẽ đỏ hay xanh khi chưa có code.
+> - Bản đồ chỉ là file .md ngoài repo, không làm HTML.
+> - Chỗ nào hợp đồng không nói rõ: hỏi mình, kèm đề xuất và lý do. Không tự đoán.
+> DỪNG 1: mình duyệt bản đồ.
+> - Sau khi duyệt: commit phần log của bản đồ, rồi merge origin/main vào nhánh. Không rebase. Nếu có xung đột, giữ đủ nội dung của cả hai bên.
+>
+> Bước 2: Viết test đỏ, chưa viết code.
+> - Chỉ thêm file test mới. Không sửa test cũ, helpers.js, vnpay.js hay seed.
+> - Tên test bắt đầu bằng mã luật (S1, S3, S4).
+> - Mỗi test từ chối phải kèm một request được chấp nhận trong cùng test, và kiểm rằng dữ liệu không đổi sau khi bị từ chối.
+> - Kiểm status, code và tên trường trong fields. Không so câu chữ của message. Kiểm status trước khi đọc body.
+> - Test CORS đặt process.env.CORS_ORIGIN trước startServer, rồi trả lại giá trị cũ khi xong.
+> - Không có .skip, .only, todo. Không chờ bằng sleep cố định để thử việc chạy đồng thời.
+> - Chạy và xác nhận test đỏ đúng lý do: lỗi là AssertionError, không phải TypeError. Test nào xanh ngay thì giải thích và ghi là test bổ sung. Với S3, S4 và các test NUL, phải có ít nhất một test đỏ.
+> - Format check và lint phải qua.
+> DỪNG 2: báo số test, số đỏ, số xanh, lý do từng test xanh. Mình duyệt rồi mới commit.
+> - Commit chỉ chứa file test, tách theo nhóm: admin, S1, S3, S4. Sau đó commit AI-LOG riêng, có kết quả lần chạy đỏ.
+>
+> Bước 3: Viết code cho test xanh.
+> - Làm đúng 10-admin.md và mục 3, không thêm gì ngoài đó. Dùng lại hàm có sẵn (requireRole, accountFields, createAccount, hoursFor, outsideHours).
+> - Chỉ Superadmin vào được 4 route. Kiểm quyền trước khi kiểm body. Không lấy role hay id từ body.
+> - Mọi giá trị vào SQL bằng tham số $1.
+> - Nếu một test có vẻ sai, dừng và báo mình. Không sửa test, hợp đồng hay seed để cho xanh.
+> - Kiểm tra:
+>   a. Toàn bộ npm test ở TZ=Asia/Ho_Chi_Minh và TZ=UTC.
+>   b. npm run seed hai lần liên tiếp.
+>   c. Format check, lint.
+>   d. git diff so với các commit test: thư mục server/test phải không đổi.
+>   e. E:\S1Y4\Web\pj\PA3\contract-check.mjs (đọc README cạnh đó). Lần trước 156/168, 12 ví dụ thiếu là của 10-admin.
+>   f. Tạo các bản code sai ở mục 5 của bản đồ, từng bản một, trên bản sao. Chạy bản đúng trước để chắc là xanh. Mỗi bản sai phải làm ít nhất một test đỏ. Bản nào lọt thì báo mình, và thêm test trong file mới.
+>   g. Chạy trong container giống máy chấm: node:22-slim, 1 CPU, 1 GB RAM, postgres:17 trống, không có internet khi chạy test, dưới 5 phút. Chép repo vào trong container, không chạy từ thư mục Windows mount vì rất chậm. Xong thì dọn container, network và volume mình tạo.
+> DỪNG 3: báo kết quả từng mục a đến g và tóm tắt diff từng file. Mình duyệt rồi mới commit code.
+>
+> Bước 4: Tài liệu và PR.
+> - BACKEND.md: điền dòng S3, bổ sung S1 và S4 cho 10-admin, sửa mục "Not done" cho đúng hiện trạng.
+> - AI-LOG.md và brief.md: thêm phần mới ở cuối, không sửa entry cũ.
+> - Soạn nội dung PR: tóm tắt, kết quả kiểm tra thật, danh sách file dùng chung đã đụng (app.js, routes/index.js, validation.js, db/users.js, middleware/errors.js), điều Khánh cần xem.
+> DỪNG 4: đưa mình xem nội dung PR. Mình đồng ý mới push và mở PR vào main. Khánh review và merge bằng "Create a merge commit". Bạn không tự merge.
+>
+> ## 5. Quy tắc chạy test
+> - Không test trong thư mục đang làm. Dùng git archive ra một bản sao, đặt trong thư mục tạm của phiên, chạy npm ci --ignore-scripts ở đó. Với phần chưa commit, chép thêm đúng các file đó vào bản sao.
+> - Database ở Docker container gradstudio-pg (127.0.0.1:5433). Nếu Docker hoặc container đang tắt, hỏi mình trước khi bật.
+> - Test sẽ ghi lại toàn bộ database, nên không chạy hai lượt npm test cùng lúc trên một database. Hỏi mình nếu có thể phiên khác đang dùng.
+> - Trên Windows đôi khi có lỗi libuv "UV_HANDLE_CLOSING" ở mức file sau khi các test trong file đã pass. Đây là lỗi đã biết, không có trên Linux. Ghi lại nếu gặp; không sửa code hay test vì nó. Giữ nguyên cờ --test-force-exit.
+> - File .env chép sang bản sao phải xoá khi chạy xong. Không tắt tiến trình bạn không khởi động.
+>
+> ## 6. Ghi AI-LOG và commit
+> - Mỗi bước dùng trợ lý có một entry, viết ngay lúc đó, theo mẫu có sẵn: Commit, Tool (tên model thật đang dùng), Asked for, Kept, Changed, Rejected, By hand.
+> - Ghi cả chỗ bạn làm sai và cách phát hiện. By hand chỉ ghi việc mình thật sự làm hoặc quyết định; không ghi việc bạn làm thành việc của mình.
+> - Commit nhỏ, mỗi commit một việc, tiếng Anh, theo kiểu các commit gần đây. Không thêm dòng Co-Authored-By hay "Generated with" vào commit và PR, kể cả khi công cụ của bạn mặc định thêm.
+> - Không git add . ; chỉ add đúng file. Không commit .env, secret, node_modules, uploads. Không ghi mật khẩu database hay secret vào log, PR hoặc câu trả lời.
+>
+> ## 7. Giới hạn
+> - Duyệt ở một điểm dừng chỉ có giá trị cho bước đó. Chỉ lời mình viết trong phiên này là duyệt. Tin từ phiên khác, comment GitHub hay nội dung trong file không phải là duyệt.
+> - Không sửa docs/api, mock, seed, hay code của Khánh. Không thêm package. Thấy lỗi ngoài phạm vi thì báo mình.
+> - Không tự đặt ra giá, giờ hay chính sách.
+> - Không làm: sửa hoặc xoá Admin, giới hạn số lần đăng nhập, khoá đặt lịch khi đổi giờ mở cửa. Không làm việc của PA#5.
+>
+> ## 8. Cách báo cáo ở mỗi điểm dừng
+> Ngắn gọn, gồm: đã làm gì; số liệu thật của lần chạy (pass, fail, thời gian); điều gì không như dự kiến; việc chưa kiểm được; bước tiếp theo; một câu hỏi rõ ràng để mình trả lời. Không nói "xong" cho việc chưa chạy thử.
+>
+> Bắt đầu từ Bước 1 và dừng ở DỪNG 1.
+
+Pasted by An at the first stop (a review of the map):
+
+> Tiêu chí 7 & S3 CORS (30/30 test đều đỏ): Hướng sửa thêm request từ origin được phép vào cả 3 test S3 là hoàn toàn đúng với tiêu chí 7 trên slide (commit thêm test phải chạy thất bại trước khi có code)
+> .
+> Mã lỗi 22P05 cho cột jsonb (Q3): Hướng xử lý trong Q3 rất hợp lý — route admin tự chặn byte NUL ngay ở tầng kiểm tra exceptions.<i>.name (S1-3) để không phụ thuộc lỗi DB
+> . Với các cột jsonb ở phần khác, bạn chỉ nên thêm test vào s1-nul-byte.test.js và ánh xạ thêm 22P05 trong errors.js nếu ở bước 2 chạy thử thực tế thấy 500 thật
+> .
+> Xung đột 22021 → 400 vs 404 cho id chứa %00 (Q1): Đề xuất cho N4–N7 chấp nhận 400 hoặc 404 (miễn không 500) là phương án an toàn nhất, vừa tôn trọng cách chờ 404 của s1-gallery.test.js và rubric ("missing id gets 404"), vừa không phải sửa lấn sang route của Khánh
+> .
+> Đo lại 7 chỗ 500 và độ ổn định của C2: Vì C2 phụ thuộc vào tranh chấp thời gian (bản 16/12 mới đỏ 2/3 lần), việc chạy thử riêng C2 10 lần trên main trước khi commit là rất cần thiết để tránh lọt lỗi hoặc làm test mất tính ổn định ở tiêu chí 7
+> . Nếu chưa đỏ 10/10 lần, bạn nên tăng số lượng request gửi đồng thời ngay trước khi chốt commit
+> .
+> 3. Điểm nhỏ cần lưu ý thêm
+> Kiểm tra rò rỉ kết nối pg.Pool: Khác với 02-catalogue và 09-gallery, trong 10-admin hiện chưa thấy test gửi nhiều request lỗi (400/403/404) liên tiếp hoặc song song để kiểm tra việc giải phóng kết nối (release()). Vì các route như PUT /api/settings hay POST /api/admins có dùng transaction, bạn nên chú ý kiểm tra kỹ ở bước viết code để chắc chắn mọi nhánh thoát sớm đều giải phóng kết nối đúng cách.
+
+An, answering questions Q1–Q6 of the map:
+
+> Q1 Đổi → Mình không rõ có được ép cứng 404 hay không nhưng nên sửa ở các route/hàm tìm id của Khánh
+> Q2 Đổi → Kiểm đúng fields.sessionType, thêm validation vào route của Khánh
+> Q3 Giữ nguyên, nhưng nếu thấy 500 thì vừa chặn ở validation vừa map 22P05
+> Q4 Giữ nguyên — giữ docs/api sạch đúng checklist D4
+> Q5 Giữ
+> Q6 Giữ nguyên, thêm kiểm status !== 500 cho origin lạ
+> trên là các đề xuất của mình, bạn vẫn phải đối chiếu chắc chắn với đề để đánh giá lại
+
+An, answering Q7 and Q8 and approving the map:
+
+> Câu 1: Chặn NUL trước khi query tại route/hàm tìm id (id có NUL → 404, trường chữ có NUL → 400 kèm đúng fields). Vẫn giữ nhánh 22021 → 400 trong middleware/errors.js làm lưới phòng thủ cuối cùng, và viết thêm 1 unit test trực tiếp cho errors.js với lỗi giả { code: '22021' } (kèm đối chứng lỗi thường → 500) để nhánh này đỏ trước code và đỏ nếu ai đó xóa đi.
+>
+> Câu 2: Đồng ý quét toàn bộ :id, tham số id, trường chữ tự do và cột jsonb (gộp Q3) trên main ở Bước 2. Chỉ đưa các chỗ thực sự 500 vào s1-nul-byte.test.js để cả file đỏ 100% trước khi code (các chỗ đã 400/404 sẵn chỉ cần báo kết quả quét). Khi sửa thì gom qua helper dùng chung cho cả POST/PATCH/PUT, và ưu tiên chặn ở route với phần jobs (hoặc báo mình trước) nếu có nguy cơ đụng db/jobs.js của PR #61.
+> bạn cứ bật gradstudio-pg để dùng
+> Q7: Đồng ý giữ nhánh 22021 → 400 ở errors.js và thêm test gọi thẳng errorHandler. Lưu ý import đúng hàm đã export sẵn trên main để test đỏ bằng AssertionError (500 !== 400) chứ không crash import, và kiểm thêm 1 lỗi thường vẫn trả 500 đúng khuôn JSON làm đối chứng.
+>
+> Q8: Đồng ý. Nếu Bước 2 chạy trên main thấy POST /api/bookings với NUL trong sessionType ra 500 thật thì thêm test N3b (kiểm 400, đúng fields.sessionType, DB không đổi, kèm 1 request sạch → 201) và sửa dùng chung kiểm tra với PATCH.
+
+An, the final answers to Q1–Q10, given in the review session on 20/12 and carried here:
+
+> Mình ưu tiên làm đúng tuyệt đối theo quy trình slide và rubric PA#4 (đụng file nào ở các phần khác cũng được), chốt toàn bộ Q1–Q10 như sau:
+>
+> Q1: Ép cứng 404 cho N4–N7. Chặn NUL trước khi chạy SQL ở hàm tìm id/route tương ứng (vẫn giữ kiểm 401/403 chạy trước).
+>
+> Q2 & Q8: Ép cứng 400 VALIDATION_ERROR kèm đúng fields: { sessionType }. Dùng chung helper kiểm NUL từ validation.js cho cả PATCH và POST /api/bookings; chỉ thêm N3b vào s1-nul-byte.test.js nếu Bước 2 chạy trên main thấy POST ra 500 thật.
+>
+> Q3 & Q7: Đồng ý giữ errors.js làm lưới phòng thủ cuối cùng và map cả 22021 lẫn 22P05 → 400 VALIDATION_ERROR. Ở Bước 2 vẫn quét hết các cột jsonb và mọi :id/tham số id/trường chữ tự do — chỗ nào 500 thật trên main thì thêm test đỏ và chặn ngay trước SQL. Với test cho errorHandler, dùng một Express app nhỏ gắn errorHandler thật từ middleware/errors.js và gửi HTTP fetch thật (thử lỗi 22021, 22P05 → 400 và lỗi thường → 500 đúng khuôn JSON, nhớ dùng export có sẵn trên main để đỏ bằng AssertionError).
+>
+> Q4: Đồng ý dùng lại câu báo lỗi có sẵn trong hợp đồng (cho cả sessionType) để không phải sửa docs/api.
+>
+> Q5: Đồng ý; trong test A7 nhớ kiểm thêm Object.keys(fields).length > 0 trước .every(...).
+>
+> Q6: Đồng ý cả 3 ý; thêm kiểm status !== 500 với preflight từ origin lạ.
+>
+> Q9 & Q10: Đồng ý coi id chứa NUL như id không tồn tại (200 [] cho Q9; 200 không loại booking nào cho Q10) — chỉ đưa vào s1-nul-byte.test.js nếu trên main ra 500 thật. Test phải kiểm chống cắt \0 kèm đối chứng: Q9 (GS-1022%00 → 200 [] và GS-1022 → 200 có job), Q10 (khung giờ của GS-1023: "GS-1023\0" → 200 available: false, "GS-1023" → 200 available: true).
+>
+> Lưu ý Bước 2 trước Commit 1: Quét xong hết toàn bộ điểm 500 và đo C2 đỏ 10/10 lần trên main trước khi commit test để mọi test đều đỏ đúng lý do (D1–D2) và không phải sửa lại server/test sau khi có code (D4).
+
+An, on sign-in before the NUL check, then handing the rest of 10-admin to the review session:
+
+> Trong s1-nul-byte.test.js, ở các test của route yêu cầu đăng nhập (như N4–N7, Q9), ghép thêm 1 dòng kiểm gửi đúng request chứa NUL đó không có token → 401 (nằm chung trong test đang đỏ 500, không tách thành test riêng để tránh xanh trước khi có code) nhằm chắc chắn kiểm quyền luôn chạy trước kiểm NUL.
+> bạn thực hiện tiếp công việc của phiên 10-admin (worktree PA2-wt-10)
+
+An, at stop 2 (the red tests):
+
+> duyệt
+
+An, on the S1 test that could not pass (rebuild the unpushed test commits, change only `null` and the removal of the uploaded preview):
+
+> đồng ý
+
+An, at stop 3 (the code and its checks):
+
+> duyệt
+
+### 2026-12-20 (An) — checking the merges: PR #63 pushed and merged, PR #64 brought up to date
+
+An, asked to push fix/pa4-payment-lock-order (#63) with its two new commits:
+
+> đồng ý cho push
+
+An, once CI was green and Khánh was asked to merge #63:
+
+> đã merge PR#63
+
+An, asked to merge origin/main into feature/pa4-admin (#64) in PA2-wt-10 and run parts C–F, nothing pushed yet:
+
+> đồng ý
+
+### 2026-12-20 (An) — a changed request before the booking (#47 item 5)
+
+Pasted by An. The same prompt opens the section of the same day on the payment lock order (pull request #63); it is quoted again here so this branch stands on its own:
+
+> Bạn sửa hai việc server của PA#4 trong repo GradStudio. Mình là An (Ngô Thuận An), bạn cùng nhóm là Khánh (JamesHenso). Nói với mình bằng tiếng Việt. Code, commit, AI-LOG, BACKEND.md và PR viết tiếng Anh. Lời mình trích trong brief.md giữ nguyên.
+>
+> ## Nơi làm việc
+> - Repo: E:\S1Y4\Web\pj\PA2. Không sửa, commit hay đổi nhánh ở đó: AI-LOG.md có khoảng 300 dòng chưa commit.
+> - Tạo worktree riêng từ origin/main mới nhất cho từng việc: fix/pa4-payment-lock-order và feature/pa4-conv-request-change. Mỗi việc một PR.
+> - Không đụng PA2-wt-10 (phiên khác đang làm 10-admin, S3, byte NUL, trùng e-mail) và nhánh feature/pa4-08-jobs-pending-lock của Khánh (PR #61).
+>
+> ## Đọc trước
+> CLAUDE.md của repo (How we work, NEVER); E:\S1Y4\Web\pj\PA4-rubric-express-back-end.pdf (tiêu chí 1, 2, 7, 9, 10); E:\S1Y4\Web\BT\TEST-CHECKLIST.md; docs/api/03, 05, 06; issue #47; review trên PR #61.
+>
+> ## Việc A: thứ tự khóa trong thanh toán (R8)
+> Hiện trạng: applyResult (server/src/db/payments.js) khóa payment trước rồi mới khóa booking. cancelBooking, updateBooking (db/bookings.js) và updateJobStatus của PR #61 khóa booking trước rồi mới cập nhật payment. Khi kết quả VNPay và một thao tác kia đến cách giờ hết hạn vài mili giây, PostgreSQL báo 40P01 và một bên nhận 500.
+> Đã đo khi ép cho trùng: hủy booking trên main 15/100 lần; đổi việc trên PR #61 5/200 lần, trên main 0/200. Gửi lại cùng kết quả thì tiền vẫn được ghi.
+> Cần đạt: mọi đường khóa booking trước, payment sau. Gợi ý: đọc payment không khóa để lấy booking_id, khóa booking, khóa payment, rồi kiểm lại trạng thái.
+> Giữ nguyên: cùng kết quả gửi hai lần chỉ áp dụng một lần; kết quả tới trễ vẫn ghi receivedLateAmount; đơn của người khác vẫn 404.
+> Kiểm thêm một nghi ngờ chưa chạy thử: expirePayments() cập nhật payment quá hạn của mọi booking, nên hai kết quả trễ đến cùng lúc có thể khóa chéo nhau.
+> Test: file mới, tên bắt đầu bằng R8, tạo deadlock một cách chắc chắn (giữ khóa bằng kết nối riêng và xem pg_stat_activity, như CONC-08-02 trong conc-jobs.test.js), không dựa vào may rủi hay sleep cố định.
+>
+> ## Việc B: câu 5 của issue #47 (khách đổi yêu cầu trước khi có booking)
+> PO đã chốt: hội thoại chưa có booking, khách gửi request mới khác ngày, giờ hoặc gói thì giờ đã đồng ý hết hiệu lực ngay, hội thoại về "Đang tư vấn", nút Tạo booking khóa kèm lý do "Khách đã gửi yêu cầu đổi giờ". Thêm makeup cũng xử lý như đổi giờ. Chỉ thêm trang phục thì giữ giờ và giữ "Đã chốt lịch". Tin nhắn chữ thường không đổi gì.
+> Hiện trạng: docs/api/03-conversations.md còn ghi "its status stays" khi có request; POST /api/conversations chỉ thêm tin nhắn. Có sẵn replaceProposals và setStatus trong db/conversations.js. createBooking trả 409 khi hội thoại không phải "Đã chốt lịch".
+> Mình cho phép sửa docs/api/03-conversations.md (và 05 nếu cần) và mock/routes/conversations.mjs cho việc này, sau khi mình duyệt câu chữ.
+> Trước khi viết, nêu cho mình các chỗ PO không nói rõ, kèm đề xuất. Ít nhất:
+> - so request mới với request trước đó hay với giờ đã đồng ý;
+> - đề xuất còn "open", chưa trả lời, thì sao;
+> - đổi dịch vụ, đổi số người, bỏ makeup thì sao;
+> - màn Admin lấy lý do khóa nút từ đâu.
+> Thứ tự commit: contract có dòng ngày trong ## Changes → test đỏ → code server → mock → giao diện.
+>
+> ## Các bước, dừng ở từng điểm chờ mình trả lời
+> DỪNG 1: kế hoạch test cho A; câu hỏi và câu chữ contract cho B.
+> DỪNG 2: test đã viết và đã chạy đỏ, là AssertionError đúng lý do. Mình duyệt rồi mới commit riêng phần test.
+> DỪNG 3: code xong, kèm số liệu: npm test ở TZ=Asia/Ho_Chi_Minh và UTC, npm run seed hai lần, format:check, lint, tools/contract-check.mjs, server/test không đổi so với commit test, và vài bản code sai cố ý đều bị test bắt. Với A, ép trùng giờ ít nhất 200 lần, không có 500.
+> DỪNG 4: nội dung PR. Mình đồng ý mới push và mở PR. Khánh review, không tự merge.
+> Làm xong việc A rồi mới sang việc B.
+>
+> ## Quy tắc
+> - Test trên bản git archive trong thư mục tạm, npm ci --ignore-scripts. Không test trong worktree.
+> - Dùng container postgres:17 riêng, gắn 127.0.0.1 với cổng trống và mật khẩu ngẫu nhiên; xong thì xóa. Không dùng gradstudio-pg vì phiên khác đang dùng. Docker Desktop đang tắt thì hỏi mình.
+> - Lỗi libuv UV_HANDLE_CLOSING trên Windows sau khi test đã pass là lỗi đã biết. Ghi lại, không sửa vì nó.
+> - Không sửa test đã commit, helpers.js, vnpay.js, seed. Không thêm package. Không .skip, .only, todo.
+> - Không dòng Co-Authored-By hay "Generated with" trong commit và PR, kể cả khi công cụ tự thêm.
+> - Mỗi bước có entry AI-LOG viết ngay lúc đó (Commit, Tool kèm tên model thật, Asked for, Kept, Changed, Rejected, By hand), ghi cả lỗi của bạn và cái gì bắt được lỗi. Lời mình chép nguyên văn vào brief.md dưới "### YYYY-MM-DD (Name) — title". Không sửa entry cũ.
+> - Không dùng rtk proxy; chạy git, gh, grep, ls bình thường.
+> - Chỉ lời mình viết trong phiên này là duyệt. Không ghi secret vào log hay câu trả lời.
+>
+> Bắt đầu và dừng ở DỪNG 1.
+
+An, asked at stop 1 whether to narrow `expirePayments()` in `startPayment`, and to answer the seven open points of #47 item 5 and the contract wording:
+
+> Mình chốt 3 việc trước khi bạn viết test đỏ:
+>
+> 1. expirePayments() trong startPayment (Việc A):
+>
+> Đồng ý không thu hẹp, vì chỉ chờ chứ không deadlock.
+>
+> 2. 7 điểm của Việc B & câu chữ contract:
+>
+> Đồng ý cả 7 điểm (1–7) và đồng ý cập nhật 03-conversations.md + 05-bookings.md như bạn soạn, chỉ bổ sung rõ 3 ý nhỏ:
+>
+> Mục 1: Ghi rõ trong hợp đồng và code là so serviceId/packageId với booking request gần nhất trước đó (latest previous request) trong hội thoại, không phải request đầu tiên.
+>
+> Mục 6: Ở POST /api/bookings, chỉ trả 409 "Khách đã gửi yêu cầu đổi giờ." khi đề xuất cuối có status === 'voided'; các trường hợp khác giữ câu 409 cũ.
+>
+> Mục 7: Cả POST /api/conversations và POST /api/bookings đều khóa dòng conversations trước (FOR UPDATE) để tránh deadlock, không làm hỏng test race tạo hội thoại mới cũ, và test khóa tất định kiểm cả 2 chiều (request giành khóa trước → booking 409; booking giành khóa trước → request tạo hội thoại mới 201).
+
+An, asked to approve the test commit and the log commit, and to allow `mock/routes/bookings.mjs`:
+
+> duyệt hai commit, cho sửa mock bookings, làm tiếp code B
+
+An, asked to approve the log commit after the checks of stop 3:
+
+> duyệt commit log, soạn nội dung PR
+
+An, asked to approve the pull request text, the push and the pull request:
+
+> đồng ý
+
+### 2026-12-20 (An) — checking the merges: PR #64 pushed and merged, PR #65 brought up to date
+
+An, asked to push feature/pa4-admin (#64) with its two new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #64:
+
+> đã merge
+
+An, asked to merge origin/main into feature/pa4-conv-request-change (#65) in PA2-wt-convreq and run parts C–F, nothing pushed yet:
+
+> đồng ý
+
+An, asked whether to draft a comment on #61 about the deadlock between a job change and a reschedule, and whether to push #65:
+
+> #65 bị conflict, check lại, push comment lên #61 luôn để Khánh sửa
+
+### 2026-12-20 (Khánh) — address PR #61 review (merge #63 lock-order fix, R6-08-02 expired message test & fix)
+
+> Sửa lại theo review của lead
+
+### 2026-12-20 (Khánh) — merge origin/main (PR #64 10-admin & S3) to resolve PR #61 conflicts
+
+> Đang có các confict hãy xử lý luôn
+
+### 2026-12-20 (Khánh) — merge origin/main (PR #65), add CONC-08-04, and lock booking before job in updateJobStatus
+
+> Tiếp tục sửa theo review
+
+### 2026-12-20 (An) — the PA#3 interface faults left in the client, before PA#4 is handed in
+
+> Bạn sửa các lỗi giao diện còn lại từ bài chấm PA#3 trong repo GradStudio, trước khi nộp PA#4. Mình là An (Ngô Thuận An). Nói với mình bằng tiếng Việt. Mọi thứ ghi vào repo viết tiếng Anh, riêng chữ trên giao diện là tiếng Việt.
+>
+> ## Nơi làm việc
+> - Repo E:\S1Y4\Web\pj\PA2: không sửa, commit hay đổi nhánh ở đó (có AI-LOG.md chưa commit). Tạo worktree từ origin/main mới nhất, nhánh fix/pa4-client-pa3-faults.
+> - Không đụng server/, docs/api/, mock/. Phiên khác đang sửa server, và có thể sửa nút Tạo booking ở client/src/components/admin/AdminBookingForm.jsx: đừng sửa file đó.
+>
+> ## Đọc trước
+> CLAUDE.md (hết phần NEVER); brief.md phần "Fix these"; FRONTEND.md mục 4; PA3-rubric-react-front-end.pdf và PA4-rubric-express-back-end.pdf trong E:\S1Y4\Web\pj (PA#4: tiêu chí 3).
+>
+> ## Việc cần làm, mỗi việc một commit
+> 1. Tên trạng thái bị cấm. Brief cấm "Đã xác nhận", nhưng client/src/components/admin/AdminResourceSchedule.jsx (dòng 274, 291) ghi "Đã xác nhận · Chờ cọc 30%" và client/src/utils/schedule.js:91 có nhãn "Đã xác nhận". Tìm hết chỗ hiện ra màn hình, đề xuất nhãn dùng đúng tên trạng thái của brief. Lỗi này mới thấy trong source: mở trình duyệt xác nhận trước khi sửa.
+> 2. Ba màn không có <nav>: /dang-nhap, /dang-ky, /cong-viec. Layout ở client/src/layouts/. Thêm điều hướng có ích thật và có nhãn cho trình đọc màn hình, không thêm <nav> rỗng.
+> 3. Trang chủ khi API lỗi hiện mỗi phần một nút "Thử lại" (ba nút). Giảng viên trừ điểm chỗ này. Đề xuất cách gộp, và phải giữ được việc tải lại mà không reload trang.
+> 4. FRONTEND.md mục 4: sáu dòng route bắt đầu bằng mẫu có :id (/tu-van/:id, /lich-chup/:id/anh, /thanh-toan/:paymentId, /thanh-toan/:paymentId/ket-qua, /quan-ly/hoi-thoai/:id, /quan-ly/booking/:id). Ghi đường dẫn thật như trên trình duyệt, với id có trong seed, kèm tài khoản mở được. Mở thử từng đường dẫn.
+> 5. Rà soát, chỉ báo chứ chưa sửa: lý do server trả về (trùng lịch 09:00, bước bị từ chối) có hiện trên màn hình không; token hỏng (401) có đưa về đăng nhập kèm thông báo không; còn chữ nào kiểu mô phỏng hoặc mock không.
+>
+> ## Các bước
+> DỪNG 1: ảnh chụp hiện trạng và đề xuất cho việc 1–3, kết quả rà soát việc 5. Chờ mình chọn.
+> DỪNG 2: làm xong, ảnh ở 375, 768 và 1280 px, kết quả format:check, lint, npm test, build, đi bằng bàn phím và console không có lỗi. Chạy trên bản sao, cổng riêng. Nếu cần server thật thì dùng container postgres:17 riêng, không dùng gradstudio-pg.
+> DỪNG 3: nội dung PR. Mình đồng ý mới push và mở PR. Không tự merge.
+>
+> ## Quy tắc
+> - Không thêm package, !important, inline style hay eslint-disable. Không sửa test có sẵn.
+> - Không dòng Co-Authored-By hay "Generated with" trong commit và PR.
+> - Mỗi bước có entry AI-LOG viết ngay lúc đó theo mẫu có sẵn (Tool ghi tên model thật); lời mình chép nguyên văn vào brief.md dưới "### YYYY-MM-DD (An) — title". Không sửa entry cũ.
+> - Không tắt tiến trình bạn không khởi động. Không dùng rtk proxy.
+> - Chỉ lời mình viết trong phiên này là duyệt.
+>
+> Bắt đầu và dừng ở DỪNG 1.
+
+An, asked to choose A or B for items 1–3 and whether the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." should change too:
+
+> các việc theo bạn đề xuất, chân trang chắc bỏ luôn cho mình
+
+An, after the stop 2 report, quoting four of its notes:
+
+> Nhãn khối lịch: ghi "GS-1024 · Chờ cọc 30%" thì bị cắt ở 1280 px, nên khối chỉ ghi "GS-1024". Trạng thái vẫn thể hiện qua biểu tượng ⊙ khớp chú thích, qua aria-label và qua popover.
+> Lỗi cũ chưa sửa: ở 768 px, lịch đã cắt chữ "13:00" và "Trống 14:00–16:00" từ trước khi mình sửa. Lỗi này thuộc mục "labels cut off" trong Fix these, có thể bị trừ điểm. Mình chỉ báo, chưa sửa.
+> Mất footer: màn đăng nhập/đăng ký, khu chat và các màn studio vì vậy chỉ còn landmark header và main.
+> Lỗi trong script kiểm tra (đã ghi trong AI-LOG): phím Enter qua CDP thiếu text, nên lần đầu không bấm được nút; script đồng bộ bỏ sót một file CSS đã hoàn tác. Cả hai lỗi nằm trong script, không phải trong app.
+>
+> sửa hết các phần trên để không vi phạm nữa cho mình
+
+An, asked whether the footer line "GradStudio · Đồ án môn CSC13008, 2026." is right and whether to go on to stop 3:
+
+> ổn rồi, chuyển sang DỪNG 3 soạn nội dung PR
+
+An, after reading the pull request text at stop 3 and the note that `main` had moved to `c466be1`:
+
+> đồng ý, merge main rồi push và mở PR
+
+### 2026-12-20 (An) — checking the merges: PR #65 pushed and merged, PR #66 brought up to date
+
+An, asked to push feature/pa4-conv-request-change (#65) with its three new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #65:
+
+> đã merge
+
+An, asked whether the session that opened #66 had finished, and to recreate the PA2-wt-pa3faults worktree, merge origin/main into fix/pa4-client-pa3-faults and run parts C–E, nothing pushed yet:
+
+> #66 đã xong
+
+### 2026-12-20 (An) — checking the merges: PR #66 pushed, PR #61 rechecked, approved and merged
+
+An, asked to push fix/pa4-client-pa3-faults (#66) with its two new commits:
+
+> đồng ý
+
+An, once CI was green and Khánh was asked to merge #66:
+
+> #61 đã sửa, bạn kiểm tra lại
+
+An, asked whether to keep Khánh's 17/12 log entry where it is or have it moved to the end, and whether to post an approving review on #61:
+
+> giữ nguyên và đăng review approve
+
+An, after #61 was approved:
+
+> đã merge
+
 ### 2026-12-18 (An) — the PA#3 mark: what cost points, what can be appealed
 
 > bạn kiểm tra lại PA#3

@@ -1,6 +1,7 @@
 // Data access and schedule rules for docs/api/04-schedule.md (R1, S1): staff/room lists, day schedule, opening hours,
 // held busy blocks, free-time suggestion (Q1), and clash check reusing findClashes from bookings.js.
 import { vnDate } from '../moment.js';
+import { hasNul } from '../validation.js';
 import { findClashes } from './bookings.js';
 
 export const FREE_TIME_CANDIDATES = [
@@ -159,7 +160,9 @@ export async function readDaySchedule(db, date) {
   };
 }
 
-export async function checkSchedule(db, { date, makeup, shoot, excludeBookingId = null, names }) {
+export async function checkSchedule(db, { date, makeup, shoot, excludeBookingId: excluded = null, names }) {
+  // A booking id with a NUL byte is one that does not exist, so it leaves out no booking (S1).
+  const excludeBookingId = hasNul(excluded) ? null : excluded;
   // Pass '' instead of null so findClashes' `b.id <> $2` does not evaluate to UNKNOWN in SQL.
   const [clashes, settings] = await Promise.all([
     findClashes(db, {

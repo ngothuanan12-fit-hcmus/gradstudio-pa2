@@ -3,6 +3,7 @@
 // goes in as a parameter (S1). The routes of 05 and 04 are built in their own parts and can reuse these.
 import { conflict, notFound } from '../errors.js';
 import { isoVn, vnDate } from '../moment.js';
+import { hasNul } from '../validation.js';
 import { withTransaction } from './pool.js';
 import { checkSchedule, listRooms, listStaff } from './schedule.js';
 
@@ -25,6 +26,8 @@ const SELECT = `${SELECT_BASE}
 
 // The booking's row with the names it shows, locked until the transaction ends when `lock` is true.
 export async function findBooking(db, id, { lock = false } = {}) {
+  // An id with a NUL byte is one that does not exist (S1); PostgreSQL would refuse it as text.
+  if (hasNul(id)) return null;
   const { rows } = await db.query(lock ? `${SELECT} FOR UPDATE OF b` : SELECT, [id]);
   return rows[0] ?? null;
 }
@@ -66,6 +69,7 @@ export async function readBookingCatalog(db) {
 
 // Creates a booking from an agreed conversation in Chờ cọc 30% (05-bookings.md, R2, CONC-05-01).
 // Locks the conversation row (`FOR UPDATE`) and guards against duplicate creation via both lock and unique index.
+// POST /api/conversations locks the same row first, so a booking request and this are taken one after the other.
 export async function createBooking(
   pool,
   {
@@ -83,6 +87,8 @@ export async function createBooking(
     roomsById,
   },
 ) {
+  // A conversation id with a NUL byte is one that does not exist (S1).
+  if (hasNul(conversationId)) throw notFound();
   return withTransaction(pool, async (client) => {
     const { rows: convRows } = await client.query(
       'SELECT id, customer_id, status, booking_id FROM conversations WHERE id = $1 FOR UPDATE',
@@ -91,7 +97,16 @@ export async function createBooking(
     const conv = convRows[0];
     if (!conv) throw notFound();
     if (conv.booking_id) throw conflict(`Hội thoại này đã có booking ${conv.booking_id}.`);
-    if (conv.status !== 'Đã chốt lịch') throw conflict('Khách chưa đồng ý lịch đề xuất.');
+    if (conv.status !== 'Đã chốt lịch') {
+      // The reason the Admin's button shows: the customer's request voided the latest proposal (03-conversations.md).
+      const { rows: latest } = await client.query(
+        'SELECT status FROM proposals WHERE conversation_id = $1 ORDER BY position DESC LIMIT 1',
+        [conversationId],
+      );
+      throw conflict(
+        latest[0]?.status === 'voided' ? 'Khách đã gửi yêu cầu đổi giờ.' : 'Khách chưa đồng ý lịch đề xuất.',
+      );
+    }
 
     const { rows: propRows } = await client.query(
       `SELECT date, makeup, shoot

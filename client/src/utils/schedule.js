@@ -88,5 +88,5 @@ export const SCHEDULE_KINDS = {
   conflict: { label: 'Trùng lịch', icon: 'alert' },
   free: { label: 'Trống', icon: 'check' },
   proposed: { label: 'Đề xuất (chưa lưu)', icon: 'diamond' },
-  confirmed: { label: 'Đã xác nhận', icon: 'done' },
+  confirmed: { label: 'Chờ cọc 30%', icon: 'done' },
 };

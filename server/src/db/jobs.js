@@ -2,15 +2,20 @@
 // assigned-staff helper reused by previews (08-jobs.md) and gallery (09-gallery.md). Every request value goes in as
 // a SQL parameter (S1).
 import { conflict, notFound } from '../errors.js';
+import { isoVn } from '../moment.js';
 import { withTransaction } from './pool.js';
 
 export const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
 const ROLE_LABEL = { makeup: 'Makeup', shoot: 'Chụp', edit: 'Chỉnh ảnh' };
+const EXPIRED_PAYMENT = 'Giao dịch đã hết hạn thanh toán (15 phút).';
 
 const SELECT_BASE = `
   SELECT j.id, j.booking_id, j.staff_id, j.role, j.date, j.time_from, j.time_to, j.room_name, j.status,
          st.name AS staff_name, c.name AS customer_name, s.name AS service_name, p.name AS package_name,
-         b.people, b.extras, b.status AS booking_status, b.remainder_status, b.file_link
+         b.people, b.extras, b.status AS booking_status, b.remainder_status, b.file_link,
+         (SELECT pm.expires_at FROM payments pm
+          WHERE pm.booking_id = b.id AND pm.kind = 'remainder' AND pm.status = 'pending' AND pm.expires_at > now()
+          ORDER BY pm.expires_at DESC LIMIT 1) AS pending_remainder_expires_at
   FROM jobs j
   JOIN users st ON st.id = j.staff_id
   JOIN bookings b ON b.id = j.booking_id
@@ -34,6 +39,10 @@ export function computeJobLock(row) {
   }
   if ((row.role === 'makeup' || row.role === 'shoot') && row.remainder_status === 'paid') {
     return { canUpdate: false, lockReason: 'Khách đã thanh toán 70%, công việc này đã khóa.' };
+  }
+  if ((row.role === 'makeup' || row.role === 'shoot') && row.pending_remainder_expires_at) {
+    const hhmm = isoVn(row.pending_remainder_expires_at).slice(11, 16);
+    return { canUpdate: false, lockReason: `Khách đang thanh toán 70%, không thể cập nhật đến ${hhmm}.` };
   }
   if (row.role === 'edit') {
     if (row.remainder_status !== 'paid') {
@@ -116,9 +125,26 @@ export async function findJob(db, id) {
 
 export async function updateJobStatus(pool, id, status) {
   return withTransaction(pool, async (client) => {
-    const { rows } = await client.query(`${SELECT_BASE}\n  WHERE j.id = $1 FOR UPDATE OF j, b`, [id]);
+    // Lock the booking first, then the job (same order as reschedule syncHeldBooking, cancelBooking, file-link, and
+    // applyResult), so PATCH /api/jobs/:id never deadlocks with a concurrent reschedule.
+    const { rows: seen } = await client.query('SELECT booking_id FROM jobs WHERE id = $1', [id]);
+    if (!seen[0]) throw notFound();
+    await client.query('SELECT id FROM bookings WHERE id = $1 FOR UPDATE', [seen[0].booking_id]);
+    const { rows } = await client.query(`${SELECT_BASE}\n  WHERE j.id = $1 FOR UPDATE OF j`, [id]);
     const row = rows[0];
     if (!row) throw notFound();
+    await client.query(
+      `UPDATE payments SET status = 'failed', message = $1, completed_at = expires_at
+       WHERE booking_id = $2 AND kind = 'remainder' AND status = 'pending' AND expires_at <= now()`,
+      [EXPIRED_PAYMENT, row.booking_id],
+    );
+    const { rows: pendingRows } = await client.query(
+      `SELECT expires_at FROM payments
+       WHERE booking_id = $1 AND kind = 'remainder' AND status = 'pending'
+       ORDER BY expires_at DESC LIMIT 1`,
+      [row.booking_id],
+    );
+    row.pending_remainder_expires_at = pendingRows[0]?.expires_at ?? null;
     const lock = computeJobLock(row);
     if (!lock.canUpdate) throw conflict(lock.lockReason);
     await client.query('UPDATE jobs SET status = $1 WHERE id = $2', [status, id]);

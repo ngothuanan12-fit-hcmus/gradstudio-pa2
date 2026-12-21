@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import useAuth from '../auth/useAuth.js';
 import { showcase } from '../catalogue/showcase.js';
 import Button from '../components/Button.jsx';
 import DataState from '../components/DataState.jsx';
+import ErrorState from '../components/ErrorState.jsx';
 import PackageCarousel from '../components/PackageCarousel.jsx';
 import PackageList from '../components/PackageList.jsx';
 import ProcessSteps from '../components/ProcessSteps.jsx';
@@ -33,6 +34,11 @@ const PROCESS = [
     text: 'Chọn ảnh cần chỉnh, thanh toán 70% còn lại, nhận file khi hoàn tất.',
   },
 ];
+
+// Names joined as Vietnamese lists them: "a", "a và b", "a, b và c".
+function joinNames(names) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} và ${names.at(-1)}`;
+}
 
 // The services and their photos come from two requests; the packages section needs both.
 function both(a, b) {
@@ -67,6 +73,27 @@ export default function Home() {
   const reviews = useApi('/reviews');
   const catalogue = both(services, photos);
   const cards = catalogue.data ? showcase(...catalogue.data) : null;
+
+  // One error and one Thử lại for the whole page (the PA#3 marking took points for a Retry in every part). The parts
+  // that failed say one line each; the button retries every request that failed, without a page reload. While the
+  // retry is out the block stays, so the focus stays on its button; it goes once every part has loaded.
+  const parts = [
+    { name: 'gói chụp', queries: [services, photos] },
+    { name: 'dịch vụ thêm', queries: [extras] },
+    { name: 'đánh giá', queries: [reviews] },
+  ];
+  const failed = parts.filter((p) => p.queries.some((q) => q.status === 'error'));
+  const loading = parts.some((p) => p.queries.some((q) => q.status === 'loading'));
+  const [retrying, setRetrying] = useState(null);
+  const shownError = failed.length
+    ? { error: failed[0].queries.find((q) => q.status === 'error').error, names: failed.map((p) => p.name) }
+    : retrying && loading
+      ? retrying
+      : null;
+  function retryAll() {
+    setRetrying(shownError);
+    for (const part of failed) for (const q of part.queries) if (q.status === 'error') q.retry();
+  }
   const { hash } = useLocation();
   const ready = Boolean(cards);
 
@@ -82,6 +109,14 @@ export default function Home() {
     <CustomerLayout wide>
       <Story packages={cards} failed={catalogue.status === 'error'} />
 
+      {shownError ? (
+        <div className="home-section home-load-error">
+          <ErrorState error={shownError.error} onRetry={retryAll} busy={!failed.length}>
+            <p>Chưa tải được {joinNames(shownError.names)}.</p>
+          </ErrorState>
+        </div>
+      ) : null}
+
       <section className="home-section" id="goi-chup" aria-labelledby="goi-chup-title">
         <h2 className="section-heading" id="goi-chup-title">
           Chọn buổi chụp của bạn
@@ -92,6 +127,7 @@ export default function Home() {
           isEmpty={([list]) => list.length === 0}
           emptyText="Studio chưa có gói chụp nào để hiển thị."
           loadingLabel="Đang tải các gói chụp…"
+          errorNote="Chưa tải được gói chụp. Bấm Thử lại ở thông báo phía trên."
         >
           {() => (
             <>
@@ -122,7 +158,12 @@ export default function Home() {
           Dịch vụ thêm
         </h2>
         <p>Chọn khi gửi yêu cầu đặt lịch để studio chuẩn bị. Dịch vụ thêm không tính tiền: giá booking là giá gói.</p>
-        <DataState query={extras} emptyText="Hiện chưa có dịch vụ thêm." loadingLabel="Đang tải dịch vụ thêm…">
+        <DataState
+          query={extras}
+          emptyText="Hiện chưa có dịch vụ thêm."
+          loadingLabel="Đang tải dịch vụ thêm…"
+          errorNote="Chưa tải được dịch vụ thêm. Bấm Thử lại ở thông báo phía trên."
+        >
           {(list) => (
             <ul className="extra-list">
               {/* Each card: a backdrop drawn in CSS (no photo: none is licensed for these), the words on frosted
@@ -178,7 +219,12 @@ export default function Home() {
         <h2 className="section-heading" id="danh-gia-title">
           Khách đã chụp nói gì
         </h2>
-        <DataState query={reviews} emptyText="Chưa có đánh giá nào." loadingLabel="Đang tải đánh giá…">
+        <DataState
+          query={reviews}
+          emptyText="Chưa có đánh giá nào."
+          loadingLabel="Đang tải đánh giá…"
+          errorNote="Chưa tải được đánh giá. Bấm Thử lại ở thông báo phía trên."
+        >
           {(list) => (
             <ReviewSlider reviews={list} serviceName={(id) => services.data?.find((s) => s.id === id)?.name || ''} />
           )}

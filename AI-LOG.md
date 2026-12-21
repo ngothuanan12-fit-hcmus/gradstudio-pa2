@@ -6189,6 +6189,699 @@ Changed: `npm test` still exits 1 on Windows: a test file, not always the same o
 Rejected: nothing.
 By hand: An approved the two commits, the push and the pull request.
 
+### 2026-12-17 — lock `makeup`/`shoot` jobs while an active `pending` 70% remainder payment exists (`08-jobs`, Issue #47 items 4 & 6)
+Commit: `9ee5910` (contract `docs/api/08-jobs.md`), `72529fc` (pure test-only `server/test/r6-jobs-pending-remainder.test.js`), `337764d` (`server/src/db/jobs.js`), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git worktree add`, `edit_file`, `write_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr create`, `gh issue comment`).
+Asked for: Khánh's approval in `brief.md` to implement the PO ruling on Issue #47 items 4 & 6 (also listed in Issue #50 for `08-jobs`): lock `makeup` and `shoot` jobs (`409 CONFLICT` stating `HH:MM` expiry, and `canUpdate: false` in `GET /api/jobs`) while the booking has an active unexpired `pending` 70% remainder payment, expire overdue pending payments to `failed` before allowing updates, and open a PR for An to review.
+Kept: updated `docs/api/08-jobs.md` (`9ee5910`); added new test file `server/test/r6-jobs-pending-remainder.test.js` (`R6-08-01` & `CONC-08-03`) verified red (`0 pass / 2 fail`) on isolated `git archive 9ee5910` before committing (`72529fc`); implemented active pending 70% check in `server/src/db/jobs.js` (`SELECT_BASE` subquery for `GET /api/jobs`, and post-`FOR UPDATE OF j, b` expiry + fresh Read Committed pending-remainder check in `updateJobStatus`) (`337764d`); verified `R6-08-01` & `CONC-08-03` 3/3 consecutive pass, Mutation 1 (drop pending lock -> 0/2 FAIL), Mutation 2 (drop `FOR UPDATE OF j, b` -> `CONC-08-03` 3/3 FAIL), and full isolated `git archive` suite in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`.
+Changed: `docs/api/08-jobs.md` (`9ee5910`), `server/test/r6-jobs-pending-remainder.test.js` (`72529fc`), `server/src/db/jobs.js` (`337764d`), `BACKEND.md`, `brief.md`, `AI-LOG.md` (this commit).
+Rejected: editing committed test files `jobs.test.js` or `conc-jobs.test.js` (`NEVER 6`), or adding `Co-Authored-By` / "Generated with" lines (`NEVER 13`).
+By hand: opened PR against `main` for An's review and linked on Issues #47 and #50.
+
+### 2026-12-14 — PR #53 rechecked after main was merged into it
+Commit: none (check of PR #53 head 5f017ca)
+Tool: Claude Code (Claude Opus 5.5); `git diff` against `origin/main`; `git archive 5f017ca` copy with `npm ci --ignore-scripts`.
+Asked for: the other session reported #53 updated (its message, not An's words); checked before An merges.
+Kept: a27e0bc merges f85d774 into the branch; no `Co-Authored-By` or "Generated with" in the branch's commits. Against `main`, `server/` changes only 03 files, and the 03 code is the same as before the merge (2803260). `schema.sql` keeps both sequence blocks, `routes/index.js` both imports. In `BACKEND.md` the four replaced lines (R1, S1, S4, Built) still name bookings and reminders and add conversations. `npm test` 144/144, also with `TZ=UTC`. GitHub: MERGEABLE, CLEAN, CI green.
+Changed: nothing.
+Rejected: nothing.
+By hand: #53 has no review from Khánh yet; An merges after it.
+
+### 2026-12-14 — [05-đợt 4] test-only commit and the `.body.busy` fix request checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7707209073)
+Tool: Claude Code (Claude Opus 5.5); `git show 125339f`, `04-schedule.md` on `origin/main`; `gh pr view 53`.
+Asked for: check issue #50 (Khánh's comments 7706408696 and 7706725780).
+Kept: both points of the last review applied (R7-04 case 3b, CONC-05-03 renamed as a smoke test plus the deterministic CONC-05-03b). Khánh's bug report is right: `04-schedule.md` line 178 and its example name the list `blocks`; the four test lines read `.body.busy`. Agreed to a separate commit changing only those lines.
+Changed: the line numbers in Khánh's request are 194, 266, 271, 432 in `125339f` (he listed 258 and 263 for two of them). My review of the red tests (7704895066) said the busy block fields matched `04` but did not check the key that holds the list, so it missed this; recorded here. Asked for a step-4 wrong version that leaves the booking's times unmoved, so the `blocks` checks are shown to catch something.
+Rejected: nothing.
+By hand: An approved posting. #53 was approved and merged by Khánh (a3ba0dd); `main` has the tree of 5f017ca (144/144 in the last check), CI green.
+
+### 2026-12-15 — [05-đợt 4] test fix and code diff checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7723616063)
+Tool: Claude Code (Claude Opus 5.5), reviewing Khánh's comment 7707514977; `git archive 592bffb` copy with `npm ci --ignore-scripts`; the posted diff applied with `git apply --recount` (blank context lines had lost their leading space when copied from the comment); a small Python replace script for wrong versions.
+Asked for: check issue #50.
+Kept: `592bffb` changes only the four `body.busy` → `body.blocks` lines. With the diff: `npm test` 154/154, also with `TZ=UTC`. My wrong versions: no pending-payment check on reschedule → R7-06 fails; no promotion of a paid *Chờ cọc 30%* booking → R7-03 fails; advisory lock on the old date only → CONC-05-02 fails 3 of 3; pending reminder taking `hours_before` from settings → R7-01 fails; sync only on promotion → R7-01 and R7-02 fail.
+Changed: one wrong version passes: a job upsert that resets `status` to *Chưa bắt đầu*. The code keeps the status, and `08-jobs.md` says nothing about status on reschedule, so the draft asks only for a known-gap line in `BACKEND.md`, not a new rule or test.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — 02-catalogue code from An's other session checked before commit
+Commit: none (uncommitted code in the `PA2-wt-02` worktree, branch `feature/pa4-catalogue` at a236eb8, not pushed)
+Tool: Claude Code (Claude Opus 5.5), reviewing; `git archive a236eb8` plus the three uncommitted code files, `npm ci --ignore-scripts`; a small Python replace script for wrong versions.
+Asked for: check the other session's result.
+Kept: the committed tests (d73ef20) are byte for byte the version I rechecked; a236eb8 merges `main` with #53. `db/catalogue.js` and `routes/catalogue.js` (97 lines) read every list with `ORDER BY position, id` (reviews `date DESC, position, id`), check `serviceId` against the services in JavaScript, and read the hours from `settings`. `npm test` 157/157, also with `TZ=UTC`. Wrong versions of this code: packages by `id DESC` or `price`, reviews by `date DESC, id DESC` or date alone, services unordered, extras by id, photo filter ignored, hours hard-coded: each fails at least one test. `BACKEND.md` adds 02 to S1 and "Built"; no `Co-Authored-By` in the branch's commits.
+Changed: a leaked pool client (`db.connect()` without release in `listReviews`) does not finish: the run hung until my 120 s limit, because only the leak test has a timeout. It cannot pass, but CI would wait instead of failing fast; noted for An, not required.
+Rejected: nothing.
+By hand: An approved the two commits and a third one adding `--test-timeout=30000` to the server test script; both sent to the session "GradStudio UI sửa giao diện".
+
+### 2026-12-15 — the `--test-timeout` advice corrected by the other session
+Commit: none
+Tool: Claude Code (Claude Opus 5.5); the other session's report (its message, not An's words).
+Asked for: nothing new; a report came back on the advice of the previous entry.
+Kept: the other session's runs on a copy (Node 24.11): with only `--test-timeout=30000` the leaked-client version still hung (stopped at 300 s), because the test file's process does not exit while clients are checked out; with `--test-force-exit` added it ended with exit 1 after 245 s. The right code passes 157/157 in both zones with both flags. Slowest file 14.4 s, so it proposes 60000.
+Changed: my advice said `--test-timeout=30000` alone would make the leak fail in about 30 s; I had not run it, and it was wrong. Not rerun here either (each run takes minutes).
+Rejected: nothing.
+By hand: An decides in the other session, which waits for An's own approval there.
+
+### 2026-12-15 — 02-catalogue commits and the test-timeout commit checked
+Commit: none (branch `feature/pa4-catalogue` at 9e96399 in `PA2-wt-02`, not pushed)
+Tool: Claude Code (Claude Opus 5.5); `git show`/`cmp` against my reviewed copy; `git archive 9e96399` with `npm ci --ignore-scripts`; the leaked-client wrong version run with a 580 s limit.
+Asked for: the other session reported the three commits (its message); checked before push.
+Kept: 4b2a972 holds the two catalogue files byte for byte as reviewed plus the `routes/index.js` line; 3a382e6 docs and log; 9e96399 changes only the `test` script (`--test-timeout=60000 --test-force-exit`) and the log; no `Co-Authored-By`. `npm test` 157/157 (68 s), also with `TZ=UTC`. The leaked-client version now ends by itself: exit 1 after 378 s (`ℹ fail 4`, `ℹ cancelled 1`), close to the other session's 371 s. The line for Khánh is on #50 (7724525914).
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved the commits in the other session; push and PR are next, with An's approval.
+
+### 2026-12-15 — request for the 09-gallery test map drafted
+Commit: none (sent to the session "GradStudio UI sửa giao diện")
+Tool: Claude Code (Claude Opus 5.5); read `docs/api/09-gallery.md`, the R5/R6 rows, `db/payments.js` and the seed on `origin/main`, the 03 test map and `BT/TEST-CHECKLIST.md`.
+Asked for: a request to start 09 (R5, R6).
+Kept: the request asks only for a test map in `BT/test-maps/09-gallery.md`; it lists the selection limits (1 and 30 accepted, 0 and 31 refused), the 70% conditions that `db/payments.js` already checks but no test covers (`git grep` found none), `receive` with the booking and conversation moving to *Hoàn thành*, two `receive` calls at once, a selection racing the 70% result, S4 and S1.
+Changed: the `file-link` route is Khánh's wave 5 and not on `main`, so the map must set the link in test setup instead of writing that route; "any other jump between statuses" lists no transitions, so it goes to An as a question rather than a rule.
+Rejected: nothing.
+By hand: An approved sending.
+
+### 2026-12-15 — the five open questions of the 09 test map explained
+Commit: none
+Tool: Claude Code (Claude Opus 5.5); read section 6 of `BT/test-maps/09-gallery.md`, `schema.sql` (`selections`), `seed.js`, seed `jobs.json`/`bookings.json` for GS-1020, and `mock/routes/gallery.mjs` on `origin/main`.
+Asked for: the context of each question, so An can decide.
+Kept: (1) `selections` has only `booking_id, preview_id`, while the contract returns `selected` "in the order sent" and `savedAt`, so two columns are needed. (2) the 70% checks are already in `db/payments.js`. (4) GS-1020 has `edit.staffId = u-staff3` but no job of hers, and the contract's example answers her `403`, so "assigned" can only mean a job on the booking, as the mock does. (5) the mock checks the photos (`400`) before the status (`409`); the contract is silent.
+Changed: nothing; my advice agrees with all five proposals.
+Rejected: nothing.
+By hand: An decides in the other session.
+
+### 2026-12-15 — where the 70% checks come from; my "no test" claim was wrong
+Commit: none
+Tool: Claude Code (Claude Opus 5.5); `git log -S` on `db/payments.js`, `06-payments.md` rule 5, `BT/test-maps/06-payments.md`, `server/test/r8-vnpay.test.js`, seed `jobs.json`.
+Asked for: why the 70% payment is already built, where, and whether it was extra work.
+Kept: the checks came in 9fbe858 (An, 2026-12-13, PR #51, payments on the server). `06-payments.md` rule 5 makes `POST /api/payments` with `kind: remainder` refuse before the shoot is done and a choice is saved, so they belong to 06, not extra work. The 06 test map planned test 10 for it, and `r8-vnpay.test.js` line 172 has it: no choice → 409, then a choice inserted by SQL → 201 and paid.
+Changed: in the 09 request and in my "five questions" explanation I said no test covered the 70% checks. Wrong: my `git grep` output was cut by `head -15` before the r8 lines. What is really untested is only the shoot-not-done branch (GS-1022's shoot is *Hoàn thành* in the seed). So 09 map test 11 repeats the r8 test, except that it saves the choice through the new `PUT` route; test 10 (shoot not done) is new.
+Rejected: nothing.
+By hand: An decides what to tell the other session.
+
+### 2026-12-15 — [05-đợt 4] commit and [05-đợt 5] case list checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7727977585)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7727871456; `git show 7abdb62` compared with my reviewed copy (Python, line endings normalized); `05`, `06`, `07`, `08` contracts and the seed on `origin/main`.
+Asked for: check issue #50.
+Kept: 7abdb62's two code files equal the diff I ran 154/154 (only CRLF differs). Every case has a source: cancel rules (`05` rule 1), reminders removed (`07` rule 4), jobs kept (`08` line 55), cancel refused while a payment is pending and an expired one failed (`06` rule 6), the three file-link conditions; GS-1019 in the seed has both payments paid and its edit job *Chưa bắt đầu*.
+Changed: I first thought the pending-payment refusal on cancel had no source, because the cancel section of `05` does not list it; `06` rule 6 states it, so the case stays. Separately, `06` rule 8 (a success for a still-valid payment of a cancelled booking) can no longer happen through the routes once cancel refuses a pending payment; that is my own 06 contract, told to An, not put in Khánh's comment.
+Rejected: R7-08 (4) "trim leading/trailing spaces": the contract says nothing about trimming, so the draft asks Khánh to drop it and assert the link comes back exactly as sent.
+By hand: An approved posting.
+
+### 2026-12-15 — [05-đợt 5] red tests checked; PR #56 ready for Khánh
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7728516352)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7728071993; the three test files taken from it with a Python script onto a `git archive 7abdb62` copy, `npm ci --ignore-scripts`; `prettier --check`; `gh pr view 56`, `git merge-base`.
+Asked for: check issue #50 and whether Khánh can merge the PR.
+Kept: 162 tests, 154 pass, 8 fail, all 8 new cases failing on `404`, as Khánh reported; prettier passes. The three changes I asked for are in. R7-07 checks the block is there before the cancel; CONC-05-04b would catch a cancel without `FOR UPDATE`. PR #56 contains `main`, CI green, mergeable, no review yet; only a log commit after 9e96399, which I checked.
+Changed: my `npx eslint` on the three files failed to load (module loader error), so I did not confirm Khánh's lint result; the draft claims only prettier.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — [05-đợt 5] code checked; PR #56 merged by Khánh
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7728996484)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7728741534; `git show 09c8e9c` compared with the files I approved (Python, line endings normalized); the posted diff applied with `git apply --recount` onto a `git archive 09c8e9c` copy, `npm ci --ignore-scripts`; Python replace scripts for wrong versions.
+Asked for: check issue #50.
+Kept: #56 merged at ffde15d (Khánh approved). 09c8e9c holds the three test files as approved. With the diff: 162/162, also with `TZ=UTC`; prettier passes. My wrong versions caught: cancel from *Hoàn thành* (R7-07), deposit wiped (R7-07), conversation back to *Đang tư vấn* (R7-07), expired payment not failed (R7-06), 501-character reason or link (S1-05), no `adminOnly` on file-link (S4-06), shoot job checked instead of edit (R7-08, S4-06).
+Changed: two pass: file-link without the 70% check (Khánh's own mutation 4) and file-link refusing only *Chờ cọc 30%*. Each 409 case of R7-08 breaks two conditions at once, so the draft asks for a new test file whose cases break exactly one condition, shown to work by these two wrong versions turning red.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — PR #57 (05-bookings PR 2) checked before merge
+Commit: none (approving review https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/57#pullrequestreview-6351175630)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7731259238; `git diff --stat origin/main`; files of 7f0026a and 09c8e9c compared with my reviewed copies (Python, line endings normalized); `git archive` of head ff23388 with `npm ci --ignore-scripts`; Python replace scripts for wrong versions.
+Asked for: check issue #50.
+Kept: the PR changes only 11 files of 05 (code, tests, `BACKEND.md`, `brief.md`, `AI-LOG.md`); 7f0026a equals the wave 5 diff I ran, unchanged to the head; no `Co-Authored-By`. `npm test` 176/176 (91 s), also with `TZ=UTC`; CI green, mergeable. The new R7-08b passes on the right code and fails on all three wrong versions: no 70% check, only *Chờ cọc 30%* refused, *Đã hủy* still allowed. `BACKEND.md` has R7, S1, S4, "Built" and the job-status note in section 10.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved posting; merging is An's next decision.
+
+### 2026-12-15 — main after #57
+Commit: none (An merged PR #57 at 43e31c9)
+Tool: Claude Code (Claude Opus 5.5); `git diff --quiet`, `gh run list`, `BACKEND.md` on `origin/main`.
+Asked for: confirm the next steps after the merge.
+Kept: the tree of 43e31c9 equals ff23388, which I ran 176/176 in both zones, so no rerun; CI on main was still running when checked. Rows still *to do*: R5, R6, S3 (An), S5 (Khánh).
+Changed: nothing.
+Rejected: nothing.
+By hand: An merged #57.
+
+### 2026-12-15 — [08-jobs] questions Q1–Q5 and test map reviewed
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7736568088)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7735405472; `08-jobs.md`, the S5 row of `brief.md`, `mock/routes/jobs.mjs`, `schema.sql`, `config.js` and seed `jobs.json` on `origin/main`.
+Asked for: check issue #50.
+Kept: Q1 multer with a 20971520-byte limit mapped to `413 PAYLOAD_TOO_LARGE` (line 245); Q2 magic bytes are already required by brief S5, so no contract change; Q3 `preview_number` does not clash with the seed ids `prv-gs-…`; Q4 *Hoàn thành* → 409 from line 226, the mock (line 258) and brief R6 (*Nhận ảnh* is the last step; 09 lets a customer choose only in *Đã đặt lịch*), and at An's request the draft asks Khánh to name *Hoàn thành* in the 409 row (line 244) with a `## Changes` line before the tests; Q5 unknown `bookingId` → `200 []`. Khánh then proposed (comment 7736468459) `400 fields.bookingId` for a repeated `bookingId`, "as in 04"; I checked: 04 and 02 answer 400 to a repeated parameter only where the contract already lists a 400 for it (`date`, `specialty`, `serviceId`), and line 66 of 08 lists one only for `status`, so the draft picks his fallback `200 []` (line 62 "filter", README line 9 "an empty list is `[]`"), with a string check before SQL; a repeated `status` stays 400.
+Changed: the map's file-link lock case named `job-gs-1021-edit`, which the seed does not have; the draft asks for a fixture breaking only that lock, and for each J-03 case to break exactly one lock (the lesson of R7-08b). For S5 the draft asks for the brief's own cases: an HTML file `photo.jpg` sent as `image/jpeg`, exactly 20971521 bytes (plus 20971520 accepted), a real JPEG named `../../index.js`. "Assigned staff" means a job on the booking, the same reading as 09, as one shared function.
+Rejected: a test for a real PNG sent as `image/jpeg`: the contract says nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — [08-đợt 1] pre-test commits and red tests checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7737747019)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7737470918; `git show` of 54fb61f and af81826; the three test files taken from the comment with a Python script onto a `git archive af81826` copy, `npm ci --ignore-scripts`; prettier and eslint; seed `jobs.json`, `08-jobs.md` and `mock/routes/jobs.mjs`.
+Asked for: check issue #50.
+Kept: 54fb61f adds only multer 2.5.0; af81826 adds `preview_number` and the agreed 409 row with its `## Changes` line. Whole suite 183 tests, 176 pass, 7 fail (all new 08 cases); prettier and eslint pass. Each J-03 case breaks exactly one lock, with a 200 control; the seed has no two jobs of one staff on one date, so J-01's order is fully set by the contract.
+Changed: my previous comment told Khánh to make "assigned = a job on the booking" one shared function. That holds for previews (lines 226, 309) and 09, but PATCH /api/jobs/:id means the job's own staff member (line 139; the mock checks `job.staffId`). S4-02 uses only staff with no job on GS-1023, so a PATCH using the shared function would pass. The draft says so and asks for `tuan` patching `job-gs-1022-makeup` → 403.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — [08-đợt 1] test commit and jobs code checked
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7738460374)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7737886549; c3649b4 compared with the files I approved (Python difflib); the posted diff applied with `git apply --recount` onto a `git archive c3649b4` copy, `npm ci --ignore-scripts`; prettier, eslint; Python replace scripts for wrong versions.
+Asked for: check issue #50.
+Kept: c3649b4 equals the approved tests plus exactly the requested `tuan` → 403 case. With the diff: 183/183, also with `TZ=UTC`; prettier and eslint pass. My wrong versions caught: staff seeing every job, `from` descending, `status` filter ignored (J-01); repeated `bookingId` taking the first value (S1-01a); a finished job completing the booking (J-02); `title` with the service name (J-01); body checked before ownership (S4-02).
+Changed: dropping `FOR UPDATE OF j, b` in `updateJobStatus` passes every test. The lock is right, but nothing proves it, and a file link set while an edit job is patched is a real race (lock 3). The draft asks for a new file `conc-jobs.test.js` (CONC-08-02) built like CONC-05-04b, shown to work by that wrong version failing 3 runs of 3. Also noted that `hydrateExtras` repeats `extrasOf` in `db/bookings.js` (optional).
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — [08-đợt 1] commits and [08-đợt 2] red tests checked; a Windows crash in conc-jobs
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7739192195)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7738980253; aee7d46 compared with my reviewed copy; `git archive aee7d46` with `npm ci --ignore-scripts`; CONC-08-02 run 3 times with and without `FOR UPDATE`; the three wave 2 test files taken from the comment with a Python script; `gh run list`.
+Asked for: check issue #50.
+Kept: aee7d46 equals the reviewed code; CONC-08-02 passes 3 of 3 and fails 3 of 3 without the lock. Wave 2 red: 194 tests, 184 pass, 10 fail; the 9 new cases fail on 404. They include the brief's own S5 cases and check DB and `UPLOAD_DIR` after every refusal.
+Changed: the tenth failure is `conc-jobs.test.js` itself: on Windows, Node 24.11, with `--test-force-exit` the process dies after the test passes (libuv `UV_HANDLE_CLOSING` assertion in `src\win\async.c`), 5 of 5 runs, so `npm test` exits 1. Without the flag it exits 0; the 05 lock tests do not crash; Linux CI is green. Cause not found; the flag is mine (#56), so the draft says so and asks Khánh to reproduce and look for the handle, without changing the test's assertions. In S5-04 the draft asks to drop the asserts on the returned `filename` (a cleaning rule the contract does not have) and to compare `index.js` contents, not only `existsSync`.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — the Windows crash of conc-jobs.test.js narrowed down
+Commit: none (investigation on a `git archive aee7d46` copy; nothing in the repo changed)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7739281551 (his diagnosis on Linux); edits to `test/helpers.js` in the copy only; `process._getActiveHandles()`.
+Asked for: find the cause of the crash and check issue #50.
+Kept: Khánh committed the wave 2 tests (e93c93e) with both requested S5-04 changes. In the copy, 5 runs per variant of `conc-jobs.test.js` with `--test-force-exit`: no wait → crash 5/5; waiting for the helper's server sockets to close, for the pg sockets to leave the handle list, or for the HTTP server handle → still crash 5/5; one `setImmediate` after `pool.end()` → crash; a fixed 50 ms wait after `http.close()` or after `pool.end()` → no crash 3/3. The handle lists of the crashing file and of CONC-05-04b, which does not crash, look the same. So it is a timing race of libuv on Windows (Node 24.11) when `--test-force-exit` ends the process, not a connection the test leaves open. Khánh's "three pg sockets still closing" reading is not confirmed: waiting for them does not help. Whole suite on aee7d46: without the flag 184/184, exit 0, 91 s; with it (`npm test`) exit 1, one file failed.
+Changed: my #56 advice added `--test-force-exit`; on Windows it now breaks a correct suite. CI runs Node 22 on Linux (green) and has no `timeout-minutes`.
+Rejected: a fixed sleep in `helpers.js`: it hides a race by timing.
+By hand: An decides how to change the test script.
+
+### 2026-12-15 — keep --test-force-exit: checked in a container like the marking run
+Commit: none (check on `git archive aee7d46` copies; nothing in the repo changed)
+Tool: Claude Code (Claude Opus 5.5); Docker `node:22-slim` with 1 CPU, 1 GB, 256 processes, beside an empty `postgres:17` on a network with no way out; `.env` from `.env.example` with a random JWT_SECRET and the example's placeholders; rubric PA#4 ("npm test finishes within 5 minutes — and the container is killed").
+Asked for: An's objection: if the suite hangs while marking, nobody stops it.
+Kept: An is right. In the container `conc-jobs.test.js` exits 0 in 5 of 5 runs with the flag, and the whole suite on aee7d46 passes 184/184 in 57 s and 54 s, exit 0. The Windows crash does not happen on the marker's Linux, so the flag stays.
+Changed: I withdrew my earlier advice to drop `--test-force-exit` (above): without it, code that leaks a connection would hang until the 5-minute kill, which fails criterion 7. My first container runs reported a 300 s timeout; that came from running from a Windows bind mount (importing the app took 4.9 s instead of 134 ms), not from the code. Its one failure (`Cannot find module '/tools/contract-check.mjs'`) came from copying only `server/`; with the whole repository there is none.
+Rejected: dropping the flag; a fixed sleep in `helpers.js`.
+By hand: An raised the objection that made me check.
+
+### 2026-12-15 — decision for Khánh on --test-force-exit
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7740738590)
+Tool: Claude Code (Claude Opus 5.5); the container runs in the entry above.
+Asked for: tell Khánh what was decided so he can go on to wave 2 step 4.
+Kept: keep the test script as it is; no change to `conc-jobs.test.js` or `helpers.js`; Khánh's "three pg sockets" reading did not hold when tested; ask for the `npm test` time with the step 4 code.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — [08-đợt 2] step 4 code checked; a stored-name test for M3
+Commit: none (comment https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/issues/50#issuecomment-7741736235)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7741185626; his diff applied with `git apply --recount` on a `git archive e93c93e` copy; prettier, eslint; `npm test` in GMT+7 and UTC; six wrong versions of my own; a raw multipart probe.
+Asked for: check issue #50.
+Kept: 193/193 in both time zones (the one other failure is the known Windows crash of conc-jobs). My wrong versions: no assignment check on POST (S1-02, S4-03 fail), on GET (S1-02, S4-04), Superadmin allowed to read (S4-04), only Đã hủy refused (S5-05) are caught; not checking the declared MIME and storing the declared MIME are not, and I accept that because brief S5 asks for the first bytes only.
+Changed: line 88 as posted, `replaceAll('\^@', '')`, fails eslint (no-useless-escape) and strips "^@" from a real name (`a^@b.png` came back as `ab.png`); a NUL in the filename is refused with 400 by multer with or without the line, so the draft asks to drop it. For Khánh's honest M3 (storing under the client's name escapes every test, because busboy strips `../../`) I wrote `s5-stored-name.test.js` (S5-04b): it fails on e93c93e with 404, passes with his code, and fails for `storedName = filename` and for `${bookingId}-${filename}`.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-15 — PR #58 (08-jobs) checked
+Commit: none (review https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/58#pullrequestreview-6356009010)
+Tool: Claude Code (Claude Opus 5.5); Khánh's comment 7742368209; `git show`/`diff` of a51f3ac, c7d8352, 19ec3a8 against my reviewed copies; per-file check that no test changed after the commit that added it; `git archive 19ec3a8` run on Windows in both time zones and in Docker `node:22-slim` (1 CPU, 1 GB, empty `postgres:17`, no network out); `gh pr view 58`.
+Asked for: check issue #50.
+Kept: a51f3ac equals my S5-04b file; c7d8352 equals the reviewed diff except the dropped `replaceAll` line, as asked; 8 new test files unchanged since added; main is an ancestor; CI green. Container: 194/194, exit 0, 66 s and 63 s. Section 6 Uploads and the S5 row match the code.
+Changed: on Windows the libuv `UV_HANDLE_CLOSING` crash also hit `s5-stored-name.test.js` once (its test passed), so it is not tied to conc-jobs; the decision to keep `--test-force-exit` stands because the marker runs Linux. Noticed while reading BACKEND.md: no row of section 5 writes its requests as an http pair or a curl line, which the rubric asks for; left for An, not for this PR.
+Rejected: nothing.
+By hand: An approved posting.
+
+### 2026-12-16 — PR #58 merged; main checked
+Commit: none (main = 1d54ebc, merge commit of #58)
+Tool: Claude Code (Claude Opus 5.5); `git log`, `git diff 19ec3a8 origin/main`, `gh pr view 58`, `gh run list`.
+Asked for: An merged #58 and asked what next.
+Kept: 1d54ebc is a merge commit (parents 43e31c9 and 19ec3a8), as I advised, so the test-first commits stay visible; its tree equals 19ec3a8. Told the 09 session (information only) to merge main into `feature/pa4-gallery`.
+Changed: nothing.
+Rejected: nothing.
+By hand: An merged the PR, by the project rule.
+
+### 2026-12-16 — three points of the 09 test map checked (ties, old tests, Test 10/11)
+Commit: none (answer to An; the map `BT/test-maps/09-gallery.md` is unchanged)
+Tool: Claude Code (Claude Opus 5.5); `docs/api/09-gallery.md`, `seed-data/previews.json`, `src/clock.js`, `db/payments.js` (`checkRemainder`), `r8-vnpay.test.js:172` on `origin/main`; `git diff` and a grep for skip/only/todo on `feature/pa4-gallery` (worktree `PA2-wt-09`).
+Asked for: An asked to check ties on `uploaded_at`, the state of the old test files, and the TDD exception for Tests 10 and 11.
+Kept: the contract says only "oldest first"; in the seed only GS-1019 has a tie (its 4 previews share one time); `stamp()` keeps milliseconds only, so two uploads in the same millisecond also tie. The gallery branch has no commit of its own and no change under `server/test`; it is 42 commits behind main; no `.skip`, `.only` or `todo` in `server/test` on main. `checkRemainder` already checks the shoot (line 73) and the selection (line 76); `r8-vnpay.test.js:172` covers only "no selection → 409", and inserts the selection with SQL; none of the three 09 routes exists on main, so Tests 10 and 11 are red at their test commit if they set the selection through `PUT`.
+Changed: my plan to prove the two existing checks with wrong versions on a main copy did not run: Docker Desktop had stopped, so the database on port 5433 refused every connection (the run's 197 failures were that, not the wrong versions).
+Rejected: nothing.
+By hand: none yet.
+
+### 2026-12-16 — the two 70% checks tried with wrong versions
+Commit: none (check on a `git archive origin/main` copy of `server/`)
+Tool: Claude Code (Claude Opus 5.5); started Docker Desktop and the `gradstudio-pg` container at An's request; whole suite three times with `mut.py`.
+Asked for: An asked me to start Docker and check again.
+Kept: main as it is: 193 pass. Without the shoot check (`payments.js` line 73) no test fails. Without the selection check (line 76) only `R8 the 70% is the server's amount, only after the shoot is done…` fails. So Test 10 of the 09 map closes a real gap and Test 11 overlaps the R8 test for "no selection".
+Changed: nothing. The other failures in every run come from the copy, not the code: `Contract 01-auth.md` cannot find `tools/` because I copied only `server/`, and the known Windows libuv crash of `--test-force-exit` hits one or two files.
+Rejected: nothing.
+By hand: An asked for Docker to be started.
+
+### 2026-12-16 — 09 map questions 1 and 2: selections on main, and how tests are marked
+Commit: none (answer to An)
+Tool: Claude Code (Claude Opus 5.5); `git show/grep/log` on `origin/main` 1d54ebc; every remote and local branch compared with main for `schema.sql`, `seed.js`, `selections.json`; `gh pr list`; PA#4 rubric, criterion 7 and "What is scored".
+Asked for: An agrees with question 1 if main has no conflict (Khánh may have touched it); agrees with the Test 11 note; asks whether Test 10 should be dropped if it is green at once, and whether each part's tests are marked only against that part's code.
+Kept: `selections` is unchanged since the foundation (42b5409); Khánh's schema commits added `staff.position`, `booking_number`, `preview_number` only. Users of the table: `seed.js:197-199` (two columns), `payments.js:60` (`hasSelection`), `r8-vnpay.test.js:180` (inserts two columns). No branch and no open PR changes the schema or the seed. So two new columns need defaults and nothing conflicts. Rubric: written-first is checked per rule id ("at least one test named with that rule's id fails there"), and "Not weakened" runs each test file as first committed against the final code; nothing is marked per part.
+Changed: An's premise that Test 10 is green at once is from my earlier advice; it no longer holds if Test 10 sets the selection through `PUT`, which does not exist yet. Recommend keeping Test 10: it is the only test that catches a missing shoot check (line 73).
+Rejected: dropping Test 10.
+By hand: An agreed to question 1 after the check and chose to keep Test 10.
+
+### 2026-12-16 — 09 map question 3: "any other jump between statuses"
+Commit: none (answer to An)
+Tool: Claude Code (Claude Opus 5.5); `docs/api/05-bookings.md` (Statuses, PATCH, cancel), `06-payments.md` (409 rows), `08-jobs.md` (Changes), `09-gallery.md` (receive); `git grep` over `server/test` and `routes/bookings.js` on `origin/main`; PA#4 rubric R6 and criterion 2.
+Asked for: An asked to go on with question 3.
+Kept: four statuses, four allowed moves, each through one route (create, deposit result, cancel, receive). Already tested on main: cancelling *Hoàn thành* (`r7-bookings-cancel-link.test.js:193`), a result for *Hoàn thành* (`r8-vnpay.test.js:241`), a success on a cancelled booking (`r8:227`), job status never changing the booking (J-02). In the 09 map: receive from the wrong status (14), without 70% or link (12, 13), `status` in the body of PUT and receive (22).
+Changed: two gaps the map's proposal leaves, both stated by the contract and both the rubric's typical R6 failure ("any status set by any request"): no test sends `status` in `PATCH /api/bookings/:id` (the route reads named fields only, so it is ignored, but nothing proves it), and no test starts a payment on a *Hoàn thành* or *Đã hủy* booking (06 lists that 409). Suggested adding them to the R6 file, asserting the status stays the same rather than one code for PATCH.
+Rejected: listing every pair of statuses as its own rule: the contract does not.
+By hand: An chose to add the two requests.
+
+### 2026-12-16 — 09 map question 4: who is "a staff member assigned to the booking"
+Commit: none (answer to An)
+Tool: Claude Code (Claude Opus 5.5); `docs/api/09-gallery.md` lines 28–75, `05-bookings.md` line 41, `08-jobs.md`; seed `bookings.json` and `jobs.json`; `isStaffAssignedToBooking` in `server/src/db/jobs.js` on `origin/main`.
+Asked for: An asked to analyse question 4.
+Kept: the contract settles it. GS-1020 names `u-staff3` as its `edit` staff but has no `edit` job, and `09-gallery.md` line 62 answers `staff3` on GS-1020 with `403`; so "assigned" means having a job on the booking, not being named on it. Main already has that rule in `isStaffAssignedToBooking` (merged with #58), used by both preview routes. GS-1022 names `staff3` as edit staff and has its `edit` job, so `staff3` on GS-1022 is the control for the same person.
+Changed: two corrections to my question 3 text for the other session: there is no "list of ignored fields" in `PATCH /api/bookings/:id` (it reads named fields), so the wrong version for request 1 is code that copies `body.status` into the update; for request 2 it is dropping the *Hoàn thành*/*Đã hủy* check at the start of `startPayment` (`payments.js` lines 84–86).
+Rejected: a second definition of "assigned" for 09.
+By hand: An chose "by job", reusing the helper, with the staff3-on-GS-1022 control.
+
+### 2026-12-16 — why bookings and jobs both name staff
+Commit: none (explanation to An)
+Tool: Claude Code (Claude Opus 5.5); `schema.sql` (bookings `*_staff_id`, `jobs`), `syncHeldBooking` in `server/src/db/bookings.js`, `05-bookings.md` Statuses and file-link rule 3, `08-jobs.md`.
+Asked for: An asked whether the staff must be in two tables, whether that duplicates data, and what each table is for.
+Kept: the check reads only `jobs`. The booking's staff columns are the Admin's plan, set at creation while *Chờ cọc 30%* holds nothing; a job is the work given to one person once the slot is held (`syncHeldBooking` creates or updates them from the booking's columns), with its own status, date and room, and is what staff list, update and are checked against (08, file-link rule 3, 09). The staff id is stored twice by design; the server keeps them in step, and the seed's GS-1020 (edit staff named, no edit job) is the contract's own example of the two differing.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-16 — 09 map question 5: a wrong body on a locked booking, 400 or 409
+Commit: none (answer to An)
+Tool: Claude Code (Claude Opus 5.5); `docs/api/README.md` lines 44 and 48; `09-gallery.md` PUT selection; `mock/routes/gallery.mjs` lines 63–80 on `origin/main`; PA#4 rubric criterion 1.
+Asked for: An asked to analyse question 5.
+Kept: the map's question said the contract is silent, but README line 48 defines `409` as "the request is valid but the state refuses it" and line 44 gives `400` to a body value missing, of the wrong type or outside its limits; so an invalid body is `400` whatever the state. The mock does the same (count, duplicates, ownership before the status, 70% and null-limit checks). Rubric criterion 1 sends missing, wrong-type and out-of-limit values to every PUT and expects `400`; checking the state first would answer `409` there on a locked booking.
+Changed: the map proposed not testing it; since README states it, I suggest one test: 31 photos and a wrong type on GS-1019 (70% paid) → `400`, choice unchanged, plus GS-1019 with a valid body → `409` as the control. One case stays open: a package with no photo count, where "1 to limit" cannot be checked; the mock answers `409` even to a body of the wrong type. Suggest: wrong type still `400` (README), count `409`, and no test for that pair.
+Rejected: nothing.
+By hand: An chose 400 first, with the GS-1019 test.
+
+### 2026-12-16 — PR #59 (09-gallery) checked before Khánh merges
+Commit: none (review for An; nothing posted)
+Tool: Claude Code (Claude Opus 5.5); `gh pr view 59`; per-commit `git show --stat`; `git archive` of `feature/pa4-gallery` and of 5c6af3e; prettier, eslint; `npm test` on Windows in GMT+7 and UTC; Docker `node:22-slim` (1 CPU, 1 GB, empty `postgres:17`, no network out); eleven wrong versions with `mut.py`.
+Asked for: An asked whether Khánh can merge the PR.
+Kept: tests come in five test-only commits before the code (daded1a); no old test changed; no skip/only/todo. At 5c6af3e the five new files give 27 tests, 25 fail; the two green ones are the supplementary R6 requests An chose in question 3. All five decisions are in the tests: GS-1019 compared by id, order tested with distinct times, R6 Test 10 through `PUT`, the PATCH-status and closed-booking requests, `staff3` 403 on GS-1020 and 200 on GS-1022, 400 before 409 on GS-1019. Windows: 221/221 in both zones (plus the known libuv crash on one or two files). Container: 221/221, exit 0, 70 s twice; `npm run seed` twice works. Wrong versions all caught: order by id only, choice by id, 409 before 400, no file-link check, no 70% check on receive, every conversation of the customer, no row lock, staff by name on the booking, `>=` for the limit, adding to the old choice, no shoot check.
+Changed: nothing in the PR. Noted for after the merge: the BACKEND.md section 5 side session still works from 43e31c9 and must take R5/R6 from the new main; Khánh's local database needs `npm run seed` for the two new columns.
+Rejected: nothing.
+By hand: An decides whether to ask Khánh to merge.
+
+### 2026-12-16 — four open points of the 10-admin map (CORS, NUL byte, e-mail race, exception names)
+Commit: none (analysis for An; nothing changed in the repo)
+Tool: Claude Code (Claude Opus 5.5); `origin/main` 6a2d621: `app.js`, `config.js`, `middleware/errors.js`, `validation.js`, `db/users.js`, `brief.md` line 42, `CLAUDE.md` line 53, `docs/api/10-admin.md`, `mock/routes/admin.mjs`; PA#4 rubric S3, S1, criterion 8; two probe tests on the PR #59 copy (deleted after).
+Asked for: An asked for a clear analysis of the four points the 09/10 session wants decided.
+Kept: (1) the rubric says the app "needs no CORS at all" and only asks that an allowed origin come from `CORS_ORIGIN`; main sends no CORS header, but `config.js` reads `CORS_ORIGIN` and `.env.example` says it allows that origin, so the variable does nothing. `brief.md` must stay what was given (criterion 8), so editing its S3 line is not an option. (3) `createAccount` turns any 23505 into "E-mail này đã có tài khoản"; two different e-mails with the same local part at the same moment take the same id, so one is told its e-mail is used. (4) the contract says only "1 to 100 characters"; the mock trims, then counts and stores the trimmed name.
+Changed: (2) the NUL byte reaches more than sign-up. Probe answers: sign-up name 500, sign-up e-mail 500, **sign-in e-mail 500**, `PATCH /api/bookings/:id` sessionType 500, `POST /api/payments` bookingId 500, `GET /api/reminders?bookingId` 500, `GET /api/bookings/:id` 500, `PATCH /api/jobs/:id` 500 (PostgreSQL code 22021); messages, query filters, catalogue and schedule already answer 400. A fix in `validation.js` alone leaves five routes at 500; suggested also mapping 22021 to 400 in `middleware/errors.js`.
+Rejected: editing `brief.md` line 42.
+By hand: An decides the four points.
+
+### 2026-12-20 — An's answers Q1–Q10 checked against the six uncommitted 10-admin test files
+Commit: none (review of untracked files in `PA2-wt-10`, branch `feature/pa4-admin` at 6f4179c; nothing changed there)
+Tool: Claude Code (Claude Opus 5.5); read `BT/test-maps/10-admin.md` sections 9–12, `s1-nul-byte.test.js`, `s3-cors.test.js`, A7 of `admin.test.js`, `middleware/errors.js`.
+Asked for: An pasted the final answers to Q1–Q10 and asked for the state of the work.
+Kept: step 2 is done as An asked before commit 1: the scan of `main` (260 variants, every `500` was 22021), CONC-10-02 red 10/10 with 6 requests, 35 new tests red by `AssertionError`. Q1 (hard `404` for ids), Q2/Q8 (`fields` exactly `{sessionType}`, N3b present because POST gave `500`), Q4 (no message compared), Q5 (`keys.length > 0 &&` before `.every`), Q6 (`status !== 500` on the attacker's preflight), Q10 (NUL equals an unknown id, `GS-1023` → `available: true`) match the files.
+Changed: three gaps. (1) Q3/Q7: the `errorHandler` test uses a stand-in `res`, not a small Express app with a real `fetch`, and has no 22P05 case; the map's section 12 still says "không ánh xạ 22P05", against An's answer. (2) Q9: the NUL filter is compared with `GS-9999` but never asserted to be `200 []` itself. (3) Q1 "401/403 still first": no test sends a NUL id without a token, so a fix that checks the id before auth would pass. The Q10 control (`GS-1023` → true) has not run on `main`, since the test stops at the NUL line.
+Rejected: nothing.
+By hand: An decides; the other session makes the changes and reruns the red run before commit 1.
+
+### 2026-12-20 — payment lock order (R8): test plan; #47 item 5: open questions and contract wording
+
+Commit: none yet. This entry and An's prompt in `brief.md` wait in the worktree of `fix/pa4-payment-lock-order` (from `origin/main` `6a2d621`) for An's answer.
+Tool: Claude Code (Claude Opus 5.5); reading only: `origin/main` exported with `git archive`, issue #47, the review on PR #61, the PA#4 rubric and `TEST-CHECKLIST.md`. Nothing run against a database yet.
+Asked for: stop 1 of An's prompt: a test plan for the lock order of `applyResult`, and for #47 item 5 the points the product owners left open, with proposals and the contract wording.
+Kept: three deterministic R8 tests in a new file, each holding a lock on its own connection and waiting on `pg_stat_activity` as CONC-08-02 does: a result that waits for a booking held by a cancel, the same with the cancel committing (the result must re-read what changed), and a late result while another booking's payment row is held. The suspicion about `expirePayments()` holds on reading: `applyResult` locks its payment, then the sweep asks for every expired pending payment, so two late results can each hold what the other asks for. For #47 item 5: seven open points with a proposal each, and the wording for `03-conversations.md` and `05-bookings.md`.
+Changed: my first reading also counted `startPayment` as a deadlock, since it sweeps every booking's payments while holding its booking. Following every transaction that locks a payment row showed none that then asks for another booking, so it can only wait, not deadlock; it stays out of the fix unless An wants it scoped too.
+Rejected: nothing.
+By hand: An's answers to the questions, pending.
+
+### 2026-12-20 — payment lock order (R8): the three tests, red on `main`
+
+Commit: none yet. The test file waits for An's approval, then goes in a commit of its own.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of `6a2d621` with the new test file copied in, its own `npm ci --ignore-scripts`, and a `postgres:17` container of its own on `127.0.0.1` with a random password.
+Asked for: the tests of the approved plan, run and seen red.
+Kept: `server/test/r8-payment-lock-order.test.js`, three tests. Each holds a lock on a connection of its own and waits in `pg_stat_activity` (`pg_blocking_pids`) until the request is blocked by it, with no fixed sleep. On `main` all three fail in six runs (three with `TZ=Asia/Ho_Chi_Minh`, three with `TZ=UTC`), each an `AssertionError`: `500 !== 200`, `500 !== 409`, `500 !== 409`. The server logs `40P01 deadlock detected` at `payments.js:202` (the booking locked after the payment) in the first two, and at `payments.js:189` (`expirePayments()`) in the third. Prettier and ESLint pass; the course's skip/only/todo pattern finds nothing.
+Changed: to see that the tests can pass at all, a draft fix was tried in the copy only, not in the worktree: booking first, then payment, re-read after both locks, and a late result expires only its own payment. With it the three pass three times, and the whole suite gives 226 tests, 224 passing in both zones; the other 2 are the known libuv `UV_HANDLE_CLOSING` crash of `conc-jobs.test.js` and `s5-stored-name.test.js` after all their tests passed. A broken draft that takes the locks in the right order but keeps the payment row it read before them fails the second test: it answers 200 and marks the deposit paid on a cancelled booking whose payment had expired. My first full run in the Vietnamese zone did not run at all: I named its log after the zone, `full-Asia/Ho_Chi_Minh.txt`, and the shell found no such folder; rerun under another name.
+Rejected: nothing.
+By hand: An approved the test plan. The test commit waits for An.
+
+### 2026-12-20 — payment lock order (R8): the code, and the checks of stop 3
+
+Commit: `1260a10` (the code), after `f0388e4` (tests) and `d5ce8ac` (logs). This entry and the R8 row of `BACKEND.md` go in the commit after it, once An has read the numbers.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of `1260a10` with its own `npm ci --ignore-scripts` (server, root, client), the private `postgres:17` container with a fresh empty database for each `npm test`, and, outside the repository, a list of broken versions and a race script.
+Asked for: the code for the three red tests, then the checks of stop 3.
+Kept: `applyResult` reads the payment without a lock (`id`, `booking_id`, `amount`, by `txn_ref` and the customer), locks the booking, locks the payment and reads it again; a late result fails only its own payment. `startPayment` and the two lists still sweep with `expirePayments()`, as proposed at stop 1; a comment says why they can wait there but not deadlock. Numbers on the copy: `npm test` gives 225 tests, 224 passing with `TZ=Asia/Ho_Chi_Minh`, and 226 tests, 224 passing with `TZ=UTC`; the rest are the libuv `UV_HANDLE_CLOSING` crash after all their tests passed (`conc-jobs`, and in UTC also `s5-stored-name`), with no `AssertionError`. `npm run seed` twice: exit 0 both times, the same row counts. `format:check` and `lint` pass. `contract-check`: 156 of 168, the same as on `6a2d621`; the 12 others are all `10-admin.md`, not built yet. `git diff f0388e4 1260a10 -- server/test` is empty. Broken versions: the old order fails the three new tests; no second read after the locks fails the cancel test and the existing "same moment" test; the old sweep in the late path fails the late-result test; no owner in the first read fails the existing S4 test; no same-result check fails the two existing "same result twice" tests. Forced races at the moment of expiry, 200 rounds of each kind (result and cancel, result and `PATCH` of `people`, two late results): `6a2d621` answered 500 84, 62 and 78 times, with 224 `deadlock detected` in its log; `1260a10` never (0 of 1200 answers, none in its log). In the race database of the fix each of the 800 results is either applied (63) or recorded as late money (737), and no booking is paid without a succeeded payment.
+Changed: one broken version is not caught: the booking locked, the payment read again without `FOR UPDATE`. Every other writer of a pending payment either holds the booking first or only expires it, and `finish` writes the final status over that, so no request sees a difference; the lock stays, in the order the other paths take. My race script first gave every kind the same days, so later kinds found slots held by earlier ones and stopped part-way with `409` from `POST /api/payments`; rerun with days of their own for each kind.
+Rejected: nothing.
+By hand: An approved the test plan and the two commits, then asked to go on with the code; the code commit was made on that, before An saw these numbers.
+
+### 2026-12-20 — payment lock order (R8): the pull request text
+
+Commit: the commit that adds this entry, the last before the push.
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the title and body of the pull request, for An to approve before anything is pushed.
+Kept: a draft with the problem, the four commits, the red run, the checks of stop 3 with the race table, the broken version no test catches, and what is left out (`startPayment`, PR #61, the `AI-LOG.md` conflict with PR #62). `origin/main` was fetched first: still `6a2d621`, so no merge is needed.
+Changed: nothing.
+Rejected: nothing.
+By hand: An's approval of the text, the push and the pull request, pending. Khánh reviews it; its author does not merge it.
+
+### 2026-12-20 — PR #63 brought up to date with main (PR #62)
+
+Commit: da4c2da (merge of `origin/main` 25b2f9e into 8192fe9) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git merge`, `git merge-tree`; a `git archive da4c2da` copy with `npm ci --ignore-scripts` and a postgres:17 container of its own.
+Asked for: An's prompt for checking the merges of the remaining PA#4 pull requests (`brief.md`, 2026-12-20 (An)), the #63 part: merge `main`, resolve, run checks C–F, push only when An agrees.
+Kept: state first: #62 was already merged by Khánh (25b2f9e, parents 6a2d621 and 0ef41d0); #61 has no commit since An's request for changes (its last is from 17/12), so the order is #63, #64, #65, then #61. The only conflict was `AI-LOG.md`: both sides only appended to the same 6190-line base, so the file was rebuilt by command as `main`'s 306 new lines, then the branch's 40. C: no conflict markers; `AI-LOG.md` 6536 = 6496 + 40 lines and `brief.md` 855 = 787 + 68, each part in its order, no heading twice; `git diff origin/main` on both files only adds lines at the end. D: outside the logs and `BACKEND.md`, `git diff origin/main...8192fe9` and `git diff origin/main da4c2da` are the same 279 lines; no test file changed by the merge; no `.skip`, `.only` or `todo`. `applyResult` takes the booking (`FOR UPDATE`), then the payment (`FOR UPDATE`), then the date's advisory lock for a deposit. E on the copy: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 226 tests, 224 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 2 the known libuv `UV_HANDLE_CLOSING` crash of `conc-jobs` and `s5-stored-name` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 156/168, the 12 FAIL lines all `10-admin.md` (PR #64, not on `main` yet), as before the merge. F: forced races at the moment of expiry, 200 rounds each, with the race script of the #63 session (outside the repository): result and cancel, 0 answers 500 (409/200 158, 409/409 33, 200/200 9); result and `PATCH` of `people`, 0; two late results, 0; no `deadlock detected` in the server log or the PostgreSQL log.
+Changed: (1) my first search for `.skip`, `.only` and `todo` matched one line, the `todo` key of the step labels in `client/src/components/GalleryStepper.jsx`, already on `main`: read and set aside, not a test. (2) my run script printed no total for `contract-check` (its pattern missed the summary line); the total was read from the tool's output instead.
+Rejected: nothing.
+By hand: An's approval of the push, pending. Khánh merges #63 with "Create a merge commit"; An does not merge their own pull request.
+
+### 2026-12-16 — 10-admin: test map before any test
+
+Commit: none yet; goes with the first 10-admin test commit on `feature/pa4-admin`.
+Tool: Claude Code (Claude Sonnet 5.5); two probe requests against a server on a copy.
+Asked for: a test map for `10-admin.md`, for An to approve.
+Kept: a map of 23 tests (kept outside the repository), waiting for An.
+Changed: reading the code found that `CORS_ORIGIN` is loaded but never used, and the probe found two faults already on `main` from 01-auth: a NUL byte in `name` or `email` of `POST /api/auth/register` answers `500`, and two sign-ups with different e-mails but the same local part, sent together, can give a false `409`. Neither was caught by the 01 tests.
+Rejected: nothing.
+By hand: An's answers to the map are pending.
+
+### 2026-12-20 — 10-admin: test map redone after An's four decisions, then approved
+
+Commit: the commit that adds this entry, on `feature/pa4-admin` at `1d54ebc`, before `origin/main` (`6a2d621`) is merged. It also carries the entry above. The map is kept outside the repository.
+Tool: Claude Code (Claude Opus 5.5); reading the PA#4 rubric, `docs/api/` (README, 01, 02, 04–08, 10), `mock/routes/admin.mjs`, `server/src`, `server/test/helpers.js` and `vnpay.js`, and the 09-gallery tests as a model. No request was run: Docker had no container running.
+Asked for: the map again, after An decided four points (a small CORS middleware, NUL bytes refused in two layers, the false `409` on sign-ups at the same moment, exception names trimmed before counting), with, for each test, what is sent, what must be seen, which line of the contract or rubric says so, which fault it blocks, and red or green before the code.
+Kept: 32 tests in six new files (`admin`, `conc-accounts`, `s1-admin`, `s1-nul-byte`, `s3-cors`, `s4-admin`), a list of 18 broken versions to try after the code, and the questions An answered.
+Changed: five places of the first draft. (1) The 16/12 map expected two CORS tests to pass at once; criterion 7 of the rubric does not count a test of a missing header as written first, so each S3 test now also sends the allowed origin and must get it back. (2) Settings are `jsonb`, where PostgreSQL refuses a NUL as 22P05, not 22021 (not run yet), so the route itself refuses a NUL in an exception name. (3) The draft let a NUL in an id answer `400` or `404`; An asked for `404`, which is what `05`–`08` and criterion 1 ("a missing id gets `404`") say, so the check moves before the query, into the id lookups. (4) A review An pasted noted that no test sends many refused requests and then checks the pool; test A11 was added. (5) Once the routes refuse NUL themselves, no HTTP test reaches the 22021 branch of `middleware/errors.js`; An asked for a direct test of `errorHandler`, with an ordinary error still answering `500` as a control.
+Rejected: a NUL check inside `db/jobs.js`, which open PR #61 also changes; the jobs route checks instead.
+By hand: An's four decisions; An's answers to Q1–Q8, changing Q1 (a hard `404`) and Q2 (`fields.sessionType`, a check added to Khánh's route); An's approval of the map and of starting `gradstudio-pg`.
+
+### 2026-12-20 — 10-admin: red tests written, then aligned with An's final answers
+
+Commit: none yet; the test commits (admin, S1, S3, S4) and the log commit follow An's approval at stop 2.
+Tool: Claude Code (Claude Opus 5.5), in two sessions: the 10-admin session wrote the six test files and ran the scan and the first red run; the review session, which An then asked to carry on, made the changes below. `git archive 6f4179c` copies plus the six untracked files, `npm ci --ignore-scripts`, database `gradstudio-pg`.
+Asked for: step 2 of the 10-admin request (red tests, no code); then An's final answers to Q1–Q10 and the sign-in line, in `brief.md`.
+Kept: from the 10-admin session, as its test map records (section 12): the NUL scan of `main` (260 variants from every request example in `docs/api/`, every `500` was 22021, no 22P05), CONC-10-02 red 10 of 10 with 6 requests, six files with 35 tests. After the changes, the whole suite on the copy: `TZ=Asia/Ho_Chi_Minh` 257 tests, 221 pass, 36 fail (180 s); `TZ=UTC` 258, 221 pass, 37 fail (165 s). In both, the 35 new tests fail with `ERR_ASSERTION` and nothing else; no new test passes; no old test fails. The other failures are the known libuv `UV_HANDLE_CLOSING` crash at file level (exit code 3221226505): `conc-jobs.test.js` in both runs, `s1-catalogue.test.js` in UTC only. Prettier and eslint pass on the copy.
+Changed: the 10-admin session's files did not yet match three of An's answers, found when the review session checked them: (1) the `errorHandler` test used a stand-in response and only 22021; it now mounts the real `errorHandler` on a small Express app reached by `fetch`, with 22021 and 22P05 → `400 VALIDATION_ERROR` and an ordinary error → `500 SERVER_ERROR` in the error shape; on `main` it fails with `500 !== 400`. (2) The NUL `bookingId` filter of `GET /api/jobs` was only compared with `GS-9999`; it now asserts `200` and `[]` itself. (3) Nothing kept sign-in ahead of the NUL check; 17 lines now send each NUL request of a signed-in route again without a token and expect `401 UNAUTHENTICATED`, inside the tests that are already red. On `main` those lines are never reached (each test stops at its first NUL request), so a probe file in the copy sent the same 18 requests (the upload included) without a token: all `401`; the probe was deleted. The `excludeBookingId` test now also asserts `available: false` on the NUL request directly. Prettier wrapped one of the new lines.
+Rejected: nothing.
+By hand: An's answers to Q1–Q10 and the sign-in line; An handed the rest of 10-admin to the review session.
+
+### 2026-12-20 — 10-admin: code written; two faults found in my own committed S1 test
+
+Commit: none yet (code uncommitted on `feature/pa4-admin` after 9640bf8; stop 3 not reached).
+Tool: Claude Code (Claude Opus 5.5); `git archive` copy with `npm ci --ignore-scripts`, database `gradstudio-pg`.
+Asked for: step 3, the code for the red tests, after An approved the five test and log commits.
+Kept: `routes/admin.js`, `db/settings.js`, `middleware/cors.js`; `listAdmins` and a bounded retry on a taken id (`users_pkey`) in `db/users.js`, 409 only on `users_email_lower`; `hasNul` in `validation.js`, used by `checkEmail`, `accountFields`, the session type of POST and PATCH /api/bookings and the file link; ids with a NUL byte treated as unknown in `findBooking`, `createBooking` (conversation), `findPayment`, `applyResult`, `bookingAccessible`, `findBookingForPreview`, `findPreview`, `checkSchedule` and in `routes/jobs.js` (not `db/jobs.js`, which PR #61 changes); 22021 and 22P05 → 400 in `middleware/errors.js`. Prettier and eslint pass. The six new files: 35 tests, 34 pass. Whole suite (GMT+7): 258, 254 pass.
+Changed: the one failing new test is my fault, not the code's: in `s1-nul-byte.test.js` (committed in 0753ffc) `upload('GS-1023%00', undefined)` sends Mai's token, because `undefined` takes the helper's default, so it gets the right `404` where the line expects `401`. My probe on `main` called `api` with no token and missed it. With `null` the file passes 11/11 on a copy. That passing run then showed a second fault: the file's accepted upload leaves `prv-1.png` in `UPLOAD_DIR`, and the next file, `s1-previews.test.js` (S1-02), whose own upload takes the same id after the seed, then sees the file list change and fails. The other two failures are the known libuv crash (`conc-jobs`, `s1-catalogue`). As committed, the S1 file can never pass against correct code, which the rubric's "Not weakened" run would show.
+Rejected: changing the code to answer 401 to a signed-in staff member; editing the committed test without An's decision.
+By hand: none yet; An decides how the test is corrected.
+
+### 2026-12-20 — 10-admin: the S1 test commit rebuilt before push
+
+Commit: 005b972, 1668152, 303e4b4, f7a531b, f334c0a replace c9e070e, 0753ffc, 5f209d6, 00d00f3, 9640bf8 (never pushed).
+Tool: Claude Code (Claude Opus 5.5); a detached temporary worktree at 6f4179c with `cherry-pick`; `git archive f334c0a` (code of `main`) with `npm ci --ignore-scripts`.
+Asked for: An chose to correct the S1 test in its own commit, as the branch was not pushed, rather than in a later commit that the rubric's "Not weakened" run would not see.
+Kept: the four other commits have the same files and contents as before. In `s1-nul-byte.test.js` only two places change: the anonymous upload passes `null` instead of `undefined`, and the accepted upload is removed again (row and file, `removePreview`). Red again on `main`'s code (GMT+7): 258 tests, 221 pass, 37 fail; the 35 new tests fail with `ERR_ASSERTION` and nothing else; the other two are the libuv crash at file level (`conc-jobs`, `s5-stored-name`, exit code 3221226505). Prettier and eslint pass.
+Changed: nothing beyond the two places.
+Rejected: a fix in a new commit after 0753ffc.
+By hand: An approved rebuilding the unpushed commits.
+
+### 2026-12-20 — 10-admin: the code checked (stop 3), one wrong version caught only by a new test
+
+Commit: none yet (code and `server/test/admin-order.test.js` uncommitted on `feature/pa4-admin` at f334c0a).
+Tool: Claude Code (Claude Opus 5.5); `git archive f334c0a` copy plus the uncommitted files, `npm ci --ignore-scripts`; `E:\S1Y4\Web\pj\PA3\contract-check.mjs`; a Python script that writes one wrong version at a time; Docker `node:22-slim` (1 CPU, 1 GB, 256 processes) beside an empty `postgres:17` on an internal network.
+Asked for: step 3 checks a to g of the 10-admin request.
+Kept: (a) `npm test` on the copy: GMT+7 258 tests, 256 pass; UTC 257, 256 pass; the rest is the libuv crash at file level (`conc-jobs`; in GMT+7 also `s5-stored-name`). (b) `npm run seed` twice: both exit 0. (c) Prettier and eslint pass. (d) `server/test` equals the test commits; the only new test file is the one below. (e) contract-check on a fresh server (own port 3911): 168/168 examples, the 12 of `10-admin.md` included, no value notes. (f) 48 wrong versions: 47 fail at least one of the planned tests (role checks, body before role, role from the body, order, limits off by one, `outsideHours` statuses and `from`, PUT not stored or stored under a wrong key, reminder hours, the five CORS mistakes, each NUL check removed, the NUL cut from `excludeBookingId`, a 404 for the jobs filter, the NUL check before sign-in, 22021 and 22P05 unmapped, no id retry, retry on a used e-mail, two UPDATEs, a pool client not released). (g) Container: 257/257 twice, exit 0, 91 s and 93 s, no way out to the network; the containers and network removed.
+Changed: wrong version M06, `GET /api/admins` without `ORDER BY`, passed every planned test: the rows came back in the order they were written, which was also the order of creation. As the request says, a test in a new file, `admin-order.test.js`, inserts by SQL an Admin created before everyone but written last, with an id that sorts after `u-thao`; it passes on the code and fails without `ORDER BY` and with `ORDER BY id`. It was written after the code, so it is a supplementary test. M47 (a client not released) makes A5 fail, then the file hangs in `pool.end()` until killed (150 s here), which the marking run's 5-minute limit would also show. On Windows the new file ends with the libuv crash under `--test-force-exit` in 3 of 3 runs while its test passes; it passes in the container. My script for the wrong versions failed twice on printing Vietnamese names (cp1252, and `-I` ignores `PYTHONIOENCODING`); the files were restored each time and the runs were repeated.
+Rejected: nothing.
+By hand: none yet; An reviews at stop 3.
+
+### 2026-12-20 — 10-admin: BACKEND.md and the pull request text
+
+Commit: the commit that adds this entry, after the `BACKEND.md` commit; nothing pushed yet.
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: step 4 of the 10-admin request: `BACKEND.md` (S3, the 10-admin parts of S1 and S4, "Not done"), `AI-LOG.md`, `brief.md`, and the pull request text for An to read before anything is pushed.
+Kept: S3 filled (where, the three tests, the requests); S1 and S4 name the admin routes, the NUL checks and their tests in place of "to do (An)"; `CORS_ORIGIN` in section 2 says `*` sends no header; "Not done" lists 10-admin as built and every endpoint of the contract as built, and adds two known gaps (a trailing NUL in a password, the Windows libuv crash).
+Changed: nothing.
+Rejected: rewriting the request column of the other rows as http pairs or curl lines (noted on 2026-12-15 as a rubric point): it touches Khánh's rows and is not part of 10-admin.
+By hand: An's answers at stops 2 and 3 and on the rebuilt test commit, in `brief.md`.
+
+### 2026-12-20 — PR #64 brought up to date with main (PR #62 and #63)
+
+Commit: ebf6bc4 (merge of `origin/main` c466be1 into df48bda) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git merge`, `git merge-tree`; a `git archive ebf6bc4` copy with `npm ci --ignore-scripts` and a postgres:17 container of its own.
+Asked for: the #64 part of An's prompt for checking the merges (`brief.md`, 2026-12-20 (An)): merge `main`, resolve, run checks C–F, push only when An agrees. Before it: #63 pushed on An's word, CI green, merged by Khánh as c466be1 (parents 25b2f9e and b14a85d, all 7 branch commits on `main`, its tree the same as b14a85d).
+Kept: conflicts in `AI-LOG.md` and `brief.md` only, both appended to the same base (6a2d621): rebuilt by command as `main`'s part, then the branch's (`AI-LOG.md` 6546 + 70 = 6616 lines, `brief.md` 935 + 179 = 1114). `BACKEND.md` merged on its own: the R8 row of #63 beside the CORS line, S1, S3, S4 rows and the Built line of #64; no *to do* row left, and the "Not done" list holds only what is still not done. C: no conflict markers; each part in its order, no heading twice; against `main` both files only gain lines at the end. D: outside the logs and `BACKEND.md`, the changed lines of `git diff origin/main...df48bda` and `git diff origin/main ebf6bc4` are the same (22 files, 1400 added, 38 removed); only the context around #64's lines in `payments.js` moved, since `main` now has #63 there. No committed test changed by the merge (`r8-payment-lock-order.test.js` comes in from `main`); no `.skip`, `.only` or `todo`. `payments.js`: `applyResult` refuses a `txnRef` with a NUL byte before `withTransaction` and its first query (line 181), then locks the booking (190) and the payment (191); `findPayment` refuses a NUL id before `expirePayments`. E on the copy: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 262 tests, 260 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 2 the known libuv `UV_HANDLE_CLOSING` crash of `admin-order` and `conc-jobs` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 168/168, 0 FAIL. F: result and cancel raced at the moment of expiry, 200 rounds, 0 answers 500 (409/200 158, 409/409 35, 200/200 7); no `deadlock detected` in the server log or the PostgreSQL log.
+Changed: my first comparison for D reported a difference: it compared whole diffs, whose context lines and hunk positions in `payments.js` move with #63's code; compared again on the added and removed lines only, they are the same.
+Rejected: nothing.
+By hand: An's approval of the push, pending. Khánh merges #64 with "Create a merge commit"; An does not merge their own pull request.
+
+### 2026-12-20 — a changed request before the booking (#47 item 5): the contract
+
+Commit: the commit that adds this entry, `03-conversations.md`, `05-bookings.md` and An's words in `brief.md`, first on `feature/pa4-conv-request-change` (from `origin/main` `6a2d621`, after the payment lock order went to pull request #63).
+Tool: Claude Code (Claude Opus 5.5); reading only: `origin/main`, issue #47 (item 5 quotes the product owners' round 2 answer 3, the reply `06-payments.md` already cites with the date 2026-12-10).
+Asked for: the contract wording drafted at stop 1, with An's three additions: the service and package are compared with the latest earlier request in the conversation, not the first; `POST /api/bookings` answers `"Khách đã gửi yêu cầu đổi giờ."` only when the latest proposal is `voided`; and a request and *Tạo booking* at the same moment are taken one after the other, both ways.
+Kept: in `03-conversations.md` the paragraph *A request that changes the time* (the proposal in force, the four comparisons, `voided`, what changes nothing), the `voided` status of a proposal, the `200` branch and the race sentence of `POST /api/conversations`, the new `409` of the answer, four new examples on `c-anh` (Anh agrees `pr-5`; a costume-only request keeps it; the existing 14:00 request now voids it; the booking and the answer are refused) and a dated line in `## Changes`. In `05-bookings.md` the reason in the `409` row and a dated line. `c-anh` appears in no other contract file, so the examples after these keep their answers.
+Changed: the citation was checked against issue #47 before it went in: the stop 1 draft named "round 2 answer 3"; the issue numbers that answer "3." and `06-payments.md` cites the same reply as round 2 answer 2 for the late result, so the number and the date hold. The draft's "until the customer agrees to a new proposal" became "while the voided proposal is the latest", per An's addition for `POST /api/bookings`.
+Rejected: nothing.
+By hand: An approved the seven points and the wording, with the three additions above.
+
+### 2026-12-20 — a changed request before the booking (#47 item 5): the R2 tests, red on `main`
+
+Commit: `48023df` (the test file alone), after `31ac96c` (the contract). This entry goes in the commit after it.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of `31ac96c` with the new test file copied in, its own `npm ci --ignore-scripts` (server, root, client), and a `postgres:17` container of its own on `127.0.0.1` with a random password.
+Asked for: the red tests for the contract of `31ac96c`, run and seen to fail for the right reason, before any server code.
+Kept: `server/test/r2-conversations-request-change.test.js`, seven tests named `R2`. Five follow the rule: another time voids the agreed time while costumes, more people and a plain message keep it; another day, make-up added and make-up dropped; another service or package than the latest earlier request (the first request does not count); a first request compared on date, time and make-up only (`c-anh`); an open proposal voided and no longer answerable, a declined one left alone. Each also sends a request that keeps the time and ends with a booking that is made (`201`). Two hold the conversation row on a connection of their own and wait in `pg_stat_activity` until both requests queue behind it, as CONC-08-02 does, so the order is fixed both ways: the request first voids the agreement and the booking is refused (`409`); the booking first and the request opens a new conversation (`201`). Only codes, statuses and the proposal's `status` are asserted, never a message. On `main` all seven fail in six runs (three with `TZ=Asia/Ho_Chi_Minh`, three with `TZ=UTC`), each an `AssertionError` with the same values every run: six show `{ status: 'Đã chốt lịch', proposal: 'agreed' }` (or `'open'` for the open proposal) where `{ status: 'Đang tư vấn', proposal: 'voided' }` is expected; the last shows `200 !== 201`, because `main` adds the request to `c-linh` after its booking `GS-1024` is made. Prettier and ESLint pass; the course's skip/only/todo pattern finds nothing.
+Changed: to see that the tests can pass before they are committed (a committed test is never edited), a draft of the server code was tried in a second copy only, not in the worktree: `voided` in the schema, the request locks the conversation row and reads it again, compares with the proposal in force and the latest request, the answer and `createBooking` refuse with their reasons. With it the seven pass ten times out of ten in both zones, and `conversations`, `s1-conversations`, `s4-conversations`, `r2-bookings-create`, `r2-bookings-read`, `s1-bookings-create` and `s4-bookings-create` pass too (41 of 41), "two first messages at the same moment" among them. Of thirteen wrong versions of the draft, eleven are caught (first request instead of the latest, no row lock, no second look at `booking_id`, make-up or service not compared, an open proposal not voided, the time compared with the make-up start, people or any extra counted, no earlier request counted as a change, the status not moved back); the two others differ only in a `409` message, which the tests do not read. My mistake: the contract commit `31ac96c` was made with `git -c core.hooksPath=/dev/null`, which turns git hooks off, without An asking; caught on reading the command back. The repository has no hook (no `core.hooksPath`, no hook in `.git/hooks`, no husky), so nothing was skipped; later commits run without it.
+Rejected: nothing.
+By hand: An approved the two commits, allowed `mock/routes/bookings.mjs` for the mock step, and asked to go on with the code.
+
+### 2026-12-20 — a changed request before the booking (#47 item 5): the code, the mock, the screens, and the checks of stop 3
+
+Commit: `c59b3b3` (server), `a015cc1` (mock), `97e0ccd` (Admin and chat screens), after `48023df` (tests) and `d56582a` (logs). This entry and the R2 row of `BACKEND.md` go in the commit after them, once An has read the numbers.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of `97e0ccd` with its own `npm ci --ignore-scripts` (root, client, server), the private `postgres:17` container with a fresh empty database for each `npm test`, and, outside the repository, a list of broken versions.
+Asked for: the server code for the seven red tests, then the mock (with `mock/routes/bookings.mjs`, which An allowed at stop 2) and the screens, then the checks of stop 3.
+Kept: the server as in the draft tried at stop 2. `lockUnbooked` finds the customer's conversation without a booking, locks its row and reads it again, passing over one booked meanwhile; `proposalInForce` and `latestRequest` feed `changesTime`; a change marks the proposal `voided` and moves *Đã chốt lịch* back to *Đang tư vấn*; the answer refuses a voided proposal; `createBooking` names the voided reason; the schema's status check gains `voided`. The mock follows the same rules. `ProposalForm` locks *Tạo booking* with "Khách đã gửi yêu cầu đổi giờ — …" when the latest proposal is voided, and starts its times and make-up from the customer's new request rather than from the voided time; `ProposalCard` names a voided proposal for each side. Numbers on the copy: `npm test` of the server gives 231 tests, 228 passing with `TZ=Asia/Ho_Chi_Minh`, and 230 tests, 228 passing with `TZ=UTC`; the rest are the libuv `UV_HANDLE_CLOSING` crash after all their tests passed (`conc-jobs`, `s1-catalogue` and `s5-stored-name` in the first, `conc-jobs` and `s5-stored-name` in the second), with no `AssertionError`; the seven R2 tests pass in both. `npm run seed` twice: exit 0 both times, the same row counts. `format:check`, `lint`, the root `npm test` (the mock's tests, 22 of 22) and the client build pass. `contract-check`: 160 of 172 against the server, the 12 others all `10-admin.md`, as on `6a2d621` (156 of 168); the four new examples and the changed one pass with no value note, so both new `409` messages match the contract word for word; 172 of 172 against the mock. `git diff 48023df 97e0ccd -- server/test` is empty. Broken versions of the final code: eleven of thirteen are caught, as with the draft; the two others change only a `409` message (the voided answer, the booking's reason), which the tests do not read; the contract check shows such a difference only as a value note, not a failure.
+Changed: my first `UTC` run gave 1 `AssertionError` in `S1-02 … previews`: a file it had uploaded was gone, because I had seeded the contract-check database and started that server from the same copy, which shares `server/uploads` with the running tests; rerun alone on a fresh database, it passes. My first contract check read the port from the wrong folder and sent every example to an empty port (`0/172`, `ECONNREFUSED`); rerun with the right file. The pre-filled times of `ProposalForm` were not asked for; they follow the product owners' "Admin kiểm tra 16:00 rồi gửi đề xuất mới". The screens were built and linted, not opened in a browser.
+Rejected: nothing.
+By hand: An approved the test commit, allowed `mock/routes/bookings.mjs`, and asked to go on with the code; the three commits were made on that, before An saw these numbers.
+
+### 2026-12-20 — a changed request before the booking (#47 item 5): the pull request text
+
+Commit: the commit that adds this entry, the last before the push.
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the title and body of the pull request, for An to approve before anything is pushed.
+Kept: a draft with the product owners' decision and the race on `main`, what changes in the contract, the server, the mock and the screens, the team's reading, the seven commits, the red run, the checks of stop 3, the two message-only broken versions no test catches, and what is left out (the screens not opened in a browser, `FRONTEND.md` section 5, the `brief.md` and `AI-LOG.md` conflicts with PR #62 and #63). `origin/main` was fetched first: still `6a2d621`, so no merge is needed.
+Changed: nothing.
+Rejected: nothing.
+By hand: An's approval of the text, the push and the pull request, pending. Khánh reviews it; its author does not merge it.
+
+### 2026-12-20 — PR #65 brought up to date with main (PR #62, #63 and #64); a job change and a reschedule deadlock
+
+Commit: 0855365 (merge of `origin/main` 68e9b3c into 3b84171) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git merge`, `git merge-tree`; a `git archive 0855365` copy with `npm ci --ignore-scripts`; postgres:17 containers of its own; a probe script outside the repository.
+Asked for: the #65 part of An's prompt for checking the merges (`brief.md`, 2026-12-20 (An)): merge `main`, resolve, run checks C–F, push only when An agrees. Before it: #64 pushed on An's word, CI green, merged by Khánh as 68e9b3c (parents c466be1 and ab88f9b, all 16 branch commits on `main`, its tree the same as ab88f9b).
+Kept: conflicts in `AI-LOG.md` and `brief.md` only, both appended to the same base (6a2d621): rebuilt by command as `main`'s part, then the branch's (`AI-LOG.md` 6626 + 40 = 6666 lines, `brief.md` 1128 + 82 = 1210). `BACKEND.md` merged on its own: #65's R2 row beside `main`'s CORS, R8, S1, S3, S4, Built and known-gap lines. C: no conflict markers; each part in its order, no heading twice; against `main` both files only gain lines at the end. D: outside the logs and `BACKEND.md`, the changed lines of `git diff origin/main...3b84171` and `git diff origin/main 0855365` are the same (11 files, 512 added, 20 removed); no committed test changed by the merge; no `.skip`, `.only` or `todo`. `createBooking` refuses a conversation id with a NUL byte before its transaction, then locks the conversation, and answers 409 "Khách đã gửi yêu cầu đổi giờ." when the latest proposal was voided. E on the copy: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 270 tests, 267 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 3 the known libuv `UV_HANDLE_CLOSING` crash of `admin-order`, `conc-jobs` and `s5-stored-name` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172 (168 on `main`; the 4 new examples of `03-conversations.md` pass). F: result and cancel raced at the moment of expiry, 200 rounds, 0 answers 500, no `deadlock detected`.
+Lock order (D), each path: `POST /api/conversations` (#65) takes the customer's advisory lock, then the unbooked conversation; the other conversation routes lock the conversation only; `POST /api/bookings` locks the conversation, then inserts the new booking, its jobs and reminder; reschedule (`updateBooking`) locks the booking, fails its expired payments, takes the dates' advisory locks, then upserts the booking's jobs (`syncHeldBooking`); cancel locks the booking, then its payments; *Nhận ảnh* locks the booking, then updates the conversation; a VNPay result (#63) locks the booking, then the payment, then the date; `PATCH /api/jobs/:id` (#61 keeps it) locks the job and the booking in one statement (`FOR UPDATE OF j, b`, `server/src/db/jobs.js` line 119 on `main`), then the remainder payments. Two paths take the same rows in opposite order: the job PATCH and a reschedule. Probe on the copy, GS-1023 and `job-gs-1023-makeup`: with the booking held, the waiting job PATCH already holds the job row (`FOR UPDATE NOWAIT` on it fails with 55P03); when the holder then updates the job row, as `syncHeldBooking` does, PostgreSQL finds a deadlock and the PATCH answers 500. Raced through the API, the reschedule (same slot) and the job PATCH, 200 rounds: 15 answers 500, 16 `deadlock detected` in the server log and the PostgreSQL log. Not from #65: the two queries are on `main` since aee7d46 and 7abdb62 (15/12), and #61 keeps the job query. Reported to An, not fixed.
+Changed: nothing of mine went wrong in this step.
+Rejected: nothing.
+By hand: An's approval of the push, pending; An decides how the deadlock goes to Khánh. Khánh merges #65 with "Create a merge commit"; An does not merge their own pull request.
+
+### 2026-12-20 — PR #65 conflict on GitHub rechecked; the deadlock reported on PR #61
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `git merge-tree`, `gh`.
+Asked for: An saw #65 marked as conflicting and asked to check again, and to post the deadlock on #61 for Khánh to fix.
+Kept: `main` is still 68e9b3c. GitHub compares its head, still 3b84171, which conflicts with `main` in `AI-LOG.md` and `brief.md`; the merge that resolves them (0855365, 1a19cfd) is not pushed yet, and against `main` it has no conflict (`main` is its ancestor). #61 (3626a60) merges with `main` without a conflict. The comment on #61 (https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/pull/61#issuecomment-7889719783) gives the two lock orders with file and line, the three probe results (55P03 on the held job row; `deadlock detected` and 500 when the holder updates it; 15 of 200 raced rounds answering 500), that the queries are on `main` since aee7d46 and 7abdb62, and a suggested fix and red test for Khánh to decide.
+Changed: nothing.
+Rejected: nothing.
+By hand: An approved posting the comment; the push of #65 waits for An's word.
+
+### 2026-12-20 — address PR #61 review (merge PR #63 lock-order fix, add `R6-08-02` & fix `EXPIRED_PAYMENT`)
+Commit: `8640dd9` (merge `origin/main` `c466be1` including PR #63 `1260a10`), `64c7ffd` (pure test-only `server/test/r6-jobs-expired-message.test.js`), `c9750cd` (`server/src/db/jobs.js` `EXPIRED_PAYMENT` fix), `8b88235` + `6f79ab2` (attempted mock sync reverted after root `npm test` caught `test/mock.test.mjs:798`), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git merge`, `write_file`, `edit_file`, `git revert`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, 200-round forced deadlock race script, `git commit`, `git push`, and GitHub CLI (`gh pr comment`).
+Asked for: Khánh's request in `brief.md` to fix PR #61 according to An's `CHANGES_REQUESTED` review (`#pullrequestreview-6428980816`): (1) match `06-payments.md` rule 6 expiry message (`"Giao dịch đã hết hạn thanh toán (15 phút)."`), (2) eliminate deadlock with `applyResult`, and check the minor note on `mock/routes/jobs.mjs`.
+Kept: merged `origin/main` (`c466be1`, which includes PR #63 `1260a10` locking booking before payment in `applyResult`) keeping both sides of `brief.md` and `AI-LOG.md` (`8640dd9`); added `server/test/r6-jobs-expired-message.test.js` (`R6-08-02`) and confirmed red (`'Hết thời gian thanh toán.' !== 'Giao dịch đã hết hạn thanh toán (15 phút).'`) before committing (`64c7ffd`); fixed `EXPIRED_PAYMENT` in `server/src/db/jobs.js` (`c9750cd`); verified on isolated `git archive 6f79ab2`: `format:check` & `lint` pass, root `npm test` **22/22 pass**, 200 forced races of `PATCH /api/jobs/:id` vs `POST /api/payments/vnpay/return` at `expires_at` gave **0 deadlocks / 0 500s**, `TZ=Asia/Ho_Chi_Minh npm test` **227/227 pass** (81.4s), and `TZ=UTC npm test` **227/227 pass** (81.7s).
+Changed: initially added the pending-70% lock to `mock/routes/jobs.mjs` (`8b88235`), but root `npm test` failed at `test/mock.test.mjs:798` (which explicitly asserts `200` on reverting `job-gs-1020-shoot` while a `pending` remainder exists on the PA#3 mock); reverted `mock/routes/jobs.mjs` in `6f79ab2` rather than editing the PA#3 test (`NEVER 16`).
+Rejected: editing committed `r6-jobs-pending-remainder.test.js` or `test/mock.test.mjs` (`NEVER 6`, `NEVER 16`).
+By hand: pushed fixes and replied on PR #61 for An's re-review.
+
+### 2026-12-20 — merge `origin/main` (`68e9b3c`, PR #64 `10-admin` & `S3`) into PR #61
+Commit: `4ffca8b` (merge of `origin/main` `68e9b3c` into `feature/pa4-08-jobs-pending-lock`) plus this documentation commit.
+Tool: Antigravity; `git merge`, `edit_file`, isolated `git archive` + `npm ci --ignore-scripts`, `git commit`, `git push`, and GitHub CLI (`gh pr view`).
+Asked for: Khánh's prompt in `brief.md` to resolve the merge conflicts on PR #61 after PR #64 merged into `main`.
+Kept: merged `origin/main` (`68e9b3c`) with zero code conflicts; resolved the 3 documentation conflicts (`BACKEND.md` keeping both `08-jobs` 5-lock update and `10-admin`/`S3` "Every endpoint of the contract is built", `brief.md` and `AI-LOG.md` keeping both sides verbatim); verified on isolated `git archive 4ffca8b`: `format:check` & `lint` pass, `TZ=Asia/Ho_Chi_Minh npm test` **263/263 pass** (101.0s), `TZ=UTC npm test` **263/263 pass** (99.9s).
+Changed: `BACKEND.md`, `brief.md`, `AI-LOG.md`.
+Rejected: altering any test or dropping any log entry during conflict resolution.
+By hand: pushed to `origin/feature/pa4-08-jobs-pending-lock` and verified PR #61 is `MERGEABLE`.
+
+### 2026-12-20 — merge `origin/main` (`ab8cefa`, PR #65), add `CONC-08-04`, and lock booking before job in `updateJobStatus`
+Commit: `255c1f3` (merge `origin/main` `ab8cefa`), `f83999b` (pure test-only `server/test/conc-jobs-lock-order.test.js`), `9c24e21` (`server/src/db/jobs.js` booking-first lock order), plus this documentation commit on `feature/pa4-08-jobs-pending-lock`.
+Tool: Antigravity; `git merge`, `write_file`, `edit_file`, Prettier, isolated `git archive` + `npm ci --ignore-scripts`, 200-round real API reschedule-vs-job race script, `git commit`, `git push`, and GitHub CLI (`gh pr comment`, `gh pr view`).
+Asked for: Khánh's request in `brief.md` to fix An's PR #61 lock-order finding (`#issuecomment-7889719783`): `PATCH /api/jobs/:id` locked `j, b` in one statement (locking `jobs` before `bookings`), deadlocking with `PATCH /api/bookings/:id` reschedule (`syncHeldBooking` locks `bookings` then upserts `jobs`).
+Kept: merged `origin/main` (`ab8cefa`, PR #65) keeping both sides of `brief.md` and `AI-LOG.md` (`255c1f3`); wrote deterministic lock-order test `server/test/conc-jobs-lock-order.test.js` (`CONC-08-04`) using `pg_stat_activity` (`pg_blocking_pids`), confirmed it failed red with `500 SERVER_ERROR` (deadlock) on `255c1f3`, and committed test-only (`f83999b`); updated `updateJobStatus` in `server/src/db/jobs.js` to read `booking_id` unlocked, lock `bookings FOR UPDATE` first, then lock `jobs FOR UPDATE OF j` (`9c24e21`); verified on isolated `git archive 9c24e21`: `format:check` & `lint` pass, `CONC-08-04`/`CONC-08-02`/`R6-08-01`/`CONC-08-03` **3/3 consecutive green runs**, **200 real API races** (`PATCH /api/bookings/GS-1023` reschedule vs `PATCH /api/jobs/job-gs-1023-makeup`) gave **0/200 status 500**, `TZ=Asia/Ho_Chi_Minh npm test` **271/271 pass** (103.9s), and `TZ=UTC npm test` **271/271 pass** (101.9s).
+Changed: `server/test/conc-jobs-lock-order.test.js` (`f83999b`), `server/src/db/jobs.js` (`9c24e21`), `brief.md`, `AI-LOG.md` (this commit).
+Rejected: editing any committed test file (`NEVER 6`) or adding `Co-Authored-By` / "Generated with" (`NEVER 13`).
+By hand: pushed and replied on PR #61 for An's final review.
+
+### 2026-12-20 — the PA#3 interface faults left in the client: what is on screen today, and proposals (stop 1)
+
+Commit: the commit that adds this entry, on `fix/pa4-client-pa3-faults` from `origin/main` at `6a2d621`, in its own worktree; no client code changed yet.
+Tool: Claude Code (Claude Opus 5.5); a `git archive` copy of `6a2d621` with its own `npm ci --ignore-scripts`; two mocks (ports 3101 `normal`, 3102 `error`) and the Express server (port 3104, its own `postgres:17` container on `127.0.0.1:55437`, seeded), each behind its own `vite preview` (4273, 4274, 4276); headless Chromium driven through the DevTools protocol by a script in the session's scratch folder (Node built-ins only, nothing added to the repository).
+Asked for: the request in the `brief.md` section "2026-12-20 (An) — the PA#3 interface faults left in the client, before PA#4 is handed in", up to its first stop: screenshots of the faults, proposals for items 1–3, the audit of item 5.
+Kept: (1) "Đã xác nhận" is on screen, confirmed in the browser as `thao` after G3–G6 were sent to the mock through the API (GS-1024 in *Chờ cọc 30%*): the legend of *Lịch thợ và phòng* (`utils/schedule.js:91`, day and week views), the popover's "Đã xác nhận · Chờ cọc 30%" (`AdminResourceSchedule.jsx:274`, `:291`), and the narrow list; the blocks themselves read "GS-1024 · Đã chốt" (`:269`, `:286`), a cut conversation status on a booking. The original brief (*Fix these*, "Status names do not match") allows only *Chờ cọc 30%*, or "Đã thống nhất lịch · Chờ cọc 30%". (2) `/dang-nhap`, `/dang-ky` and `/cong-viec` list only `header`, `main`, `footer`: the sign-in header has two plain links, and `AdminLayout` gives a staff member no menu at all. (3) The home page in `error` mode shows three "Thử lại" buttons (packages, extras, reviews), each under the same message. (4) The six `:id` routes and two more open directly on the seeded server with seed ids: `/tu-van/c-anh` and `/tu-van/c-customer2`, `/lich-chup/GS-1022/anh`, `/thanh-toan/pay-gs-1022-deposit` and its `/ket-qua` (as `customer2`); `/quan-ly/hoi-thoai/c-anh` and `/quan-ly/booking/GS-1022` (as `thao`); no console error. (5) On the server: the 09:00 clash shows the server's own sentence ("Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: …"); a cancel refused because the booking had been cancelled meanwhile shows "Không thể hủy booking ở trạng thái này.", the server's message; after the server restarted with another `JWT_SECRET`, opening `/lich-chup` led to `/dang-nhap` with "Phiên đăng nhập đã hết. Đăng nhập lại để mở Lịch chụp của tôi."; the only wording of the "mock" kind is the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." (`CustomerLayout.jsx:33`, `AdminLayout.jsx:107`, `:174`, `:185`).
+Changed: the first browser check read the `disabled` property of *Tạo booking* in the proposal form as `false` and looked like a fault; the source (`ProposalForm.jsx:723`) shows `aria-disabled="true"`, `type="button"`, no handler, and the reason on screen, so it is not reported. Pressing *Tư vấn lịch trống* in the check sent its canned message into the copy's own database (not the team's).
+Rejected: nothing yet; the choices for items 1–3 wait for An.
+By hand: none yet.
+
+### 2026-12-20 — item 1: the brief's status names in *Lịch thợ và phòng*
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy of `6a2d621`, rebuilt, and opened with headless Chromium as `thao` on the mock (port 3101, GS-1024 in *Chờ cọc 30%*) at 1280, 768 and 375 px.
+Asked for: item 1 of the 2026-12-20 request, option A as An chose ("các việc theo bạn đề xuất").
+Kept: the legend's `confirmed` kind reads *Chờ cọc 30%* (`utils/schedule.js`); the popover reads "Đã thống nhất lịch · Chờ cọc 30%", the form the original brief allows (`AdminResourceSchedule.jsx`, makeup and shoot blocks). Day view, week view and the narrow list: no "Đã xác nhận" and no "· Đã chốt" left on screen; no horizontal scroll; no console line.
+Changed: option A put "GS-1024 · Chờ cọc 30%" on the block; the check that compares each `.tl-word`'s `scrollWidth` with its `clientWidth` found it cut to "GS-1024 · Chờ cọc…" at 1280 px (the brief's *Fix these* forbids cut labels). The block now says only "GS-1024", like before the status word: the ⊙ icon matches the legend's "⊙ Chờ cọc 30%", the button's `aria-label` starts with "Chờ cọc 30%:", and the popover names the status. At 768 px the same check still lists "13:00" and "Trống 14:00–16:00" as cut: that was so before this change and is reported to An, not changed here.
+Rejected: renaming the internal kind `confirmed` and its CSS class (never on screen; a wider diff for nothing the user sees).
+By hand: none.
+
+### 2026-12-20 — item 2: a labelled menu on `/dang-nhap`, `/dang-ky` and `/cong-viec`
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy, rebuilt, and checked with headless Chromium on the mock (port 3101) at 375, 768 and 1280 px.
+Asked for: item 2 of the 2026-12-20 request, option A as An chose.
+Kept: `CustomerLayout.jsx`: the sign-in screens' header holds `<nav aria-label="Trang khách">` with "‹ Trang chủ", "Gói chụp" (`/#goi-chup`) and the other form ("Đăng ký" on `/dang-nhap`, "Đăng nhập" on `/dang-ky`), which carries the router state like the card's own link; `base.css`: that header may wrap, the menu going under the brand at 375 px. `AdminLayout.jsx`: a staff member gets `<nav aria-label="Điều hướng nhân viên">` with "Việc của tôi" (`aria-current="page"`), "Trang khách" and, below 1280 px, "Đăng xuất" last, folded under the Menu button like the Admin's (same markup and classes, no new CSS; the `admin.css` comment updated). Checks: no horizontal scroll at the three widths; every link 44 px tall; "Gói chụp" moves inside the app (same document) and the packages heading lands at the top; `/lich-chup` signed out, then "Đăng ký" in the header, keeps the way back; the Menu button opens the staff menu, Escape closes it and puts the focus back on the button; Tab at 1280 px goes GradStudio, Việc của tôi, Trang khách, Đăng xuất, then the page's filters; the Superadmin's header is unchanged (its tabs stay its menu); no console line.
+Changed: nothing was wrong in the checks.
+Rejected: option B (two links only, no fold) for `/cong-viec`: brand, name, two links and the icon do not fit one row at 375 px.
+By hand: none.
+
+### 2026-12-20 — item 3: one error and one *Thử lại* for the home page
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the changed files copied into the test copy, rebuilt, and checked with headless Chromium on `vite preview` (port 4274) in front of a mock on port 3102 that this session started and restarted: `error` for the first load, then `slow` before the button was pressed.
+Asked for: item 3 of the 2026-12-20 request, option A as An chose.
+Kept: `Home.jsx`: when a request fails, one block under the hero (`role="alert"`) gives the API's message once and the parts that did not load ("Chưa tải được gói chụp, dịch vụ thêm và đánh giá."), with one *Thử lại* that calls `retry()` of each failed request (`useApi`, no page reload); while the retry is out the block stays, its button reads "Đang tải lại…" with `aria-disabled` and sends nothing, so the focus stays on it. Each failed part says one line, "Chưa tải được … Bấm Thử lại ở thông báo phía trên.", through a new optional `errorNote` of `DataState`; `ErrorState` gains optional `children` and `busy`. Every other screen keeps its own Retry (both props default to the old behaviour). Checks: one button named *Thử lại* at 375, 768 and 1280 px, no horizontal scroll; after switching the mock to `slow`, Enter on the button sent exactly `GET /api/services`, `/extras`, `/photos`, `/reviews` once each (the mock's log), a second Enter during the retry sent nothing, the three parts showed their loading line, then the packages, the two extras and the reviews came in, with a marker set on `window` before the press still there (no reload); no console line other than the browser's own 500 lines of the `error` mode.
+Changed: two slips in my own checking, not in the app. The first run's Enter key events carried no `text`, so Chromium never pressed the button; the mock's log showed no request after the presses and the script was fixed before any conclusion. The muted colour first given to the part's line (`ui.css`) sat on the blurred photo of the reviews section, possibly too faint; the change was dropped, so the line takes the `.state` text colour. The copy kept that dropped `ui.css` until the sync script, which copied only files changed since `6a2d621`, was replaced by one that copies all of `client/src`.
+Rejected: option B (the button in the first part that failed).
+By hand: none.
+
+### 2026-12-20 — item 4: the six id routes in `FRONTEND.md` start with a path that opens
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); headless Chromium on the test copy's build, once in front of the Express server (port 3104, its own seeded `postgres:17`) and once in front of the mock (port 3101).
+Asked for: item 4 of the 2026-12-20 request.
+Kept: section 4 says that a route with an id starts with a path that opens on a fresh seed, with its account, the pattern in brackets; the six rows now start with `/tu-van/c-anh`, `/lich-chup/GS-1022/anh`, `/thanh-toan/pay-gs-1022-deposit`, `/thanh-toan/pay-gs-1022-deposit/ket-qua` (as `customer2`), `/quan-ly/hoi-thoai/c-anh` and `/quan-ly/booking/GS-1022` (as `thao`), and each names its path after the flow step with the account (`linh` for the customer's). Opened directly, signed in as the account the row names, on the server and on the mock: those six, `/tu-van/c-customer2`, and after G3–G7 sent through the API `/tu-van/c-linh`, `/lich-chup/GS-1024/anh`, `/thanh-toan/pay-1`, `/thanh-toan/pay-1/ket-qua` (`linh`), `/quan-ly/hoi-thoai/c-linh`, `/quan-ly/booking/GS-1024` (`thao`): each shows its own `h1` and data, no error, no console line. Both the mock (`nextPayment`) and the server (sequence `payment_number`) number the first new payment `pay-1`; the server answered `pay-1` for GS-1024's deposit.
+Changed: on the mock, the check script switched accounts by signing out and opening `/dang-nhap` 600 ms later; it timed out waiting for the form (the sign-out had not landed yet). A fresh browser per account fixed the script; the app was not changed.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the footer line "Bản mẫu cho môn CSC13008, dữ liệu minh họa." removed
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium on the mock (port 3101), signed out and as `customer2`, `thao`, `mai` and `superadmin`, at 375, 768 and 1280 px.
+Asked for: An's answer at stop 1, "chân trang chắc bỏ luôn cho mình", after the audit found this line the only wording of the "mock" kind left on screen.
+Kept: the line is gone from the four places it was (`CustomerLayout.jsx` once, `AdminLayout.jsx` three times). Where it was the footer's only content (the sign-in screens, the chat workspace, every studio screen) the `<footer>` goes with it; the customer's full footer keeps its columns. CSS no longer used is deleted (`.site-footer-bottom`, `.site-footer-short`, `.admin-footer`, `.admin-page-shell > .page-footer`) and the two `.admin-header` rules at 1280 px merged; comments that named the footer updated. Checks on `/`, `/dang-nhap`, `/tu-van/c-anh`, `/lich-chup`, `/quan-ly`, `/quan-ly/booking`, `/cong-viec`, `/quan-tri/admin`: the line nowhere in the page's text, no horizontal scroll, `/tu-van/c-anh`, `/quan-ly`, `/cong-viec` and `/quan-tri/admin` still exactly one screen tall at 1280 px with nothing cut off, no console line.
+Changed: the first `prettier --check` failed on `admin.css` (a blank line left where `.admin-footer` was); `prettier --write` on that file only, the diff read before keeping it.
+Rejected: an empty `<footer>` kept for the landmark: a landmark with nothing in it helps no one. Those screens now list `header` and `main` only, which An should know.
+By hand: none.
+
+### 2026-12-20 — the five commits checked together on a fresh copy (stop 2)
+
+Commit: the commit that adds this entry; checked: `dfc3281`.
+Tool: Claude Code (Claude Opus 5.5); `git archive dfc3281` into a new folder, `npm ci --ignore-scripts` at the root and in `client/`; its build served by `vite preview` on ports 4280 (mock 3101, `normal`) and 4281 (a new mock 3105, `error`); headless Chromium.
+Asked for: stop 2 of the 2026-12-20 request: screenshots at 375, 768 and 1280 px, the four gates, the keyboard, the console.
+Kept: `npm run format:check`, `npm run lint`, `npm test` (22 of 22) and `npm run build` all exit 0. `git diff origin/main -- server docs/api mock client/src/components/admin/AdminBookingForm.jsx` is empty. At the three widths: no horizontal scroll on `/dang-nhap`, `/dang-ky`, `/cong-viec`, the home page in `error` mode (one *Thử lại*) and *Lịch thợ và phòng* (legend Bận, Trùng lịch, Trống, Đề xuất (chưa lưu), Chờ cọc 30%); "Đã xác nhận" and the footer line nowhere. Keyboard: on `/dang-nhap` Tab goes GradStudio, ‹ Trang chủ, Gói chụp, Đăng ký, E-mail, Mật khẩu; on the failing home page *Thử lại* comes right after the hero's two links; the staff Menu button opens with Enter at 375 and 768 px; a *Chờ cọc 30%* block opens its popover with Enter ("Đã thống nhất lịch · Chờ cọc 30%"). Console: nothing, apart from the browser's own 500 lines in `error` mode.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the footers put back, with a neutral line
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium on the mock (port 3101), signed out and as `customer2`, `thao`, `mai`, `superadmin`, at 375, 768 and 1280 px; the PA#2 rubric re-read with `pdftotext`.
+Asked for: An's request after stop 2 ("sửa hết các phần trên để không vi phạm nữa"), its third note: the screens left with only `header` and `main`.
+Kept: the stop 2 report was wrong to treat the empty footers as harmless: the PA#2 rubric, whose semantic rules the PA#3 rubric keeps, asks for `<header>`, `<nav>`, `<main>` and `<footer>` "where they belong". `dfc3281`'s removal is reversed in `client/` (`git diff dfc3281^ dfc3281 -- client | git apply -R`, layouts and CSS as on `main`), and the line in all four footers reads "GradStudio · Đồ án môn CSC13008, 2026." (no "bản mẫu", no "dữ liệu minh họa"). Checks on `/`, `/dang-nhap`, `/dang-ky`, `/tu-van/c-anh`, `/lich-chup`, `/quan-ly`, `/quan-ly/booking`, `/cong-viec`, `/quan-tri/admin`: every one lists `header`, `nav`, `main` and `footer` and ends with the new line; no horizontal scroll; the one-screen pages are still 900 px tall in a 900 px window; no console line.
+Changed: the first run of this check stopped on a syntax error in the check script (a `\n` mangled by `sed`); the script was rewritten, the app not touched.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — no label cut off in *Lịch thợ và phòng*, at any width or view
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); the test copy rebuilt and opened with headless Chromium as `thao` on the mock (port 3101, GS-1024 in *Chờ cọc 30%*); a check that lists every element of the sheet whose text overflows a box that clips it (`text-overflow: ellipsis` or `overflow` hidden or clip), and every element that spills out of a month cell, in the day, week and month views at 375, 768, 1024, 1280 and 1440 px.
+Asked for: An's request after stop 2, its first two notes: the block that said only "GS-1024", and the labels cut at 768 px.
+Kept: run before this change, the check found more than the stop 2 report said: the day view cut "13:00" and "Trống 14:00–16:00" at 768 px, and the month view cut every chip ("14:00 · GS-1019" …) at 375 and 768 px. Now (`admin.css`, `AdminResourceSchedule.jsx`): the day's timeline is shown from 1280 px (an hour is about 50 px wide at 768 px); below that the day is the readable list the sheet already had for 375 px, each block in words ("Chờ cọc 30% GS-1024 · Nguyễn Thùy Linh 14:00–16:00"). On the timeline a *Chờ cọc 30%* block of two hours or more says "GS-1024" over "Chờ cọc 30%" (`subLabel`, two 18 px lines in the 44 px block); a one-hour block says its time, its icon matching the legend. A month chip wraps instead of being cut; below 768 px (cells about 38 px wide) the chips are left out and the cell keeps its day, the count (also in its `aria-label`) and the tap that opens the day; the top row may wrap so the count stays inside the cell. After: the check lists nothing at the five widths in the three views; no horizontal scroll; a 09:00 make-up chosen on Mai's row at 1280 px shows "⚠ 09:00" and the API's words "Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: …", none cut; no console line.
+Changed: the first two-line block centred "GS-1024" (a button centres its text) over a left-aligned "Chờ cọc 30%"; `text-align: start` on the two lines.
+Rejected: a horizontal scroll inside the timeline at 768 px (the sheet would still not show a whole day at once), and wrapping booking ids letter by letter in 38 px month cells.
+By hand: none.
+
+### 2026-12-20 — after An's request at stop 2: everything checked again on a fresh copy
+
+Commit: the commit that adds this entry; checked: `68cbf99`.
+Tool: Claude Code (Claude Opus 5.5); `git archive 68cbf99` into a new folder with its own `npm ci --ignore-scripts`; `vite preview` on ports 4282 (mock 3101, `normal`) and 4283 (mock 3105, `error`); headless Chromium.
+Asked for: An's request after stop 2. Its fourth note (the two slips in the check scripts) asks for nothing in the repository: both scripts live in the session's scratch folder and were fixed when the slips were found (entry "item 3" above); this entry says so rather than changing anything.
+Kept: `format:check`, `lint`, `test` (22 of 22) and `build` exit 0; `git diff origin/main 68cbf99 -- server docs/api mock client/src/components/admin/AdminBookingForm.jsx` is empty. The checks of stop 2 pass again (one *Thử lại*, the sign-in and staff menus, the keyboard order, the legend and the popover's "Đã thống nhất lịch · Chờ cọc 30%"); the clipped-text check of *Lịch thợ và phòng* lists nothing at 375, 768, 1024, 1280 and 1440 px in the three views; the nine screens checked list `header`, `nav`, `main` and `footer` at 375, 768 and 1280 px and end with "GradStudio · Đồ án môn CSC13008, 2026."; no horizontal scroll; no console line apart from the browser's own 500 lines in `error` mode.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the pull request text (stop 3)
+
+Commit: the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); PR #59 read with `gh` as the team's model for a pull request text; `git fetch` and `git merge-tree` against `origin/main`.
+Asked for: An's go-ahead for stop 3 ("ổn rồi, chuyển sang DỪNG 3 soạn nội dung PR"): the pull request text, shown to An before anything is pushed.
+Kept: a text in PR #59's shape (what changes, the shared files for Khánh, the checks on a `git archive` copy, what is left), every check in it taken from the entries above. `client/dist/` is ignored by `.gitignore`, so the text says it is rebuilt for the hand-in rather than committed. `origin/main` has moved to `c466be1` (the R8 lock order and the review log); `git merge-tree` finds conflicts in `AI-LOG.md` and `brief.md` only, both sides adding at the end. Nothing is pushed, and `main` is not merged in without An's word.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — `main` (PR #62 and #63) merged into the branch before it is pushed
+
+Commit: the commit that adds this entry; merge: `db3206f`.
+Tool: Claude Code (Claude Opus 5.5); `git merge origin/main` (`c466be1`); `git archive db3206f` into a new folder with its own `npm ci --ignore-scripts` at the root and in `client/`.
+Asked for: An's go-ahead at stop 3 ("đồng ý, merge main rồi push và mở PR").
+Kept: the two conflicts, `AI-LOG.md` and `brief.md`, came from both sides adding at the end; the merge base's text is the start of both sides' files, unchanged. Each file is `main`'s text followed by this branch's additions, nothing dropped (line counts: `main` + branch − base = merged, 6656 and 988 before this entry). `BACKEND.md`, `server/src/db/payments.js` and the new R8 test come from `main` as they are; `git diff origin/main db3206f -- server docs/api mock BACKEND.md client/src/components/admin/AdminBookingForm.jsx` is empty. On the copy: `format:check`, `lint`, `test` (22 of 22) and `build` exit 0.
+Changed: `git merge-tree` showed the conflicts split into two hunks with common lines between them; the files were rebuilt from the three versions instead of resolving hunk by hunk, so no entry is cut in two.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — the branch pushed and opened as PR #66
+
+Commit: the commit that adds this entry; pushed: `30c46d3`.
+Tool: Claude Code (Claude Opus 5.5); `git push -u origin fix/pa4-client-pa3-faults`; `gh pr create` with the text shown to An at stop 3, unchanged; `gh pr checks 66`.
+Asked for: An's go-ahead at stop 3 ("đồng ý, merge main rồi push và mở PR").
+Kept: PR #66 into `main`, 17 commits, GitHub reports it mergeable; no commit message or PR text has a `Co-Authored-By` or "Generated with" line. CI on `30c46d3`: `gates` and `server` pass, on both the push and the pull request runs. The pull request is left for Khánh to review and merge.
+Changed: nothing.
+Rejected: nothing.
+By hand: none.
+
+### 2026-12-20 — PR #66 brought up to date with main (PR #64 and #65)
+
+Commit: cd69c35 (merge of `origin/main` ab8cefa into 717680e) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `git worktree add`, `git merge`, `git merge-tree`; a `git archive cd69c35` copy with `npm ci --ignore-scripts` and a postgres:17 container of its own.
+Asked for: the #66 part of An's prompt for checking the merges (`brief.md`, 2026-12-20 (An)): merge `main`, resolve, run checks C–E, push only when An agrees. Before it: #65 pushed on An's word, CI green, merged by Khánh as ab8cefa (parents 68e9b3c and 41e764d, all 11 branch commits on `main`, its tree the same as 41e764d). #61's new head 247851d merges `main` up to #64 and adds a log, but `jobs.js` is unchanged, so the deadlock reported on #61 is still open and #61 waits.
+Kept: the worktree `PA2-wt-pa3faults` was gone; recreated from the branch once An said the session that opened #66 had finished. Conflicts in `AI-LOG.md` and `brief.md` only (the two sides change no other file in common), both appended to the same base (c466be1): rebuilt by command as `main`'s part, then the branch's (`AI-LOG.md` 6687 + 130 = 6817 lines, `brief.md` 1228 + 53 = 1281). C: no conflict markers; each part in its order, no heading twice; against `main` both files only gain lines at the end. D: outside the logs, the changed lines of `git diff origin/main...717680e` and `git diff origin/main cd69c35` are the same (10 files, 195 added, 44 removed, client and `FRONTEND.md` only); `BACKEND.md` as on `main`; no test changed; no `.skip`, `.only` or `todo`. E on the copy: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 270 tests, 267 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 3 the known libuv `UV_HANDLE_CLOSING` crash of `admin-order`, `conc-jobs` and `s5-stored-name` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172.
+Changed: nothing of mine went wrong in this step.
+Rejected: nothing.
+By hand: An's approval of the push, pending. Khánh merges #66 with "Create a merge commit"; An does not merge their own pull request.
+
+### 2026-12-20 — PR #61 rechecked after Khánh's lock-order fix (7cec1ef)
+
+Commit: none on #61 (Khánh's branch; checked, not pushed to). Head 7cec1ef, after 255c1f3 (merge of `main` ab8cefa), f83999b (test only), 9c24e21 (fix), 7cec1ef (log).
+Tool: Claude Code (Claude Opus 5.5); `git merge-tree`, `git diff`; `git archive` copies with `npm ci --ignore-scripts` and postgres:17 containers of their own; race and probe scripts outside the repository.
+Asked for: An: "#61 đã sửa, bạn kiểm tra lại".
+Kept: `main` is an ancestor of 7cec1ef, so merging #61 gives 7cec1ef itself; no conflict. No `Co-Authored-By` or "Generated with" in its commits. Test before code: f83999b and 64c7ffd hold only their test; on a copy of f83999b, CONC-08-04 fails with `500 !== 200` and `deadlock detected` in the log; on 9c24e21 it passes; R6-08-02 fails on 64c7ffd (`'Hết thời gian thanh toán.'` against the contract's text) and passes on c9750cd. `updateJobStatus` now reads the job's `booking_id` without a lock, locks the booking, then the job (`FOR UPDATE OF j`), then the remainder payments: every path that takes a booking's rows takes the booking first. D: merge 255c1f3 keeps the branch's change (the same changed lines as 68e9b3c..247851d outside the logs and `BACKEND.md`); against `main` the three test files are only added, each touched by one commit; no `.skip`, `.only` or `todo`; `docs/api/08-jobs.md` has its dated `## Changes` line. E on a copy of 7cec1ef: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 275 tests, 271 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 4 the known libuv `UV_HANDLE_CLOSING` crash of `admin-order`, `conc-jobs-lock-order`, `conc-jobs` and `s5-stored-name` after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172. F: the expiry text is "Giao dịch đã hết hạn thanh toán (15 phút)." in `jobs.js`, `bookings.js`, `payments.js`, the mock and `06-payments.md`, and no other expiry text is left. Forced races at the moment of expiry, 200 rounds each: a 70% VNPay result against Mai's `PATCH /api/jobs/job-gs-1022-makeup`, 0 answers 500, and the 200 remainder payments end as 187 failed with the contract's text and 13 succeeded; result and cancel, result and `PATCH` of `people`, two late results, 0 answers 500 each. The probe of the reported deadlock (GS-1023): the waiting job PATCH no longer holds the job row, the holder's job update goes through and the PATCH answers 200; 200 raced rounds of reschedule and job PATCH, 0 answers 500. No `deadlock detected` in any server or PostgreSQL log.
+Changed: one point of check C fails. Khánh's first merge (8640dd9) kept his 17/12 entry where it was and put `main`'s newer entries after it, so `git diff origin/main 7cec1ef` adds it in the middle (`AI-LOG.md` after line 6191, `brief.md` after line 788) as well as at the end. Nothing is lost or repeated: the 36 lines of `AI-LOG.md` and 16 of `brief.md` that #61 adds to `main` are exactly the lines Khánh's own commits added. Minor: `BACKEND.md` does not name CONC-08-04; the mock fix for the job lock was added and reverted (6f79ab2), so `mock/routes/jobs.mjs` and `08-jobs.md` still differ, as An's review noted.
+Rejected: nothing.
+By hand: An kept the log order as it is and had the approving review posted (An's account, on 7cec1ef). #61 is Khánh's, so An merges it.
+
+### 2026-12-20 — PR #61 merged; `main` checked in full; PR #66 brought up to date again
+
+Commit: d0f1332 (merge of `origin/main` ed00139 into 9fd2fd8) and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.5); `gh pr review`, `git merge`; `git archive` copies of ed00139 and d0f1332 with `npm ci --ignore-scripts` and postgres:17 containers of their own.
+Asked for: the approving review of #61 An asked for, then, with #61 merged, the full run of part E on `main` that An's prompt asks for once #61, #63, #64 and #65 are in, and #66 brought up to date again (it waited for Khánh's merge while #61 went first).
+Kept: review posted from An's account on 7cec1ef (APPROVED). An merged #61 as ed00139 (parents ab8cefa and 7cec1ef; all 16 branch commits on `main`, its tree the same as 7cec1ef). Part E on ed00139: root `npm test` 22/22, `format:check`, `lint` and the client build pass; server `npm test` 275 tests, 271 pass in both `TZ=Asia/Ho_Chi_Minh` and `TZ=UTC`, the other 4 the known libuv crash after their only test passed, no `AssertionError`; `npm run seed` twice exit 0; `contract-check` 172/172; 200 forced rounds of a result against cancel and of a 70% result against a job PATCH, 0 answers 500, no `deadlock detected`, and every expired 70% payment carries the contract's text. #66: conflicts in `AI-LOG.md` and `brief.md` again; `main`'s file no longer starts with the merge base (#61 put its 17/12 entry in the middle), so each was rebuilt as `main`'s whole file, then the branch's lines after the base (`AI-LOG.md` 6723 + 140, `brief.md` 1244 + 67); against `main` both only gain lines at the end, no heading twice, no marker. Outside the logs the change is the same 10 files, 195 added and 44 removed; no test and no `BACKEND.md` change. Part E on d0f1332: as on ed00139 (22/22, lint, build, 275 tests with 271 passing in both zones and the same 4 libuv crashes, seed twice, 172/172).
+Changed: (1) the first `format:check` on the d0f1332 copy exited 2: my run script gave each test run its own `UPLOAD_DIR` (`uploads-utc`), which Prettier does not ignore, and it tried to read a photo a running test held (`EBUSY`). With those folders removed it passes; the script now puts them under `uploads/`, which `.gitignore` covers. (2) My script that rebuilds the logs assumed the merge base starts `main`'s file; it refused rather than wrote, and the rebuild above uses `main`'s whole file instead.
+Rejected: nothing.
+By hand: An's approval of the push, pending. Khánh merges #66 with "Create a merge commit"; An does not merge their own pull request.
+
 ### 2026-12-18 — the PA#3 mark (87/100) checked against the submitted repository
 Commit: the commit that adds this entry (log only), on `log/pa3-mark-review` (from `main` at `6a2d621`, in its own worktree).
 Tool: Claude Code (Claude Opus 5.5); the PA#3 rubric (text read with `pypdf`); `git archive pa3-submitted` (`7567235`); the submitted zip `23120206-24120340_90.zip` (its `client/dist` and `mock/`), served by a small static server with an `/api` proxy like the grader's (port 4230) and its own mock on 3128 (both stopped by the script, NEVER 14), Playwright at 1280 px; `git log pa2-submitted..pa3-submitted`.

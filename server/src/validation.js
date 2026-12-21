@@ -3,6 +3,10 @@
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// A NUL byte: PostgreSQL cannot keep one in a text column, so no stored value has it. A text field carrying one is
+// refused (400 on that field); an id carrying one is an id that does not exist (S1).
+export const hasNul = (value) => typeof value === 'string' && value.includes('\u0000');
+
 // The body as an object; anything else (no body, an array, a string) reads as an empty object, so every required
 // field is reported missing instead of the route throwing.
 export function bodyOf(req) {
@@ -12,14 +16,14 @@ export function bodyOf(req) {
 
 export function checkEmail(value) {
   if (typeof value !== 'string' || value.trim() === '') return 'Nhập e-mail.';
-  if (value.length > 254 || !EMAIL.test(value)) return 'E-mail chưa đúng định dạng.';
+  if (value.length > 254 || !EMAIL.test(value) || hasNul(value)) return 'E-mail chưa đúng định dạng.';
   return null;
 }
 
 // A new account's fields (POST /api/auth/register here, POST /api/admins in 10-admin.md): one message per field.
 export function accountFields({ name, email, password }) {
   const fields = {};
-  if (typeof name !== 'string' || name.trim() === '') fields.name = 'Nhập họ tên.';
+  if (typeof name !== 'string' || name.trim() === '' || hasNul(name)) fields.name = 'Nhập họ tên.';
   else if (name.length > 100) fields.name = 'Họ tên tối đa 100 ký tự.';
   const emailProblem = checkEmail(email);
   if (emailProblem) fields.email = emailProblem;
