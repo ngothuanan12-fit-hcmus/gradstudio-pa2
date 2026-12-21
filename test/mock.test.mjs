@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -44,13 +45,53 @@ function run(args) {
   });
 }
 
-test('every example in docs/api/ gets the answer it shows from a fresh mock (contract-check)', async () => {
-  const mock = await startMock('normal', 3201);
+// The PA#4 marking sends each file of docs/api/ to its own fresh seed, so a file starts with the requests that make the
+// state it needs. Here each file gets its own fresh mock the same way. Together the files' examples must still cover
+// every row of the README's endpoint table, the check contract-check makes only when it runs every file at once.
+test('each file of docs/api/ gets the answers it shows from its own fresh mock (contract-check --only)', async (t) => {
+  const files = fs
+    .readdirSync(path.join(ROOT, 'docs', 'api'))
+    .filter((f) => /^\d+-.+\.md$/.test(f))
+    .sort();
+  assert.ok(files.length > 0, 'no contract files in docs/api/');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-check-'));
+  const covered = new Set();
+  let endpoints = [];
   try {
-    const { code, out } = await run(['tools/contract-check.mjs', '--repo', '.', '--base', mock.base]);
-    assert.equal(code, 0, `contract-check failed:\n${out}`);
+    for (const [i, file] of files.entries()) {
+      await t.test(file, async () => {
+        const mock = await startMock('normal', 3230 + i);
+        try {
+          const report = path.join(dir, `${file}.json`);
+          const { code, out } = await run([
+            'tools/contract-check.mjs',
+            '--repo',
+            '.',
+            '--base',
+            mock.base,
+            '--only',
+            file,
+            '--json',
+            report,
+          ]);
+          assert.equal(code, 0, `contract-check --only ${file} failed:\n${out}`);
+          const result = JSON.parse(fs.readFileSync(report, 'utf8'));
+          assert.ok(result.examples.length > 0, `no example of ${file} was sent:\n${out}`);
+          result.covered.forEach((e) => covered.add(e));
+          endpoints = result.endpoints;
+        } finally {
+          await mock.stop();
+        }
+      });
+    }
+    assert.ok(endpoints.length > 0, 'docs/api/README.md has no endpoint table');
+    assert.deepEqual(
+      endpoints.filter((e) => !covered.has(e)),
+      [],
+      'endpoints of the README table with no example',
+    );
   } finally {
-    await mock.stop();
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
