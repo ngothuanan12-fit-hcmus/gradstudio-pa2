@@ -9,6 +9,78 @@ What the customer does after the shoot (step G9): look at the preview photos, ch
 
 **Sample data.** The previews of GS-1020 (40) and GS-1022 (5) reuse the licensed sample photos of the home page (`client/public/photos/`): their count and files are *sample*, not photos of these shoots.
 
+## Before the examples
+
+Each contract file is run on its own fresh seed. The seed has no conversation for Linh and no GS-1024: `03-conversations.md` opens `c-linh`, where Linh agrees to the free time Thảo proposes, and `05-bookings.md` creates GS-1024 from it (step G6). The examples below open GS-1024's gallery while it is *Chờ cọc 30%* and end with Linh's messages once `c-linh` has its booking, so this file first makes both through the API, with the same requests as those two files.
+
+Linh asks about 24/10 at 09:00, with make-up, which opens `c-linh`:
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "request": {"serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "date": "2026-10-24", "time": "09:00", "people": 1, "extras": [{"extraId": "makeup"}]}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Chưa trả lời", "lastMessage": {"from": "customer", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Thảo proposes the free time (Mai is busy 08:00–12:00):
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "roomId": "r-b"}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Đang tư vấn", "lastMessage": {"from": "studio", "text": "Studio đề xuất ngày 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Linh agrees; the conversation is *Đã chốt lịch*:
+
+```http
+POST /api/conversations/c-linh/proposals/pr-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "agree"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Đã chốt lịch", "lastMessage": {"from": "customer", "text": "Đồng ý lịch đề xuất.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Thảo creates GS-1024 from it, in *Chờ cọc 30%*:
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-linh", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "sessionType": "Tốt nghiệp cá nhân", "people": 1, "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "extras": [{"extraId": "makeup"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+```
+
 ## Objects
 
 **Gallery** (one booking)
@@ -407,3 +479,4 @@ Content-Type: application/json
 - 2026-11-29 — Add `expiresAt` to `pay-3` `Payment` examples (`06-payments.md`), add `edit` to `GS-1022` `Booking` examples (`05-bookings.md`), and move `PATCH /api/jobs/job-gs-1022-edit` (*Hoàn thành*) + `PUT /api/bookings/GS-1022/file-link` (`200 OK`) here right after `pay-3` succeeds and before `POST /api/bookings/GS-1022/receive`.
 - 2026-12-01 — The sample preview files `tot-nghiep-480.webp` and `tot-nghiep-900.webp` now weigh 20398 and 48556 bytes: the faces in the home page's package photos, reused as sample previews, are blurred in the files themselves (`docs/IMAGE_SOURCES.md`), so their `size` in the examples changes. No field or rule changes.
 - 2026-12-13 — PA#4: a payment can no longer be finished by an unsigned result (`06-payments.md`, R8), so the steps after a paid 70% are shown on GS-1019, a booking added to the seed with its 70% paid, its shoot done and its choice saved; GS-1022's 70% payment stays pending, and GS-1024 has no previews yet. No change to the endpoints.
+- 2026-12-21 — The PA#4 marking runs each contract file on its own fresh seed (rubric, how it is marked, step 5), and the seed has neither `c-linh` nor GS-1024. This file now starts with *Before the examples*: the three requests of `03-conversations.md` that open `c-linh` and agree to the free time (`pr-1`), and the request of `05-bookings.md` that creates GS-1024 (*Chờ cọc 30%*), sent through the API. No endpoint, field or rule changes.

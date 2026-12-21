@@ -16,6 +16,78 @@ Deposit (30%, step G7) and remainder (70%, step G9) payments through the **VNPay
 7. **A result that arrives after expiry (product owners, 2026-12-10, [round 2 answer 2](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28912925911739539&reply_comment_id=28932811376417659) and [round 1 answer 3](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28996119823420147&reply_comment_id=28996873053344824)):** judged by when the server receives the verified result. The payment stays `failed`, the booking does not change and the answer is `409`; when the result says the money was taken, the payment records `receivedLateAmount` and `receivedLateAt` so the Admin can refund it outside the system. That money counts for neither the deposit nor the remainder.
 8. **The same result twice** (a reload, the Back button): the second answer is `200` with the same payment and booking, and nothing is applied again. A successful result for a still-valid payment of a booking that is `Đã hủy` is recorded as `succeeded` with the deposit or remainder `paid`, the booking stays `Đã hủy`, and the message says the studio refunds outside the system.
 
+## Before the examples
+
+Each contract file is run on its own fresh seed. The seed has no conversation for Linh and no GS-1024: `03-conversations.md` opens `c-linh`, where Linh agrees to the free time Thảo proposes, and `05-bookings.md` creates GS-1024 from it (step G6). The examples below pay for GS-1024 while it is *Chờ cọc 30%*, so this file first makes it through the API, with the same requests as those two files.
+
+Linh asks about 24/10 at 09:00, with make-up, which opens `c-linh`:
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "request": {"serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "date": "2026-10-24", "time": "09:00", "people": 1, "extras": [{"extraId": "makeup"}]}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Chưa trả lời", "lastMessage": {"from": "customer", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Thảo proposes the free time (Mai is busy 08:00–12:00):
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "roomId": "r-b"}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Đang tư vấn", "lastMessage": {"from": "studio", "text": "Studio đề xuất ngày 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Linh agrees; the conversation is *Đã chốt lịch*:
+
+```http
+POST /api/conversations/c-linh/proposals/pr-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "agree"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "status": "Đã chốt lịch", "lastMessage": {"from": "customer", "text": "Đồng ý lịch đề xuất.", "at": …}, "updatedAt": …, "bookingId": null, "messages": […]}
+```
+
+Thảo creates GS-1024 from it, in *Chờ cọc 30%*:
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-linh", "serviceId": "tot-nghiep", "packageId": "tot-nghiep-premium", "sessionType": "Tốt nghiệp cá nhân", "people": 1, "makeupStaffId": "u-mai", "shootStaffId": "u-tuan", "editStaffId": "u-tuan", "extras": [{"extraId": "makeup"}]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "GS-1024", "conversationId": "c-linh", "customer": {"id": "u-linh", "name": "Nguyễn Thùy Linh"}, "admin": {"id": "u-thao", "name": "Thảo"}, "serviceId": "tot-nghiep", "serviceName": "Tốt nghiệp", "packageId": "tot-nghiep-premium", "packageName": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30, "sessionType": "Tốt nghiệp cá nhân", "people": 1, "extras": [{"extraId": "makeup", "name": "Makeup", "modelId": null, "modelName": null, "size": null, "quantity": 1}], "date": "2026-10-24", "makeup": {"from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "r-b", "roomName": "Phòng B"}, "edit": {"staffId": "u-tuan", "staffName": "Tuấn"}, "status": "Chờ cọc 30%", "pricing": {"items": [{"label": "Gói Tốt nghiệp Premium", "amount": 1800000}], "total": 1800000, "deposit": 540000, "remainder": 1260000}, "payment": {"depositStatus": "unpaid", "depositPaidAt": null, "remainderStatus": "unpaid", "remainderPaidAt": null}, "fileLink": null}
+```
+
 ## Objects
 
 **Payment**
@@ -316,3 +388,4 @@ Content-Type: application/json
 - 2026-11-28 — Cite product owners' [2026-11-28 part I](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858446627187468) confirming concurrent deposit rescheduling under Rule 3 and [part II, answer 4](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858450227187108) that deposit checks look at people and rooms only without re-checking opening hours (PR #10 review).
 - 2026-11-29 — Add `expiresAt` (`createdAt + 15 minutes`) to `Payment`; refuse duplicate `pending` payments (`409` `"Đang có giao dịch chờ thanh toán đến HH:MM."`), auto-fail expired `pending` payments, and refuse late `POST /api/payments/:id/result` after expiry with `409` per [2026-11-28 time-limit reply](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28865135763185221&reply_comment_id=28865342853164512); record late `success` on a `Đã hủy` booking as `succeeded` (`depositStatus`/`remainderStatus` `"paid"`) while keeping `booking.status === "Đã hủy"` per [2026-11-28 part I](https://www.facebook.com/groups/wad.fit.hcmus/posts/28572365245795609/?comment_id=28855460470819417&reply_comment_id=28858446627187468); add `edit` to `GS-1024` `Booking` examples.
 - 2026-12-13 — PA#4, R8: payments go through the VNPay sandbox. `POST /api/payments` answers `paymentUrl`; `POST /api/payments/vnpay/return` applies a result only after checking VNPay's signature; `POST /api/payments/:id/result` (the PA#3 test gateway, an unsigned result) is removed. `Payment` gains `paymentUrl`, `receivedLateAmount`, `receivedLateAt`; the same result twice answers the same (was `409`); a result after expiry records the money received late (product owners, 2026-12-10). A payment's `createdAt`, `expiresAt` and its 15 minutes, and the dates sent to VNPay, use the real clock, not `APP_NOW`: the sandbox refuses a request dated by `APP_NOW` (`code=15`). The mock and the client follow in the same pull request and the next.
+- 2026-12-21 — The PA#4 marking runs each contract file on its own fresh seed (rubric, how it is marked, step 5), and the seed has neither `c-linh` nor GS-1024. This file now starts with *Before the examples*: the three requests of `03-conversations.md` that open `c-linh` and agree to the free time (`pr-1`), and the request of `05-bookings.md` that creates GS-1024 (*Chờ cọc 30%*), sent through the API. A signed VNPay result is still shown only by its refusals. No endpoint, field or rule changes.
