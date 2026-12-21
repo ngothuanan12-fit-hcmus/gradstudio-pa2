@@ -7114,3 +7114,13 @@ Checks on the copy:
 Changed: the first draft of the self-assessment said the whole suite passes on Linux. `clock.test.js` has not run in CI yet, so it now says so.
 Rejected: moving the clock example earlier in `02-catalogue.md` so the file would end on a slower request. The exit code 127 is there without it.
 By hand: An approved the plan, Docker's restart and the scripted card. Khánh reviews the pull request.
+
+### 2026-12-21 — `fix/pa4-walk` pushed, pull request opened
+
+Commit: the commit that adds this entry, on `fix/pa4-walk`.
+Tool: Claude Code (Claude Opus 5.5); `git fetch`, `git push`, `gh pr create`.
+Asked for: "đồng ý, push và mở PR đi" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: `origin/main` is still 1ff5a34 and is in the branch, and no pull request was open. The branch carries the three commits of `docs/pa4-hand-in` (`BACKEND.md`, `SELF_ASSESSMENT_REPORT.md` and their log), so one pull request into `main` holds both. No commit has a `Co-Authored-By` or "Generated with" line.
+Changed: nothing.
+Rejected: a second pull request for `docs/pa4-hand-in`. Its commits are already in this one.
+By hand: An approved the push and the pull request. Khánh reviews and merges it.
