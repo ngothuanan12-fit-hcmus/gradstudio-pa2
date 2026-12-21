@@ -1426,3 +1426,19 @@ An, after the check:
 An, after the trial mark and its list of what is left before the hand-in:
 
 > sửa BACKEND.md và viết SELF_ASSESSMENT_REPORT cho PA4, chung nhán luôn cũng được, bạn xem có quy tắc nào nói về file AGENT với file CLAUDE không
+
+### 2026-12-21 (An) — walking G1–G11 on the server
+
+An, after the hand-in documents:
+
+> lên kế hoạch để sửa đi trọn được G1-G11
+
+An's answers to three questions: how the client learns the studio's today, who restarts Docker Desktop, and who enters the VNPay sandbox test card:
+
+> Server báo ngày (Recommended)
+
+> Cho phép mình làm
+
+> Script tự nhập
+
+An then approved the plan, which puts the date in a new `GET /api/clock` instead of `GET /api/opening-hours`.

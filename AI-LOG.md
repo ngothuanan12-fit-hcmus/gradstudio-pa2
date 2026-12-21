@@ -7020,3 +7020,13 @@ Kept: one row per criterion with its evidence, 89 in all (14, 13, 7, 5, 10, 15, 
 Changed: `server/src/reminders.js` reads its `SMTP_` variables itself, while the rubric speaks of one module that reads the environment; criterion 4 says so instead of leaving it out.
 Rejected: nothing.
 By hand: none yet; An reviews the marks.
+
+### 2026-12-21 — a plan to walk G1–G11 on the server
+
+Commit: none in the code; the commit that adds this entry, on `fix/pa4-walk` (from `docs/pa4-hand-in`).
+Tool: Claude Code (Claude Opus 5.5) in plan mode; reading the client, the server, the tests and the brief.
+Asked for: "lên kế hoạch để sửa đi trọn được G1-G11" (`brief.md` section "2026-12-21 (An) — walking G1–G11 on the server").
+Kept: the plan is a script that walks G1–G11 in headless Chromium against a `git archive` copy. It runs first on the unchanged branch to list what fails, then after the fixes, and the final walk is recorded here. Reading found one fault before any walk. The story is Saturday 24/10/2026 and the server's today is `APP_NOW` (23/10). But the customer's date strip in the booking form (`client/src/pages/Conversations.jsx`: `DateStrip`, `HourPicker`, `pickDate`), the Admin's `DatePicker` and `QuanTriGio` take today from the browser's clock. On the marking day, after 24/10, Linh cannot pick 24/10, so G3 cannot be done as the brief tells it. An chose that the server tells the client its date.
+Changed: An's choice named `GET /api/opening-hours` as the place for the date. The plan uses a new `GET /api/clock` instead, because `server/test/catalogue.test.js` (two cases), `server/test/admin.test.js` and `test/mock.test.mjs` compare that answer whole with `deepEqual`, and a committed test is not edited (`CLAUDE.md`, How we work 6). An approved the plan with this change.
+Rejected: removing the "never before today" limit on the customer's strip. It needs no contract change, but the Admin's calendar would still open in December and the client and the server would keep two different todays. Also rejected: a build-time date in the client.
+By hand: An chose the approach, allowed restarting Docker Desktop (`wsl --shutdown`), and allowed a script to enter the sandbox test card.
