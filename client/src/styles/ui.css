@@ -65,19 +65,40 @@
 .field-label {
   font-weight: 500;
 }
+/* A box as the design's Field (Minimal Soft UI, 2026-12-22): 16 px corners and 16 px inside, the edge darker on hover,
+   and on focus an accent edge with a 4 px soft ring, on top of the site's focus outline. Text stays 16 px. An invalid
+   box keeps its 2 px danger edge, focused or not (the rule after the focus one), and its message under it. */
 .input {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
-  padding: var(--space-8) var(--space-12);
+  padding: var(--space-8) var(--space-16);
   color: var(--ink);
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   font: 400 16px/24px var(--font-sans);
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  /* Not while focused or invalid: those edges win under the pointer too. */
+  .input:hover:not(:disabled, :focus-visible, [aria-invalid='true']) {
+    border-color: var(--ink-muted);
+  }
+}
+.input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .input[aria-invalid='true'] {
   border: 2px solid var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+  .input {
+    transition: none;
+  }
 }
 .field-error {
   color: var(--danger);
@@ -252,14 +273,19 @@
   width: 100%;
   min-width: 120px;
   min-height: var(--control-height);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-16);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink);
   background: var(--surface-raised);
   font: 400 16px/24px var(--font-sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+@media (hover: hover) {
+  .tl-trigger:hover {
+    border-color: var(--ink-muted);
+  }
 }
 .tl-trigger .icon {
   width: 18px;
@@ -270,9 +296,10 @@
   flex: 1;
   text-align: left;
 }
+.tl-trigger:focus-visible,
 .tl-trigger[aria-expanded='true'] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .tl-trigger[aria-expanded='true'] .icon:last-child {
   transform: rotate(180deg);
@@ -297,7 +324,7 @@
   scrollbar-width: thin;
   list-style: none;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
 }
@@ -315,7 +342,8 @@
   justify-content: space-between;
   min-height: 40px;
   padding: 0 var(--space-12);
-  border-radius: var(--radius-sm);
+  /* The list's corner less its 4 px padding, so the rows follow the list's curve. */
+  border-radius: calc(var(--radius-field) - var(--space-4));
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }

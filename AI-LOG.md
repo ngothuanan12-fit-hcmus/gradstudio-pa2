@@ -7232,3 +7232,21 @@ Kept: `.page-main` has `align-content: start`. It still fills the screen, so the
 Changed: the audit first listed 54 checkboxes and switches of 24 px as too small. They sit in their label (`.check-field`), which is the real target; the script now measures the label, and 24 px meets WCAG 2.5.8 in any case.
 Rejected: nothing.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 3: the fields
+
+Commit: the commit that changes `client/src/styles/ui.css` and `client/src/styles/sign-in.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same two `git archive` copies and Playwright script as the entry above, "before" at 15f0bc1. The script also opened the sign-in page at 360 px to read the e-mail box at rest, focused by mouse and by keyboard, after an empty submit, and under the pointer while invalid. It took screenshots of eight states on the "after" build: the sign-in errors and Tab order at 360 px, sign-up at 768, the time list open at 360 and 1280, the invite dialog at 360, a new conversation at 768 and an Admin booking at 1280.
+Asked for: step 3 of the plan, under the `/loop` of step 2.
+Kept:
+- **Boxes** (`.input`): 16 px corners (`--radius-field`) and 16 px inside, as the design's Field; the edge turns `--ink-muted` under the pointer; on focus, an `--accent` edge and a 4 px `--accent-soft` ring, on top of the site's focus outline, as on /tu-van since PA#3. Text stays 16 px and the box 48 px. An invalid box keeps its 2 px `--danger` edge and its message.
+- **Time picker** (`.tl-trigger`, `.tl-list`): the button looks like a box and has the same focus and open state (the ring is 4 px, was 3). The list has 16 px corners and its rows 12 px, its corner less its padding, so they follow its curve.
+- **Password eye**: its corner is 14 px, 2 px inside the box's, so its inner focus ring follows the box.
+- **Measured.** 63 screens and dialogs at three widths: only these change (57 boxes, 84 time buttons, 6 eyes, and the focused boxes of the invite dialog). No sideways scroll, no control under 44 px, no box text under 16 px, no stretched rows, no page error. States: rest `--line-strong`; mouse and keyboard focus the accent edge, ring and outline; invalid a 2 px danger edge, focused or not and under the pointer; the messages "Nhập e-mail." and "Nhập mật khẩu." show and focus goes to the first invalid box, as before.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- The hover rule (`.input:hover:not(:disabled)`) was more specific than the focus and invalid ones, so a box clicked and left under the pointer showed the hover edge, not the accent, and an invalid box lost its red edge under the pointer. The audit's read of the mouse-focused box caught it; hover now skips a focused or invalid box, and the read after the fix shows the accent and the red edges.
+- The first read of the focused box came before the 200 ms transition ended and showed no ring; the script now waits 350 ms.
+Rejected: from the design, 15 px text in the box, and `outline: none` on focus (the site's outline stays).
+Found, for step 5: in the invite dialog at 360 px, "Tạo tài khoản" wraps onto two lines, as its two buttons share the width; it did so before this branch (`superadmin.css`).
+By hand: none before the commit (see the `/loop` in step 2).

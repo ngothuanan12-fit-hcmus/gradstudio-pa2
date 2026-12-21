@@ -77,7 +77,8 @@
   color: var(--ink-muted);
   background: transparent;
   border: 0;
-  border-radius: var(--radius-sm);
+  /* 2 px inside the input's edge, so 2 px less than its corner: its focus ring follows the input's curve. */
+  border-radius: calc(var(--radius-field) - 2px);
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
