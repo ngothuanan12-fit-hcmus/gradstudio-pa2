@@ -7166,3 +7166,19 @@ Kept: criterion 3 now cites the walk on `main` at 654f74f next to the one on 405
 Changed: nothing.
 Rejected: raising criterion 3 to 10. The rubric's walk is by a person, and ours was a script.
 By hand: An approved the change, the push and the pull request. Khánh reviews and merges it.
+
+## PA#5
+
+### 2026-12-22 — K1.0: four red probe branches pushed and verified on CI (never merged)
+
+Commit: this log commit on `docs/pa5-gates-khanh`; the four unmerged probe branches kept on GitHub are `probe/format-red` (`d16f643`), `probe/lint-red` (`447da01`), `probe/build-red` (`855387c`), and `probe/seed-twice-red` (`d19cc4d`), each branched from `main` (`d123dad`).
+Tool: Antigravity; temporary git worktree, `git archive` local checks (Prettier, ESLint, Vite build, and PostgreSQL 17 `npm run seed` twice on a throwaway DB), `git push`, `gh api repos/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/<id>/jobs`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.0.
+Kept:
+- `probe/format-red` (`d16f643`, bad spacing in `server/src/clock.js`): local `git archive` failed Prettier; CI run `51017588611` failed at `gates` → `Format check`.
+- `probe/lint-red` (`447da01`, unused variable in `server/src/clock.js`, valid Prettier format): local `git archive` passed Prettier and failed ESLint `no-unused-vars`; CI run `51017588248` passed `Format check` and failed at `gates` → `Lint`.
+- `probe/build-red` (`855387c`, missing module import in `client/src/main.jsx`, valid format and lint): local `git archive` passed Prettier and ESLint and failed Vite build; CI run `51017588787` passed `Format check`, `Lint`, and `Tests`, and failed at `gates` → `Build`.
+- `probe/seed-twice-red` (`d19cc4d`, CLI-only marker in `server/src/db/seed.js` failing only on the second `npm run seed`): local `git archive` passed Prettier, ESLint, and first seed, failed second seed; CI run `51017588643` passed all 4 `gates` steps and `server` → `Tests on the empty database`, and failed at `server` → `Seed twice`.
+Changed: `brief.md`, `AI-LOG.md`.
+Rejected: merging or deleting any of the four probe branches.
+By hand: verified each probe on an isolated `git archive` before push and verified each CI step via `gh api .../actions/runs/<id>/jobs` afterwards.

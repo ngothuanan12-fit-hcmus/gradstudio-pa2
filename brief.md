@@ -1458,3 +1458,9 @@ An, once #69 was merged:
 An, asked to bring criterion 3 of `SELF_ASSESSMENT_REPORT.md` up to date with the walk on `main`, then push and open a pull request:
 
 > đồng ý, sửa dòng đó rồi push và mở PR
+
+### 2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`
+
+Khánh, after PR #71 (K2) was opened, asked to proceed with K1 (`docs/pa5-gates-khanh`):
+
+> Làm tiếp
