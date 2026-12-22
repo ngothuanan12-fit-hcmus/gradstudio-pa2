@@ -7319,3 +7319,20 @@ Changed: the first script matched `.cancel-confirm-box {` in a shared selector l
 Rejected: nothing.
 Found, for An (not in the plan): "Xác nhận hủy booking" is a primary button, so it now glows in the accent; a destructive confirmation is more often red. It was a primary button before this branch.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `home.css`
+
+Commit: the commit that changes `client/src/styles/home.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 511039a, and a second script (`uisnap.mjs`, the mock and one build) for screenshots of the home page's parts: the packages at 360 and 1280 px, an extra, the reviews at 1280, before and after.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- Cards on the page take 28 px: the packages' stage (`.pkg-show`), the extras, the reviews, the chat section's panel and the plain price list (shown when a package has no photo). The package's details sit inside the stage's 8 px padding, so their corner is 28 less 8 (20 px) and the two curves stay parallel.
+- Boxes inside a card (a package's lines) and the story's captions on a phone take 16 px. The chat preview's bubbles use the bubble and tail corners of /tu-van (20 and 6, were 18 and 4), its frame the card corner.
+- The reviews' arrows are circles, like the packages' arrows were already pills; the printed photos on the turntable keep their small corners.
+- **Measured.** 63 screens and dialogs at three widths: only the home page changes (package details and lines, the stage, 9 review cards, 6 extras, 4 arrows). No sideways scroll, no control under 44 px, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- With 28 px on both, the details' card inside the stage at 360 px showed a wider gap at the corners than along the edges; the screenshot caught it, and the inner corner became 20 px.
+- The first edit script matched an earlier `.pkg-show {` (line 95), stopped before writing, and was pointed at the rule with the corner.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).

@@ -162,7 +162,7 @@
 .pkg-detail .price-packages > li {
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
 }
 .pkg-count {
   min-width: var(--space-48);
@@ -364,7 +364,7 @@
   padding: var(--space-12) var(--space-16);
   background: var(--surface-raised);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 .chat-avatar {
   flex: none;
@@ -392,7 +392,7 @@
 .chat-dock .chat {
   gap: var(--space-16);
   border-top: 0;
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
 /* The header already names the conversation; its heading stays for screen readers. */
 .chat-dock .chat > h2 {
@@ -411,10 +411,11 @@
 .chat-dock .chat-msg {
   max-width: 85%;
   padding: var(--space-8) var(--space-16);
-  border-radius: 18px 18px 18px var(--space-4);
+  /* The bubbles of /tu-van: 20 px corners, a 6 px tail. */
+  border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-tail);
 }
 .chat-dock .chat-msg-me {
-  border-radius: 18px 18px var(--space-4) 18px;
+  border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-tail) var(--radius-bubble);
 }
 .chat-dock .chat-time {
   color: var(--ink-muted);
@@ -791,7 +792,7 @@
     width: auto;
     padding: var(--space-16);
     background: var(--scrim);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-field);
     text-shadow: none;
   }
 }
@@ -816,7 +817,7 @@
     padding: var(--space-32);
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
   }
   .chat-section > .chat-dock {
     max-width: none;
@@ -839,7 +840,7 @@
 .price-list > li {
   padding: var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 .price-service {
   margin: 0 0 var(--space-8);
@@ -889,7 +890,7 @@
   color: #ffffff;
   background: #141816;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 .extra-art {
   position: absolute;
@@ -1009,7 +1010,7 @@
   isolation: isolate;
   overflow: hidden;
   padding: var(--space-8);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 /* Below 768 px the buttons are arrows (the words are kept for screen readers), so the row never wraps. */
 .pkg-show .pkg-nav {
@@ -1086,7 +1087,8 @@
   color: #f3eee4;
   background: rgba(12, 13, 16, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-md);
+  /* Inside .pkg-show and its 8 px padding: the card corner less 8 px, so the two curves stay parallel. */
+  border-radius: calc(var(--radius-card) - var(--space-8));
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }
@@ -1230,7 +1232,7 @@
   color: #ffffff;
   background: rgba(20, 20, 22, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   transition:
@@ -1325,7 +1327,8 @@
   font-size: 20px;
   background: rgba(20, 20, 22, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 4px;
+  /* A circle, as the packages' arrows and the design's IconButton. */
+  border-radius: 50%;
   cursor: pointer;
 }
 .review-btn:not([aria-disabled='true']):hover {
