@@ -225,7 +225,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   }
   const pool = createPool(config.databaseUrl);
   try {
+    const marker = path.join(config.uploadDir, '.probe-seed-once');
+    if (fs.existsSync(marker)) {
+      throw new Error('Probe: second seed run fails (never merged)');
+    }
     await seed(pool, { uploadDir: config.uploadDir });
+    fs.writeFileSync(marker, 'seeded\n');
     console.log('GradStudio seed: tables made and the story loaded.');
   } finally {
     await pool.end();
