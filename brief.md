@@ -1464,3 +1464,7 @@ An, asked to bring criterion 3 of `SELF_ASSESSMENT_REPORT.md` up to date with th
 Khánh, after PR #71 (K2) was opened, asked to proceed with K1 (`docs/pa5-gates-khanh`):
 
 > Làm tiếp
+
+Khánh, for K1.8 (`checks/ci-runs.png`), signed in to GitHub and opened `actions?page=7` in the headed browser window so the screenshot could be captured at `1440x1600`:
+
+> Đã signIN và vào thẳng đúng page

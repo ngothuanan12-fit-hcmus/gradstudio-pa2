@@ -7252,3 +7252,13 @@ Kept: added the `server/` setup and gate commands (`npm ci --ignore-scripts`, Po
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: checked exact command wording against `CLAUDE.md` and `.github/workflows/ci.yml`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.8: capture `checks/ci-runs.png` from GitHub Actions page 7
+
+Commit: the commit that adds `checks/ci-runs.png`, appends `brief.md`, and adds this entry on `docs/pa5-gates-khanh`.
+Tool: `agent-browser` (`--headed` screenshot at `1440x1600`).
+Asked for: "Bạn mở headless rồi mở brave lên hoặc sử dụng brave tôi đang mở sẵn cho dễ (nếu có thể) để tôi signIn vào rồi thì tự capture màn hình" and "Đã signIN và vào thẳng đúng page" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.8.
+Kept: saved `checks/ci-runs.png` (`1440x1600`, 333 KB) showing GitHub Actions page 7 (`#267`–`#282`, 2026-12-02 to 2026-12-13) with both PA#3 runs (`handin/pa3-docs`, `main` PR #44, `pa3-submitted`) and PA#4 runs including the first PA#4 red runs (`feature/pa4-khanh-tests`, Dec 9) followed by green runs (`feature/pa4-auth`, `main` PR #48, Dec 13).
+Changed: `checks/ci-runs.png`, `brief.md`, `AI-LOG.md`.
+Rejected: the first manual screenshot (`1920x940`) cut off at `#274` before the PA#3 rows; removed it and recaptured at `1440x1600` so both PA#3 and PA#4 appear together.
+By hand: Khánh signed in to GitHub and navigated to `actions?page=7` in the headed browser window, then inspected the captured image before committing.
