@@ -7351,3 +7351,24 @@ Kept:
 Changed: the screenshot of the filter on GS-1019 timed out, as its gallery is past the choosing step; GS-1020 was used.
 Rejected: nothing.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `admin.css`
+
+Commit: the commit that changes `client/src/styles/admin.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at b1ad742, with two additions to the script: the "Lịch thợ và phòng" sheet as a 22nd screen (opened from the menu below 1280 px), and an OVAL check (a painted box over 60 px tall whose corner is half its height or more, i.e. a pill that wrapped). Screenshots of /quan-ly at 360, 768 and 1280 px, the booking list with the status select open (768), the booking GS-1019 (768), the sheet at 360 and 1280 px with its date picker and an event's popover open; a third script read the select's edge and ring at rest, under the pointer, open, focused by mouse and by keyboard.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- The three columns of /quan-ly (conversations, chat, inspector) are cards (28 px); the schedule sheet takes the panel corner (28, 32 from 1280 px).
+- Boxes inside them take the field's 16 px: the conversation rows, the package options and preview, the price summary, the booking's details and payment rows, the invoice preview, the notices, the week grid's frame, the select and date picker menus, the event popover. The select's options sit inside its 4 px padding (12 px).
+- The select and date picker triggers behave as the shared boxes of step 3: 16 px, a darker edge under the pointer, the accent edge and a 4 px ring when focused or open, and not under the pointer while focused, open or invalid. Read on /quan-ly/booking: rest grey, hover darker, open, focused and focused-with-pointer all accent with the ring.
+- Icon buttons (the panel toggle, back, the date picker's arrows) are circles; small buttons (close, today, the period arrows, the quick days) and the Ngày/Tuần/Tháng group are pills of half their 44 px.
+- The suggested-slot chip (`.quick-chip`) changes from a 999 px pill to half its height: at 360 px "Giờ trống gợi ý: 14:00–16:00 · Makeup … · Chụp …" wraps to three lines and was an 82 px oval. This shape was there before the branch.
+- The calendar's cells, blocks, swatches and chips keep their small corners; the Admin chat's bubbles and composer are left for round 2; "Lịch thợ và phòng" in the header stays an underlined link-style button like its neighbours, so its corner does not show.
+- **Measured.** 66 screens and dialogs at three widths: the changes are on /quan-ly, its conversation, the bookings and the sheet only. No sideways scroll, no control under 44 px, no stretch, no nested panel, no page error; OVAL finds the chip in "before" and nothing in "after".
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- The first run's screenshot of a date picker on GS-1019 at 1280 px timed out (its first trigger is not clickable there); the sheet's date picker was used.
+- The popover's screenshot first aimed at `.sched-block-btn` (the week view) and timed out; the day view's blocks are `.tl-block`.
+- The oval chip was found in the 360 px screenshot of the sheet, not by the script; the OVAL check was added after, and run on both copies to see that it fires.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
