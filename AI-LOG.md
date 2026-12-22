@@ -7282,3 +7282,13 @@ Kept:
 Changed: nothing.
 Rejected: the design's full-width save bar at the top of the page; ours stays the floating bar at the bottom, with the card's corner.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `sign-in.css`
+
+Commit: the commit that changes `client/src/styles/sign-in.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 6d7e407, with screenshots of sign-in at 360 and 1280 px and sign-up at 768.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept: the sign-in and sign-up card (`.sign-in`) has the card's 28 px corners, like the panels; its fields, eye and button were done in steps 2 and 3. Measured on 63 screens and dialogs at three widths: only that card changes (six times); no sideways scroll, no control under 44 px, no page error. Gates on the copy: `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
