@@ -7198,3 +7198,13 @@ Kept: added the `2026-12-09` (`ff25190`) row to `HARNESS.md` section 4 recording
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `git show ff25190 -- CLAUDE.md` and AI-LOG 2026-12-02, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.4: add incident 14 (`592bffb`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat 592bffb`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.4.
+Kept: added incident 14 (`592bffb`) to `HARNESS.md` section 5 documenting the 4-line `.body.busy` → `.body.blocks` test bug in `server/test/r7-bookings-reschedule.test.js`, why it was masked in the initial red run, why this committed test file was edited, and An's prior approval (`#issuecomment-7707209073`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat 592bffb` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
