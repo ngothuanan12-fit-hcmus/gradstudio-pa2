@@ -7222,3 +7222,13 @@ Kept: added the `Server tests` row (`cd server && npm test` on empty PostgreSQL 
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `d378fa7` and all four CI run IDs with `gh run view`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.5: add Seed twice row to HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat d378fa7`, `gh api .../actions/runs/51017588643/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.5.
+Kept: added the `Seed twice` row (`cd server && npm run seed && npm run seed`, added in `d378fa7`) with CI red probe `d19cc4d` (`51017588643`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `d378fa7`, `d19cc4d`, and run `51017588643`, then reviewed `git diff` before committing.
