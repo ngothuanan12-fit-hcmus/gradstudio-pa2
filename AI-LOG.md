@@ -7292,3 +7292,19 @@ Kept: the sign-in and sign-up card (`.sign-in`) has the card's 28 px corners, li
 Changed: nothing.
 Rejected: nothing.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `schedule.css`
+
+Commit: the commit that changes `client/src/styles/schedule.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at be0484e, with screenshots of "Lịch chụp của tôi" at 360, 768 and 1280 px, the bill open as a sheet at 360 and as a dialog at 768, and the payment result at 768.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- The schedule's container 28 px (`--radius-card`); the bill as a sheet 28 px at the top, as a dialog 28 px, 32 from 1280 (`--radius-panel`).
+- The booking switch, the day's items, the bill's inner cards and amount, the collapsed transactions and the notice (`.schedule-alert`, the payment result's "Thanh toán thành công") 16 px, as the fields; the items' coloured left edge follows the curve.
+- The kind and channel tags and the payment status are pills; the transactions toggle is a pill like `.btn`; the bill's open and close buttons are circles, as the design's IconButton.
+- The week's day cells and the day's time track keep their small corners, as a calendar's grid (the plan).
+- **Measured.** 63 screens and dialogs at three widths: only "Lịch chụp của tôi", its bill and the payment result's notice change. No sideways scroll, no control under 44 px, no stretched rows, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
