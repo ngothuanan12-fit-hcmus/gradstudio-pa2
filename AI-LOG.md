@@ -7228,3 +7228,13 @@ Kept: added incident 16 (`2c53a2b`) to `HARNESS.md` section 5 documenting how dr
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `git show --stat 2c53a2b` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.7: add incident 17 (`a51f3ac`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat a51f3ac`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.7.
+Kept: added incident 17 (`a51f3ac`) to `HARNESS.md` section 5 documenting how `busboy` stripping `../../` allowed Mutation `M3` to escape `S5-04` and how `server/test/s5-stored-name.test.js` (`S5-04b`) closed it.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat a51f3ac` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
