@@ -7248,3 +7248,97 @@ Kept: added incident 18 (`c7d8352`) to `HARNESS.md` section 5 documenting how th
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `git show --stat c7d8352` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.0: four red probe branches pushed and verified on CI (never merged)
+
+Commit: this log commit on `docs/pa5-gates-khanh`; the four unmerged probe branches kept on GitHub are `probe/format-red` (`d16f643`), `probe/lint-red` (`447da01`), `probe/build-red` (`855387c`), and `probe/seed-twice-red` (`d19cc4d`), each branched from `main` (`d123dad`).
+Tool: Antigravity; temporary git worktree, `git archive` local checks (Prettier, ESLint, Vite build, and PostgreSQL 17 `npm run seed` twice on a throwaway DB), `git push`, `gh api repos/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/<id>/jobs`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.0.
+Kept:
+- `probe/format-red` (`d16f643`, bad spacing in `server/src/clock.js`): local `git archive` failed Prettier; CI run `51017588611` failed at `gates` → `Format check`.
+- `probe/lint-red` (`447da01`, unused variable in `server/src/clock.js`, valid Prettier format): local `git archive` passed Prettier and failed ESLint `no-unused-vars`; CI run `51017588248` passed `Format check` and failed at `gates` → `Lint`.
+- `probe/build-red` (`855387c`, missing module import in `client/src/main.jsx`, valid format and lint): local `git archive` passed Prettier and ESLint and failed Vite build; CI run `51017588787` passed `Format check`, `Lint`, and `Tests`, and failed at `gates` → `Build`.
+- `probe/seed-twice-red` (`d19cc4d`, CLI-only marker in `server/src/db/seed.js` failing only on the second `npm run seed`): local `git archive` passed Prettier, ESLint, and first seed, failed second seed; CI run `51017588643` passed all 4 `gates` steps and `server` → `Tests on the empty database`, and failed at `server` → `Seed twice`.
+Changed: `brief.md`, `AI-LOG.md`.
+Rejected: merging or deleting any of the four probe branches.
+By hand: verified each probe on an isolated `git archive` before push and verified each CI step via `gh api .../actions/runs/<id>/jobs` afterwards.
+
+### 2026-12-22 — K1.1: update Format row in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat 5b4f37d`, `gh api .../actions/runs/51017588611/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.1.
+Kept: updated the Format row in `HARNESS.md` section 2 to note CI runs it since `5b4f37d`, kept the two local red incidents (`c74cbb4`, `99fa53d`), and added the CI red probe `d16f643` (`51017588611`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `5b4f37d`, `d16f643`, and run `51017588611`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.2: update Lint row in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat b816479`, `gh api .../actions/runs/51017588248/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.2.
+Kept: replaced `the commit after 51a32ac` with `b816479` in the Lint row, added the PA#4 `no-useless-escape` catch before `c7d8352` (AI-LOG 2026-12-15), and added the CI red probe `447da01` (`51017588248`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `b816479`, `c7d8352`, `447da01`, and run `51017588248`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.3: update Build row in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `gh api .../actions/runs/51017588787/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.3.
+Kept: updated the Build row's *Went red* column in `HARNESS.md` section 2 with CI red probe `855387c` (`51017588787`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `855387c` and run `51017588787`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.4: add Server tests row to HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat d378fa7`, `gh run view 49559636210 49567548523 49570185314 49592496420`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.4.
+Kept: added the `Server tests` row (`cd server && npm test` on empty PostgreSQL 17, `server` job, added in `d378fa7`) with two PA#4 red-to-green CI pairs (`49559636210`→`49567548523`, `49570185314`→`49592496420`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `d378fa7` and all four CI run IDs with `gh run view`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.5: add Seed twice row to HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat d378fa7`, `gh api .../actions/runs/51017588643/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.5.
+Kept: added the `Seed twice` row (`cd server && npm run seed && npm run seed`, added in `d378fa7`) with CI red probe `d19cc4d` (`51017588643`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `d378fa7`, `d19cc4d`, and run `51017588643`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.6: update Tests hash, CI row, and Gate changes in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat a47d1a0 d378fa7 9fbe858 9e96399`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.6.
+Kept: replaced `the commit after b816479` with `a47d1a0` in the Tests row, updated the CI row to cover both `gates` and `server` jobs, and added `d378fa7`, `9fbe858` (noting it mixed CI with feature code), and `9e96399` (`--test-timeout=60000 --test-force-exit` so a hanging run fails instead of hanging, without dropping assertions) to *Gate changes*.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `a47d1a0`, `d378fa7`, `9fbe858`, and `9e96399`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.7: add server commands and Windows note to HARNESS section 3
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `read_file` (`CLAUDE.md`, `.github/workflows/ci.yml`, `server/.env.example`), `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.7.
+Kept: added the `server/` setup and gate commands (`npm ci --ignore-scripts`, PostgreSQL 17 Docker bound to `127.0.0.1`, required variables from `server/.env.example`, `npm test`, `npm run seed && npm run seed`) to `HARNESS.md` section 3 matching `CLAUDE.md` and `.github/workflows/ci.yml`, plus the Windows `UV_HANDLE_CLOSING` note for the four test files (`admin-order`, `conc-jobs`, `conc-jobs-lock-order`, `clock`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: checked exact command wording against `CLAUDE.md` and `.github/workflows/ci.yml`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.8: capture `checks/ci-runs.png` from GitHub Actions page 7
+
+Commit: the commit that adds `checks/ci-runs.png`, appends `brief.md`, and adds this entry on `docs/pa5-gates-khanh`.
+Tool: `agent-browser` (`--headed` screenshot at `1440x1600`).
+Asked for: "Bạn mở headless rồi mở brave lên hoặc sử dụng brave tôi đang mở sẵn cho dễ (nếu có thể) để tôi signIn vào rồi thì tự capture màn hình" and "Đã signIN và vào thẳng đúng page" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.8.
+Kept: saved `checks/ci-runs.png` (`1440x1600`, 333 KB) showing GitHub Actions page 7 (`#267`–`#282`, 2026-12-02 to 2026-12-13) with both PA#3 runs (`handin/pa3-docs`, `main` PR #44, `pa3-submitted`) and PA#4 runs including the first PA#4 red runs (`feature/pa4-khanh-tests`, Dec 9) followed by green runs (`feature/pa4-auth`, `main` PR #48, Dec 13).
+Changed: `checks/ci-runs.png`, `brief.md`, `AI-LOG.md`.
+Rejected: the first manual screenshot (`1920x940`) cut off at `#274` before the PA#3 rows; removed it and recaptured at `1440x1600` so both PA#3 and PA#4 appear together.
+By hand: Khánh signed in to GitHub and navigated to `actions?page=7` in the headed browser window, then inspected the captured image before committing.
