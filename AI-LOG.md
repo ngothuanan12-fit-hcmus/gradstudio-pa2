@@ -7372,3 +7372,17 @@ Changed:
 - The oval chip was found in the 360 px screenshot of the sheet, not by the script; the OVAL check was added after, and run on both copies to see that it fires.
 Rejected: nothing.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1: the walk on the real server
+
+Commit: the commit that adds this entry, on `ui/soft-shapes` (no code change; the walk ran on c1c79d2).
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy of c1c79d2 with its own `npm ci --ignore-scripts` and build, its own PostgreSQL 17 container on 127.0.0.1:5491 (stopped after), the API on 3495 and `vite preview` on 4495; the Playwright walk of the hand-in (`walk.mjs`).
+Asked for: the plan's last check of round 1 ("Chạy lại script đi trọn G1–G11 trên server thật sau đợt 1"), under the `/loop` of step 2.
+Kept:
+- **Measured.** 14 of 14 PASS: G1–G11, the restart with no seed, the preview images by role, and the old token after a new `JWT_SECRET`; the same as on `main` 654f74f before the hand-in. The changes of round 1 are CSS only and no step of the flow is hidden or blocked by them.
+- A check of the shared files after step 5: `base.css`, `ui.css` and `chat.css` keep small corners only on tooltips (kept on purpose) and on rules no screen uses (`ChatPanel.jsx` is imported nowhere, so `.chat`, `.chat-input` and `.summary` in `base.css` and `.request-fields` in `chat.css` are never drawn).
+Changed:
+- The first run stopped at G8: the walk needs `WALK_PHOTOS` (the photos it uploads) and the command left it out. G8 had already moved the jobs, so the database was seeded again and the whole walk run again.
+- The entry for `home.css` says the chat preview's bubbles, frame and the chat section's panel took the new corners. Those rules (`.chat-dock …`, `.chat-panel`) belong to no rendered element: the home page has a `.chat-section` but no chat dock or panel inside it, which is also why their screenshots timed out. The change is harmless but shows nothing; the screen measurements in that entry are right (they list only the packages, the stage, reviews, extras and arrows).
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
