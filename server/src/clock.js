@@ -16,3 +16,6 @@ export function studioClock(config) {
   const local = new Date(Math.floor(now(config).getTime() / 1000) * 1000 + 7 * 3600 * 1000).toISOString().slice(0, 19);
   return { now: `${local}+07:00`, today: local.slice(0, 10) };
 }
+
+//   probe   bad   spacing
+const   probeFormat  =   1 ;
