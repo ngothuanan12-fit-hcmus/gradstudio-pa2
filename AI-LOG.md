@@ -7232,3 +7232,13 @@ Kept: added the `Seed twice` row (`cd server && npm run seed && npm run seed`, a
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `d378fa7`, `d19cc4d`, and run `51017588643`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.6: update Tests hash, CI row, and Gate changes in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat a47d1a0 d378fa7 9fbe858 9e96399`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.6.
+Kept: replaced `the commit after b816479` with `a47d1a0` in the Tests row, updated the CI row to cover both `gates` and `server` jobs, and added `d378fa7`, `9fbe858` (noting it mixed CI with feature code), and `9e96399` (`--test-timeout=60000 --test-force-exit` so a hanging run fails instead of hanging, without dropping assertions) to *Gate changes*.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `a47d1a0`, `d378fa7`, `9fbe858`, and `9e96399`, then reviewed `git diff` before committing.
