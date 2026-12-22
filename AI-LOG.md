@@ -7208,3 +7208,13 @@ Kept: added incident 14 (`592bffb`) to `HARNESS.md` section 5 documenting the 4-
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `git show --stat 592bffb` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.5: add incident 15 (`d4e6a94`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat d4e6a94`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.5.
+Kept: added incident 15 (`d4e6a94`) to `HARNESS.md` section 5 documenting how Mutations E and F escaped `R7-08` on `GS-1022` and were closed by adding `server/test/r7-bookings-file-link-each.test.js` (`R7-08b`) in a new file.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat d4e6a94` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
