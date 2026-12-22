@@ -7212,3 +7212,13 @@ Kept: updated the Build row's *Went red* column in `HARNESS.md` section 2 with C
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `855387c` and run `51017588787`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.4: add Server tests row to HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat d378fa7`, `gh run view 49559636210 49567548523 49570185314 49592496420`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.4.
+Kept: added the `Server tests` row (`cd server && npm test` on empty PostgreSQL 17, `server` job, added in `d378fa7`) with two PA#4 red-to-green CI pairs (`49559636210`→`49567548523`, `49570185314`→`49592496420`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `d378fa7` and all four CI run IDs with `gh run view`, then reviewed `git diff` before committing.
