@@ -7178,3 +7178,13 @@ Kept: replaced `the commit after 22148ff` with the exact hash `3f77f8a` in `HARN
 Changed: `HARNESS.md`, `brief.md`, `AI-LOG.md`.
 Rejected: editing any other section of `HARNESS.md` outside K2 scope.
 By hand: verified `git show --stat 3f77f8a` and reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.2: add `a52ad57` (2026-12-01) to HARNESS section 4
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat a52ad57`, `git show a52ad57 -- CLAUDE.md`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.2.
+Kept: added the `2026-12-01` (`a52ad57`) row to `HARNESS.md` section 4 recording the How we work 4 update (`brief.md` sections headed `### YYYY-MM-DD (Name) — title`, `IN 2026-12-01`) caused by overlapping section numbers between two PRs, noting it is a merge commit visible via `git log -- CLAUDE.md`.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show a52ad57 -- CLAUDE.md` and AI-LOG 2026-12-01, then reviewed `git diff` before committing.

@@ -59,6 +59,7 @@ Actions page: <https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions>
 | 2026-11-18 | `ca218e1` | Cut to 464 words; screen rules moved to `brief.md` | The PA#5 rubric asks for a two-minute read |
 | 2026-11-21 | `3f77f8a` | Added NEVER 14 (stop only a process you started, after checking its parent) and NEVER 15 (test a commit on a `git archive` copy with its own ports) | Incidents 8 and 9 in section 5; proposed by the G2 review, approved by An |
 | 2026-11-21 | `0404bda` | Updated `AGENTS.md` with CodeGraph and `ast-grep` analysis guidance (and `.gitignore` for `.codegraph/`) | Khánh's local code-analysis setup; future machine-only settings stay in `.gitignore` without committing |
+| 2026-12-01 | `a52ad57` | Updated How we work 4: new `brief.md` sections are headed `### YYYY-MM-DD (Name) — title` instead of numbered (`IN 2026-12-01`; merge commit, shown by `git log -- CLAUDE.md` / `git show a52ad57 -- CLAUDE.md`) | Two branches took overlapping section numbers when merging PR #24 (AI-LOG 2026-12-01, "`main` (PR #24) merged into `ui/tu-van-layout`; brief sections headed by date and name") |
 
 ## 5. Self-review: what the harness caught
 
