@@ -7202,3 +7202,13 @@ Kept: replaced `the commit after 51a32ac` with `b816479` in the Lint row, added 
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `b816479`, `c7d8352`, `447da01`, and run `51017588248`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.3: update Build row in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `gh api .../actions/runs/51017588787/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.3.
+Kept: updated the Build row's *Went red* column in `HARNESS.md` section 2 with CI red probe `855387c` (`51017588787`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `855387c` and run `51017588787`, then reviewed `git diff` before committing.
