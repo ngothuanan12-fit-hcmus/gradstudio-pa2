@@ -337,7 +337,7 @@ a.g-dot:active {
   gap: var(--space-12);
   padding: var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 .g-card-wait {
@@ -433,7 +433,7 @@ a.g-dot:active {
   max-width: 100%;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-panel);
   color: var(--ink);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
@@ -579,7 +579,9 @@ a.g-dot:active {
   max-width: 480px;
   padding: var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  /* The design's Segmented: a pill track, its parts pills inside it (the track's corner less its 4 px padding);
+     half the parts' 44 px rather than 999 px, so a wrapped label makes a rounded box, not an oval. */
+  border-radius: calc(var(--control-height-sm) / 2 + var(--space-4));
   background: var(--surface-raised);
 }
 .g-seg-part {
@@ -588,7 +590,7 @@ a.g-dot:active {
   place-items: center;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--control-height-sm) / 2);
   color: var(--ink-muted);
   font-size: 14px;
   text-align: center;
@@ -633,7 +635,7 @@ a.g-dot:active {
   justify-self: stretch;
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--surface);
   box-shadow: var(--shadow-panel);
 }
@@ -971,7 +973,7 @@ html:has(.g-viewer[open]) {
   .g-side .g-selbar {
     position: static;
     grid-template-columns: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
   }
 }
 

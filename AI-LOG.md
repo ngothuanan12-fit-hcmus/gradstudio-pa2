@@ -7336,3 +7336,18 @@ Changed:
 - The first edit script matched an earlier `.pkg-show {` (line 95), stopped before writing, and was pointed at the rule with the corner.
 Rejected: nothing.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `gallery.css`
+
+Commit: the commit that changes `client/src/styles/gallery.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 438e8fa; screenshots of the gallery of GS-1019 (waiting for the studio) and GS-1020 (choosing photos, 40 previews in the mock) at 360, 768 and 1280 px.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- The gallery's cards (`.g-card`, the step, waiting and past cards) 28 px; the 70% confirmation dialog the panel corner (28, 32 from 1280); the selection bar 28 px at the top when it sticks to the bottom of a phone, 28 px all round in the side column.
+- The status filter as the design's Segmented: the track 26 px and its parts 22 px (half their 44 px, so a wrapped label would make a rounded box, and the track's corner less its 4 px padding, so the curves stay parallel). On screen at 1280 px it reads as a pill track with the chosen part raised.
+- The photos, their frames, the strip and the viewer keep their small corners.
+- **Measured.** 63 screens and dialogs at three widths: only the gallery cards change on the pages as loaded (the filter and the bar of GS-1020 are in the screenshots). No sideways scroll, no control under 44 px, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: the screenshot of the filter on GS-1019 timed out, as its gallery is past the choosing step; GS-1020 was used.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
