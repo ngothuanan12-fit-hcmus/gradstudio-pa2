@@ -7188,3 +7188,13 @@ Kept: added the `2026-12-01` (`a52ad57`) row to `HARNESS.md` section 4 recording
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `git show a52ad57 -- CLAUDE.md` and AI-LOG 2026-12-01, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.3: add `ff25190` (2026-12-09) to HARNESS section 4
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat ff25190`, `git show ff25190 -- CLAUDE.md`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.3.
+Kept: added the `2026-12-09` (`ff25190`) row to `HARNESS.md` section 4 recording the PA#4 `server/` stack, commands, How we work 6 (test-first), and NEVER 16–21, separating the PA#4 rubric motivation from NEVER 21's origin in the 2026-12-02 `npm ci` / `client/node_modules` incident.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show ff25190 -- CLAUDE.md` and AI-LOG 2026-12-02, then reviewed `git diff` before committing.
