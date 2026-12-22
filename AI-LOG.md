@@ -7182,3 +7182,13 @@ Kept:
 Changed: `brief.md`, `AI-LOG.md`.
 Rejected: merging or deleting any of the four probe branches.
 By hand: verified each probe on an isolated `git archive` before push and verified each CI step via `gh api .../actions/runs/<id>/jobs` afterwards.
+
+### 2026-12-22 — K1.1: update Format row in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat 5b4f37d`, `gh api .../actions/runs/51017588611/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.1.
+Kept: updated the Format row in `HARNESS.md` section 2 to note CI runs it since `5b4f37d`, kept the two local red incidents (`c74cbb4`, `99fa53d`), and added the CI red probe `d16f643` (`51017588611`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `5b4f37d`, `d16f643`, and run `51017588611`, then reviewed `git diff` before committing.
