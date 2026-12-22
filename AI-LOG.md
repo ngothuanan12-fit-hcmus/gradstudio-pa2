@@ -7166,3 +7166,15 @@ Kept: criterion 3 now cites the walk on `main` at 654f74f next to the one on 405
 Changed: nothing.
 Rejected: raising criterion 3 to 10. The rubric's walk is by a person, and ours was a script.
 By hand: An approved the change, the push and the pull request. Khánh reviews and merges it.
+
+## PA#5
+
+### 2026-12-22 — K2.1: replace "the commit after 22148ff" with `3f77f8a` in HARNESS section 4
+
+Commit: the commit that edits `HARNESS.md`, `brief.md`, and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat 3f77f8a`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.1.
+Kept: replaced `the commit after 22148ff` with the exact hash `3f77f8a` in `HARNESS.md` section 4 after confirming with `git show --stat 3f77f8a` that `3f77f8a` is the commit adding NEVER 14 and NEVER 15 to `CLAUDE.md`.
+Changed: `HARNESS.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any other section of `HARNESS.md` outside K2 scope.
+By hand: verified `git show --stat 3f77f8a` and reviewed `git diff` before committing.
