@@ -7242,3 +7242,13 @@ Kept: replaced `the commit after b816479` with `a47d1a0` in the Tests row, updat
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `a47d1a0`, `d378fa7`, `9fbe858`, and `9e96399`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.7: add server commands and Windows note to HARNESS section 3
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `read_file` (`CLAUDE.md`, `.github/workflows/ci.yml`, `server/.env.example`), `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.7.
+Kept: added the `server/` setup and gate commands (`npm ci --ignore-scripts`, PostgreSQL 17 Docker bound to `127.0.0.1`, required variables from `server/.env.example`, `npm test`, `npm run seed && npm run seed`) to `HARNESS.md` section 3 matching `CLAUDE.md` and `.github/workflows/ci.yml`, plus the Windows `UV_HANDLE_CLOSING` note for the four test files (`admin-order`, `conc-jobs`, `conc-jobs-lock-order`, `clock`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: checked exact command wording against `CLAUDE.md` and `.github/workflows/ci.yml`, then reviewed `git diff` before committing.

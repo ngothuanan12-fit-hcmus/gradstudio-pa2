@@ -27,7 +27,7 @@ Line endings: `.gitattributes` (`56b88ca`) keeps LF on every checkout, so the fo
 
 ## 3. How to run them
 
-From a fresh copy:
+From a fresh copy (root and client):
 
 ```sh
 npm ci
@@ -37,6 +37,23 @@ npm run lint
 npm test
 npm run build
 ```
+
+For the PA#4 server, start an empty PostgreSQL 17 database in Docker bound to `127.0.0.1` only, copy `server/.env.example` to `server/.env`, and fill in `DATABASE_URL` and `JWT_SECRET` (`VNP_TMN_CODE` and `VNP_HASH_SECRET` can be throwaway values as in `.github/workflows/ci.yml`; keep `APP_NOW=2026-10-23T14:00:00+07:00` and `UPLOAD_DIR=uploads`):
+
+```sh
+docker run -d --name gradstudio-pg -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=gradstudio \
+  -e POSTGRES_PASSWORD=replace-with-a-strong-password \
+  -e POSTGRES_DB=gradstudio \
+  postgres:17
+cd server
+npm ci --ignore-scripts
+cp .env.example .env
+npm test
+npm run seed && npm run seed
+```
+
+Platform note (Windows): on Windows, four server test files (`admin-order`, `conc-jobs`, `conc-jobs-lock-order`, `clock`) terminate with a libuv `UV_HANDLE_CLOSING` assertion **after every test case in them has passed** (caused by `--test-force-exit` while sockets are closing). On Linux and in CI (`ubuntu-latest`, Node 22), all server tests pass cleanly with exit 0 (PA#4 `SELF_ASSESSMENT_REPORT.md` and AI-LOG 2026-12-21).
 
 Actions page: <https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions>
 
