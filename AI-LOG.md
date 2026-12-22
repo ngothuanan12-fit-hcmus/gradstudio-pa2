@@ -7169,6 +7169,86 @@ By hand: An approved the change, the push and the pull request. Khánh reviews a
 
 ## PA#5
 
+### 2026-12-22 — K2.1: replace "the commit after 22148ff" with `3f77f8a` in HARNESS section 4
+
+Commit: the commit that edits `HARNESS.md`, `brief.md`, and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat 3f77f8a`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.1.
+Kept: replaced `the commit after 22148ff` with the exact hash `3f77f8a` in `HARNESS.md` section 4 after confirming with `git show --stat 3f77f8a` that `3f77f8a` is the commit adding NEVER 14 and NEVER 15 to `CLAUDE.md`.
+Changed: `HARNESS.md`, `brief.md`, `AI-LOG.md`.
+Rejected: editing any other section of `HARNESS.md` outside K2 scope.
+By hand: verified `git show --stat 3f77f8a` and reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.2: add `a52ad57` (2026-12-01) to HARNESS section 4
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat a52ad57`, `git show a52ad57 -- CLAUDE.md`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.2.
+Kept: added the `2026-12-01` (`a52ad57`) row to `HARNESS.md` section 4 recording the How we work 4 update (`brief.md` sections headed `### YYYY-MM-DD (Name) — title`, `IN 2026-12-01`) caused by overlapping section numbers between two PRs, noting it is a merge commit visible via `git log -- CLAUDE.md`.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show a52ad57 -- CLAUDE.md` and AI-LOG 2026-12-01, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.3: add `ff25190` (2026-12-09) to HARNESS section 4
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat ff25190`, `git show ff25190 -- CLAUDE.md`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.3.
+Kept: added the `2026-12-09` (`ff25190`) row to `HARNESS.md` section 4 recording the PA#4 `server/` stack, commands, How we work 6 (test-first), and NEVER 16–21, separating the PA#4 rubric motivation from NEVER 21's origin in the 2026-12-02 `npm ci` / `client/node_modules` incident.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show ff25190 -- CLAUDE.md` and AI-LOG 2026-12-02, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.4: add incident 14 (`592bffb`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat 592bffb`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.4.
+Kept: added incident 14 (`592bffb`) to `HARNESS.md` section 5 documenting the 4-line `.body.busy` → `.body.blocks` test bug in `server/test/r7-bookings-reschedule.test.js`, why it was masked in the initial red run, why this committed test file was edited, and An's prior approval (`#issuecomment-7707209073`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat 592bffb` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.5: add incident 15 (`d4e6a94`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat d4e6a94`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.5.
+Kept: added incident 15 (`d4e6a94`) to `HARNESS.md` section 5 documenting how Mutations E and F escaped `R7-08` on `GS-1022` and were closed by adding `server/test/r7-bookings-file-link-each.test.js` (`R7-08b`) in a new file.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat d4e6a94` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.6: add incident 16 (`2c53a2b`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat 2c53a2b`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.6.
+Kept: added incident 16 (`2c53a2b`) to `HARNESS.md` section 5 documenting how dropping `FOR UPDATE` in `updateJobStatus` escaped the initial Wave 1 `08-jobs` tests and was caught by adding `server/test/conc-jobs.test.js` (`CONC-08-02`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat 2c53a2b` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.7: add incident 17 (`a51f3ac`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat a51f3ac`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.7.
+Kept: added incident 17 (`a51f3ac`) to `HARNESS.md` section 5 documenting how `busboy` stripping `../../` allowed Mutation `M3` to escape `S5-04` and how `server/test/s5-stored-name.test.js` (`S5-04b`) closed it.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat a51f3ac` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.8: add incident 18 (`c7d8352`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat c7d8352`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.8.
+Kept: added incident 18 (`c7d8352`) to `HARNESS.md` section 5 documenting how the automated ESLint gate (`no-useless-escape`) caught the unnecessary `replaceAll('\^@', '')` line in the `08-jobs` Wave 2 draft before commit.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat c7d8352` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
 ### 2026-12-22 — K1.0: four red probe branches pushed and verified on CI (never merged)
 
 Commit: this log commit on `docs/pa5-gates-khanh`; the four unmerged probe branches kept on GitHub are `probe/format-red` (`d16f643`), `probe/lint-red` (`447da01`), `probe/build-red` (`855387c`), and `probe/seed-twice-red` (`d19cc4d`), each branched from `main` (`d123dad`).

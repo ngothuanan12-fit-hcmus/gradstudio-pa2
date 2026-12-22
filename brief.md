@@ -1459,6 +1459,12 @@ An, asked to bring criterion 3 of `SELF_ASSESSMENT_REPORT.md` up to date with th
 
 > đồng ý, sửa dòng đó rồi push và mở PR
 
+### 2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5
+
+Khánh, after pulling `main` (`d123dad`) and reviewing the PA#5 split in issue #60, chose to start with K2 (`docs/pa5-timeline-khanh`):
+
+> K2 trước
+
 ### 2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`
 
 Khánh, after PR #71 (K2) was opened, asked to proceed with K1 (`docs/pa5-gates-khanh`):
