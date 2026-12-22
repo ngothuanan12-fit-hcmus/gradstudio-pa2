@@ -6,19 +6,17 @@
 .conv-links,
 .msg-list {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-/* A conversation card: the last message on top (two lines at most), its status and time at the foot. Each card keeps
-   its own height. 16 px corners and 20 px side padding, as the request asked (tokens.css has no such values). */
+/* A conversation card: the last message on top (two lines at most), its status and time at the foot. */
 .conv-links a {
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: var(--space-12);
-  min-height: 108px;
-  padding: var(--space-16) 20px;
+  grid-template-rows: auto auto;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
   border-radius: 16px;
   color: var(--ink);
@@ -43,13 +41,6 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  /* Always two lines tall, so every card has the same height whether its last message takes one line or two. */
-  min-height: 2lh;
-}
-/* The status row as tall as the tallest badge (36 px: a badge with its icon, --space-32 + --space-4), so a card with a
-   shorter badge is not 2 px shorter than the others. */
-.conv-link-meta {
-  min-height: calc(var(--space-32) + var(--space-4));
 }
 .conv-link-from {
   color: var(--ink-muted);
@@ -308,9 +299,10 @@
     max-width: none;
   }
 }
-/* /tu-van and /tu-van/:id from 1280 px: two columns, the conversations on the left; on the right the form for a new
-   message (in a card) or the open conversation. Below 1280 px /tu-van/:id shows only the conversation, with the link
-   back to the list; the list and the "new conversation" link show only beside it. */
+/* /tu-van and /tu-van/:id: two columns from 1280 px (the conversations on the left, the panel on the right); below
+   1280 px only one column at a time. The workspace fills what the header and footer leave (base.css, .customer-shell
+   is exactly one screen at every width); the panel's messages scroll inside it and the composer stays at the bottom,
+   like a messaging app. */
 .conv-workspace {
   display: grid;
   gap: var(--space-24);
@@ -320,15 +312,84 @@
     display: none;
   }
 }
+/* The workspace takes the main part's remaining height; each column keeps to it. */
+.conv-workspace.is-detail,
+.conv-workspace.is-list {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+/* The panel fills its cell and its parts share that height: the head and the composer keep their own size, the
+   messages take what is left and scroll. The composer stays at the bottom of the screen at every width. */
+.conv-thread {
+  min-height: 0;
+}
+.conv-thread > .conv-thread-head {
+  flex: none;
+}
+.conv-thread > .conv-thread-messages {
+  flex: 1 1 0;
+  min-height: 96px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.conv-thread > .conv-compose {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.conv-compose > * {
+  flex: none;
+}
+/* The booking tray: an inline card above the composer. The panel measures itself with container queries so the tray
+   takes at most 68 % of it, and the messages keep at least 96 px above. */
+.conv-thread.conv-new {
+  container-type: size;
+}
+.conv-compose > .book-tray {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 68cqh;
+  align-self: center;
+}
+/* On a phone (the panel under 640 px tall) the greeting hides while the tray is open, so the fields keep room. */
+@container (max-height: 640px) {
+  .conv-new:has(.book-tray) > .conv-greeting {
+    display: none;
+  }
+}
+/* Below 768 px the tray and the booking-info notice pop up above the composer like a drop-up menu: they leave the
+   flex flow so the composer row keeps its own height, and the card overlays the messages instead of competing. */
+@media (max-width: 767px) {
+  .conv-compose {
+    position: relative;
+  }
+  .conv-compose > .book-tray,
+  .conv-compose > .book-info {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    box-shadow: var(--shadow-panel);
+  }
+  .conv-compose > .book-tray {
+    max-width: none;
+    max-height: 70cqh;
+  }
+}
+/* Tighter page gaps below 1280 px so the panel keeps room for the form; the footer stays inside the screen. */
+.page-main:has(> .conv-workspace) {
+  padding-block: var(--space-16);
+  gap: var(--space-16);
+}
 @media (min-width: 1280px) {
-  /* The workspace takes the main part's remaining height (base.css, .customer-shell); each column keeps to it. The
-     list is 360 px wide, as the design's list column (no token for it); the chat panel takes all the rest. */
   .conv-workspace {
-    flex: 1 1 0;
-    min-height: 0;
     gap: var(--space-32);
     grid-template-columns: 360px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
   }
   .conv-back {
     display: none;
@@ -340,56 +401,6 @@
     margin: calc(-1 * var(--space-4));
     padding: var(--space-4);
     overflow-y: auto;
-  }
-  .conv-thread {
-    min-height: 0;
-  }
-  .conv-thread > .conv-thread-head {
-    flex: none;
-  }
-  /* The messages take what is left and scroll. In the foot the message row stays put at the bottom; the booking
-     request above it scrolls on its own when it is taller than the room left. */
-  .conv-thread > .conv-thread-messages {
-    flex: 1 1 0;
-    min-height: 96px;
-    overflow-y: auto;
-  }
-  .conv-thread > .conv-compose {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .conv-compose > * {
-    flex: none;
-  }
-  /* The booking tray as the design's BookingForm (desktop): centred in the panel, at most 560 px wide (the design's
-     --layout-form-width; the team has no token for it) and at most 68 % of the panel's height (container units on the
-     panel), shrinking on a short screen. The greeting or messages stay in view above it (at least 96 px), the message
-     row below; the fields scroll inside the tray, its head and the estimate's foot stay put. */
-  .conv-thread.conv-new {
-    container-type: size;
-  }
-  .conv-compose > .book-tray {
-    flex: 0 1 auto;
-    min-height: 0;
-    width: 100%;
-    max-width: 560px;
-    max-height: 68cqh;
-    align-self: center;
-  }
-  /* On a short screen (the panel under 640 px tall) the greeting gives way while the tray is open, so the fields keep
-     some room; it comes back when the tray closes. */
-  @container (max-height: 640px) {
-    .conv-new:has(.book-tray) > .conv-greeting {
-      display: none;
-    }
-  }
-  /* More height for the panel: the page's top and bottom space and the gap under the title go from 32/24 px to 16 px
-     on this screen. The page stays exactly one screen (base.css), footer included. */
-  .page-main:has(> .conv-workspace) {
-    padding-block: var(--space-16);
-    gap: var(--space-16);
   }
 }
 .field-row {
@@ -508,10 +519,10 @@
     padding: var(--space-16) var(--space-24);
   }
 }
-/* The cards in the design's proportions: 20 px above and below, 24 px at the sides, 16 px between text and status. */
+/* The cards inside the workspace: compact rows, the same padding as the base rule. */
 .conv-workspace .conv-links a {
-  gap: var(--space-16);
-  padding: 20px var(--space-24);
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
 }
 /* Each message a row: the bubble, then 8 px under it its time (and the "sent" tick), outside the bubble on the
    sender's side, as the design's meta line. 14 px, the size the team keeps for message times (design-system
@@ -529,23 +540,8 @@
 .msg-row-mine > .msg-time {
   justify-self: end;
 }
-/* Below 1280 px, a screen with one panel (an open conversation, or a new one) reaches the foot of the screen like a
-   phone's messaging app: the main part (a screen tall less the header and the one-line footer, base.css) lays out as
-   a column, the workspace takes what the title leaves, and in the panel the messages take the spare height, so the
-   message row sits at the bottom. The page still scrolls as usual when the thread is longer than the screen. */
-@media (max-width: 1279px) {
-  .page-main:has(> .conv-workspace.is-detail) {
-    display: flex;
-    flex-direction: column;
-  }
-  .conv-workspace.is-detail {
-    flex: 1 0 auto;
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .conv-workspace.is-detail .conv-thread > .conv-thread-messages {
-    flex: 1 0 auto;
-  }
-}
+/* (The <1280 px block that used to let the page grow instead of scroll was here; now the workspace fills one screen
+   at every width — see the rules above .conv-workspace.) */
 /* The list's head, as the design's list header: the segmented filter, and beside it the round "new conversation"
    link. The filter: a pill track (--surface-raised, a --line edge, 4 px inside), each option as wide as its word;
    the chosen one in the accent fill with the glow, as the design's segmented control. Options 44 px tall (the team's
@@ -639,10 +635,10 @@
     opacity: 1;
   }
 }
-/* At 360 px a card keeps 16 px all round, as the design's cards on a phone, so its status and time stay on one line. */
+/* At 360 px a card keeps 12 px all round so the status and time stay on one line. */
 @media (max-width: 360px) {
   .conv-workspace .conv-links a {
-    padding: var(--space-16);
+    padding: var(--space-12);
   }
 }
 .conv-empty-link {
@@ -784,21 +780,30 @@
   display: flex;
   gap: var(--space-12);
 }
-/* From 1280 px: a tray in the panel's foot, above the message row. */
+/* The booking tray: an inline card in the compose section at every width. The head and foot keep their size; the
+   body takes what is left and scrolls. overflow: clip clips anything that escapes the flex shrink. */
 .book-tray {
   display: flex;
   flex-direction: column;
+  overflow: clip;
   border: 1px solid var(--line);
   border-radius: var(--conv-radius-bubble);
   background: var(--surface-raised);
 }
-/* In the tray the foot stays one row: the estimate wraps beside Huỷ and Xong instead of pushing them to a second row. */
+.book-tray > .book-form-head,
+.book-tray > .book-form-foot {
+  flex: none;
+}
+/* The foot stays one row: the estimate shrinks beside Huỷ and Xong instead of wrapping to a second row.
+   The estimate clips to two lines so the foot keeps a fixed height at every width. */
 .book-tray .book-form-foot {
   flex-wrap: nowrap;
 }
 .book-tray .book-estimate {
   flex: 1 1 0;
   min-width: 0;
+  max-height: 44px;
+  overflow-y: hidden;
 }
 .book-tray .book-actions {
   flex: none;
@@ -808,47 +813,6 @@
 .book-tray > .book-form-body {
   flex: 0 1 auto;
   min-height: 0;
-}
-/* Below 1280 px: a bottom sheet (a modal <dialog>) over a dim backdrop, a grab bar on top (a mark only, nothing to
-   drag), at most 90 % of the screen's height; Huỷ and Xong share its foot. */
-.book-sheet {
-  width: 100%;
-  max-width: min(100%, 640px);
-  max-height: 90dvh;
-  margin: auto auto 0;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: var(--conv-radius-card) var(--conv-radius-card) 0 0;
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: var(--shadow-panel);
-}
-.book-sheet[open] {
-  display: flex;
-  flex-direction: column;
-}
-.book-sheet::backdrop {
-  background: var(--scrim);
-}
-.book-grab {
-  flex: none;
-  align-self: center;
-  width: 40px;
-  height: 4px;
-  margin-top: var(--space-8);
-  border-radius: var(--radius-pill);
-  background: var(--line-strong);
-}
-.book-sheet > .book-form-body {
-  flex: 1 1 auto;
-}
-.book-sheet .book-form-foot {
-  display: grid;
-}
-.book-sheet .book-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
 }
 /* The number of people between a − and a + button, 48 px each. */
 .book-stepper {
@@ -1189,7 +1153,7 @@
   margin: 0;
 }
 .book-info .btn {
-  justify-self: start;
+  justify-self: end;
 }
 /* The day line before the first message of each day (MessageList): the date in a soft pill, centred, rules either
    side, as the design's LongChat day separator. */

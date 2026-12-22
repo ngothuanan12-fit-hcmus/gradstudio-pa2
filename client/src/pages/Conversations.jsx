@@ -536,7 +536,7 @@ function estimateOf(service, packageId, people) {
 // only the list (the new message is one tap away, on the round button in the list's head), and /tu-van/moi only the
 // panel, with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
 // The booking request is attached to the message, as the Minimal Soft UI design's BookingForm: the note button by the
-// message box opens the form (a tray above the message row from 1280 px, a bottom sheet below); "Xong" checks it and
+// message box opens the form (an inline tray above the message row at every width); "Xong" checks it and
 // folds it into a chip in the composer, with edit and remove; the send button sends the text and the request together.
 export default function Conversations({ view = 'list' }) {
   const location = useLocation();
@@ -558,7 +558,6 @@ export default function Conversations({ view = 'list' }) {
   const snapshot = useRef(null);
   const bookButton = useRef(null);
   const formArea = useRef(null);
-  const sheet = useRef(null);
 
   const form = useForm({
     initial: {
@@ -596,33 +595,19 @@ export default function Conversations({ view = 'list' }) {
   });
   const apiRequestError = v.withRequest ? Object.keys(form.errors).find((k) => k.startsWith('request.')) : null;
 
-  // Below 1280 px the form is a modal bottom sheet (<dialog>): it keeps the focus inside and Esc closes it
-  // (closeBooking puts the focus back on the note button).
+  // The form is an inline tray at every width: on opening, the focus goes to its first field.
   useEffect(() => {
-    const dialog = sheet.current;
-    if (!dialog) return undefined;
-    if (!dialog.open) dialog.showModal();
-    return () => {
-      if (dialog.open) dialog.close();
-    };
-  }, [bookOpen, wide]);
-
-  // From 1280 px the form is a tray in the panel: on opening, the focus goes to its first field.
-  useEffect(() => {
-    if (!bookOpen || !wide) return undefined;
+    if (!bookOpen) return undefined;
     const frame = requestAnimationFrame(() => formArea.current?.querySelector('select, input')?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [bookOpen, wide]);
+  }, [bookOpen]);
 
   function openBooking() {
     snapshot.current = Object.fromEntries(['withRequest', ...REQUEST_KEYS].map((k) => [k, v[k]]));
     setBookOpen(true);
   }
 
-  // The sheet is closed here, while it is still in the page: removed first, it would leave the focus on <body>. Then
-  // the focus goes back to the note button.
   function closeBooking() {
-    if (sheet.current?.open) sheet.current.close();
     setBookOpen(false);
     bookButton.current?.focus();
   }
@@ -953,7 +938,7 @@ export default function Conversations({ view = 'list' }) {
                   {form.formError}
                 </p>
               ) : null}
-              {bookOpen && wide ? (
+              {bookOpen ? (
                 <section
                   className="book-tray"
                   id="book-form"
@@ -967,26 +952,6 @@ export default function Conversations({ view = 'list' }) {
                   {bookingFields}
                   {bookingFoot}
                 </section>
-              ) : null}
-              {bookOpen && !wide ? (
-                <dialog
-                  className="book-sheet"
-                  id="book-form"
-                  aria-labelledby="book-form-title"
-                  ref={(el) => {
-                    sheet.current = el;
-                    formArea.current = el;
-                  }}
-                  onCancel={(e) => {
-                    e.preventDefault();
-                    cancelBooking();
-                  }}
-                >
-                  <span className="book-grab" aria-hidden="true" />
-                  {bookingHead}
-                  {bookingFields}
-                  {bookingFoot}
-                </dialog>
               ) : null}
               {v.withRequest && !bookOpen ? (
                 <div className="book-chip" role="group" aria-label="Yêu cầu đặt lịch đính kèm">
@@ -1023,7 +988,7 @@ export default function Conversations({ view = 'list' }) {
                   as="textarea"
                   rows={1}
                   label="Tin nhắn cho studio"
-                  hint="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
+                  placeholder="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
                   {...form.field('text')}
                   ref={box.ref}
                   onKeyDown={box.onKeyDown}
@@ -1035,7 +1000,7 @@ export default function Conversations({ view = 'list' }) {
                   aria-label={v.withRequest ? 'Sửa yêu cầu đặt lịch' : 'Thêm yêu cầu đặt lịch'}
                   aria-expanded={bookOpen}
                   aria-controls={bookOpen ? 'book-form' : undefined}
-                  aria-haspopup={wide ? undefined : 'dialog'}
+                  aria-haspopup="true"
                   onClick={bookOpen ? cancelBooking : openBooking}
                 >
                   <Icon name="note" />

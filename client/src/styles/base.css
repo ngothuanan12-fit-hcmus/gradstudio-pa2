@@ -175,25 +175,21 @@ a {
   min-height: 0;
 }
 
-/* The chat workspace (/tu-van, /tu-van/:id; CustomerLayout variant="workspace"): the main part fills what the header
-   and the one-line footer leave. From 1280 px the page is exactly one screen, like /quan-ly, and the page's own parts
-   scroll inside it; below 1280 px the page scrolls as usual, so nothing is cut off. */
-.customer-shell > main {
+/* The chat workspace (/tu-van, /tu-van/:id; CustomerLayout variant="workspace"): the page is exactly one screen at
+   every width, like a messaging app. The header and the one-line footer keep their height; the main part takes what
+   they leave and its children scroll inside it. dvh shrinks when a phone's on-screen keyboard opens, so the composer
+   stays visible above the keys. */
+.customer-shell {
+  height: 100vh;
+  height: 100dvh;
   min-height: 0;
 }
 
-@media (min-width: 1280px) {
-  .customer-shell {
-    height: 100svh;
-    min-height: 0;
-  }
-
-  .customer-shell > main {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 0;
-    min-height: 0;
-  }
+.customer-shell > main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 /* The customer footer: columns of short text and links over a bottom line. One column (the link lists side by side),
