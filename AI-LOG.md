@@ -7238,3 +7238,13 @@ Kept: added incident 17 (`a51f3ac`) to `HARNESS.md` section 5 documenting how `b
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `git show --stat a51f3ac` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.8: add incident 18 (`c7d8352`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat c7d8352`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.8.
+Kept: added incident 18 (`c7d8352`) to `HARNESS.md` section 5 documenting how the automated ESLint gate (`no-useless-escape`) caught the unnecessary `replaceAll('\^@', '')` line in the `08-jobs` Wave 2 draft before commit.
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat c7d8352` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
