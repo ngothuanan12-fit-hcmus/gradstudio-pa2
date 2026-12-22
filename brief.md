@@ -1458,3 +1458,9 @@ An, once #69 was merged:
 An, asked to bring criterion 3 of `SELF_ASSESSMENT_REPORT.md` up to date with the walk on `main`, then push and open a pull request:
 
 > đồng ý, sửa dòng đó rồi push và mở PR
+
+### 2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5
+
+Khánh, after pulling `main` (`d123dad`) and reviewing the PA#5 split in issue #60, chose to start with K2 (`docs/pa5-timeline-khanh`):
+
+> K2 trước
