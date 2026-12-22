@@ -7218,3 +7218,13 @@ Kept: added incident 15 (`d4e6a94`) to `HARNESS.md` section 5 documenting how Mu
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `git show --stat d4e6a94` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K2.6: add incident 16 (`2c53a2b`) to HARNESS section 5
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-timeline-khanh`.
+Tool: Antigravity; `git show --stat 2c53a2b`, `edit_file`, `write_file`.
+Asked for: "K2 trước" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K2: HARNESS sections 4 and 5"), following issue #60 task K2.6.
+Kept: added incident 16 (`2c53a2b`) to `HARNESS.md` section 5 documenting how dropping `FOR UPDATE` in `updateJobStatus` escaped the initial Wave 1 `08-jobs` tests and was caught by adding `server/test/conc-jobs.test.js` (`CONC-08-02`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `git show --stat 2c53a2b` and AI-LOG 2026-12-15, then reviewed `git diff` before committing.
