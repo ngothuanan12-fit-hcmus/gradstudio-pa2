@@ -7308,3 +7308,14 @@ Kept:
 Changed: nothing.
 Rejected: nothing.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `admin-pages.css`
+
+Commit: the commit that changes `client/src/styles/admin-pages.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 311e9af, with screenshots of the staff upload card at 1280 px with one picture chosen (`client/public/photos/chan-dung-480.webp`), its drop zone at 360, and the cancel confirmation of GS-1019 at 768 (opened, not sent).
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept: the drop zone, the upload queue's rows and the cancel confirmation box take the field's 16 px; the queue's remove button is a circle; the preview pictures, their frames and the lightbox keep their small corners (the plan keeps pictures as they are). Measured on 63 screens and dialogs at three widths: only the drop zone changes on the pages as loaded (the queue and the confirmation appear after an action, and the screenshots show them). No sideways scroll, no control under 44 px, no page error. Gates on the copy: `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`.
+Changed: the first script matched `.cancel-confirm-box {` in a shared selector list (line 161), stopped before writing, and was pointed at the rule with the corner.
+Rejected: nothing.
+Found, for An (not in the plan): "Xác nhận hủy booking" is a primary button, so it now glows in the accent; a destructive confirmation is more often red. It was a primary button before this branch.
+By hand: none before the commit (see the `/loop` in step 2).

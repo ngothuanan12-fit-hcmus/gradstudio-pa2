@@ -180,7 +180,9 @@
   min-height: 112px;
   padding: var(--space-16);
   border: 2px dashed var(--line-strong);
-  border-radius: var(--radius-md);
+  /* Minimal Soft UI (2026-12-22): boxes inside a card take the field's 16 px; icon buttons are circles; the
+     preview pictures keep their small corners. */
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
   color: var(--ink);
   text-align: center;
@@ -274,7 +276,7 @@
   min-width: 0;
   padding: var(--space-8);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -286,7 +288,7 @@
   min-height: var(--control-height-sm);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: transparent;
   color: var(--ink-muted);
   cursor: pointer;
@@ -834,7 +836,7 @@ html:has(.staff-lightbox[open]) {
 .cancel-confirm-box {
   padding: var(--space-16);
   border: 1px solid var(--danger);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
