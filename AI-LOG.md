@@ -7192,3 +7192,13 @@ Kept: updated the Format row in `HARNESS.md` section 2 to note CI runs it since 
 Changed: `HARNESS.md`, `AI-LOG.md`.
 Rejected: nothing.
 By hand: verified `5b4f37d`, `d16f643`, and run `51017588611`, then reviewed `git diff` before committing.
+
+### 2026-12-22 — K1.2: update Lint row in HARNESS section 2
+
+Commit: the commit that edits `HARNESS.md` and adds this entry on `docs/pa5-gates-khanh`.
+Tool: Antigravity; `git show --stat b816479`, `gh api .../actions/runs/51017588248/jobs`, `edit_file`, `write_file`.
+Asked for: "Làm tiếp" (`brief.md` section "2026-12-22 (Khánh) — PA#5 K1: probe branches, HARNESS sections 2 and 3, and `checks/ci-runs.png`"), following issue #60 task K1.2.
+Kept: replaced `the commit after 51a32ac` with `b816479` in the Lint row, added the PA#4 `no-useless-escape` catch before `c7d8352` (AI-LOG 2026-12-15), and added the CI red probe `447da01` (`51017588248`).
+Changed: `HARNESS.md`, `AI-LOG.md`.
+Rejected: nothing.
+By hand: verified `b816479`, `c7d8352`, `447da01`, and run `51017588248`, then reviewed `git diff` before committing.
