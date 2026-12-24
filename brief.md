@@ -1564,3 +1564,22 @@ An, asked whether to push `ui/soft-shapes` and open a pull request into `main` f
 > có
 
 > chạy localhost ở giao diện mới nhất để mình kiểm tra thử luôn
+
+### 2026-12-24 (An) — the booking form as a sheet, its light version, the conversation list
+
+An, after 0c29c1f, with `goi-form-dat-lich.zip` (outside the repository; three prompts, two descriptions, 21 pictures):
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-1-SUA-FORM.md và làm đúng từng bước trong goi-form-dat-lich.zip
+> Form "Yêu cầu đặt lịch" ở 768px trở xuống phải là tấm trượt sát đáy màn hình, cao tối đa 90%, có màn mờ. Trên 768px giữ dạng khay.
+> Báo nguyên nhân kèm file, số dòng rồi chờ mình trả lời "duyệt" mới sửa.
+> Không đổi token, logic form, API.
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-2-BAN-SANG.md và làm đúng từng bước.
+> Chỉ làm màu theo ảnh anh/\*-sang.png và bảng ở MO-TA.md mục 5, giữ nguyên bố cục.
+> Dùng token có sẵn, không viết mã màu trực tiếp, không sửa token. Thiếu token nào thì hỏi mình.
+> Lập bảng nối màu với token, chờ mình trả lời "duyệt" mới sửa.
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-3-DANH-SACH.md và làm đúng từng bước.
+> Làm danh sách hội thoại theo MO-TA-DANH-SACH.md và ảnh anh/ds-\*.png.
+> Báo API đang trả về những trường nào, trường nào thiếu, rồi chờ mình trả lời "duyệt" mới sửa.
+> Không đổi token, API, logic gửi nhận tin.

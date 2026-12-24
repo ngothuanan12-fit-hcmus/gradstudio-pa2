@@ -7758,3 +7758,20 @@ Kept:
 Changed: the pull request's text first listed `--control-height` among the new tokens. The diff of `tokens.css` shows it was there already; the text was corrected.
 Rejected: nothing.
 By hand: An approved the push and the pull request.
+
+### 2026-12-24 — booking form, its light version and the conversation list: step 1 of three prompts, nothing changed
+
+Commit: none; the code is that of 0c29c1f.
+Tool: Claude Code (Claude Opus 5.6). The same copy of the client as the last entries, own mock (3601) and `vite preview` (4603); Playwright (Chromium 1228), signed in as Minh Anh.
+Asked for: step 1 of the three prompts in `brief.md` (last section): causes with file and line, a table from colour roles to tokens, and the fields the API gives; then wait for "duyệt".
+Kept (found, by measuring the open form at 360×640, 360×800, 768×1024 and 1280×800):
+- **The form is low because it hangs from the message box.** `chat.css` 366–382: `position: absolute; bottom: 100%` against `.conv-compose`, at most `70cqh` of the chat panel. At 360×640 it is 259 px tall and shows one field; at 360×800 it starts at the screen's top edge, over the header. At exactly 768 px the tray rule applies instead (403 px).
+- **The blank under the message box** (48 and 208 px at 360 px wide) comes from `chat.css` 359–363: the greeting, the only part that grows, is hidden while the form is open. With the greeting kept, the blank is 1 px.
+- **The cut words in the foot**: `chat.css` 797–807, `max-height: 44px; overflow-y: hidden` on one row with the two buttons; the text needs 290 px at 360 px wide and 82 px at 768.
+- **`container-type: size`** on `.conv-new` (`chat.css` 347–349) does not trap a `position: fixed` child in this Chromium (probe: the whole screen); other browsers were not tried.
+- **All four go back to 7019309** (2026-12-23), made with an assistant, which replaced the modal `<dialog>` used below 1280 px by the inline tray. Since then the focus also leaves the open form by Tab at 360 px.
+- **Conversation list**: `GET /api/conversations` has no unread count, no name for the session, no kind of the last message. The session's date, status and deposit are in `GET /api/bookings`, which `LichChup.jsx` already calls.
+Changed: nothing.
+Rejected: nothing yet. Found on the way: `AdminConversationList.jsx` 202 shows an unread "1" for every *Chưa trả lời* conversation, a number the API does not give; reported to An.
+Known limits: the pictures show things the contract cannot take ("Giờ nào cũng được", a note field of its own, a failed message, "Đã gửi 3 ảnh"); asked, not decided.
+By hand: An's "duyệt" is awaited.
