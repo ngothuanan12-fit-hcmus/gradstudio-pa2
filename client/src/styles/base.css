@@ -185,6 +185,16 @@ a {
   min-height: 0;
 }
 
+/* The chat pages follow the light/dark button of their header (useChatTheme.js). The colours come with the tokens;
+   this tells the browser which of the two it is, for the parts it draws itself: a checkbox, a scrollbar, a select's
+   list, a number box. On the root, so the page's own scrollbar follows too. */
+[data-theme='cinema']:has(.customer-shell) {
+  color-scheme: dark;
+}
+[data-theme='studio']:has(.customer-shell) {
+  color-scheme: light;
+}
+
 .customer-shell > main {
   display: flex;
   flex-direction: column;
@@ -707,7 +717,9 @@ a {
   color: var(--ink-muted);
 }
 
-.account-logout-btn {
+/* The round buttons of the header: Đăng xuất, and on the chat pages the light/dark button before the name. */
+.account-logout-btn,
+.theme-toggle {
   position: relative;
   flex: none;
   display: inline-grid;
@@ -723,8 +735,13 @@ a {
   cursor: pointer;
 }
 
+.theme-toggle {
+  font-size: 20px;
+}
+
 @media (hover: hover) {
-  .account-logout-btn:hover {
+  .account-logout-btn:hover,
+  .theme-toggle:hover {
     background: var(--surface-raised);
     border-color: var(--line-strong);
   }

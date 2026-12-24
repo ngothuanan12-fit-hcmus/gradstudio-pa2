@@ -2,14 +2,17 @@ import { Link, NavLink } from 'react-router';
 import useAuth from '../auth/useAuth.js';
 import AccountBar, { SignOutItem } from '../components/AccountBar.jsx';
 import Icon from '../components/Icon.jsx';
+import useChatTheme from '../hooks/useChatTheme.js';
 import usePageMeta from '../hooks/usePageMeta.js';
 import useFoldMenu from './useFoldMenu.js';
 
-// Customer screens, dark theme. Includes the header, menu and footer landmarks. The main part grows, so the footer
-// stays at the foot of the screen. /dang-nhap and /dang-ky have a frame of their own (AuthLayout.jsx).
+// Customer screens, dark theme (the chat pages also light). Includes the header, menu and footer landmarks. The main
+// part grows, so the footer stays at the foot of the screen. /dang-nhap and /dang-ky have a frame of their own
+// (AuthLayout.jsx).
 // `wide` lets a page run edge to edge and set its own section widths.
 // `variant="workspace"` (/tu-van, /tu-van/:id): the footer is only its bottom line, and from 1280 px the page is one
 // screen tall, like /quan-ly: the main part takes what the header and footer leave, and the page's own parts scroll.
+// Its header has the light/dark button, and `theme` is what the customer chose there (useChatTheme.js).
 export default function CustomerLayout({
   title = 'GradStudio: chụp ảnh tốt nghiệp',
   theme = 'cinema',
@@ -17,9 +20,10 @@ export default function CustomerLayout({
   variant = 'page',
   children,
 }) {
-  usePageMeta(title, theme);
   const auth = useAuth();
   const workspace = variant === 'workspace';
+  const [chatTheme, toggleChatTheme] = useChatTheme();
+  usePageMeta(title, workspace ? chatTheme : theme);
   const shellClass = workspace ? 'page-shell customer-shell' : 'page-shell';
   // Below 1280 px the menu folds under a Menu button (useFoldMenu.js), with Đăng xuất as its last item.
   const menu = useFoldMenu();
@@ -58,7 +62,18 @@ export default function CustomerLayout({
             <SignOutItem onDone={close} />
           </ul>
         </nav>
-        <AccountBar iconOnly />
+        <AccountBar iconOnly>
+          {workspace ? (
+            <button
+              type="button"
+              className="theme-toggle"
+              aria-label={chatTheme === 'cinema' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              onClick={toggleChatTheme}
+            >
+              <Icon name={chatTheme === 'cinema' ? 'sun' : 'moon'} />
+            </button>
+          ) : null}
+        </AccountBar>
       </header>
       <main className={wide ? 'page-main-wide' : 'page-main'}>{children}</main>
       {workspace ? (

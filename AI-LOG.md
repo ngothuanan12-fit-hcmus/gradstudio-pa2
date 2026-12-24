@@ -7797,3 +7797,22 @@ Differences from the package, for An: the month buttons are kept beside the week
 Rejected: nothing.
 Known limits: at 320 px the long button takes two lines (whole). On a phone on its side (844×390) the message box itself is below the first screen, as before this step. Below 1280 px the cards of `/tu-van` are spread over the height, as before; the third prompt rebuilds that list. Only Chromium was used.
 By hand: An approved step 1, then the result.
+
+### 2026-12-24 — the light version of the chat pages and the booking form
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and 901384e's client on 4604); Playwright (Chromium 1228), signed in as Minh Anh.
+Asked for: steps 2 and 3 of the second prompt (`brief.md`, last section), with a light/dark button in the chat pages' header and `color-scheme` for both modes.
+Kept:
+- **The mode.** A round 44 px button before the name in the header of `/tu-van`, `/tu-van/moi` and `/tu-van/:id`, named as the sign-in page's. `useChatTheme.js` keeps the choice in memory, outside the three screens, so it stays from one to the next; dark again after a reload, as on the sign-in page; nothing in browser storage. The other customer pages stay dark. `data-theme` is still set by `usePageMeta`.
+- **The colours.** The form already took every colour from tokens, so light is the same rules with the token values of `studio`. `color-scheme` follows the mode on the chat pages (checkboxes, scrollbars, select lists).
+- **Contrast in light, on the rendered page**, 360×800, 768×1024 and 1280×800, 45 kinds of text: lowest 4.61:1 (the menu's current item), in the form 5.59:1. Against the form's background: field edges 3.43:1, chosen day 5.59:1, wrong field 6.38:1.
+- **Switching with the form open**, 360×800, 768×1024, 769×1024 and 1280×800: the form stays open, values and scroll position kept, 214 boxes and none moved, no request sent, the question about unsaved changes still there.
+- **Dark against 901384e, pixel by pixel**, 9 views at 3 sizes with the form closed, open, filled and with errors: `/` and `/lich-chup` the same; the chat pages differ only in the new button, the checkboxes (`color-scheme`) and the faint words of the message box. The browser's scrollbars are hidden in these pictures; looked at apart, those of the messages and of the day strip are now dark in the dark mode.
+- No colour code in the files changed; `git diff` empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`. Lint, format and build pass on the copy; root tests 33/33; the first prompt's behaviour checks pass again.
+Changed, caught by a check of this step:
+- The message box's faint words were the browser's own grey (`#757575`), the same in light and dark; the measurement of `::placeholder` showed it. They take `--ink-muted`, the token in the approved table (6.49:1 in light).
+Differences from the package, for An: the week buttons keep `--surface-raised` with an edge, not `--busy`, and the cards of the extras keep `--surface`, because the dark version was to stay as it was; `--scrim` is one value (78 %) in both modes, darker than the picture's 40 %.
+Rejected: a second set of rules for light; changing a token.
+Known limits: up to 768 px the open sheet covers the header, so the mode is changed before opening the form or after closing it. The edge of a day not chosen is `--line` (1.4:1), as in the pictures; its text carries it. Seen on the way and left for the third prompt: `/tu-van` is 32 px too wide at 320 px, the same without the new button. Only Chromium was used.
+By hand: An decided on the button and on `color-scheme` for both modes, then approved the result.

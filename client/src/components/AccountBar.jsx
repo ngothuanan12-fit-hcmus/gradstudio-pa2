@@ -38,7 +38,8 @@ export function SignOutItem({ guard, onDone }) {
   );
 }
 
-export default function AccountBar({ iconOnly = false, guard }) {
+// `children`: a control of the page's own, before the name (the chat pages' light/dark button).
+export default function AccountBar({ iconOnly = false, guard, children }) {
   const auth = useAuth();
   const { pathname } = useLocation();
   const signOut = useSignOut(guard);
@@ -47,6 +48,7 @@ export default function AccountBar({ iconOnly = false, guard }) {
     const role = ROLE_NAME[auth.user.role];
     return (
       <div className="account-bar">
+        {children}
         <p className="account-who">{auth.user.name === role ? role : `${auth.user.name} · ${role}`}</p>
         {iconOnly ? (
           <Link className="account-logout-btn" to="/" aria-label="Đăng xuất" onClick={signOut}>

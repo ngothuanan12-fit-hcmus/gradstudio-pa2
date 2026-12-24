@@ -483,6 +483,12 @@
 .conv-thread .input {
   border-radius: var(--conv-radius-field);
 }
+/* The faint words in an empty box: the muted text colour, not the browser's own grey, which is the same in light and
+   dark. */
+.conv-thread .input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
 /* The send button is a circle; it glows once there is something to send (never while idle, as the design's
    disabled send), more on hover. */
 .conv-thread .btn.send-btn.send-icon-btn {
