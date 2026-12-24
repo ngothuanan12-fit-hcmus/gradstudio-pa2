@@ -1,56 +1,7 @@
-/* Step G2. A card in one column. At 360 px it takes the column's whole width; from 768 px it is centred and never
-   wider than a comfortable form. `width: 100%` so it does not shrink to its content inside the .page-main grid, and
-   does not jump when a message appears. */
-.sign-in {
-  display: grid;
-  gap: var(--space-16);
-  /* As tall as its content (align-content: start: a stretched grid would spread the main area's extra height between
-     the rows instead of keeping the 16 px gap), and centred between the header and the footer. */
-  align-self: center;
-  align-content: start;
-  width: 100%;
-  max-width: 28rem;
-  margin: var(--space-16) auto;
-  padding: var(--space-24) var(--space-16);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  /* The design's card (Minimal Soft UI, 2026-12-22). */
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-panel);
-}
-@media (min-width: 768px) {
-  .sign-in {
-    margin-block: var(--space-32);
-    padding: var(--space-32);
-  }
-}
-.sign-in .page-title {
-  margin: 0;
-}
+/* Step G2: /dang-nhap and /dang-ky, one frame (AuthLayout.jsx) around two forms. */
 .sign-in-form {
   display: grid;
   gap: var(--space-16);
-}
-.sign-in-note,
-.sign-in-switch {
-  margin: 0;
-  color: var(--ink-muted);
-}
-/* After a 401: the reason the user is back here, in the body's colour and weight rather than the muted note's. */
-.sign-in-note.sign-in-ended {
-  color: var(--ink);
-  font-weight: 600;
-}
-.sign-in-switch {
-  padding-top: var(--space-16);
-  border-top: 1px solid var(--line);
-}
-/* A tap target of 44 px, though the link sits inside a sentence. */
-.sign-in-switch a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 500;
 }
 
 /* Password with a show/hide button inside the input, on the right. Only the input and the button are in the wrapper,
@@ -123,10 +74,14 @@
   }
 }
 
-/* /dang-nhap in two modes, after An's package `goi-dang-nhap` (MO-TA.md, 2026-12-23). `cinema`: the visitor looks
-   through a camera lens whose blades follow the field in focus. `studio`: the studio set fills the page and the form is
-   a card under a lamp. The page is full screen, without CustomerLayout; its way home is the "GradStudio" link on the
-   card. The --login-* names are the package's colour roles, each pointing at one token, and live on this page only. */
+/* The frame of /dang-nhap and /dang-ky in two modes, after An's package `goi-dang-nhap` (MO-TA.md, 2026-12-23).
+   `cinema`: the visitor looks through a camera lens whose blades follow the field in focus. `studio`: the studio set
+   fills the page and the form is a card under a lamp. The page is full screen, with no menu; its way home is the
+   "GradStudio" link on the card. The --login-* names are the package's colour roles, each pointing at one token, and
+   live on these two pages only.
+   The two forms are not equally long, and nothing of the frame may move between them: so the card's top is placed from
+   --login-form-height, the height of the sign-in form at rest, never from the form on show, and the longer sign-up
+   scrolls. */
 .sign-in-page {
   --login-ground: var(--ground);
   --login-surface: var(--surface);
@@ -140,6 +95,7 @@
   --login-on-accent: var(--on-accent);
   --login-accent-text: var(--accent);
   --login-skin: var(--ink);
+  --login-form-height: 564px;
 
   position: relative;
   isolation: isolate;
@@ -154,13 +110,13 @@
   --login-on-accent: var(--ink);
   --login-skin: var(--ground);
 }
-/* 600–860 px: the scene above the form, the whole centred on the screen's height. Under 600 px it starts at the top. */
-@media (min-width: 600px) and (max-width: 860px) {
-  .sign-in-page {
-    align-content: center;
-  }
+/* Where a scrollbar takes width (Windows), both pages have one, as the site's longer pages do: with it only on the form
+   that scrolls, the frame would shift. (`scrollbar-gutter` keeps the place too, but leaves a bare strip beside the set.) */
+html:has(.sign-in-page) {
+  overflow-y: scroll;
 }
-@media (max-width: 599px) {
+/* Under 861 px the scene stands above the form, from the screen's top edge. */
+@media (max-width: 860px) {
   .sign-in-page {
     align-content: start;
   }
@@ -172,7 +128,8 @@
   }
 }
 
-/* The mode toggle: a 44 px circle 24 px from the top right corner, above everything but the flash. */
+/* The mode toggle: a 44 px circle 24 px from the top right corner, above everything but the flash. From 1181 px the
+   form's column leaves it a margin, so it can stay on screen; below, it scrolls with the page instead of over the form. */
 .login-toggle {
   position: fixed;
   top: var(--space-24);
@@ -195,6 +152,11 @@
     color var(--motion-fast) var(--ease-out),
     background-color var(--motion-fast) var(--ease-out);
 }
+@media (max-width: 1180px) {
+  .login-toggle {
+    position: absolute;
+  }
+}
 @media (hover: hover) {
   .login-toggle:hover {
     color: var(--login-text);
@@ -202,9 +164,10 @@
   }
 }
 
-/* The studio set fills the whole page behind the scene and the form, and fades in with `studio`. */
+/* The studio set fills the screen behind the scene and the form, and fades in with `studio`. Fixed: sized by the page,
+   it would grow with the longer form. */
 .login-set-wrap {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   overflow: clip;
@@ -301,12 +264,13 @@
   display: inline;
 }
 
-/* The form's column. From 1181 px 88 px on the right, clear of the toggle; 861–1180 px 88 px above instead. */
+/* The form's column. From 1181 px 88 px on the right, clear of the toggle; 861–1180 px 88 px above instead. From 861 px
+   the top padding centres a form of --login-form-height in what is left of the screen. */
 .login-form-wrap {
   position: relative;
   z-index: 1;
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: center;
   padding: 0 var(--space-8) var(--space-24);
 }
@@ -317,12 +281,12 @@
 }
 @media (min-width: 861px) and (max-width: 1180px) {
   .login-form-wrap {
-    padding: 88px var(--space-24) var(--space-24);
+    padding: max(88px, calc((100dvh + 64px - var(--login-form-height)) / 2)) var(--space-24) var(--space-24);
   }
 }
 @media (min-width: 1181px) {
   .login-form-wrap {
-    padding: var(--space-32) 88px var(--space-32) var(--space-32);
+    padding: max(var(--space-32), calc((100dvh - var(--login-form-height)) / 2)) 88px var(--space-32) var(--space-32);
   }
 }
 /* The card and the lamp that hangs on its top edge. The lamp is out of the flow, so it takes no room in `cinema`. */
@@ -401,9 +365,10 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-panel);
 }
+/* The brand as the other pages' header has it (.page-brand), on a 24 px line. */
 .login-brand {
   margin: 0;
-  font: 600 17px/24px var(--font-sans);
+  font: 500 24px/24px var(--font-display);
 }
 /* The way home. A 44 px target that keeps the brand's 24 px line, so the card's rhythm does not change. */
 .login-brand a {
@@ -417,16 +382,6 @@
 @media (hover: hover) {
   .login-brand a:hover {
     text-decoration: underline;
-  }
-}
-.login-card .page-title {
-  margin: 0;
-  font: 600 32px/40px var(--font-sans);
-}
-@media (min-width: 861px) {
-  .login-card .page-title {
-    font-size: 40px;
-    line-height: 48px;
   }
 }
 .login-note,
@@ -453,6 +408,7 @@
    and a compact form on the right (56). It wins over the width rules above, so it comes after them. */
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 640px) {
   .sign-in-page {
+    --login-form-height: 364px;
     grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
     align-content: stretch;
   }
@@ -483,7 +439,8 @@
   /* At most 340 px, on the right, clear of the toggle (24 px from the edge, 44 px wide, 12 px apart). */
   .login-form-wrap {
     justify-items: end;
-    padding: var(--space-8) calc(var(--space-24) + 44px + var(--space-12)) var(--space-8) 0;
+    padding: max(var(--space-8), calc((100dvh - var(--login-form-height)) / 2))
+      calc(var(--space-24) + 44px + var(--space-12)) var(--space-8) 0;
   }
   .login-stage {
     max-width: 340px;
@@ -522,6 +479,9 @@
 }
 /* The title and the brand share a row, the title on the left, where both fit (the card is 278 px wide at 640 px). */
 @media (orientation: landscape) and (min-width: 620px) and (max-height: 640px) {
+  .sign-in-page {
+    --login-form-height: 308px;
+  }
   .login-card {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
@@ -534,12 +494,6 @@
   }
   .login-card > .login-brand {
     grid-area: 1 / 2;
-  }
-}
-/* The team's smallest text is 16 px; the design has 15. */
-@media (orientation: landscape) and (min-width: 560px) and (max-width: 700px) and (max-height: 640px) {
-  .login-brand {
-    font-size: 16px;
   }
 }
 /* Under 470 px of height the lamp is above the screen: its cord is not reached by Tab, its light stays behind the card. */

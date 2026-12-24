@@ -6,8 +6,7 @@ import LoadingState from '../components/LoadingState.jsx';
 import PasswordField from '../components/PasswordField.jsx';
 import TextField from '../components/TextField.jsx';
 import useForm from '../forms/useForm.js';
-import CustomerLayout from '../layouts/CustomerLayout.jsx';
-import '../styles/sign-in.css';
+import useAuthFrame from '../layouts/useAuthFrame.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,7 +21,7 @@ function validate({ name, email, password }) {
   return errors;
 }
 
-// Step G2, sign-up: a visitor creates a customer account and is signed in by the answer, then goes to the protected
+// Step G2, sign-up, inside AuthLayout: a visitor creates a customer account and is signed in by the answer, then goes to the protected
 // screen that sent them to sign-in (carried in the router's state from /dang-nhap), or to the customer's home.
 // Moving on happens in the form's submit, not in a click handler (CLAUDE.md, NEVER 5).
 export default function SignUp() {
@@ -46,47 +45,46 @@ export default function SignUp() {
     },
   });
 
+  useAuthFrame({ emailLen: form.values.email.length, busy: form.busy });
+
   // Already signed in: there is nothing to sign up for; to the screen the user came for, or to their home.
   if (auth.status === 'signed-in' && !form.busy) return <Navigate to={from || HOME[auth.user.role]} replace />;
 
   return (
-    <CustomerLayout title="Đăng ký: GradStudio">
-      <section className="sign-in" aria-labelledby="sign-up-title">
-        <h1 className="page-title" id="sign-up-title">
-          Đăng ký
-        </h1>
-        <p className="sign-in-note">
-          Tạo tài khoản khách hàng để nhắn cho studio, gửi yêu cầu đặt lịch và xem lịch chụp của bạn.
-        </p>
-        {auth.status === 'checking' ? (
-          <LoadingState label="Đang kiểm tra đăng nhập…" />
-        ) : (
-          <form className="sign-in-form" noValidate onSubmit={form.handleSubmit}>
-            {form.formError ? (
-              <p className="form-error" role="alert">
-                {form.formError}
-              </p>
-            ) : null}
-            <TextField id="sign-up-name" label="Họ tên" autoComplete="name" {...form.field('name')} />
-            <TextField id="sign-up-email" label="E-mail" type="email" autoComplete="email" {...form.field('email')} />
-            <PasswordField
-              id="sign-up-password"
-              label="Mật khẩu"
-              hint="Từ 8 đến 128 ký tự."
-              autoComplete="new-password"
-              {...form.field('password')}
-            />
-            <Button {...form.submitProps}>{form.busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}</Button>
-          </form>
-        )}
-        {/* The card's foot: the other form. The way home is the header's "‹ Trang chủ", so the page fits one screen. */}
-        <p className="sign-in-switch">
-          Đã có tài khoản?{' '}
-          <Link to="/dang-nhap" state={location.state}>
-            Đăng nhập
-          </Link>
-        </p>
-      </section>
-    </CustomerLayout>
+    <>
+      <h1 className="page-title" id="auth-title">
+        Đăng ký
+      </h1>
+      <p className="login-note login-tagline">
+        Tạo tài khoản khách hàng để nhắn cho studio, gửi yêu cầu đặt lịch và xem lịch chụp của bạn.
+      </p>
+      {auth.status === 'checking' ? (
+        <LoadingState label="Đang kiểm tra đăng nhập…" />
+      ) : (
+        <form className="sign-in-form" noValidate onSubmit={form.handleSubmit}>
+          {form.formError ? (
+            <p className="form-error" role="alert">
+              {form.formError}
+            </p>
+          ) : null}
+          <TextField id="sign-up-name" label="Họ tên" autoComplete="name" {...form.field('name')} />
+          <TextField id="sign-up-email" label="E-mail" type="email" autoComplete="email" {...form.field('email')} />
+          <PasswordField
+            id="sign-up-password"
+            label="Mật khẩu"
+            hint="Từ 8 đến 128 ký tự."
+            autoComplete="new-password"
+            {...form.field('password')}
+          />
+          <Button {...form.submitProps}>{form.busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}</Button>
+        </form>
+      )}
+      <p className="login-switch">
+        Đã có tài khoản?{' '}
+        <Link to="/dang-nhap" state={location.state}>
+          Đăng nhập
+        </Link>
+      </p>
+    </>
   );
 }

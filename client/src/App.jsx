@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import RequireRole from './auth/RequireRole.jsx';
+import AuthLayout from './layouts/AuthLayout.jsx';
 import CongViec from './pages/CongViec.jsx';
 import Conversation from './pages/Conversation.jsx';
 import Conversations from './pages/Conversations.jsx';
@@ -25,8 +26,11 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/dang-nhap" element={<SignIn />} />
-      <Route path="/dang-ky" element={<SignUp />} />
+      {/* One frame around both forms, so it stays put when the user goes from one to the other. */}
+      <Route element={<AuthLayout />}>
+        <Route path="/dang-nhap" element={<SignIn />} />
+        <Route path="/dang-ky" element={<SignUp />} />
+      </Route>
       <Route
         path="/tu-van"
         element={
