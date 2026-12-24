@@ -7453,3 +7453,18 @@ Kept:
 Changed: the first run of the repro script measured `innerHeight` in Node, not in the page, and stopped; the viewport's height is used instead. A plain home → /dang-nhap by link at ten sizes had shown no error: the fault needs a frame between the commit and the cleanup, so the repro slows the CPU and resizes.
 Rejected: setting a flag in the cleanup; it runs after the frame that fails, so it comes too late.
 By hand: none before the commit.
+
+### 2026-12-24 — sign-in on a short screen: the form first
+
+Commit: the commit that changes `client/src/styles/sign-in.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy built and served by `vite preview` on 4603 against the mock on 3601; a Playwright script (Chromium 1228) opened /dang-nhap in both modes at ten sizes (360×568, 360×640, 360×740, 390×844, 412×915, 768×500, 768×700, 768×1024, 1024×600, 1280×800) and took screenshots; its servers were its children and were stopped.
+Asked for: "… cả hai không thấy chỗ đăng nhập ngay mà phải lướt xuống làm mất thao tác", with screenshots of /dang-nhap at 360 px and at 768×500 px (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on"). Those screenshots came from a preview on port 4188 that serves `client/dist`, built before f533498 (its DOM still has `login-subtitle` and the lamp in the flow); the faults it shows that f533498 fixed are not counted again here.
+Kept:
+- **Measured first, on f533498.** The form was still pushed down on short screens by the scene's minimum height (96 px under 600 px, 176 px from 600): at 768×500 the "Đăng nhập" button's bottom at 598 of 500, the e-mail box at 392; at 360×568 the e-mail box at 338 and the button at 544, in view by 24 px.
+- **The rule.** Under 861 px the form comes first. The scene takes what the screen leaves after the form (548 px), at least 120 px (was 96 and 176) and at most 300 and 440 px as before. Under 668 px of height there is no room for both, so the scene and the lamp are not drawn, and the card starts 24 px from the top, or 8 px under the toggle under 600 px, where the card is as wide as the screen and the toggle sat on its corner (seen in the 360×568 screenshot of `studio`). Both modes keep the same layout, so the form does not move when the mode changes.
+- **Measured after.** At every one of the ten sizes and in both modes the button is on the first screen: its bottom at 524 of 568 and 640 at 360 px, 446 of 500, 579 of 700 and 885 of 1024 at 768 px, 552 of 600 at 1024 px, 582 of 800 at 1280 px; the e-mail box at 318 (360×568) and 240 (768×500). At 568 and 500 px only the line "Chưa có tài khoản? Đăng ký" needs a short scroll. No sideways scroll, no page error. From 740 px of height and from 861 px of width nothing changes.
+- **Screens, looked at.** 768×500 in `cinema` (the card alone, from the top), 360×568 in `studio` (the card under the toggle, on the backdrop), 768×700 in `studio` (a 152 px scene, the lamp over the card).
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds; no `!important`, `overflow-x: hidden`, `style=` or colour value added.
+Changed: the first version set the card's top padding in the same block that hides the scene, before the `.login-form-wrap` rules, whose `padding` shorthand came later and reset it; the rule was moved after them.
+Rejected: keeping `MO-TA.md`'s 176 px minimum from 600 px: it is what put the button below a 500 px screen.
+By hand: none before the commit.

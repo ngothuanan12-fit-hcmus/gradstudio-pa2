@@ -226,8 +226,9 @@
 }
 
 /* The scene: the lens, centred. Its box keeps its size in `studio` too (the lens is only hidden), so the form does not
-   move when the mode changes. Above the form under 861 px, as tall as the screen leaves after the form (548 px):
-   176–440 px from 600 px, at most 300 px below. */
+   move when the mode changes. Under 861 px the form comes first: the scene above it takes only what the screen leaves
+   after the form (548 px, the whole card at 360 px), at most 440 px from 600 px and 300 px below, and at least 120 px.
+   A screen too short for both (under 668 px) shows no scene and no lamp, and the card starts at the top. */
 .login-scene {
   position: relative;
   z-index: 1;
@@ -235,12 +236,18 @@
 }
 @media (min-width: 600px) and (max-width: 860px) {
   .login-scene {
-    height: clamp(176px, calc(100dvh - 548px), 440px);
+    height: clamp(120px, calc(100dvh - 548px), 440px);
   }
 }
 @media (max-width: 599px) {
   .login-scene {
-    height: clamp(96px, calc(100dvh - 548px), 300px);
+    height: clamp(120px, calc(100dvh - 548px), 300px);
+  }
+}
+@media (max-width: 860px) and (max-height: 667px) {
+  .login-scene,
+  .login-lamp {
+    display: none;
   }
 }
 @media (min-width: 861px) {
@@ -314,6 +321,18 @@
 @media (min-width: 1181px) {
   .login-form-wrap {
     padding: var(--space-32) 88px var(--space-32) var(--space-32);
+  }
+}
+/* No scene above it (a short screen, see .login-scene): the card keeps 24 px from the top; under 600 px, where it is as
+   wide as the screen, it starts 8 px under the toggle instead of under its corner. */
+@media (max-width: 860px) and (max-height: 667px) {
+  .login-form-wrap {
+    padding-top: var(--space-24);
+  }
+}
+@media (max-width: 599px) and (max-height: 667px) {
+  .login-form-wrap {
+    padding-top: calc(var(--space-24) + 44px + var(--space-8));
   }
 }
 /* The card and the lamp that hangs on its top edge. The lamp is out of the flow, so it takes no room in `cinema`. */
