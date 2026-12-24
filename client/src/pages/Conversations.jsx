@@ -993,6 +993,8 @@ export default function Conversations({ view = 'list' }) {
                   ref={box.ref}
                   onKeyDown={box.onKeyDown}
                 />
+                {/* A disclosure: it shows the tray above the row, a section in the page, not a menu or a dialog, so
+                    aria-expanded and aria-controls say what it does and there is no aria-haspopup. */}
                 <button
                   type="button"
                   className="book-btn"
@@ -1000,7 +1002,6 @@ export default function Conversations({ view = 'list' }) {
                   aria-label={v.withRequest ? 'Sửa yêu cầu đặt lịch' : 'Thêm yêu cầu đặt lịch'}
                   aria-expanded={bookOpen}
                   aria-controls={bookOpen ? 'book-form' : undefined}
-                  aria-haspopup="true"
                   onClick={bookOpen ? cancelBooking : openBooking}
                 >
                   <Icon name="note" />

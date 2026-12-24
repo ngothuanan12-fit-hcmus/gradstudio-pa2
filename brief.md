@@ -1492,3 +1492,7 @@ The worktree held an uncommitted sign-in page built from An's package `goi-dang-
 Shown what was found, An answered four questions. How to keep the navigation, since the package's page has no header or footer and the plan of 2026-12-22 rejected removing the navigation: "Toàn màn hình + link về trang chủ". What to do with /dang-ky, whose card the new stylesheet dropped: "Khôi phục thẻ cũ". Which token for `--login-surface-3`, which the page had mixed from two tokens: "--line". And what had been sent to the session that built the page:
 
 > bạn làm tiếp phần dang dở đó được không
+
+An, after f533498, with three screenshots of a preview on port 4188 (a console error `Cannot read properties of null (reading 'style')` in a `ResizeObserver`, the overflow list of /dang-nhap, and /dang-nhap at 360 px and at 768×500 px):
+
+> sửa aria-haspopup trước, trang login ở 360 và 768 không load được, cả hai không thấy chỗ đăng nhập ngay mà phải lướt xuống làm mất thao tác

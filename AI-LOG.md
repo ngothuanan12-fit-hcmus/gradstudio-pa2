@@ -7428,3 +7428,13 @@ Kept:
 Changed: the first build of the fix showed, at 360 px, only the top of the lens: the scene's grid row grew to the lens's 440 px, so centring did nothing (the found work had the same fault). The screenshot caught it; the lens is now placed at the scene's centre.
 Rejected, from the package: the "Quên mật khẩu" link and the `ban@email.com` placeholder of the screenshots (no such endpoint in `docs/api`, NEVER 1; the field's label says what to type).
 By hand: An chose the navigation, /dang-ky and the token before this step.
+
+### 2026-12-24 — the note button of the composer is a disclosure
+
+Commit: the commit that changes `client/src/pages/Conversations.jsx` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy with this change, built and served by `vite preview` on 4603 against the mock on 3601; a Playwright script (Chromium 1228) signed in as customer2 and read the button on /tu-van/moi at 360 and 1280 px; both servers were its children and were stopped.
+Asked for: "sửa aria-haspopup trước, …" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on"); the fault was noted in the entry for 7019309.
+Kept: the note button (`.book-btn`) loses `aria-haspopup="true"`, which tells a screen reader it opens a menu. Since 7019309 it shows the booking tray, a `<section>` in the page at every width, so it is a disclosure: `aria-expanded` and `aria-controls` already say what it does. A comment says so. Measured: the accessibility tree reads `button "Thêm yêu cầu đặt lịch"`, and `[expanded]` when open, at both widths; opening puts the focus in the tray, Esc closes it and puts the focus back on the button; no page error. No test or script reads the attribute. Gates on the copy: `format:check` and `lint` pass, the client builds.
+Changed: nothing.
+Rejected: `aria-haspopup="dialog"`: the tray is not a dialog (no `role="dialog"`, the page behind it stays usable).
+By hand: none before the commit.
