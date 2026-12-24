@@ -1482,3 +1482,13 @@ An, after step 1:
 An, shown step 2 and asked whether to commit it and fix the stretched `.page-main` rows in a commit of their own:
 
 > /loop bạn thực hiện tự kiểm tra thực tế ở các kích thước và độ phù hợp theo thực tế đến khi hoàn thành kế hoạch giao diện
+
+### 2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on
+
+The worktree held an uncommitted sign-in page built from An's package `goi-dang-nhap.zip` (its `PROMPT.md` and `MO-TA.md`), and 7019309 had no entry in `AI-LOG.md`. An asked:
+
+> mình muốn thực hiện tiếp ui/soft-shapes, worktree PA2-wt-ui
+
+Shown what was found, An answered four questions. How to keep the navigation, since the package's page has no header or footer and the plan of 2026-12-22 rejected removing the navigation: "Toàn màn hình + link về trang chủ". What to do with /dang-ky, whose card the new stylesheet dropped: "Khôi phục thẻ cũ". Which token for `--login-surface-3`, which the page had mixed from two tokens: "--line". And what had been sent to the session that built the page:
+
+> bạn làm tiếp phần dang dở đó được không

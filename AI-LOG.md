@@ -7386,3 +7386,26 @@ Changed:
 - The entry for `home.css` says the chat preview's bubbles, frame and the chat section's panel took the new corners. Those rules (`.chat-dock …`, `.chat-panel`) belong to no rendered element: the home page has a `.chat-section` but no chat dock or panel inside it, which is also why their screenshots timed out. The change is harmless but shows nothing; the screen measurements in that entry are right (they list only the packages, the stage, reviews, extras and arrows).
 Rejected: nothing.
 By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-24 — 7019309 and the sign-in page of `goi-dang-nhap`, found without an entry
+
+Commit: 7019309 (already on `ui/soft-shapes`), and the commit that adds this entry, which puts `client/src/pages/SignIn.jsx` and `client/src/styles/sign-in.css` on the branch exactly as they were found in the worktree.
+Tool: an assistant session on 2026-12-22 and 23 did the work. Its scratchpad keeps the log of a Vite dev server on port 5182, run in the worktree itself, which reloaded `chat.css` at 00:15, `sign-in.css` from 01:09 and `SignIn.jsx` until 01:41 on 23/12; 7019309 was committed at 01:08. Its transcript is not on this machine and it wrote no entry. This entry is written on 2026-12-24, after the fact, by the session that found the change (Claude Code, Claude Opus 5.5).
+Asked for: not on record. The design is An's package `goi-dang-nhap.zip` (next to the repository, 23/12 00:45): `MO-TA.md` (layout, states, motion, colour roles), `PROMPT.md` (the request to paste: survey and stop for "duyệt", then build, then check and leave it uncommitted), four SVGs and seven screenshots. Asked what had been sent to that session, An answered "bạn làm tiếp phần dang dở đó được không" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on").
+Kept, as found:
+- 7019309: the customer shell is 100dvh tall at every width, with the composer at the bottom; the booking form is an inline tray at every width (the `<dialog>` sheet below 1280 px is gone), a drop-up under 768 px; the conversation cards are more compact; the composer's hint became the textarea's placeholder, and its label "Tin nhắn cho studio" stays visible.
+- The sign-in page: a page of its own, without `CustomerLayout`, in two modes on the site's `cinema` and `studio` themes (a round toggle at the top right, through `usePageMeta`). A lens of nine blades drawn in the page opens and closes with the field in focus (`useAperture`, `requestAnimationFrame`, a jump under reduced motion). The studio set, the lamp and its cord, and a flash after a sign-in in `studio`. The `--login-*` roles are declared on `.sign-in-page` only. The API call, the checks, the messages and the move after sign-in are those of HEAD. The design's "Quên mật khẩu" link was not built: no endpoint for it in `docs/api` (NEVER 1).
+- Gates on a `git archive` copy (from `git stash create`): `format:check` and `lint` pass, root `npm test` 33/33, the client builds.
+Changed: nothing in this commit. Measured on that copy against HEAD (the mock on 3601, `vite preview` on 4601 and 4602, Playwright with Chromium 1228; /dang-nhap and /dang-ky at 360×740, 768×1024 and 1280×800, both modes), these are the faults the next commit fixes:
+- /dang-ky lost its card (transparent, 0 px corner, 0 padding). The new `sign-in.css` dropped `.sign-in`, `.sign-in-form`, `.sign-in-note` and `.sign-in-switch`, which `SignUp.jsx` still uses, and its eye button and tooltip read `--login-*` variables that exist only on the sign-in page.
+- /dang-nhap has no `<main>`, no header and no link home: the brand, "‹ Trang chủ", "Gói chụp" and the footer line are gone. The plan of 2026-12-22 rejected removing the navigation.
+- 90 px of sideways scroll at 360 px. The cord sits at `calc(50% - 24px + 206px)` of the lamp, 332 px, where `MO-TA.md` says 206 px from the lamp's left edge.
+- The "Đăng nhập" button is below the screen: its bottom at 992 px of 740 at 360 px, and 1106 of 1024 at 768. The lamp takes 204 px of the flow in both modes (only made transparent in `cinema`), and under 600 px the scene's height leaves 440 px for the form where `MO-TA.md` says 548. At 1280×800 the page is 832 px tall.
+- In `cinema` the cord is transparent but still reached by Tab, inside an `aria-hidden="true"` wrapper.
+- In `studio` the set covers only the scene's column, not the whole page as the package's screenshots show.
+- `.login-card .input` and `.login-card .input:focus` come after the shared rules with the same weight: an invalid box loses its 2 px danger edge, and a mouse focus shows the accent edge.
+- `--login-surface-3` is a `color-mix()` of two tokens; `PROMPT.md` asks for one existing token per role, or a question.
+- The line under the title that says what the sign-in opens ("Đăng nhập để mở …") is gone, and the comments on the checks, the page names and the move after sign-in were deleted.
+Found in 7019309, not changed: the note button says `aria-haspopup="true"` (a menu) for an inline form; `aria-expanded` and `aria-controls` already describe it.
+Rejected: nothing; nothing had been asked of this session yet.
+By hand: An asked to carry the work on and answered three questions: the page stays full screen, with "GradStudio" as a link home; /dang-ky gets its card back; `--login-surface-3` becomes `--line`.

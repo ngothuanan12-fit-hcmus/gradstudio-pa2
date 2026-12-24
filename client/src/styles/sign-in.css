@@ -1,67 +1,355 @@
-/* Step G2. A card in one column. At 360 px it takes the column's whole width; from 768 px it is centred and never
-   wider than a comfortable form. `width: 100%` so it does not shrink to its content inside the .page-main grid, and
-   does not jump when a message appears. */
-.sign-in {
+/* Sign-in page: two modes (cinema / studio) with an interactive camera-lens scene. The page fills the viewport and
+   does not use CustomerLayout. The --login-* variables map the SVG's role names to project tokens. */
+.sign-in-page {
+  --login-ground: var(--ground);
+  --login-surface: var(--surface);
+  --login-surface-2: var(--surface-raised);
+  --login-surface-3: color-mix(in srgb, var(--surface-raised) 50%, var(--line) 50%);
+  --login-line: var(--line);
+  --login-line-strong: var(--line-strong);
+  --login-text: var(--ink);
+  --login-text-muted: var(--ink-muted);
+  --login-accent: var(--accent);
+  --login-on-accent: var(--on-accent);
+  --login-accent-text: var(--accent);
+  --login-accent-line: var(--accent);
+  --login-accent-soft: var(--accent-soft);
+  --login-danger: var(--danger);
+  --login-skin: var(--on-photo);
+
   display: grid;
-  gap: var(--space-16);
-  /* As tall as its content (align-content: start: a stretched grid would spread the main area's extra height between
-     the rows instead of keeping the 16 px gap), and centred between the header and the footer. */
-  align-self: center;
-  align-content: start;
+  grid-template-columns: 1fr;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--login-ground);
+  color: var(--login-text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+}
+[data-theme='studio'] .sign-in-page {
+  --login-on-accent: var(--ink);
+}
+
+/* ---------- two-column layout ≥861 px ---------- */
+@media (min-width: 861px) {
+  .sign-in-page {
+    grid-template-columns: 56fr 44fr;
+    grid-template-rows: 1fr;
+  }
+}
+
+/* ---------- theme toggle ---------- */
+.login-toggle {
+  position: fixed;
+  top: var(--space-24);
+  right: var(--space-24);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--login-text-muted);
+  background: var(--login-surface-3);
+  border: 1px solid var(--login-line);
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .login-toggle:hover {
+    color: var(--login-text);
+    background: var(--login-surface-2);
+  }
+}
+
+/* ---------- scene (left column / top strip) ---------- */
+.login-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  background: var(--login-ground);
+}
+@media (min-width: 600px) and (max-width: 860px) {
+  .login-scene {
+    height: clamp(176px, calc(100dvh - 548px), 440px);
+  }
+}
+@media (max-width: 599px) {
+  .login-scene {
+    height: clamp(100px, calc(100dvh - 440px), 300px);
+  }
+}
+@media (min-width: 861px) {
+  .login-scene {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+}
+
+/* lens: fills the scene as a circle */
+.login-lens {
+  position: relative;
+  width: min(96vh, 60vw);
+  height: min(96vh, 60vw);
+}
+@media (max-width: 860px) {
+  .login-lens {
+    width: 440px;
+    height: 440px;
+  }
+}
+.login-lens-art {
+  display: block;
   width: 100%;
-  max-width: 28rem;
-  margin: var(--space-16) auto;
-  padding: var(--space-24) var(--space-16);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  /* The design's card (Minimal Soft UI, 2026-12-22). */
+  height: 100%;
+}
+.login-ring text {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  fill: var(--login-text-muted);
+}
+.login-stop.is-current text {
+  fill: var(--login-accent-text);
+}
+
+/* studio scene (phong-chup.svg background, visible in studio mode) */
+.login-set-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease-out);
+}
+[data-theme='studio'] .login-set-wrap {
+  opacity: 1;
+  pointer-events: auto;
+}
+.login-set {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 860px) {
+  [data-theme='studio'] .login-set .login-cast {
+    display: none;
+  }
+}
+
+/* lens hidden in studio mode (but space preserved for form stability) */
+[data-theme='studio'] .login-lens {
+  visibility: hidden;
+}
+
+/* eyes: only one pair visible at a time */
+.login-eyes-shut {
+  display: none;
+}
+.login-eyes-open {
+  display: inline;
+}
+.sign-in-page[data-eyes='shut'] .login-eyes-open {
+  display: none;
+}
+.sign-in-page[data-eyes='shut'] .login-eyes-shut {
+  display: inline;
+}
+
+/* ---------- form wrapper (right column / below scene) ---------- */
+.login-form-wrap {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: var(--space-32) var(--space-16);
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  .login-form-wrap {
+    padding: 88px var(--space-24) var(--space-24);
+  }
+}
+@media (min-width: 1181px) {
+  .login-form-wrap {
+    padding: var(--space-32) 88px var(--space-32) var(--space-32);
+  }
+}
+
+/* ---------- lamp (studio mode, above the card) ---------- */
+.login-lamp-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(-40px);
+}
+[data-theme='studio'] .login-lamp-wrap {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.45s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+.login-lamp-art {
+  display: block;
+  width: 300px;
+  height: 204px;
+  overflow: visible;
+}
+.login-cord {
+  position: absolute;
+  left: calc(50% - 24px + 206px);
+  top: 128px;
+}
+.login-cord-btn {
+  display: block;
+  width: 48px;
+  height: 72px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.login-cord-btn:active {
+  transform: translateY(12px);
+}
+.login-cord-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------- the form card ---------- */
+.login-card {
+  display: grid;
+  gap: var(--space-24);
+  width: 100%;
+  max-width: 464px;
+  padding: var(--space-32);
+}
+[data-theme='studio'] .login-card {
+  background: var(--login-surface);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-panel);
 }
-@media (min-width: 768px) {
-  .sign-in {
-    margin-block: var(--space-32);
-    padding: var(--space-32);
+.login-brand {
+  margin: 0;
+  font: 600 17px/24px var(--font-sans);
+  color: var(--login-accent);
+}
+.login-card .page-title {
+  margin: 0;
+  font: 600 40px/48px var(--font-sans);
+}
+@media (max-width: 860px) {
+  .login-card .page-title {
+    font-size: 32px;
+    line-height: 40px;
   }
 }
-.sign-in .page-title {
+.login-subtitle {
   margin: 0;
+  color: var(--login-text-muted);
 }
-.sign-in-form {
+.login-card .sign-in-form {
   display: grid;
   gap: var(--space-16);
 }
-.sign-in-note,
-.sign-in-switch {
+.login-card .sign-in-note,
+.login-card .sign-in-switch {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--login-text-muted);
 }
-/* After a 401: the reason the user is back here, in the body's colour and weight rather than the muted note's. */
-.sign-in-note.sign-in-ended {
-  color: var(--ink);
+.login-card .sign-in-note.sign-in-ended {
+  color: var(--login-text);
   font-weight: 600;
 }
-.sign-in-switch {
-  padding-top: var(--space-16);
-  border-top: 1px solid var(--line);
-}
-/* A tap target of 44 px, though the link sits inside a sentence. */
-.sign-in-switch a {
+.login-card .sign-in-switch a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   font-weight: 500;
 }
 
-/* Password with a show/hide button inside the input, on the right. Only the input and the button are in the wrapper,
-   so the field's message below does not move the button off the input's centre. */
+/* form-level error */
+.login-card .form-error {
+  margin: 0;
+  color: var(--login-danger);
+}
+
+/* override field styling within the login card */
+.login-card .field-label {
+  color: var(--login-text);
+}
+.login-card .input {
+  background: var(--login-surface-2);
+  border-color: var(--login-line-strong);
+  color: var(--login-text);
+}
+.login-card .input:focus {
+  border-color: var(--login-accent-line);
+  box-shadow: 0 0 0 4px var(--login-accent-soft);
+}
+.login-card .btn-primary {
+  width: 100%;
+}
+
+/* ---------- flash effect (studio, after successful sign-in) ---------- */
+.login-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--login-skin);
+  opacity: 0;
+  pointer-events: none;
+}
+.login-flash.is-active {
+  animation: login-flash-out 0.7s var(--ease-out) forwards;
+}
+@keyframes login-flash-out {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .login-set-wrap,
+  .login-lamp-wrap,
+  .login-toggle,
+  .login-cord-btn {
+    transition: none;
+  }
+  [data-theme='studio'] .login-lamp-wrap {
+    transition: none;
+  }
+  .login-flash.is-active {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---------- password (keep from the existing sign-in.css, scoped to the page) ---------- */
 .password-wrap {
   position: relative;
   display: block;
 }
 .password-wrap .input {
-  /* A block, not the default inline-block: an inline box sits on the text baseline and leaves a few px under it, which
-     made the wrapper taller than the input and put the eye's top: 50% below the input's centre. */
   display: block;
   padding-right: 52px;
 }
@@ -75,29 +363,26 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  color: var(--ink-muted);
+  color: var(--login-text-muted);
   background: transparent;
   border: 0;
-  /* 2 px inside the input's edge, so 2 px less than its corner: its focus ring follows the input's curve. */
   border-radius: calc(var(--radius-field) - 2px);
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
   transform: translateY(-50%);
 }
-/* The ring stays inside the input's edge instead of being drawn over it. */
 .password-eye:focus-visible {
   outline-offset: -2px;
 }
-/* The tooltip repeats the button's name above it, right-aligned so it never runs past the card at 360 px. */
 .password-eye::after {
   content: attr(data-tooltip);
   position: absolute;
   right: 0;
   bottom: calc(100% + var(--space-4));
   padding: var(--space-4) var(--space-8);
-  color: var(--surface);
-  background: var(--ink);
+  color: var(--login-surface);
+  background: var(--login-text);
   border-radius: var(--radius-sm);
   font-size: 14px;
   line-height: 20px;
@@ -115,7 +400,7 @@
 }
 @media (hover: hover) {
   .password-eye:hover {
-    color: var(--ink);
+    color: var(--login-text);
   }
   .password-eye:hover::after {
     opacity: 1;
