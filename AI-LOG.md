@@ -7438,3 +7438,18 @@ Kept: the note button (`.book-btn`) loses `aria-haspopup="true"`, which tells a 
 Changed: nothing.
 Rejected: `aria-haspopup="dialog"`: the tray is not a dialog (no `role="dialog"`, the page behind it stays usable).
 By hand: none before the commit.
+
+### 2026-12-24 — the home turntable after the home page is left
+
+Commit: the commit that changes `client/src/components/PackageCarousel.jsx` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy built and served by `vite preview` on 4603 against the mock on 3601; Playwright scripts (Chromium 1228), whose servers were their children and were stopped.
+Asked for: "trang login ở 360 và 768 không load được" with An's screenshot of the console of a preview on port 4188: `Uncaught TypeError: Cannot read properties of null (reading 'style')` in a `ResizeObserver` callback, after "Navigated to /dang-nhap" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on").
+Kept:
+- **Cause.** The only `ResizeObserver` is the turntable's on the home page. Leaving home through a link, React removes the turntable and sets its card refs to `null` in the commit, and runs the effect's cleanup (`resize.disconnect()`, `cancelAnimationFrame`) later; a frame drawn in between calls the observer (the element left the page, so its size changed) or the animation frame, and `layout()` reads `slot.style` of `null`. The component predates this branch (it is the same on `main`).
+- **Seen to fail first.** Home → /dang-nhap by the router, 15 times each, with the root's width changed as the link is clicked (as a preview pane that resizes): at 360×568 1 error with the normal CPU and 11 with the CPU slowed 6 times, at 768×500 15 of 15 (slowed), all this `TypeError`.
+- **Fix.** `layout()` and the animation frame return at once when the turntable is out of the page (`stage.isConnected`), with a comment on the race. The same 45 runs: no error.
+- **Still turns.** At 360 and 1280 px: three cards laid out, "Gói sau" brings the second forward, a resize lays them out again (the stage 208 → 232 px and 381 → 462 px tall), no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds.
+Changed: the first run of the repro script measured `innerHeight` in Node, not in the page, and stopped; the viewport's height is used instead. A plain home → /dang-nhap by link at ten sizes had shown no error: the fault needs a frame between the commit and the cleanup, so the repro slows the CPU and resizes.
+Rejected: setting a flag in the cleanup; it runs after the frame that fails, so it comes too late.
+By hand: none before the commit.
