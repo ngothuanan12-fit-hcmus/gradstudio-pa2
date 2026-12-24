@@ -139,7 +139,7 @@
   --login-accent: var(--accent);
   --login-on-accent: var(--on-accent);
   --login-accent-text: var(--accent);
-  --login-skin: var(--on-photo);
+  --login-skin: var(--ink);
 
   position: relative;
   isolation: isolate;
@@ -148,9 +148,11 @@
   min-height: 100dvh;
   background: var(--login-ground);
 }
-/* The hair is drawn in --login-on-accent, which must stay dark in both modes; `studio`'s --on-accent is white. */
+/* The hair is drawn in --login-on-accent, which must stay dark in both modes, and the face, the lamp's light and the
+   flash in --login-skin, a light cream in both; `studio`'s --on-accent is white and its --ink dark. */
 [data-theme='studio'] .sign-in-page {
   --login-on-accent: var(--ink);
+  --login-skin: var(--ground);
 }
 /* 600–860 px: the scene above the form, the whole centred on the screen's height. Under 600 px it starts at the top. */
 @media (min-width: 600px) and (max-width: 860px) {
