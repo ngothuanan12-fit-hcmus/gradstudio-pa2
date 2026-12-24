@@ -7657,3 +7657,38 @@ Kept:
 Changed: nothing.
 Rejected: ordering the two blocks by date; main's entries are already on `main` in that order, and this branch's entries stay together.
 By hand: An approved the merge. Nothing is pushed.
+
+### 2026-12-24 — `PROMPT-SUA-CANH.md` step 1: why the sign-in scene is lost
+
+Commit: none yet (the prompt says not to commit); this entry and the `brief.md` lines are in the worktree after 6f66c62.
+Tool: Claude Code (Claude Opus 5.5). The new `goi-dang-nhap.zip` was read with `unzip -p` (`PROMPT-SUA-CANH.md`, `MO-TA.md`, `DOC-TRUOC.md`), not extracted, and `xem-thu/` was not opened. The build of 8607db4 (the same client as 6f66c62) was served by `vite preview` on 4603 against the mock on 3601; a Playwright script (Chromium 1228) read the scene's box at 360×640, 768×500, 360×800 and 768×1024 in both modes, and, through the DevTools protocol, the CSS rules that set its `display` and `height`.
+Asked for: step 1 of the prompt, and to report the file and lines before any fix (`brief.md`, the lines after "đồng ý, merge origin/main vào ui/soft-shapes").
+Kept:
+- **Measured.** 360×640 and 768×500: `.login-scene` is in the DOM with `display: none` and 0 px, in both modes, and so is the lamp; the studio set still covers the page in `studio` (opacity 1, 640 and 562 px). 360×800 and 768×1024: the scene shows, 252 and 440 px, as `MO-TA.md` asks.
+- **Cause.** `client/src/styles/sign-in.css` lines 247–252, `@media (max-width: 860px) and (max-height: 667px) { .login-scene, .login-lamp { display: none } }`, added in eccb96b this morning when An asked for the form on the first screen; it hides the scene on any screen under 668 px tall up to 860 px wide, so 360×640 (portrait) and 768×500 (landscape). With it: lines 326–337 (the card's top padding when there is no scene) and the comment at 228–231. And lines 239 and 244 set the scene's minimum to 120 px where `MO-TA.md` now says 176 px.
+- **The prompt's four checks.** (1) A media query hides it, lines 247–252; no class or JS does (`SignIn.jsx` always renders the scene at line 507). (2) The height is `100dvh − 548px` with a minimum, but 120 px, not 176. (3) The scene holds only an absolutely placed lens, so it would collapse without a height; it has an explicit one under 861 px (lines 239, 244) and `100dvh` from 861 px, so it does not. (4) Nothing covers it: the set is behind it (z-index 0 against 1) and the scene has no fill; its `overflow: clip` crops the 440 px lens on purpose.
+Changed: nothing.
+Rejected: nothing yet.
+By hand: none; the report goes to An before the fix.
+
+### 2026-12-24 — `PROMPT-SUA-CANH.md` steps 2 and 3: the scene at every size, and a landscape layout
+
+Commit: none yet (the prompt says not to commit); `client/src/styles/sign-in.css`, one class in `client/src/pages/SignIn.jsx`, this entry and the `brief.md` lines are in the worktree after 6f66c62.
+Tool: Claude Code (Claude Opus 5.5 until An changed the model, then Claude Opus 5.6). Two copies outside the tree, each built and served by its own `vite preview` with its own mock: 8607db4 ("before") and the changed files ("after"); Playwright (Chromium 1228) at 16 frames, both modes.
+Asked for: "đồng ý, sửa tiếp theo ba đề xuất đó" (`brief.md`, the lines after step 1): fix the lost scene, add the landscape layout of `MO-TA.md` section 2, check at every frame, keep 1280×800 as it is.
+Kept:
+- **The fix.** The block that hid the scene and the lamp under 668 px of height is gone, with the card's top padding that went with it; the scene's minimum is 176 px, not 120.
+- **The landscape layout** (`orientation: landscape`, 560 px wide or more, 640 px tall or less): the scene on the left at 44 %, the form on the right, smaller gaps and 40 px controls in the card.
+- **The frames of the prompt.** Scene height / bottom of "Đăng nhập" / frame height: 360×800 252 / 700 / 800; 360×640 176 / 624 / 640; 768×1024 440 / 885 / 1024; 800×360 360 / 286 / 360; 768×500 500 / 356 / 500; 1024×768 768 / 598 / 768; 1280×800 800 / 582 / 800. The button is on the first screen in all of them, no sideways scroll, no page error, the same in both modes, and typed text stays when the mode changes.
+- **1280×800.** The pictures before and after are identical byte for byte, in `cinema`, in `studio` and with the password focused.
+- **Untouched files.** `git diff HEAD` is empty for `tokens.css`, `base.css`, `ui.css`, `design-system/`, `components/`, `auth/`, `forms/`, `hooks/`, `docs/api`, `mock`, `server` and `test`; no `!important`, `overflow-x`, `style=` or colour value is added.
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds, root `npm test` 33/33. The server tests were not run: `server/` is not touched.
+Changed:
+- The studio set in landscape came out 800 px wide where 109 % is 872: the shared `img, svg { max-width: 100% }` capped it. The measurement of the set's box caught it; `max-width: none` was added and it measures 872×545.
+- Three points of `MO-TA.md` as An agreed: "GradStudio" at 16 px, only the default tagline dropped, `100dvh`. And one more found while measuring: between 560 and 619 px the title and "GradStudio" do not fit on one row, so "GradStudio" stays above the title there.
+Rejected: nothing.
+Known limits:
+- 360×568: the button is at 624 px, so it needs a short scroll; the 176 px scene and the form do not both fit. At 568×320 with a note above the form it is at 368 px.
+- In `studio` the card covers part of the girl at the narrower landscape sizes: her arm at 768×500, about her right side at 640×360, about half of her at 568×320. At 800×360 she is clear.
+- **An older fault, not fixed.** The lens's blades leave thin orange lines between them, where the package's `ong-kinh.svg` has them closed: `computeBlades` (cd34d9e) pushes each blade's outer end out to the circle along the radius instead of taking the point where its side meets the circle. The assistant had called these screens the same as the package's pictures and missed it; looking at the pictures side by side caught it. The fix changes 1280×800, which the prompt forbids, so it waits for An.
+By hand: An approved the three proposals. Nothing is committed or pushed.

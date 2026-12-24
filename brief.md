@@ -1516,3 +1516,18 @@ An, after f533498, with three screenshots of a preview on port 4188 (a console e
 An, told that the branch was 20 commits behind `origin/main` and must be merged before 28/12 to be in PA#5's `final` tag:
 
 > đồng ý, merge origin/main vào ui/soft-shapes
+
+An, with a new `goi-dang-nhap.zip` (2026-12-24 12:15) whose `PROMPT-SUA-CANH.md` asks to find why the scene is lost, fix it, and add a landscape layout, and whose `MO-TA.md` section 2 now says the scene shows at every size:
+
+> Đọc tham-khao/goi-dang-nhap/PROMPT-SUA-CANH.md và làm đúng từng bước trong đó trong goi-dang-nhap.zip
+> Trang đăng nhập đang mất hình nền ở màn hình dọc 360px và 768px.
+> Tìm nguyên nhân và báo mình file, số dòng trước khi sửa.
+> Không đổi token, không đổi logic đăng nhập, không đổi giao diện ở 1280×800.
+
+An, told the cause (`sign-in.css` 247–252) and three proposals where `MO-TA.md` and the page disagree: "GradStudio" at 16 px instead of 15 between 560 and 700 px, only the default tagline dropped in landscape so that "Đăng nhập để mở …" and the session-ended notice stay, and `100dvh` kept instead of `100vh`:
+
+> đồng ý, sửa tiếp theo ba đề xuất đó
+
+and, after stopping one step and changing the model:
+
+> tiếp tục
