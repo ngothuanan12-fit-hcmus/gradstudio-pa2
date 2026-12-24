@@ -142,15 +142,6 @@ export function studioMinutes(at = new Date()) {
   return h * 60 + m;
 }
 
-export function formatConvListTime(iso, refDate) {
-  if (!iso) return '';
-  const datePart = iso.slice(0, 10);
-  const timePart = iso.slice(11, 16);
-  if (refDate && datePart === refDate) return timePart;
-  if (refDate && addDays(refDate, -1) === datePart) return 'Hôm qua';
-  return vnShortDate(datePart);
-}
-
 export function formatChatSeparator(iso, includeDate) {
   if (!iso) return '';
   const timePart = iso.slice(11, 16);

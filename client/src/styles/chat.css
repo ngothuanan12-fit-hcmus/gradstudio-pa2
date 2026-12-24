@@ -3,54 +3,12 @@
   display: grid;
   gap: var(--space-16);
 }
-.conv-links,
 .msg-list {
   display: grid;
   gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-/* A conversation card: the last message on top (two lines at most), its status and time at the foot. */
-.conv-links a {
-  display: grid;
-  grid-template-rows: auto auto;
-  gap: var(--space-8);
-  padding: var(--space-12) var(--space-16);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  color: var(--ink);
-  background: var(--surface);
-  text-decoration: none;
-}
-/* The open conversation on /tu-van/:id. */
-.conv-links a[aria-current='page'] {
-  border-color: var(--accent);
-  background: var(--surface-raised);
-}
-@media (hover: hover) {
-  .conv-links a:hover {
-    border-color: var(--accent);
-    background: var(--surface-raised);
-  }
-}
-.conv-link-text {
-  display: -webkit-box;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-.conv-link-from {
-  color: var(--ink-muted);
-}
-.conv-link-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
-  color: var(--ink-muted);
 }
 /* Status colours on /tu-van follow the Minimal Soft UI design: success for a settled state (Đã chốt lịch, --free),
    accent for one in progress (Đang tư vấn), muted for one that waits (Chưa trả lời) or is over (Hoàn thành). To the
@@ -304,18 +262,13 @@
     max-width: none;
   }
 }
-/* /tu-van and /tu-van/:id: two columns from 1280 px (the conversations on the left, the panel on the right); below
-   1280 px only one column at a time. The workspace fills what the header and footer leave (base.css, .customer-shell
-   is exactly one screen at every width); the panel's messages scroll inside it and the composer stays at the bottom,
-   like a messaging app. */
+/* /tu-van and /tu-van/:id: two columns above 768 px (the conversations on the left, the panel on the right; COLUMNS in
+   components/chat/screens.js); up to there only one of them is in the page. The workspace fills what the header and footer
+   leave (base.css, .customer-shell is exactly one screen at every width); the panel's messages scroll inside it and the
+   composer stays at the bottom, like a messaging app. */
 .conv-workspace {
   display: grid;
   gap: var(--space-24);
-}
-@media (max-width: 1279px) {
-  .conv-workspace.is-detail > .conv-master {
-    display: none;
-  }
 }
 /* The workspace takes the main part's remaining height; each column keeps to it. */
 .conv-workspace.is-detail,
@@ -408,21 +361,15 @@
     border-bottom-left-radius: 0;
   }
 }
+@media (min-width: 769px) and (min-height: 501px) {
+  .conv-workspace {
+    gap: var(--space-16);
+    grid-template-columns: clamp(320px, 40%, 360px) minmax(0, 1fr);
+  }
+}
 @media (min-width: 1280px) {
   .conv-workspace {
     gap: var(--space-32);
-    grid-template-columns: 360px minmax(0, 1fr);
-  }
-  .conv-back {
-    display: none;
-  }
-  /* A long list scrolls in its column; the small inset keeps the cards' focus ring inside the scrolling box. */
-  .conv-master {
-    align-content: start;
-    min-height: 0;
-    margin: calc(-1 * var(--space-4));
-    padding: var(--space-4);
-    overflow-y: auto;
   }
 }
 .field-row {
@@ -467,13 +414,6 @@
 .conv-workspace .conv-thread {
   border-radius: var(--conv-radius-panel);
   box-shadow: var(--shadow-panel);
-}
-/* The cards: the open one gets the design's 4 px warm ring, inside the list's 4 px inset so it is never cut. */
-.conv-workspace .conv-links a {
-  border-radius: var(--conv-radius-card);
-}
-.conv-workspace .conv-links a[aria-current='page'] {
-  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 /* Bubbles: 20 px corners, the corner by the sender's side small (the tail); the customer's own with a faint halo. */
 .conv-thread .msg {
@@ -547,11 +487,6 @@
     padding: var(--space-16) var(--space-24);
   }
 }
-/* The cards inside the workspace: compact rows, the same padding as the base rule. */
-.conv-workspace .conv-links a {
-  gap: var(--space-8);
-  padding: var(--space-12) var(--space-16);
-}
 /* Each message a row: the bubble, then 8 px under it its time (and the "sent" tick), outside the bubble on the
    sender's side, as the design's meta line. 14 px, the size the team keeps for message times (design-system
    README, meta). */
@@ -570,15 +505,9 @@
 }
 /* (The <1280 px block that used to let the page grow instead of scroll was here; now the workspace fills one screen
    at every width — see the rules above .conv-workspace.) */
-/* The list's head, as the design's list header: the segmented filter, and beside it the round "new conversation"
-   link. The filter: a pill track (--surface-raised, a --line edge, 4 px inside), each option as wide as its word;
+/* The list's filter (from eight conversations on): a pill track (--surface-raised, a --line edge, 4 px inside), each option as wide as its word;
    the chosen one in the accent fill with the glow, as the design's segmented control. Options 44 px tall (the team's
    tap size; the design's are 32 px), words at 16 px. */
-.conv-list-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
 .conv-filter {
   display: flex;
   flex: 1 1 auto;
@@ -662,17 +591,6 @@
   .conv-new-btn:hover .send-tip {
     opacity: 1;
   }
-}
-/* At 360 px a card keeps 12 px all round so the status and time stay on one line. */
-@media (max-width: 360px) {
-  .conv-workspace .conv-links a {
-    padding: var(--space-12);
-  }
-}
-.conv-empty-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
 }
 /* An open conversation reads like a messaging app: the messages sit at the bottom of their area, the newest right
    above the message box, and older ones climb as more arrive. The list's auto top margin takes the spare height;
@@ -1475,19 +1393,19 @@
    and screen readers use it as before. */
 .conv-thread-messages::-webkit-scrollbar,
 .chat-composer-row textarea.input::-webkit-scrollbar,
-.conv-master::-webkit-scrollbar,
+.convo-scroll::-webkit-scrollbar,
 .book-form-body::-webkit-scrollbar {
   width: 10px;
 }
 .conv-thread-messages::-webkit-scrollbar-track,
 .chat-composer-row textarea.input::-webkit-scrollbar-track,
-.conv-master::-webkit-scrollbar-track,
+.convo-scroll::-webkit-scrollbar-track,
 .book-form-body::-webkit-scrollbar-track {
   background: transparent;
 }
 .conv-thread-messages::-webkit-scrollbar-thumb,
 .chat-composer-row textarea.input::-webkit-scrollbar-thumb,
-.conv-master::-webkit-scrollbar-thumb,
+.convo-scroll::-webkit-scrollbar-thumb,
 .book-form-body::-webkit-scrollbar-thumb {
   min-height: 40px;
   border: 2px solid transparent;
@@ -1496,14 +1414,14 @@
 }
 .conv-thread-messages::-webkit-scrollbar-thumb:hover,
 .chat-composer-row textarea.input::-webkit-scrollbar-thumb:hover,
-.conv-master::-webkit-scrollbar-thumb:hover,
+.convo-scroll::-webkit-scrollbar-thumb:hover,
 .book-form-body::-webkit-scrollbar-thumb:hover {
   background: var(--ink-muted) padding-box;
 }
 @supports not selector(::-webkit-scrollbar) {
   .conv-thread-messages,
   .chat-composer-row textarea.input,
-  .conv-master,
+  .convo-scroll,
   .book-form-body {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--ink-muted) 55%, transparent) transparent;
@@ -1574,9 +1492,6 @@
   .conv-workspace {
     gap: 0;
     grid-template-columns: minmax(0, 1fr);
-  }
-  .conv-workspace.is-detail > .conv-master {
-    display: none;
   }
   .conv-workspace .conv-thread {
     border: 0;
@@ -1707,39 +1622,6 @@
     font-size: 14px;
     line-height: 20px;
     box-shadow: var(--shadow-panel);
-  }
-
-  /* The list: the title, the filter and the new conversation on one row, the rows scrolling under it. */
-  .page-main:has(> .conv-workspace.is-list) {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: auto minmax(0, 1fr);
-    align-content: stretch;
-    align-items: center;
-    column-gap: var(--space-16);
-    padding-inline: var(--side-left) var(--side-right);
-  }
-  .page-main:has(> .conv-workspace.is-list) > .page-title {
-    font-size: 24px;
-    line-height: 32px;
-    white-space: nowrap;
-  }
-  .conv-workspace.is-list,
-  .conv-workspace.is-list > .conv-master {
-    display: contents;
-  }
-  .conv-workspace.is-list .conv-list-head {
-    padding-block: var(--space-8);
-  }
-  .conv-workspace.is-list > .conv-master > :not(.sr-only, .conv-list-head) {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    align-self: stretch;
-    align-content: start;
-    min-height: 0;
-    margin-inline: calc(-1 * var(--space-4));
-    padding: var(--space-4) var(--space-4) calc(var(--space-16) + var(--side-bottom));
-    overflow-y: auto;
   }
 
   /* The booking form: a drawer at the right, as tall as the screen, over the dim backdrop. Its head and its foot are one

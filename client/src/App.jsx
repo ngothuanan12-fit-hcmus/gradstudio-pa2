@@ -32,32 +32,17 @@ export default function App() {
         <Route path="/dang-nhap" element={<SignIn />} />
         <Route path="/dang-ky" element={<SignUp />} />
       </Route>
-      {/* One frame around the customer's chat pages, so an unfinished booking request stays from one to the next. */}
-      <Route element={<ChatPages />}>
-        <Route
-          path="/tu-van"
-          element={
-            <RequireRole roles={['customer']}>
-              <Conversations />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/tu-van/moi"
-          element={
-            <RequireRole roles={['customer']}>
-              <Conversations view="new" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/tu-van/:id"
-          element={
-            <RequireRole roles={['customer']}>
-              <Conversation />
-            </RequireRole>
-          }
-        />
+      {/* One frame around the customer's chat pages, so the list and what is typed stay from one to the next. */}
+      <Route
+        element={
+          <RequireRole roles={['customer']}>
+            <ChatPages />
+          </RequireRole>
+        }
+      >
+        <Route path="/tu-van" element={<Conversations />} />
+        <Route path="/tu-van/moi" element={<Conversations view="new" />} />
+        <Route path="/tu-van/:id" element={<Conversation />} />
       </Route>
       <Route
         path="/lich-chup"

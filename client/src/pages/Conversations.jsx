@@ -3,11 +3,8 @@ import { Link, useLocation, useNavigate, useOutletContext } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
 import CheckField from '../components/CheckField.jsx';
-import DataState from '../components/DataState.jsx';
-import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import Icon from '../components/Icon.jsx';
-import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
 import {
   DATE,
@@ -18,6 +15,8 @@ import {
   TIME,
   validateRequest,
 } from '../components/chat/bookingRequest.js';
+import ChatTitle from '../components/chat/ChatTitle.jsx';
+import CustomerConversations from '../components/chat/CustomerConversations.jsx';
 import DraftCard from '../components/chat/DraftCard.jsx';
 import { COLUMNS, LANDSCAPE, SHEET } from '../components/chat/screens.js';
 import ThreadHead from '../components/chat/ThreadHead.jsx';
@@ -31,7 +30,6 @@ import { formatVND } from '../utils/money.js';
 import { formatMoment } from '../utils/moment.js';
 import { computeDraftPricing } from '../utils/pricing.js';
 import { buildStartTimeOptions } from '../utils/schedule.js';
-import { CONVERSATION_TONE } from '../utils/status.js';
 import '../styles/chat.css';
 
 // The costume's sizes with a count above 0, in the model's size order, as the API takes them.
@@ -104,88 +102,6 @@ export function destinationNote(target, withRequest) {
     return `Tin nhắn và yêu cầu đặt lịch sẽ được thêm vào hội thoại chưa có booking của bạn (${target.status}, cập nhật ${formatMoment(target.updatedAt)}).`;
   }
   return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, thêm yêu cầu đặt lịch bằng nút ghi chú cạnh ô nhập: yêu cầu sẽ mở hội thoại mới.`;
-}
-
-// The list's filter, as the design's segmented control: the four statuses of the contract in three groups the
-// customer reads at a glance. "Đang mở" is every conversation that is not Hoàn thành, the same "open" as
-// destinationOf above. Filtered on screen from GET /api/conversations, with no request of its own.
-const FILTERS = [
-  { id: 'all', label: 'Tất cả', test: () => true },
-  { id: 'open', label: 'Đang mở', test: (c) => c.status !== 'Hoàn thành' },
-  { id: 'done', label: 'Hoàn thành', test: (c) => c.status === 'Hoàn thành' },
-];
-
-// The customer's conversations, newest first, as cards that open each one; shared by /tu-van, /tu-van/moi and
-// /tu-van/:id. On /tu-van/:id `currentId` marks the open card (aria-current). Its head, as the design's list header:
-// the segmented filter, and beside it the round "new conversation" link (compose icon, neutral), named for screen
-// readers and, from 1280 px, by a tooltip; on /tu-van/moi (`isNew`) it is the current page.
-export function ConversationList({ query, currentId = null, isNew = false }) {
-  const [filter, setFilter] = useState('all');
-  const active = FILTERS.find((f) => f.id === filter);
-  return (
-    <section className="chat-block conv-master" aria-labelledby="my-conversations">
-      {/* Read by screen readers only: the page's h1 already says what the list is. */}
-      <h2 className="sr-only" id="my-conversations">
-        Danh sách hội thoại
-      </h2>
-      <div className="conv-list-head">
-        <div className="conv-filter" role="group" aria-label="Lọc hội thoại theo trạng thái">
-          {FILTERS.map((f) => (
-            <button key={f.id} type="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <Link
-          className="conv-new-btn"
-          to="/tu-van/moi"
-          aria-label="Bắt đầu hội thoại mới"
-          aria-current={isNew ? 'page' : undefined}
-        >
-          <Icon name="compose" />
-          <span className="send-tip" aria-hidden="true">
-            Hội thoại mới
-          </span>
-        </Link>
-      </div>
-      <DataState
-        query={query}
-        emptyText={
-          <>
-            Bạn chưa có hội thoại nào.{' '}
-            <Link className="conv-empty-link" to="/tu-van/moi">
-              Bắt đầu hội thoại mới
-            </Link>
-          </>
-        }
-        loadingLabel="Đang tải hội thoại…"
-      >
-        {(items) => {
-          const shown = items.filter(active.test);
-          if (!shown.length) return <EmptyState>Không có hội thoại nào ở mục “{active.label}”.</EmptyState>;
-          return (
-            <ul className="conv-links">
-              {shown.map((c) => (
-                <li key={c.id}>
-                  <Link to={`/tu-van/${c.id}`} aria-current={c.id === currentId ? 'page' : undefined}>
-                    {/* Who wrote the last message (lastMessage.from), then its text, cut at two lines. */}
-                    <span className="conv-link-text">
-                      <span className="conv-link-from">{c.lastMessage.from === 'customer' ? 'Bạn: ' : 'Studio: '}</span>
-                      {c.lastMessage.text}
-                    </span>
-                    <span className="conv-link-meta">
-                      <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
-                      <time dateTime={c.updatedAt}>{formatMoment(c.updatedAt)}</time>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          );
-        }}
-      </DataState>
-    </section>
-  );
 }
 
 // The mark of a field that must be filled in: a star to the eye, a word to a screen reader.
@@ -540,10 +456,10 @@ function listIsOpen(target) {
 // package, preferred date and time, how many people, make-up, a costume by model and size), or both; the note above the
 // form says which conversation will receive it (destinationOf above).
 // A package chosen on the home page arrives in the router's state, never in the URL.
-// Two views, as the design's list and chat screens: /tu-van (`view` "list") and /tu-van/moi (`view` "new"). From
-// 1280 px both show the list on the left and the panel for a new message on the right. Below 1280 px /tu-van shows
-// only the list (the new message is one tap away, on the round button in the list's head), and /tu-van/moi only the
-// panel, with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
+// Two views, as the design's list and chat screens: /tu-van (`view` "list") and /tu-van/moi (`view` "new"). Above
+// 768 px both show the list on the left and the panel for a new message on the right. Up to 768 px /tu-van shows only
+// the list (the new message is one tap away, on the round button in the list's head), and /tu-van/moi only the panel,
+// with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
 // The booking request is attached to the message, as the Minimal Soft UI design's BookingForm: the note button by the
 // message box opens the form, one <dialog> with three frames (screens.js): a modal sheet at the foot of the screen, a
 // modal drawer at the right of a phone on its side, or a tray in the panel, above the message row; "Xong" checks it and
@@ -555,13 +471,14 @@ export default function Conversations({ view = 'list' }) {
   const navigate = useNavigate();
   const chosen = location.state || {};
   const isNew = view === 'new' || Boolean(chosen.serviceId);
-  // Below 1280 px, and on a phone on its side, the list screen has no panel at all (not a hidden one), so its fields are
-  // not in the page.
-  const wide = useMediaQuery(COLUMNS);
-  const hasPanel = isNew || wide;
+  // With room for two columns the list and the panel are both in the page; else one of them, not the other hidden, so the
+  // fields of a panel out of sight are not in the page.
+  const columns = useMediaQuery(COLUMNS);
+  const hasPanel = isNew || columns;
   const sheet = useMediaQuery(SHEET);
   const landscape = useMediaQuery(LANDSCAPE);
-  const list = useApi('/conversations');
+  // The typed message and request, and the conversations: held above the chat pages.
+  const { draft, conversations: list } = useOutletContext();
   const services = useApi('/services');
   const extras = useApi('/extras');
   const openingHours = useApi('/opening-hours');
@@ -582,9 +499,8 @@ export default function Conversations({ view = 'list' }) {
   const openedBy = useRef(null);
   const formArea = useRef(null);
 
-  const store = useOutletContext();
   const form = useForm({
-    store,
+    store: draft,
     validate,
     onSubmit: async (values) => {
       const conversation = await api('/conversations', { method: 'POST', body: bodyOf(values, extras.data) });
@@ -599,7 +515,7 @@ export default function Conversations({ view = 'list' }) {
   const unfinished = !attached && hasRequest(v);
   const box = useChatBox(v.text);
   const service = services.data?.find((s) => s.id === v['request.serviceId']);
-  const target = list.status === 'ready' ? destinationOf(list.data, attached) : null;
+  const target = destinationOf(list.data, attached);
   // Something to send: a message, or an attached booking request (which may go without one). Until then the button is
   // the soft amber one, still pressable, so an empty send shows the form's message.
   const ready = Boolean(v.text.trim()) || attached;
@@ -1034,7 +950,7 @@ export default function Conversations({ view = 'list' }) {
   // Where the message will go: under the panel's title, or, on a phone on its side, whose head is one row, in the area
   // under it, which scrolls.
   const destination =
-    list.status === 'ready' && Array.isArray(list.data) ? (
+    list.status !== 'error' && Array.isArray(list.data) ? (
       <p className="conv-destination" id="conv-destination">
         {destinationNote(target, attached)}
       </p>
@@ -1046,17 +962,12 @@ export default function Conversations({ view = 'list' }) {
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
-      {isNew ? (
-        <p className="back-link conv-back">
-          <Link to="/tu-van">‹ Tất cả hội thoại</Link>
-        </p>
-      ) : null}
-      <h1 className="page-title">Hội thoại với studio</h1>
+      {isNew && !columns ? <ChatTitle /> : null}
 
-      {/* From 1280 px: the conversations on the left, a chat panel on the right. With no conversation open, the panel
+      {/* Above 768 px: the conversations on the left, a chat panel on the right. With no conversation open, the panel
           greets the customer; the booking form opens above the message row. */}
       <div className={isNew ? 'conv-workspace is-detail' : 'conv-workspace is-list'}>
-        <ConversationList query={list} isNew={isNew} />
+        {!isNew || columns ? <CustomerConversations isNew={isNew} /> : null}
 
         {hasPanel ? (
           <section className="conv-thread conv-new" aria-labelledby="new-conversation">

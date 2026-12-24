@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { COLUMNS } from '../components/chat/screens.js';
+import { COLUMNS, PANELS } from '../components/chat/screens.js';
 import useMediaQuery from '../components/useMediaQuery.js';
 import AdminChatWindow from '../components/admin/AdminChatWindow.jsx';
 import AdminConversationList from '../components/admin/AdminConversationList.jsx';
@@ -20,6 +20,8 @@ export default function QuanLy() {
   const extrasQuery = useApi('/extras');
   const staffQuery = useApi('/staff');
   const roomsQuery = useApi('/rooms');
+  // A row's session and what the studio has to do next come from the booking.
+  const bookingsQuery = useApi('/bookings');
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -38,10 +40,15 @@ export default function QuanLy() {
   const chatBookingLinkRef = useRef(null);
   const inspectorBackRef = useRef(null);
 
-  // One view at a time below 1280 px, and on a phone on its side.
-  const isSingleView = !useMediaQuery(COLUMNS);
+  // Three columns from 1280 px. Below, the chat and the booking take turns: beside the list above 768 px, and with the
+  // list too, one view at a time, up to there and on a phone on its side.
+  const hasPanels = useMediaQuery(PANELS);
+  const besideList = useMediaQuery(COLUMNS);
+  // The place in the list, kept while the chat has the screen to itself.
+  const listScroll = useRef(0);
 
-  const activeId = routeConvId || (isSingleView ? null : conversationsQuery.data?.[0]?.id) || null;
+  const activeId = routeConvId || (besideList ? conversationsQuery.data?.[0]?.id : null) || null;
+  const chatPath = activeId ? `/quan-ly/hoi-thoai/${activeId}` : '/quan-ly';
   const convQuery = useApi(activeId ? `/conversations/${activeId}` : null);
   const activeConv = activeId && convQuery.data?.id === activeId ? convQuery.data : null;
 
@@ -58,7 +65,7 @@ export default function QuanLy() {
   const activeBooking = bookingId && bookingQuery.data?.id === bookingId ? bookingQuery.data : null;
 
   function retryWorkspace() {
-    [conversationsQuery, servicesQuery, extrasQuery, staffQuery, roomsQuery].forEach((q) => {
+    [conversationsQuery, servicesQuery, extrasQuery, staffQuery, roomsQuery, bookingsQuery].forEach((q) => {
       if (q.status === 'error') q.retry();
     });
     if (convQuery.status === 'error') convQuery.retry();
@@ -89,6 +96,7 @@ export default function QuanLy() {
   function handleBookingCreated(booking) {
     if (!booking) return;
     setCreatedBookings((prev) => ({ ...prev, [booking.id]: booking }));
+    bookingsQuery.setData((prev) => (prev ? [booking, ...prev.filter((b) => b.id !== booking.id)] : prev));
     convQuery.setData((prev) => (prev ? { ...prev, bookingId: booking.id } : prev));
     conversationsQuery.setData((prev) =>
       prev ? prev.map((c) => (c.id === booking.conversationId ? { ...c, bookingId: booking.id } : c)) : prev,
@@ -141,13 +149,12 @@ export default function QuanLy() {
     }));
   }
 
-  const singleView = !isSingleView
-    ? null
-    : !routeConvId
-      ? 'list'
-      : location.state?.view === 'booking'
-        ? 'booking'
-        : 'chat';
+  // What the one changing column shows, or null when there is a column for each.
+  let singleView = null;
+  if (!hasPanels) {
+    if (!routeConvId && !besideList) singleView = 'list';
+    else singleView = location.state?.view === 'booking' ? 'booking' : 'chat';
+  }
   const activeDraft = activeId ? workspaceDrafts[activeId] || {} : {};
 
   const prevSingleViewRef = useRef(singleView);
@@ -162,13 +169,13 @@ export default function QuanLy() {
       pendingFocusRef.current = 'booking-back';
     } else if (singleView === 'chat' && prev === 'booking') {
       pendingFocusRef.current = 'chat-booking';
-    } else if (singleView === 'chat') {
+    } else if (singleView === 'chat' && !besideList) {
       pendingFocusRef.current = 'chat-heading';
     } else if (singleView === 'list') {
       pendingFocusRef.current = 'list-heading';
     }
     return undefined;
-  }, [singleView]);
+  }, [singleView, besideList]);
 
   useEffect(() => {
     const target = pendingFocusRef.current;
@@ -200,12 +207,15 @@ export default function QuanLy() {
     <AdminConversationList
       key="convs"
       conversationsQuery={{ ...conversationsQuery, retry: retryWorkspace }}
+      bookingsQuery={bookingsQuery}
       activeId={activeId}
+      drafts={workspaceDrafts}
+      keptScroll={listScroll}
       search={search}
       onSearchChange={setSearch}
       statusFilter={statusFilter}
       onFilterChange={setStatusFilter}
-      isPrimaryHeading={!singleView || singleView === 'list'}
+      isPrimaryHeading={besideList || singleView === 'list'}
       headingRef={listHeadingRef}
     />
   );
@@ -218,16 +228,16 @@ export default function QuanLy() {
       conversationsStatus={conversationsQuery.status}
       hasConversations={hasConversations}
       bookingDate={activeBooking?.date || null}
-      panelOpen={isSingleView ? singleView === 'booking' : panelOpen}
-      singleViewMode={isSingleView}
-      bookingTo={isSingleView ? location.pathname : undefined}
+      panelOpen={hasPanels ? panelOpen : singleView === 'booking'}
+      singleViewMode={!hasPanels}
+      bookingTo={hasPanels ? undefined : chatPath}
       bookingLinkRef={chatBookingLinkRef}
       headingRef={chatHeadingRef}
-      onTogglePanel={isSingleView ? undefined : () => setPanelOpen((v) => !v)}
+      onTogglePanel={hasPanels ? () => setPanelOpen((v) => !v) : undefined}
       services={servicesQuery.data || []}
       onConversationUpdated={handleConversationUpdated}
       onOpenSchedule={openSchedule}
-      isPrimaryHeading={singleView === 'chat'}
+      isPrimaryHeading={singleView === 'chat' && !besideList}
       convDraft={activeDraft}
       onDraftSectionChange={setConvDraftSection}
     />
@@ -245,9 +255,10 @@ export default function QuanLy() {
       extrasQuery={extrasQuery}
       staffQuery={staffQuery}
       roomsQuery={roomsQuery}
-      panelOpen={isSingleView ? singleView === 'booking' : panelOpen}
-      backToChatTo={isSingleView ? location.pathname : undefined}
+      panelOpen={hasPanels ? panelOpen : singleView === 'booking'}
+      backToChatTo={hasPanels ? undefined : chatPath}
       backToChatRef={inspectorBackRef}
+      isPrimaryHeading={!besideList}
       onConversationUpdated={handleConversationUpdated}
       onBookingCreated={handleBookingCreated}
       onOpenSchedule={openSchedule}
@@ -257,13 +268,12 @@ export default function QuanLy() {
     />
   );
 
-  const workspaceContent = isSingleView
-    ? singleView === 'list'
-      ? convList
-      : singleView === 'booking'
-        ? inspector
-        : chatWindow
-    : [convList, chatWindow, inspector];
+  // Always a list, so a column keeps its state when the width adds or takes one.
+  const workspaceContent = [
+    besideList || singleView === 'list' ? convList : null,
+    hasPanels || singleView === 'chat' ? chatWindow : null,
+    hasPanels || singleView === 'booking' ? inspector : null,
+  ];
 
   return (
     <AdminLayout
@@ -277,7 +287,7 @@ export default function QuanLy() {
         className="admin-workspace"
         data-panel-open={panelOpen ? 'true' : 'false'}
         data-route-conv={routeConvId ? 'true' : 'false'}
-        data-single-view={singleView || undefined}
+        data-single-view={besideList ? undefined : singleView}
       >
         {workspaceContent}
       </div>

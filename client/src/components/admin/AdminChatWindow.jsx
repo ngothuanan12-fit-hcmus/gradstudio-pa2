@@ -21,18 +21,25 @@ function validateMessage({ text }) {
   return {};
 }
 
-function ComposerForm({ convId, initialText = '', onDraftTextChange, onConversationUpdated }) {
+function ComposerForm({ convId, initialText = '', onDraftTextChange, onFailedChange, onConversationUpdated }) {
   const form = useForm({
     initial: { text: initialText },
     validate: validateMessage,
     onSubmit: async ({ text }) => {
-      const updated = await api(`/conversations/${convId}/messages`, {
-        method: 'POST',
-        body: { text: text.trim() },
-      });
-      onConversationUpdated(updated);
-      form.reset({ text: '' });
-      onDraftTextChange?.('');
+      try {
+        const updated = await api(`/conversations/${convId}/messages`, {
+          method: 'POST',
+          body: { text: text.trim() },
+        });
+        onConversationUpdated(updated);
+        form.reset({ text: '' });
+        onDraftTextChange?.('');
+        onFailedChange?.(false);
+      } catch (error) {
+        // The text stays in the box, and the list says so until it is sent.
+        onFailedChange?.(true);
+        throw error;
+      }
     },
   });
 
@@ -492,6 +499,9 @@ export default function AdminChatWindow({
           initialText={convDraft.chatText || ''}
           onDraftTextChange={
             onDraftSectionChange ? (nextText) => onDraftSectionChange(conv.id, 'chatText', nextText) : undefined
+          }
+          onFailedChange={
+            onDraftSectionChange ? (failed) => onDraftSectionChange(conv.id, 'chatFailed', failed) : undefined
           }
           onConversationUpdated={onConversationUpdated}
         />

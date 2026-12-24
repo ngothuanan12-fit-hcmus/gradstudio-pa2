@@ -158,7 +158,8 @@ body.modal-open {
   overflow: clip;
 }
 
-/* Mobile & Tablet < 1280px: Single View Navigation (100dvh, independent scroll per view) */
+/* Below 1280 px (100dvh, independent scroll per view): one view at a time up to 768 px; from there the list stands beside
+   the chat or the booking, which take turns (COLUMNS and PANELS in components/chat/screens.js). */
 @media (max-width: 1279px) {
   .admin-header,
   .page-header.admin-page-header {
@@ -210,6 +211,12 @@ body.modal-open {
   }
   .chat-scroll {
     min-height: 0;
+  }
+}
+@media (min-width: 769px) and (max-width: 1279px) and (min-height: 501px) {
+  .admin-workspace {
+    grid-template-columns: clamp(320px, 40%, 360px) minmax(0, 1fr);
+    gap: var(--space-12);
   }
 }
 
@@ -331,7 +338,7 @@ body.modal-open {
   .admin-workspace {
     flex: 1 1 auto;
     min-height: 0;
-    grid-template-columns: 468px minmax(0, 1fr) 400px;
+    grid-template-columns: 360px minmax(0, 1fr) 400px;
     grid-template-rows: minmax(0, 1fr);
     gap: 0;
     transition: grid-template-columns 260ms var(--ease-out);
@@ -352,7 +359,7 @@ body.modal-open {
       border-width 200ms var(--ease-out);
   }
   .admin-workspace[data-panel-open='false'] {
-    grid-template-columns: 468px minmax(0, 1fr) 0px;
+    grid-template-columns: 360px minmax(0, 1fr) 0px;
   }
   .admin-workspace[data-panel-open='false'] .admin-inspector {
     margin-left: 0;
@@ -362,48 +369,14 @@ body.modal-open {
   }
 }
 
-/* Left Column: Conversation List */
+/* Left Column: Conversation List (its rows and the search box: conversations.css) */
+.admin-convs {
+  padding: var(--space-8) var(--space-8) 0;
+}
 .convs-head {
+  flex: none;
   display: grid;
   gap: var(--space-12);
-  padding: var(--space-16) var(--space-12) var(--space-12);
-  border-bottom: 1px solid var(--line);
-}
-
-.conv-search-group {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.conv-search-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.conv-search-icon {
-  position: absolute;
-  left: var(--space-16);
-  display: inline-flex;
-  color: var(--ink-muted);
-  pointer-events: none;
-}
-
-.conv-search-input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-height-sm);
-  padding: var(--space-8) var(--space-16) var(--space-8) var(--space-48);
-  color: var(--ink);
-  background: var(--ground);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  font: 400 16px/24px var(--font-sans);
-}
-
-.conv-search-input::placeholder {
-  color: var(--ink-muted);
 }
 
 .conv-filters {
@@ -577,42 +550,6 @@ body.modal-open {
   user-select: none;
 }
 
-.convs-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-8);
-}
-
-.conv-list {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.conv-item {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-12);
-  min-height: 68px;
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-field);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background-color var(--motion-fast) var(--ease-out);
-}
-
-.conv-item:hover {
-  background: var(--surface-raised);
-}
-
-.conv-item.is-active {
-  background: var(--accent-soft);
-}
-
 .conv-avatar {
   position: relative;
   display: grid;
@@ -625,10 +562,6 @@ body.modal-open {
   font-weight: 600;
   font-size: 16px;
   flex: none;
-}
-
-.conv-item.is-active .conv-avatar {
-  background: var(--surface);
 }
 
 .conv-status-dot {
@@ -664,63 +597,6 @@ body.modal-open {
 .conv-status-dot.is-done {
   background: #22c55e;
   color: var(--ink);
-}
-
-.conv-body {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.conv-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-8);
-  min-width: 0;
-}
-
-.conv-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-weight: 600;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.conv-time {
-  flex: none;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.conv-last {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--ink-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
-.conv-unread {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding-inline: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 14px;
-  line-height: 1;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Center Column: Chat Window */
@@ -768,7 +644,7 @@ body.modal-open {
   border-color: var(--line-strong);
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 769px) and (min-height: 501px) {
   .chat-back-link {
     display: none;
   }
@@ -2744,7 +2620,6 @@ body.modal-open {
   .conv-filters-track,
   .conv-filters-indicator,
   .conv-filters-tab,
-  .conv-item,
   .panel-tooltip,
   .panel-slide {
     transition: none;
@@ -2782,30 +2657,23 @@ body.modal-open {
     pointer-events: auto;
   }
 
+  .admin-convs {
+    padding: 0 var(--side-right) 0 var(--side-left);
+  }
   .convs-head {
     display: flex;
     align-items: center;
     gap: var(--space-12);
-    padding: var(--space-4) var(--side-right) var(--space-4) var(--side-left);
+    padding-block: var(--space-4);
   }
   .convs-head > .heading {
     flex: none;
     font-size: 20px;
     line-height: 28px;
   }
-  .conv-search-group {
+  .convs-head > .conv-search-group {
     flex: 1 1 0;
     min-width: 0;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-8);
-  }
-  .conv-search-group > .field-label {
-    font-size: 14px;
-    line-height: 20px;
-  }
-  .conv-search-input {
-    text-overflow: ellipsis;
   }
   /* Wide enough for its three options, or two (below), between both arrows. */
   .conv-filters {
@@ -2815,10 +2683,6 @@ body.modal-open {
   .conv-filters-tab {
     font-size: 14px;
     line-height: 20px;
-  }
-  .convs-scroll {
-    padding: var(--space-4) calc(var(--side-right) - var(--space-12)) calc(var(--space-8) + var(--side-bottom))
-      calc(var(--side-left) - var(--space-12));
   }
 
   .chat-window-bar {
@@ -2903,10 +2767,10 @@ body.modal-open {
   .conv-filters {
     flex-basis: 280px;
   }
-  .conv-search-icon {
+  .convs-head .conv-search-icon {
     display: none;
   }
-  .conv-search-input {
+  .convs-head .conv-search-input {
     padding-inline: var(--space-12);
   }
 }

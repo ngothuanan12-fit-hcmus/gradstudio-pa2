@@ -7858,3 +7858,27 @@ Differences from the package, for An: the conversation's status instead of "Đan
 Rejected: a draft in `localStorage` (rule 4 and the prompt); a second light/dark button in the form (the prompt).
 Known limits: **no real phone and no on-screen keyboard was tried.** The keyboard was only imitated by a made-up `visualViewport`: on its side the message box then ends at 182 of the 190 px left, with the header hidden; upright nothing was changed for it. The margins for a notch (`env(safe-area-inset-*)`) stay 0 until `index.html` asks for `viewport-fit=cover`. At 320 px wide a new conversation's message box still ends below the screen, as before this step (679 px without the card, 677 with it, on 640). With the card the messages have 73 px at 844×300. Only Chromium was used.
 By hand: An approved step 1 and asked for the studio's chat too, then approved the result.
+
+### 2026-12-25 — the conversation list, one row for the customer and the studio
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and 5e906ac's client on 4604); Playwright (Chromium 1228), signed in as Minh Anh, as Linh (no conversation) and as Thảo.
+Asked for: steps 2 and 3 of the third prompt (`brief.md`, last section), with An's answers to step 1: no unread filter and no invented count, the studio's status dot and filter stay, a conversation without a session is called "Hỏi đặt lịch".
+Kept:
+- **One row component**, `ConversationRows.jsx`, for both roles; they differ in the tile (the session's day, or the customer's initials with the status dot) and in where a row leads. What a row says is worked out in `conversationRow.js` from `GET /conversations` and `GET /bookings`; the new `conversations.css` holds the look. `ul`, `li`, a link per row, `aria-current` on the open one.
+- **Measured in the page:** a row 64 px, with a task 84 px, at 320, 360, 768, 769 and 1280 px, with a 60-letter name and 120 unread ("99+", read out as "120 tin chưa đọc"); no page scrolls sideways, `/tu-van` at 320 px included, which was 32 px too wide.
+- **Two columns above 768 px, two screens up to there and on a phone on its side**, for both roles; the studio's booking panel is a third column from 1280 px, as before. Back, and the page's own back link, find the list with its place, filter and words.
+- **States:** the first load as four grey rows of 64 px, no conversation, no match with "Xem tất cả", the API's error with "Thử lại", bookings that do not load (the rows stay, with a note), a message that could not be sent ("Chưa gửi được: …" in the danger colour; the text waits in that conversation's box and the line goes once it is sent).
+- **314 checks** for the two roles, 0 failures: the points above, search without marks ("KHANH o da lat"), every row by Tab, one `h1` per view, typed text kept while the width goes 1280, 1024, 769, 768, 360, 844×390 and back, contrast at least 4.61:1 in both themes.
+- **The approved parts are unchanged:** the chat and the booking form (closed, open, filled, with errors, attached), the home page, `/lich-chup`, the studio's chat and booking panel are identical to 5e906ac pixel by pixel at 320×640, 360×800, 768×1024 and 844×390. At 1280×800, where the columns moved, only the chat's head and the booking panel were compared: identical but for 3 pixels on a dotted border. The fourth prompt's own checks pass again (214, 16, and both landscape scripts), and the bodies of `POST /api/conversations` are the same.
+- `git diff` empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`; no colour code added, no dependency. Lint, format and build pass on the copy; root tests 33/33.
+Changed:
+- The invented "1" beside every "Chưa trả lời" conversation of the studio is gone: the API counts no unread messages (`docs/api/03-conversations.md`).
+- The assistant's first version replaced the rows by the error card whenever the list could not be read again. Without a network that hid "Chưa gửi được: …", the one line that mattered. Seen when reading the code before testing; the rows now stay under a note, and the check cuts the network.
+- Two `h1` in the studio's booking view beside the list (769 to 1279 px); it is an `h2` there now.
+- The error card reached to 4 px from the screen's edge at 360 px, seen in a picture; it keeps to the column.
+- The scripts were wrong several times, not the page: a line taken for 20 px high (22), a row read before it was drawn again, a hidden link clicked, Tab going round twice. They were corrected and run again from the start.
+Differences from the package, for An: the title "Hội thoại", as in the menu, not "Tin nhắn"; smallest text 14 px, not 11 and 13 (the group's rule); no unread count or filter, since the API gives none (a row shows one if it ever does); no compose button for the studio, which cannot start a conversation; the studio keeps its status dot and five filters; its tasks come from statuses ("Trả lời khách", "Tạo booking", "Chọn giờ khác cho GS-…"); the list is 320 px wide at 769 px and reaches 360 at about 950.
+Rejected: a count kept in browser storage or worked out from the last message (rule 4, rule 11).
+Known limits: the studio has no dark theme, so its dark pictures were made by a script that sets the attribute. The unread rows were seen only with data changed on the way to the page. Only Chromium was used, and no real phone.
+By hand: An answered step 1 and approved the result.
