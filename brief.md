@@ -1591,3 +1591,13 @@ An, after the three reports of step 1, on the first prompt only (the five differ
 An, after the first prompt's result, on the two questions of the second one (a light/dark button in the header of the chat pages; `color-scheme` for the dark mode too):
 
 > đồng ý, commit rồi làm tiếp prompt 2, có cả hai
+
+An, after the second prompt's result, with a new `goi-form-dat-lich.zip` (a fourth prompt, two new sections in `MO-TA.md`, more pictures):
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-4-XOAY-NGANG.md và làm đúng từng bước goi-form-dat-lich.zip
+>
+> 1. Đóng form đặt lịch không được làm mất dữ liệu đang nhập, có thẻ "Đặt lịch đang soạn" để mở lại.
+> 2. Màn hình ngang cao tối đa 500px: một cột, ô nhắn tin luôn thấy, form là ngăn bên phải.
+>
+> Báo nguyên nhân kèm file, số dòng rồi chờ mình trả lời "duyệt" mới sửa.
+> Không đổi token, API, logic gửi tin. Giao diện 360, 768, 1280 giữ nguyên.

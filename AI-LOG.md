@@ -7816,3 +7816,20 @@ Differences from the package, for An: the week buttons keep `--surface-raised` w
 Rejected: a second set of rules for light; changing a token.
 Known limits: up to 768 px the open sheet covers the header, so the mode is changed before opening the form or after closing it. The edge of a day not chosen is `--line` (1.4:1), as in the pictures; its text carries it. Seen on the way and left for the third prompt: `/tu-van` is 32 px too wide at 320 px, the same without the new button. Only Chromium was used.
 By hand: An decided on the button and on `color-scheme` for both modes, then approved the result.
+
+### 2026-12-24 — keeping an unfinished booking form, and phones on their side: step 1, nothing changed
+
+Commit: none; the code is that of the entry above.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601, 3611) and `vite preview` (4603, 4613); Playwright (Chromium 1228), phone emulation, signed in as Minh Anh and as Thảo.
+Asked for: step 1 of the fourth prompt (`brief.md`, last section): where the form's data is and when it is lost, the heights at 844×390, where the breakpoints are written; then wait for "duyệt".
+Kept (found by reading the code and by measuring):
+- **Closing does not lose the data; the only way to close does.** The values are in the page already (`Conversations.jsx` 606–626). ✕, Esc, the backdrop, Back, the note button and "Huỷ" all go to `leaveBooking` (696–702): once something is typed, it asks, and the one answer that closes is "Bỏ yêu cầu", `cancelBooking` (688–693), which writes the first values back. Tried at 360×800 with ✕, Esc, the backdrop and "Huỷ": the form opens again empty.
+- **A second loss.** `/tu-van/:id` is another component (`App.jsx` 51), so opening a conversation drops what was typed. Sending does the same (`Conversations.jsx` 624), so a draft that must outlive a sent message has to be kept above both pages.
+- **844×390, `/tu-van/c-customer2`.** Header 69, padding 16, back link 44, title 48 and two gaps of 16 end at 209; panel head 102, messages 96 (their minimum), message row 111, padding 16, footer line 53. With no message at all that is 492 px. The message box is at 455–503, and at 471–519 on `/tu-van/moi`.
+- **No rule for a phone on its side** in `chat.css`; at 844 px wide the rules from 768 px apply (40 px title, wide bubbles, footer line).
+- **The studio's chat is worse.** At 844×390 its box is at 419–467, the card cuts it (`admin.css` 158) and the page does not scroll, so nothing can be written. `admin.css` 211–213 sets `min-height: 0` for the messages, but the later rule at 847 (240 px) wins.
+- **Turning the phone** with the form open already keeps it open with its values (390×844, 844×390 and back).
+Changed: nothing.
+Rejected: nothing yet. Found on the way: the comment in `base.css` 180–181 says `dvh` shrinks when the on-screen keyboard opens; by the CSS definition it does not follow the keyboard.
+Known limits: the pictures show an "online" mark the API does not give, and list rows that belong to the third prompt, not done yet. No real phone and no on-screen keyboard was tried.
+By hand: An's "duyệt" is awaited.
