@@ -7692,3 +7692,21 @@ Known limits:
 - In `studio` the card covers part of the girl at the narrower landscape sizes: her arm at 768×500, about her right side at 640×360, about half of her at 568×320. At 800×360 she is clear.
 - **An older fault, not fixed.** The lens's blades leave thin orange lines between them, where the package's `ong-kinh.svg` has them closed: `computeBlades` (cd34d9e) pushes each blade's outer end out to the circle along the radius instead of taking the point where its side meets the circle. The assistant had called these screens the same as the package's pictures and missed it; looking at the pictures side by side caught it. The fix changes 1280×800, which the prompt forbids, so it waits for An.
 By hand: An approved the three proposals. Nothing is committed or pushed.
+
+### 2026-12-24 — The lens of the sign-in page: the gaps between the blades
+
+Commit: 5775b81 (the fix) and the commit that adds this entry, on `ui/soft-shapes`. The scene and landscape work of the entry above, left uncommitted then, is f009d06 (code) and eeadde0 (log).
+Tool: Claude Code (Claude Opus 5.6). A `git archive` copy with its own `npm ci --ignore-scripts` ("after") beside the build of f009d06's client ("before"), each served by `vite preview` with one mock; Playwright (Chromium 1228).
+Asked for: "đồng ý, commit rồi sửa khe hở lá khẩu luôn" (`brief.md`), after the entry above reported the fault.
+Kept:
+- **Cause.** Two faults in `computeBlades` (`client/src/pages/SignIn.jsx`), both from cd34d9e. The outer end of a blade was pushed out to the circle along the radius, so it was not on the line of the side; and the sides were drawn on backwards, past their first corner, so the blades turned the other way from the package's `ong-kinh.svg`. The entry above had found only the first.
+- **Fix.** Each side is drawn on past its second corner to the circle of radius 300 (`MO-TA.md` section 4); by symmetry the length is the same at all nine corners, so the function is shorter (21 lines for 34).
+- **Against the package.** At r = 182 the nine paths equal those of `ong-kinh.svg` to the 0.1 the file is written in, in the same order, so each blade has the package's shade too.
+- **No gap at any opening.** 119 radii from 0 to 236, a 4-unit grid over the glass: the backdrop showed on up to 15.8 % of the area outside the opening (4.2 % on average) before, 0 after; no two blades overlap and none enters the opening.
+- **What else moved.** At 1280×800 (at rest, e-mail typed, password, password shown, sending) and at rest at 360×800, 768×1024, 800×360 and 768×500, only the lens differs; `studio` is identical at all five sizes. The page's markup is the same apart from the blades' `d`. No page error, no sideways scroll; a wrong password still answers with the same message.
+- **Screens, looked at** beside the package's `1280-toi.png` and `1280-toi-nhap-mat-khau.png`: the lens now matches in both.
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds, root `npm test` 33/33. The server tests were not run: `server/` is not touched.
+Changed: nothing after the first version.
+Rejected: nothing.
+Known limits: at 1280×800 about 200 pixels on the ring of f-numbers, outside the glass, differ by at most 14 of 255; their markup is the same, so this is taken for the browser's edge smoothing, not proved. The girl's face is white (`--on-photo`) where the package's is cream (`viewer-ink`); the project has no such token, and adding one is not in this request.
+By hand: An approved both commits. Nothing is pushed.

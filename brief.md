@@ -1531,3 +1531,7 @@ An, told the cause (`sign-in.css` 247–252) and three proposals where `MO-TA.md
 and, after stopping one step and changing the model:
 
 > tiếp tục
+
+An, shown the step 3 table and the slivers between the lens's blades, and asked whether to commit the scene and to fix the blades although the lens changes at 1280×800:
+
+> đồng ý, commit rồi sửa khe hở lá khẩu luôn
