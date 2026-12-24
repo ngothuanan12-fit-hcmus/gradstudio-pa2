@@ -7745,3 +7745,16 @@ Changed, each caught by a check of this step:
 Rejected: a flash after a sign-up, which needs a wait inside the submit.
 Known limits: "Tạo tài khoản" needs a scroll at 360×800 (its bottom is at 848 px), 360×640 and 800×360, as An asked for low screens; it is on the first screen at 768×1024 and 1280×800. A full-page capture in `studio` shows a bare strip under the first screen, because the backdrop is fixed to the screen; scrolling does not. Only Chromium was used.
 By hand: An approved the proposals. Nothing is pushed.
+
+### 2026-12-24 — `ui/soft-shapes` pushed, PR #73 opened
+
+Commit: 96ef1b8 pushed, and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.6), `git push`, `gh pr create`; the mock on 3001 and `vite preview` on 4188 started from the worktree for An.
+Asked for: the push and the pull request, then a local server with the latest interface (`brief.md`, the last lines of the section above).
+Kept:
+- Before the push: 28 commits ahead of `origin/main`, none behind; no secret, `.env`, archive or build output in the diff; no attribution line in a commit message; `AI-LOG.md` and `brief.md` only gain lines.
+- PR #73, with Khánh asked to review. CI on 96ef1b8: `gates` and `server` pass, on the push and on the pull request.
+- The local build is that of 96ef1b8; signing in as Linh through 4188 answers 200.
+Changed: the pull request's text first listed `--control-height` among the new tokens. The diff of `tokens.css` shows it was there already; the text was corrected.
+Rejected: nothing.
+By hand: An approved the push and the pull request.

@@ -1558,3 +1558,9 @@ An, after 35d1844:
 An, after the report of step 1 and its seven proposals (titles by `.page-title`; the brand as on the other pages, 24 px Newsreader; the card's top fixed; a 464 px card; `--login-skin` at `--ink` and `--ground`; the mode kept between the two pages; the lens following the e-mail and the password on /dang-ky, with no flash after a sign-up):
 
 > đồng ý
+
+An, asked whether to push `ui/soft-shapes` and open a pull request into `main` for Khánh, and then while that was being done:
+
+> có
+
+> chạy localhost ở giao diện mới nhất để mình kiểm tra thử luôn
