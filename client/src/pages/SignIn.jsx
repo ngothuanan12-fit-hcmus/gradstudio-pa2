@@ -12,6 +12,7 @@ import '../styles/sign-in.css';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// The checks of docs/api/01-auth.md, made before sending.
 function validate({ email, password }) {
   const errors = {};
   if (email.trim() === '') errors.email = 'Nhập e-mail.';
@@ -21,6 +22,8 @@ function validate({ email, password }) {
   return errors;
 }
 
+// The page a signed-out visitor was sent from, by the heading it shows, so the line under the title can say what the
+// sign-in opens. Paths not listed fall back to "the page you chose".
 const PAGES = [
   [/^\/tu-van(\/|$)/, () => 'Hội thoại'],
   [/^\/lich-chup\/([^/]+)\/anh$/, (id) => `Ảnh buổi chụp ${id}`],
@@ -44,6 +47,9 @@ function pageName(from) {
   return null;
 }
 
+// The lens of `cinema` (goi-dang-nhap, MO-TA.md section 4): nine blades leave a nine-sided opening of radius r, which
+// is 182 at rest, grows with the e-mail typed (up to 236), closes to 74 on the password (128 with it shown), to 0 on
+// sending and opens to 236 once signed in. The ring of f-numbers turns with it. Drawn here so its colours are tokens.
 const R_OUTER = 300;
 const F_STOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16];
 const BLADE_KEYS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
@@ -59,6 +65,7 @@ const BLADE_FILLS = [
   'var(--login-surface)',
 ];
 
+// Each blade lies between two neighbouring sides of the opening, drawn out to the circle of radius 300, and that arc.
 function computeBlades(r) {
   const rc = Math.max(r, 1);
   const rotation = (1 - rc / 236) * 1.1;
@@ -98,6 +105,8 @@ function computeBlades(r) {
   return paths;
 }
 
+// The opening's radius: each frame covers 14 % of the way to its target (40 % while sending) and stops there. Under
+// reduced motion it jumps. `reset` closes it, so it opens again from 0 when `cinema` comes back.
 function useAperture(focusField, emailLen, pwVisible, submitting, done) {
   const rRef = useRef(182);
   const [r, setR] = useState(182);
@@ -132,7 +141,7 @@ function useAperture(focusField, emailLen, pwVisible, submitting, done) {
     if (reducedRef.current) {
       rRef.current = target;
       setR(target);
-      return;
+      return undefined;
     }
 
     const tgt = { v: target };
@@ -245,6 +254,7 @@ function LensSVG({ r }) {
   );
 }
 
+// The set of `studio`, behind the whole page: the backdrop and floor, and (from 861 px) the camera and the girl.
 function StudioSetSVG() {
   return (
     <div className="login-set-wrap">
@@ -388,6 +398,8 @@ function StudioSetSVG() {
   );
 }
 
+// Step G2. After sign-in: back to the protected screen that sent the user here, or to their role's home.
+// Moving on happens in the form's submit, not in a click handler (CLAUDE.md, NEVER 5).
 export default function SignIn() {
   const auth = useAuth();
   const location = useLocation();
@@ -414,13 +426,13 @@ export default function SignIn() {
     },
   });
 
+  // Whether the password is shown, read from its input's type: PasswordField (shared with /dang-ky) keeps that state
+  // to itself, and the lens and the eyes follow it.
   useEffect(() => {
-    const eye = document.querySelector('.sign-in-page .password-eye');
-    if (!eye) return;
-    const observer = new MutationObserver(() => {
-      setPwVisible(eye.getAttribute('aria-label') === 'Ẩn mật khẩu');
-    });
-    observer.observe(eye, { attributes: true, attributeFilter: ['aria-label'] });
+    const input = document.getElementById('sign-in-password');
+    if (!input) return undefined;
+    const observer = new MutationObserver(() => setPwVisible(input.type === 'text'));
+    observer.observe(input, { attributes: true, attributeFilter: ['type'] });
     return () => observer.disconnect();
   }, [auth.status]);
 
@@ -430,32 +442,35 @@ export default function SignIn() {
   const [r, resetAperture] = useAperture(focusField, emailLen, pwVisible, form.busy, auth.status === 'signed-in');
   const eyesShut = focusField === 'password' && !pwVisible;
 
+  // The field in focus drives the lens. The eye button counts as the password, so the lens does not jump when it is
+  // pressed; the submit button counts as neither.
   const handleFocus = useCallback((e) => {
-    const name = e.target.name;
+    const { name } = e.target;
     if (name === 'email' || name === 'password') setFocusField(name);
+    else if (!e.target.closest('.password-wrap')) setFocusField(null);
   }, []);
   const handleBlur = useCallback((e) => {
     if (!e.currentTarget.contains(e.relatedTarget)) setFocusField(null);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((t) => {
-      if (t === 'studio') resetAperture();
-      return t === 'cinema' ? 'studio' : 'cinema';
-    });
-  }, [resetAperture]);
-  const pullCord = useCallback(() => {
+  // Back to `cinema` the lens opens again from 0.
+  function toggleTheme() {
+    if (theme === 'studio') resetAperture();
+    setTheme(theme === 'cinema' ? 'studio' : 'cinema');
+  }
+  // The lamp's cord turns the light off. The cord goes with the lamp, so the focus moves to the toggle.
+  function pullCord() {
     resetAperture();
     setTheme('cinema');
-    setTimeout(() => toggleRef.current?.focus(), 100);
-  }, [resetAperture]);
-
-  if (auth.status === 'signed-in' && !form.busy) {
-    return <Navigate to={from || HOME[auth.user.role]} replace />;
+    toggleRef.current?.focus();
   }
 
+  // Already signed in: to the screen the user came for, or to their home. The same place as the submit's own move,
+  // because right after a sign-in both run, and the router's move (a transition) may land after this one.
+  if (auth.status === 'signed-in' && !form.busy) return <Navigate to={from || HOME[auth.user.role]} replace />;
+
   return (
-    <div className="sign-in-page" data-eyes={eyesShut ? 'shut' : 'open'}>
+    <main className="sign-in-page" data-eyes={eyesShut ? 'shut' : 'open'}>
       <button
         ref={toggleRef}
         type="button"
@@ -488,32 +503,32 @@ export default function SignIn() {
         )}
       </button>
 
+      <StudioSetSVG />
       <div className="login-scene">
-        <StudioSetSVG />
         <div className="login-lens">
           <LensSVG r={r} />
         </div>
       </div>
 
       <div className="login-form-wrap">
-        <div className="login-lamp-wrap" aria-hidden="true">
-          <svg className="login-lamp-art" viewBox="0 0 300 204" aria-hidden="true">
-            <path d="M50 140H250L440 1000H-140Z" fill="var(--login-skin)" opacity="0.2" />
-            <path d="M150 -600V30" stroke="var(--login-text)" strokeWidth="7" />
-            <rect x="122" y="22" width="56" height="34" rx="10" fill="var(--login-text)" />
-            <path d="M126 54H174L272 124H28Z" fill="var(--login-text)" />
-            <path
-              d="M126 54L82 124M174 54L218 124M150 54V124"
-              stroke="var(--login-line-strong)"
-              strokeWidth="2"
-              opacity="0.6"
-            />
-            <rect x="24" y="122" width="252" height="20" rx="10" fill="var(--login-skin)" />
-          </svg>
-          <span className="login-cord">
+        <div className="login-stage">
+          <div className="login-lamp">
+            <svg className="login-lamp-art" viewBox="0 0 300 204" aria-hidden="true">
+              <path d="M50 140H250L440 1000H-140Z" fill="var(--login-skin)" opacity="0.2" />
+              <path d="M150 -600V30" stroke="var(--login-text)" strokeWidth="7" />
+              <rect x="122" y="22" width="56" height="34" rx="10" fill="var(--login-text)" />
+              <path d="M126 54H174L272 124H28Z" fill="var(--login-text)" />
+              <path
+                d="M126 54L82 124M174 54L218 124M150 54V124"
+                stroke="var(--login-line-strong)"
+                strokeWidth="2"
+                opacity="0.6"
+              />
+              <rect x="24" y="122" width="252" height="20" rx="10" fill="var(--login-skin)" />
+            </svg>
             <button
               type="button"
-              className="login-cord-btn"
+              className="login-cord"
               aria-label="Kéo dây tắt đèn, chuyển sang giao diện tối"
               onClick={pullCord}
             >
@@ -522,57 +537,63 @@ export default function SignIn() {
                 <circle cx="24" cy="54" r="11" fill="var(--login-surface)" stroke="var(--login-text)" strokeWidth="3" />
               </svg>
             </button>
-          </span>
-        </div>
+          </div>
 
-        <section className="login-card" aria-labelledby="sign-in-title">
-          <p className="login-brand">GradStudio</p>
-          <h1 className="page-title" id="sign-in-title">
-            Đăng nhập
-          </h1>
-          <p className="login-subtitle">Lịch chụp, tin nhắn và ảnh của bạn ở cùng một nơi.</p>
-
-          {auth.sessionEnded ? (
-            <p className="sign-in-note sign-in-ended" role="status">
-              {`Phiên đăng nhập đã hết. Đăng nhập lại để mở ${(from && pageName(from)) || 'trang của bạn'}.`}
+          <section className="login-card" aria-labelledby="sign-in-title">
+            <p className="login-brand">
+              <Link to="/">GradStudio</Link>
             </p>
-          ) : null}
-
-          {auth.status === 'checking' ? (
-            <LoadingState label="Đang kiểm tra đăng nhập…" />
-          ) : (
-            <form
-              className="sign-in-form"
-              noValidate
-              onSubmit={form.handleSubmit}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-            >
-              {form.formError ? (
-                <p className="form-error" role="alert">
-                  {form.formError}
-                </p>
-              ) : null}
-              <TextField id="sign-in-email" label="E-mail" type="email" autoComplete="username" {...emailField} />
-              <PasswordField
-                id="sign-in-password"
-                label="Mật khẩu"
-                autoComplete="current-password"
-                {...passwordField}
-              />
-              <Button {...form.submitProps}>{form.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
-            </form>
-          )}
-          <p className="sign-in-switch">
-            Chưa có tài khoản?{' '}
-            <Link to="/dang-ky" state={location.state}>
-              Đăng ký
-            </Link>
-          </p>
-        </section>
+            <h1 className="page-title" id="sign-in-title">
+              Đăng nhập
+            </h1>
+            {auth.sessionEnded ? (
+              // Signed out because the API refused the token (AuthContext): say why, then where the sign-in leads.
+              <p className="login-note login-ended" role="status">
+                {`Phiên đăng nhập đã hết. Đăng nhập lại để mở ${(from && pageName(from)) || 'trang của bạn'}.`}
+              </p>
+            ) : (
+              <p className="login-note">
+                {from
+                  ? `Đăng nhập để mở ${pageName(from) || 'trang bạn vừa chọn'}.`
+                  : 'Lịch chụp, tin nhắn và ảnh của bạn ở cùng một nơi.'}
+              </p>
+            )}
+            {auth.status === 'checking' ? (
+              <LoadingState label="Đang kiểm tra đăng nhập…" />
+            ) : (
+              <form
+                className="sign-in-form"
+                noValidate
+                onSubmit={form.handleSubmit}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+              >
+                {form.formError ? (
+                  <p className="form-error" role="alert">
+                    {form.formError}
+                  </p>
+                ) : null}
+                <TextField id="sign-in-email" label="E-mail" type="email" autoComplete="username" {...emailField} />
+                <PasswordField
+                  id="sign-in-password"
+                  label="Mật khẩu"
+                  autoComplete="current-password"
+                  {...passwordField}
+                />
+                <Button {...form.submitProps}>{form.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
+              </form>
+            )}
+            <p className="login-switch">
+              Chưa có tài khoản?{' '}
+              <Link to="/dang-ky" state={location.state}>
+                Đăng ký
+              </Link>
+            </p>
+          </section>
+        </div>
       </div>
 
-      {flash ? <div className="login-flash is-active" /> : null}
-    </div>
+      {flash ? <div className="login-flash" aria-hidden="true" /> : null}
+    </main>
   );
 }
