@@ -7710,3 +7710,38 @@ Changed: nothing after the first version.
 Rejected: nothing.
 Known limits: at 1280×800 about 200 pixels on the ring of f-numbers, outside the glass, differ by at most 14 of 255; their markup is the same, so this is taken for the browser's edge smoothing, not proved. The girl's face is white (`--on-photo`) where the package's is cream (`viewer-ink`); the project has no such token, and adding one is not in this request.
 By hand: An approved both commits. Nothing is pushed.
+
+### 2026-12-24 — One frame for sign-in and sign-up, step 1: what each page uses
+
+Commit: none yet (An asked to wait for "duyệt" before any change); this entry and the `brief.md` section are in the worktree after 35d1844.
+Tool: Claude Code (Claude Opus 5.6). The code was read; the build of 35d1844's client was served by `vite preview` with its own mock, and a Playwright script (Chromium 1228) measured both pages at 360×800, 768×1024 and 1280×800 and the header of `/` and of the 404 page at 360×800, signed out.
+Asked for: step 1 of `brief.md` section "2026-12-24 (An) — one frame for sign-in and sign-up": the layout, header and title font of each page, with file and line, and the token that sets the title's font.
+Kept:
+- **/dang-nhap.** No layout: its own full-screen `<main>` (`SignIn.jsx` 460), no header or footer. Title Be Vietnam Pro 600, 32/40 and 40/48 from 861 px (`sign-in.css` 420–429, over the shared rule).
+- **/dang-ky.** `CustomerLayout` (`SignUp.jsx` 53) with its short header (`CustomerLayout.jsx` 41–70) and footer line. Title Newsreader 500, 30/38 and 40/48 from 768 px (`base.css` 145–150 and 319–322).
+- **The token.** `--font-display` (`tokens.css` 71), through `.page-title`; the design system's `section-title` gives the same sizes, 40/48 and 30/38 at 360 px. So /dang-ky follows it and /dang-nhap does not: its rule came from the package's `MO-TA.md` in cd34d9e.
+- **Menu at 360 px.** Only /dang-ky wraps (its header is 117 px, two rows). `/` and the 404 page keep one row of 69 px, with the menu folded.
+- **`--login-skin`** points at `--on-photo` (`sign-in.css` 142), #ffffff in both modes; the package has #f3eee4.
+Changed: the entry above says the project has no token for the package's cream. No single token has it in both modes, but `--ink` is #f3eee4 in `cinema` and `--ground` is #f6f2ea in `studio`, so a role set per mode, as `--login-on-accent` already is, needs no new token. Reading `tokens.css` for this step caught it.
+Rejected: nothing yet.
+By hand: none; the report goes to An before any change.
+
+### 2026-12-24 — One frame for sign-in and sign-up, steps 2 and 3
+
+Commit: 0d133df (the face's colour), 73c5d5c (the frame) and the commit that adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.6). A `git archive` copy with its own `npm ci --ignore-scripts`, its own mock (3601) and `vite preview` (4603); Playwright (Chromium 1228). `client/src` of 73c5d5c is the same as the copy measured last.
+Asked for: "đồng ý" to step 1's report and its seven proposals (`brief.md`), then steps 2 and 3 of the same section.
+Kept:
+- **The frame.** `layouts/AuthLayout.jsx`, a layout route around both forms (`App.jsx`): scene, toggle, card with the way home. A page gives only its title, note, form and the link to the other form, and reports the e-mail's length and the sending through `useAuthFrame.js`. The lens, the studio set and the aperture were moved word for word to `components/auth/` and `useAperture.js`.
+- **The same on both pages** at 9 sizes and both modes: title Newsreader 500, 30/38 and 40/48 from 768 px (`.page-title`, `--font-display`; 24/32 in the low landscape layout), card width, fields, button; no `nav` and no `header`.
+- **Nothing moves.** At 360×800, 768×1024, 1280×800 and six more sizes, both modes, with and without a real scrollbar: the boxes of the scene, lens, set, lamp, cord, brand and toggle are the same on both pages and in every frame of the 700 ms after the click, there and back and with the browser's Back; the elements are the same ones, no fade runs again.
+- **Behaviour.** Ten visits on the old and the new build (right, wrong and empty sign-in, sign-in in `studio`, empty sign-up, e-mail in use, sign-up, a protected page through /dang-ky and back, both forms while signed in, a refused token) give the same requests, messages, focus and landing pages.
+- **The menu.** `/` and the 404 page keep one header row at 360 and 320 px. The sign-in branch of `CustomerLayout` and its styles, now unused, are deleted; the link to "Gói chụp" and the footer line went from /dang-ky with them, as reported in step 1.
+- **Untouched.** `git diff` is empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`, `auth/`, `forms/`, `hooks/`, the shared fields and button. Gates on the copy: `format:check`, `lint`, build, root `npm test` 33/33. The server tests were not run: `server/` is not touched.
+Changed, each caught by a check of this step:
+- The studio backdrop grew with the longer form (the boxes compared before and after the click): it is now sized by the screen.
+- `scrollbar-gutter: stable` kept the frame still but left a 15 px cream strip beside the backdrop (the pictures): both pages now always have the scrollbar instead.
+- The fixed toggle lay over the note of /dang-ky when a 360×640 screen was scrolled (the picture at the page's end): below 1181 px it scrolls with the page. 52 cases, both pages, with and without errors, scrolled in 8 px steps: never over the card.
+Rejected: a flash after a sign-up, which needs a wait inside the submit.
+Known limits: "Tạo tài khoản" needs a scroll at 360×800 (its bottom is at 848 px), 360×640 and 800×360, as An asked for low screens; it is on the first screen at 768×1024 and 1280×800. A full-page capture in `studio` shows a bare strip under the first screen, because the backdrop is fixed to the screen; scrolling does not. Only Chromium was used.
+By hand: An approved the proposals. Nothing is pushed.

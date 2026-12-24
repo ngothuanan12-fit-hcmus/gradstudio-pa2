@@ -1535,3 +1535,26 @@ and, after stopping one step and changing the model:
 An, shown the step 3 table and the slivers between the lens's blades, and asked whether to commit the scene and to fix the blades although the lens changes at 1280×800:
 
 > đồng ý, commit rồi sửa khe hở lá khẩu luôn
+
+### 2026-12-24 (An) — one frame for sign-in and sign-up
+
+An, after 35d1844:
+
+> Trang đăng nhập và đăng ký đang không đồng nhất. Hãy đưa trang đăng ký về cùng khung với trang đăng nhập.
+>
+> Bước 1, chưa sửa: báo mình mỗi trang đang dùng layout, header và font tiêu đề nào (file, số dòng), và token quy định font tiêu đề là gì. Chờ mình trả lời "duyệt".
+>
+> Bước 2:
+>
+> - Tách khung của trang đăng nhập thành một AuthLayout dùng chung: cảnh nền, nút sáng/tối, logo dẫn về Trang chủ. Hai trang chỉ khác phần form.
+> - Hai trang không hiện menu chính. Các trang công khai khác giữ menu, ở 360px không được rớt hàng.
+> - Cùng font, cỡ tiêu đề, bề rộng form, kiểu ô nhập và nút. Tiêu đề theo đúng token.
+> - Form đăng ký dài hơn: màn hình thấp thì cho cuộn, không ẩn cảnh.
+> - Vẽ lại ống kính theo tham-khao/goi-dang-nhap/hinh/ong-kinh.svg và MO-TA.md mục 4: các lá khẩu khép kín, không lộ nền giữa hai lá. Kiểm tra --login-skin đang nối với token nào.
+> - Không đổi token, logic đăng nhập/đăng ký, API, kiểm tra dữ liệu.
+>
+> Bước 3: chụp hai trang cạnh nhau ở 360×800, 768×1024, 1280×800, cả sáng và tối. Chuyển qua lại giữa hai trang thì cảnh, logo và nút sáng/tối phải đứng yên.
+
+An, after the report of step 1 and its seven proposals (titles by `.page-title`; the brand as on the other pages, 24 px Newsreader; the card's top fixed; a 464 px card; `--login-skin` at `--ink` and `--ground`; the mode kept between the two pages; the lens following the e-mail and the password on /dang-ky, with no flash after a sign-up):
+
+> đồng ý
