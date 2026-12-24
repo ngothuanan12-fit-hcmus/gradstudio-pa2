@@ -342,12 +342,14 @@
 .conv-compose > * {
   flex: none;
 }
-/* The booking tray: an inline card above the composer. The panel measures itself with container queries so the tray
-   takes at most 68 % of it, and the messages keep at least 96 px above. */
+/* The booking form as a tray (.book-form below has the sheet): a card above the message row. The panel measures itself
+   with container queries, so the tray takes at most 68 % of it. While it is open the greeting (which says how to open
+   it) and the note on where the message goes step aside for the fields; the greeting's empty area still takes any room
+   left, so the message row stays at the panel's foot. */
 .conv-thread.conv-new {
   container-type: size;
 }
-.conv-compose > .book-tray {
+.conv-compose > .book-form {
   flex: 0 1 auto;
   min-height: 0;
   width: 100%;
@@ -355,19 +357,23 @@
   max-height: 68cqh;
   align-self: center;
 }
-/* On a phone (the panel under 640 px tall) the greeting hides while the tray is open, so the fields keep room. */
-@container (max-height: 640px) {
-  .conv-new:has(.book-tray) > .conv-greeting {
+@media (min-width: 769px) and (min-height: 601px) {
+  .conv-new:has(.book-form) > .conv-greeting {
+    min-height: 0;
+    padding-block: 0;
+    border-top: 0;
+  }
+  .conv-new:has(.book-form) .conv-destination,
+  .conv-new:has(.book-form) > .conv-greeting > p {
     display: none;
   }
 }
-/* Below 768 px the tray and the booking-info notice pop up above the composer like a drop-up menu: they leave the
-   flex flow so the composer row keeps its own height, and the card overlays the messages instead of competing. */
+/* Below 768 px the booking-info notice pops up above the composer like a drop-up menu: it leaves the flex flow so the
+   composer row keeps its own height, and the card overlays the messages instead of competing. */
 @media (max-width: 767px) {
   .conv-compose {
     position: relative;
   }
-  .conv-compose > .book-tray,
   .conv-compose > .book-info {
     position: absolute;
     bottom: 100%;
@@ -376,15 +382,26 @@
     z-index: 1;
     box-shadow: var(--shadow-panel);
   }
-  .conv-compose > .book-tray {
-    max-width: none;
-    max-height: 70cqh;
-  }
 }
-/* Tighter page gaps below 1280 px so the panel keeps room for the form; the footer stays inside the screen. */
+/* Tighter page gaps, so the panel keeps room for the messages and the tray. */
 .page-main:has(> .conv-workspace) {
   padding-block: var(--space-16);
   gap: var(--space-16);
+}
+/* Up to 768 px the chat takes the rest of the screen: no footer line on these pages, and the panel ends at the screen's
+   foot, square there, with the message box right above it. */
+@media (max-width: 768px) {
+  .customer-shell > .site-footer-short {
+    display: none;
+  }
+  .page-main:has(> .conv-workspace.is-detail) {
+    padding-bottom: 0;
+  }
+  .conv-workspace.is-detail > .conv-thread {
+    border-bottom: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
 }
 @media (min-width: 1280px) {
   .conv-workspace {
@@ -483,9 +500,9 @@
     box-shadow: var(--conv-glow-strong);
   }
 }
-/* While the booking tray is open, "Xong" is the one main action: the send button loses its glow (the design). */
-.conv-compose:has(> .book-tray) .btn.send-btn.send-icon-btn:not(.is-idle),
-.conv-compose:has(> .book-tray) .btn.send-btn.send-icon-btn:not(.is-idle):hover {
+/* While the booking form is open, "Xong" is the one main action: the send button loses its glow (the design). */
+.conv-compose:has(> .book-form) .btn.send-btn.send-icon-btn:not(.is-idle),
+.conv-compose:has(> .book-form) .btn.send-btn.send-icon-btn:not(.is-idle):hover {
   box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -727,8 +744,15 @@
   border-bottom: 1px solid var(--line);
 }
 .book-form-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
   margin: 0;
   font: 600 18px/28px var(--font-sans);
+}
+.book-form-title .icon {
+  color: var(--accent);
+  font-size: 20px;
 }
 .book-close,
 .book-chip-btn {
@@ -751,68 +775,186 @@
     border-color: var(--line-strong);
   }
 }
+/* The fields: one column, 20 px apart, each label 8 px from its field. The scroll padding keeps a field's label in view
+   when the focus goes to it (the first wrong field after "Xong"). */
 .book-form-body {
   display: grid;
   align-content: start;
-  gap: var(--space-16);
+  gap: calc(var(--space-16) + var(--space-4));
   min-height: 0;
   padding: var(--space-16);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-48);
 }
+.book-form-body .field-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+.book-form-body .field {
+  gap: var(--space-8);
+}
+.book-form-body .request-extras {
+  gap: var(--space-12);
+  padding: 0;
+  border: 0;
+}
+.book-form-body .request-extras > legend {
+  margin-bottom: var(--space-8);
+}
+.book-form-body > .field-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.book-required {
+  color: var(--accent);
+}
+.book-optional {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+/* The foot is as tall as its words: no fixed height, no line limit. */
 .book-form-foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12) var(--space-16);
   padding: var(--space-12) var(--space-16);
   border-top: 1px solid var(--line);
+  background: var(--surface-raised);
 }
 .book-estimate {
   display: grid;
-  gap: var(--space-4);
+  min-width: 0;
   margin: 0;
 }
 .book-estimate span {
   color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.book-estimate strong {
+  font: 600 18px/28px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.book-ask {
+  margin: 0;
+  font-weight: 600;
 }
 .book-actions {
   display: flex;
+  flex: none;
   gap: var(--space-12);
 }
-/* The booking tray: an inline card in the compose section at every width. The head and foot keep their size; the
-   body takes what is left and scrolls. overflow: clip clips anything that escapes the flex shrink. */
-.book-tray {
+/* The booking form, one <dialog> with two frames. Here the tray: a card in the panel above the message row, 28 px
+   corners and an accent edge. The head and foot keep their size; only the fields between them scroll. */
+.book-form {
+  position: static;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  border: 1px solid var(--accent);
+  border-radius: var(--conv-radius-card);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+.book-form[open] {
   display: flex;
   flex-direction: column;
-  overflow: clip;
-  border: 1px solid var(--line);
-  border-radius: var(--conv-radius-bubble);
-  background: var(--surface-raised);
 }
-.book-tray > .book-form-head,
-.book-tray > .book-form-foot {
+.book-form > .book-form-head,
+.book-form > .book-form-foot {
   flex: none;
 }
-/* The foot stays one row: the estimate shrinks beside Huỷ and Xong instead of wrapping to a second row.
-   The estimate clips to two lines so the foot keeps a fixed height at every width. */
-.book-tray .book-form-foot {
-  flex-wrap: nowrap;
-}
-.book-tray .book-estimate {
-  flex: 1 1 0;
-  min-width: 0;
-  max-height: 44px;
-  overflow-y: hidden;
-}
-.book-tray .book-actions {
-  flex: none;
-}
-/* The fields keep their own height up to what the tray allows, then scroll (a zero basis would leave the tray only its
-   head and foot). */
-.book-tray > .book-form-body {
+.book-form > .book-form-body {
   flex: 0 1 auto;
-  min-height: 0;
+}
+.book-grab {
+  display: none;
+}
+/* The sheet (the query is SHEET in Conversations.jsx): a modal dialog, so it stands against the screen and not against
+   the message box, over everything else, the header too, with the dim backdrop behind. It lies on the screen's foot,
+   as wide as the screen and at most 90 % of its height; what is in it keeps to 560 px in the middle. A bar on top marks
+   it as a sheet (nothing to drag). */
+@media (max-width: 768px), (max-height: 600px) {
+  html:has(.book-form:modal) {
+    overflow: hidden;
+  }
+  .conv-compose > .book-form {
+    --book-side: max(var(--space-16), calc((100% - 560px) / 2));
+    position: fixed;
+    inset: auto 0 0;
+    max-width: none;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-color: var(--line);
+    border-bottom: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .book-form::backdrop {
+    background: var(--scrim);
+  }
+  .book-grab {
+    flex: none;
+    display: block;
+    align-self: center;
+    width: 40px;
+    height: 4px;
+    margin-top: var(--space-8);
+    border-radius: var(--radius-pill);
+    background: var(--line-strong);
+  }
+  .book-form-head {
+    padding-right: calc(var(--book-side) - var(--space-8));
+    padding-left: var(--book-side);
+  }
+  .book-form-body {
+    padding-inline: var(--book-side);
+  }
+  .book-form-foot {
+    padding-inline: var(--book-side);
+  }
+}
+/* The sheet's foot up to 768 px: the price on a row of its own, then Huỷ and Xong, 1 to 2. */
+@media (max-width: 768px) {
+  .book-form-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: var(--space-16);
+  }
+  .book-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-8);
+  }
+  .book-actions .btn {
+    padding-inline: var(--space-8);
+  }
+  /* The two answers to the question weigh the same. */
+  .book-ask + .book-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* On a phone the long name of Xong takes the small text size, so it stays on one line. */
+@media (max-width: 479px) {
+  .book-actions .book-done {
+    padding-inline: var(--space-4);
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .conv-compose > .book-form:modal {
+    animation: book-sheet-in 240ms var(--ease-out);
+  }
+}
+@keyframes book-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
 }
 /* The number of people between a − and a + button, 48 px each. */
 .book-stepper {
@@ -833,10 +975,10 @@
   font: 500 20px/1 var(--font-sans);
   cursor: pointer;
 }
-/* The preferred day as the design's date strip (DateStrip in Conversations.jsx): the month with the previous and next
-   week, then seven days. Each day is at least 48 px wide (--control-height): where seven do not fit (the sheet at
-   360 px) the strip scrolls sideways inside itself, snapping to a day; the page itself never scrolls sideways. A day is
-   60 px tall (--control-height + --space-12), the chosen one filled with the text colour as the design draws it. */
+/* The preferred day as the design's date strip (DateStrip in Conversations.jsx): the month and its buttons, then seven
+   days; on a phone five of them, the strip scrolling sideways inside itself and snapping to a day; the page itself never
+   scrolls sideways. A day is 60 px tall (--control-height + --space-12), the chosen one with an accent edge, a soft ring
+   and its date in the accent colour, as the design draws it. */
 .book-date {
   margin: 0;
   padding: 0;
@@ -847,22 +989,46 @@
   padding: 0;
   margin-bottom: var(--space-4);
 }
-/* The month between its two buttons, then the seven days between the two week buttons. */
-.book-date-head,
-.book-date-row {
-  display: grid;
-  grid-template-columns: var(--control-height) minmax(0, 1fr) var(--control-height);
+/* The month's name, then the four buttons, 44 px each: a week back and on with an edge, a month further out without. */
+.book-date-head {
+  display: flex;
   align-items: center;
-  gap: var(--space-8);
 }
 .book-date-month {
+  flex: 1 1 0;
+  min-width: 0;
   margin: 0;
   font-weight: 600;
-  text-align: center;
 }
 .book-date-nav {
-  display: grid;
-  place-items: center;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface-raised);
+  font-size: 20px;
+  cursor: pointer;
+}
+.book-date-nav + .book-date-nav:not(.is-month) + .book-date-nav:not(.is-month) {
+  margin-left: var(--space-4);
+}
+.book-date-nav.is-month {
+  border-color: transparent;
+  background: transparent;
+}
+.book-date-nav.is-month .icon + .icon {
+  margin-left: calc(-1 * var(--space-12));
+}
+@media (hover: hover) {
+  .book-date-nav:hover:not([aria-disabled='true']) {
+    border-color: var(--ink);
+  }
 }
 .book-date-nav[aria-disabled='true'] {
   opacity: 0.45;
@@ -871,12 +1037,17 @@
 .book-days {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: max(var(--control-height), calc((100% - 6 * var(--space-8)) / 7));
-  gap: var(--space-8);
+  grid-auto-columns: calc((100% - 6 * var(--space-4)) / 7);
+  gap: var(--space-4);
   padding: var(--space-4);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
+}
+@media (max-width: 479px) {
+  .book-days {
+    grid-auto-columns: calc((100% - 4 * var(--space-4)) / 5);
+  }
 }
 .book-day {
   display: grid;
@@ -887,7 +1058,7 @@
   padding: var(--space-4);
   border: 0;
   border-radius: var(--conv-radius-field);
-  background: var(--surface-raised);
+  background: transparent;
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink);
   font: inherit;
@@ -913,17 +1084,17 @@
   font-variant-numeric: tabular-nums;
 }
 .book-day[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--surface);
-  box-shadow: none;
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 0 0 3px var(--accent-soft);
 }
-.book-day[aria-pressed='true'] .book-day-week {
-  color: inherit;
+.book-day[aria-pressed='true'] .book-day-date {
+  color: var(--accent);
 }
 /* A date the studio is closed (GET /api/opening-hours): striped and the date struck through; still pressable, so the
    hint under the hours can say why. */
 .book-day.is-closed:not([aria-pressed='true']) {
-  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px), var(--surface-raised);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px);
 }
 .book-day.is-closed .book-day-date {
   text-decoration: line-through;
@@ -1002,6 +1173,11 @@
   text-decoration: line-through;
   cursor: not-allowed;
 }
+/* A day or an hour still missing after "Xong": the danger edge on its buttons, over the message under them. */
+.book-date:has(> .field-error) .book-day,
+.book-time:has(> .field-error) .book-hour:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
 @media (prefers-reduced-motion: reduce) {
   .book-day,
   .book-hour {
@@ -1017,7 +1193,7 @@
   display: grid;
   gap: var(--space-12);
 }
-@media (min-width: 768px) {
+@media (min-width: 560px) {
   .book-choices {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

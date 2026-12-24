@@ -1583,3 +1583,7 @@ An, after 0c29c1f, with `goi-form-dat-lich.zip` (outside the repository; three p
 > Làm danh sách hội thoại theo MO-TA-DANH-SACH.md và ảnh anh/ds-\*.png.
 > Báo API đang trả về những trường nào, trường nào thiếu, rồi chờ mình trả lời "duyệt" mới sửa.
 > Không đổi token, API, logic gửi nhận tin.
+
+An, after the three reports of step 1, on the first prompt only (the five differences from the pictures: no "Giờ nào cũng được", no note field of its own, the form's colours and the chosen day after the pictures now, the sentence on the final price at the end of the fields, 14 px as the smallest text):
+
+> duyệt, sửa form đặt lịch theo prompt 1

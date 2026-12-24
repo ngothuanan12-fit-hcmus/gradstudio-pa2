@@ -7775,3 +7775,25 @@ Changed: nothing.
 Rejected: nothing yet. Found on the way: `AdminConversationList.jsx` 202 shows an unread "1" for every *Chưa trả lời* conversation, a number the API does not give; reported to An.
 Known limits: the pictures show things the contract cannot take ("Giờ nào cũng được", a note field of its own, a failed message, "Đã gửi 3 ảnh"); asked, not decided.
 By hand: An's "duyệt" is awaited.
+
+### 2026-12-24 — the booking form as a sheet up to 768 px, a tray above it
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and HEAD's client on 4604); Playwright (Chromium 1228).
+Asked for: steps 2 and 3 of the first prompt (`brief.md`, last section).
+Kept:
+- **One `<dialog>`, two frames.** Up to 768 px `showModal()`: fixed to the screen's foot, as wide as the screen, at most `90dvh` (`90vh` before it), over the header, with `--scrim` behind; what is in it keeps to 560 px. Above, `show()`: the tray over the message row, 560 px, at most 68 % of the panel. The project's own `<dialog>` pattern, no library.
+- **Measured.** 360×640: 576 px, down to "Ngày muốn chụp"; 360×800: 720 px, the four morning hours whole; 768×1024: 921.6 px, fields 560 px wide in the middle; 1280×800: tray 560×394 px. There and at 320×640, 600×900, 769×1024, 1024×768 and 1920×1080, with and without a service: both buttons whole, no text cut, no sideways scroll, the last line of the fields above the foot.
+- **Chat frame.** The blank under the message box is gone; up to 768 px the footer line is hidden on the chat pages and the panel ends at the screen's foot.
+- **Behaviour**, 360×800, 768×1024 and 1280×800: Esc, ✕, Huỷ and the backdrop (the note button for the tray) close an untouched form at once and ask when something was changed; the focus stays in the sheet and goes back to the note button; the page behind is locked; crossing 768 px with the form open keeps the values and the focus; "Xong" with fields missing goes to the first one, its label in view. The body sent to `POST /api/conversations` has the same fields as before.
+- **Other pages.** Against HEAD, pixel by pixel with the form closed: `/`, `/lich-chup` the same at five sizes; the chat pages the same at 769×1024, 1280×800 and 844×390. `git diff` is empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`, the shared components and hooks. Lint, format and build pass on the copy; root tests 33/33.
+Changed, each caught by a check of this step:
+- "Xong · đính kèm vào tin nhắn" took two lines at 360 px (the button measured 66 px, not 48): 14 px text there, since it needs 226 px at 16 px and has 212.
+- The two buttons did not fill the sheet at 768 px (the picture).
+- The tray was 302 px at 1280×800, lower than before: the greeting and the note on where the message goes now step aside while it is open.
+- Enter in "Số người" would have sent the message around the form; it is now "Xong".
+- "Huỷ" kept what was typed when the form had been opened from a conversation or the home page, because no first values were saved; it now goes back to them.
+Differences from the package, for An: the month buttons are kept beside the week's (the pictures have only the week's); a screen up to 600 px tall gets the sheet at any width, since a tray there has no room for a field; the amount has no "Từ" once a package is chosen, because it is the computed total; the sheet's corners are the project's `--radius-panel` (28 px), not 32.
+Rejected: nothing.
+Known limits: at 320 px the long button takes two lines (whole). On a phone on its side (844×390) the message box itself is below the first screen, as before this step. Below 1280 px the cards of `/tu-van` are spread over the height, as before; the third prompt rebuilds that list. Only Chromium was used.
+By hand: An approved step 1, then the result.
