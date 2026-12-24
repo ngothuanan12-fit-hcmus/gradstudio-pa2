@@ -65,44 +65,31 @@ const BLADE_FILLS = [
   'var(--login-surface)',
 ];
 
-// Each blade lies between two neighbouring sides of the opening, drawn out to the circle of radius 300, and that arc.
+// Each side of the opening is drawn on past its second corner until it meets the circle of radius 300; a blade lies
+// between two such neighbouring sides and the arc. Neighbours share that whole edge, so nothing shows between them.
 function computeBlades(r) {
   const rc = Math.max(r, 1);
   const rotation = (1 - rc / 236) * 1.1;
-  const pts = [];
-  for (let i = 0; i < 9; i++) {
-    const a = rotation + (i * 2 * Math.PI) / 9;
-    pts.push([rc * Math.cos(a), rc * Math.sin(a)]);
+  const step = (2 * Math.PI) / 9;
+  // From a corner, along the side drawn on, to the circle: the same length at all nine.
+  const reach = Math.sqrt(R_OUTER ** 2 - (rc * Math.cos(step / 2)) ** 2) - rc * Math.sin(step / 2);
+  function side(i) {
+    const angle = rotation + i * step;
+    const heading = angle + (Math.PI - step) / 2;
+    const x = rc * Math.cos(angle);
+    const y = rc * Math.sin(angle);
+    const outerX = x + reach * Math.cos(heading);
+    const outerY = y + reach * Math.sin(heading);
+    return {
+      corner: `${x.toFixed(1)} ${y.toFixed(1)}`,
+      outer: `${outerX.toFixed(1)} ${outerY.toFixed(1)}`,
+    };
   }
-  const paths = [];
-  for (let i = 0; i < 9; i++) {
-    const A = pts[i];
-    const B = pts[(i + 1) % 9];
-    const C = pts[(i + 2) % 9];
-    const dx1 = B[0] - A[0];
-    const dy1 = B[1] - A[1];
-    const len1 = Math.hypot(dx1, dy1) || 1;
-    const dist = R_OUTER - rc;
-    const raw1 = [A[0] - (dx1 / len1) * dist, A[1] - (dy1 / len1) * dist];
-    const r1 = Math.hypot(raw1[0], raw1[1]) || 1;
-    const e1 = [(raw1[0] * R_OUTER) / r1, (raw1[1] * R_OUTER) / r1];
-    const dx2 = C[0] - B[0];
-    const dy2 = C[1] - B[1];
-    const len2 = Math.hypot(dx2, dy2) || 1;
-    const raw2 = [B[0] - (dx2 / len2) * dist, B[1] - (dy2 / len2) * dist];
-    const r2 = Math.hypot(raw2[0], raw2[1]) || 1;
-    const e2 = [(raw2[0] * R_OUTER) / r2, (raw2[1] * R_OUTER) / r2];
-    const sa = Math.atan2(e1[1], e1[0]);
-    const sb = Math.atan2(e2[1], e2[0]);
-    let sweep = sb - sa;
-    if (sweep < 0) sweep += 2 * Math.PI;
-    paths.push(
-      `M${B[0].toFixed(1)} ${B[1].toFixed(1)}` +
-        `L${e1[0].toFixed(1)} ${e1[1].toFixed(1)}` +
-        `A${R_OUTER} ${R_OUTER} 0 ${sweep > Math.PI ? 1 : 0} 1 ${e2[0].toFixed(1)} ${e2[1].toFixed(1)}Z`,
-    );
-  }
-  return paths;
+  return BLADE_KEYS.map((_, i) => {
+    const from = side(i + 1);
+    const to = side(i + 2);
+    return `M${from.corner}L${from.outer}A${R_OUTER} ${R_OUTER} 0 0 1 ${to.outer}L${to.corner}Z`;
+  });
 }
 
 // The opening's radius: each frame covers 14 % of the way to its target (40 % while sending) and stops there. Under
