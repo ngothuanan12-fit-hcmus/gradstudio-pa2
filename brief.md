@@ -1601,3 +1601,11 @@ An, after the second prompt's result, with a new `goi-form-dat-lich.zip` (a four
 >
 > Báo nguyên nhân kèm file, số dòng rồi chờ mình trả lời "duyệt" mới sửa.
 > Không đổi token, API, logic gửi tin. Giao diện 360, 768, 1280 giữ nguyên.
+
+An, after the report of step 1 of the fourth prompt (its five points: a draft in memory only, shared by the three chat pages; an attached request that is edited and closed becomes a draft; the script's screen conditions in one file; the studio's chat fixed too; the chat shrinks while the on-screen keyboard is open):
+
+> duyệt, commit prompt 2 rồi sửa prompt 4, gồm cả studio
+
+An, after the fourth prompt's result, on committing it and going on with the third one, a conversation without a session being named "Hỏi đặt lịch":
+
+> đồng ý, commit prompt 4 rồi làm tiếp prompt 3

@@ -2751,3 +2751,204 @@ body.modal-open {
     animation: none;
   }
 }
+
+/* The studio's chat (/quan-ly) on a phone on its side: LANDSCAPE in components/chat/screens.js, at every width, so after
+   every rule by width. As the customer's (the last block of chat.css): one view at a time, a 48 px header, no frame round
+   it, one row for the list's title, search and filter, and the message box always at the screen's foot. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .admin-shell {
+    --side-left: calc(var(--space-16) + env(safe-area-inset-left, 0px));
+    --side-right: calc(var(--space-16) + env(safe-area-inset-right, 0px));
+    --side-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .admin-shell > .admin-header {
+    min-height: var(--control-height);
+    padding: 0 var(--side-right) 0 var(--side-left);
+  }
+  .admin-shell > .admin-footer {
+    display: none;
+  }
+  .admin-shell > .admin-workspace-main {
+    padding: 0;
+  }
+  .admin-workspace[data-single-view] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-workspace[data-single-view] > .admin-card {
+    margin-left: 0;
+    border: 0;
+    border-radius: 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .convs-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-4) var(--side-right) var(--space-4) var(--side-left);
+  }
+  .convs-head > .heading {
+    flex: none;
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .conv-search-group {
+    flex: 1 1 0;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .conv-search-group > .field-label {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .conv-search-input {
+    text-overflow: ellipsis;
+  }
+  /* Wide enough for its three options, or two (below), between both arrows. */
+  .conv-filters {
+    flex: 0 0 376px;
+    width: auto;
+  }
+  .conv-filters-tab {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .convs-scroll {
+    padding: var(--space-4) calc(var(--side-right) - var(--space-12)) calc(var(--space-8) + var(--side-bottom))
+      calc(var(--side-left) - var(--space-12));
+  }
+
+  .chat-window-bar {
+    min-height: var(--control-height);
+    padding: 0 var(--side-right) 0 var(--side-left);
+  }
+  .chat-window-bar .chat-back-link {
+    display: inline-grid;
+    margin-left: calc(-1 * var(--space-8));
+    border-color: transparent;
+  }
+  .chat-window-bar .conv-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .chat-window-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-12);
+  }
+  .chat-window-name {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .admin-chat > .chat-scroll {
+    min-height: 0;
+    padding: var(--space-12) var(--side-right) var(--space-12) var(--side-left);
+  }
+  .admin-chat .chat-msg {
+    max-width: min(84%, 520px);
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .chat-bottom {
+    padding: var(--space-8) var(--side-right) calc(var(--space-8) + var(--side-bottom)) var(--side-left);
+  }
+  .chat-quick-actions {
+    flex-wrap: nowrap;
+    margin: calc(-1 * var(--space-4));
+    padding: var(--space-4);
+    overflow-x: auto;
+  }
+  .quick-chip {
+    flex: none;
+  }
+  .chat-composer {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-12);
+  }
+  .chat-composer > .field-label {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .chat-composer > .chat-composer-error {
+    grid-column: 1 / -1;
+  }
+  .chat-composer-input {
+    min-height: var(--control-height-sm);
+  }
+  .btn.chat-send-btn {
+    width: var(--control-height-sm);
+    min-width: var(--control-height-sm);
+    height: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+  }
+
+  /* The on-screen keyboard is open (useKeyboardRoom.js). */
+  .admin-shell[data-keyboard] {
+    height: var(--visible-h);
+    min-height: 0;
+  }
+  .admin-shell[data-keyboard]:has(.admin-chat) > .admin-header,
+  .admin-shell[data-keyboard] .chat-window-bar,
+  .admin-shell[data-keyboard] .chat-quick-wrap {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 767px) {
+  .conv-filters {
+    flex-basis: 280px;
+  }
+  .conv-search-icon {
+    display: none;
+  }
+  .conv-search-input {
+    padding-inline: var(--space-12);
+  }
+}
+/* The lowest screens keep the messages 120 px: the ready-made replies stand beside the message box, not above it. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .chat-bottom:has(> .chat-quick-wrap) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .chat-bottom > .chat-quick-wrap {
+    flex: 0 1 38%;
+    min-width: 0;
+    margin: 0;
+  }
+  .chat-bottom > .chat-composer {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+/* No room for all of it on one row: the filter goes under the title and the search. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 639px) {
+  .convs-head {
+    flex-wrap: wrap;
+    row-gap: var(--space-4);
+  }
+  .conv-filters {
+    flex-basis: 100%;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1279px) {
+  .admin-shell > .admin-header > .admin-nav {
+    position: absolute;
+    grid-area: auto;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100vh - var(--control-height));
+    max-height: calc(100dvh - var(--control-height));
+    padding: 0 var(--side-right) 0 var(--side-left);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    overflow-y: auto;
+  }
+}

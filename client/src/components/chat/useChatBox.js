@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
+import { COLUMNS } from './screens.js';
 
-const WIDE = '(min-width: 1280px)';
 const TOUCH_ONLY = '(hover: none) and (pointer: coarse)';
 
 // The customer's message box (G3, G6), as a chat app's composer (An, 2026-12-02):
@@ -19,7 +19,7 @@ export default function useChatBox(value, shown = true) {
     if (!box) return undefined;
     function fit() {
       const panel = box.closest('.conv-thread');
-      const room = window.matchMedia(WIDE).matches && panel ? panel.clientHeight : window.innerHeight;
+      const room = window.matchMedia(COLUMNS).matches && panel ? panel.clientHeight : window.innerHeight;
       box.style.setProperty('--box-h', 'auto');
       const max = Math.max(48, Math.floor(room / 3));
       const edge = box.offsetHeight - box.clientHeight;

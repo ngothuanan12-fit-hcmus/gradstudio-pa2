@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import RequireRole from './auth/RequireRole.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
+import ChatPages from './layouts/ChatPages.jsx';
 import CongViec from './pages/CongViec.jsx';
 import Conversation from './pages/Conversation.jsx';
 import Conversations from './pages/Conversations.jsx';
@@ -31,30 +32,33 @@ export default function App() {
         <Route path="/dang-nhap" element={<SignIn />} />
         <Route path="/dang-ky" element={<SignUp />} />
       </Route>
-      <Route
-        path="/tu-van"
-        element={
-          <RequireRole roles={['customer']}>
-            <Conversations />
-          </RequireRole>
-        }
-      />
-      <Route
-        path="/tu-van/moi"
-        element={
-          <RequireRole roles={['customer']}>
-            <Conversations view="new" />
-          </RequireRole>
-        }
-      />
-      <Route
-        path="/tu-van/:id"
-        element={
-          <RequireRole roles={['customer']}>
-            <Conversation />
-          </RequireRole>
-        }
-      />
+      {/* One frame around the customer's chat pages, so an unfinished booking request stays from one to the next. */}
+      <Route element={<ChatPages />}>
+        <Route
+          path="/tu-van"
+          element={
+            <RequireRole roles={['customer']}>
+              <Conversations />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/tu-van/moi"
+          element={
+            <RequireRole roles={['customer']}>
+              <Conversations view="new" />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/tu-van/:id"
+          element={
+            <RequireRole roles={['customer']}>
+              <Conversation />
+            </RequireRole>
+          }
+        />
+      </Route>
       <Route
         path="/lich-chup"
         element={

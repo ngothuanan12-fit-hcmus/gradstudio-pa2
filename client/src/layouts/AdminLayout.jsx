@@ -3,6 +3,7 @@ import { ROLE_NAME } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import AccountBar, { SignOutItem } from '../components/AccountBar.jsx';
 import Icon from '../components/Icon.jsx';
+import useKeyboardRoom from '../hooks/useKeyboardRoom.js';
 import usePageMeta from '../hooks/usePageMeta.js';
 import useFoldMenu from './useFoldMenu.js';
 import '../styles/admin.css';
@@ -35,6 +36,7 @@ export default function AdminLayout({
   const roleLabel = auth.user ? (auth.user.name === role ? role : `${role} · ${auth.user.name}`) : null;
   const menu = useFoldMenu();
   const { open, close } = menu;
+  const shell = useKeyboardRoom();
   const toggle = hasMenu ? (
     <button type="button" className="nav-toggle" aria-controls="admin-nav" {...menu.toggleProps}>
       <Icon name={open ? 'close' : 'menu'} />
@@ -43,7 +45,7 @@ export default function AdminLayout({
 
   if (variant === 'workspace') {
     return (
-      <div className="admin-shell">
+      <div className="admin-shell" ref={shell}>
         <header className={isAdmin ? 'admin-header has-menu' : 'admin-header'}>
           <div className="admin-header-left">
             <Link className="page-brand" to="/">

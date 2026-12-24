@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useOutletContext, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
+import { hasRequest } from '../components/chat/bookingRequest.js';
+import DraftCard from '../components/chat/DraftCard.jsx';
 import MessageList from '../components/chat/MessageList.jsx';
+import ThreadHead from '../components/chat/ThreadHead.jsx';
 import useChatBox from '../components/chat/useChatBox.js';
 import DataState from '../components/DataState.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -12,6 +15,7 @@ import TextField from '../components/TextField.jsx';
 import useAction from '../forms/useAction.js';
 import useForm from '../forms/useForm.js';
 import useApi from '../hooks/useApi.js';
+import useAtFoot from '../hooks/useAtFoot.js';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
 import { CONVERSATION_TONE } from '../utils/status.js';
 import { ConversationList, destinationNote, destinationOf } from './Conversations.jsx';
@@ -47,20 +51,15 @@ export default function Conversation() {
         ? 'Yêu cầu sẽ được thêm vào chính hội thoại này.'
         : destinationNote(target, true);
 
-  // Whether the messages area is scrolled up from its foot (more than 24 px, as the design's LongChat): then the
-  // "Về tin mới nhất" button shows. Only from 1280 px does the area scroll; below it is never scrolled up.
-  const [scrolledUp, setScrolledUp] = useState(false);
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return undefined;
-    const measure = () => setScrolledUp(el.scrollHeight - el.scrollTop - el.clientHeight > 24);
-    el.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
-    return () => {
-      el.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
-    };
-  }, [conversation.status]);
+  // A booking request filled in on "Hội thoại mới" and not sent yet (ChatPages.jsx): its card shows here too, and its
+  // button opens the form there, where a request can be sent from.
+  const [kept] = useOutletContext();
+  const unfinished = hasRequest(kept);
+  const services = useApi(unfinished ? '/services' : null);
+  const keptService = services.data?.find((s) => s.id === kept['request.serviceId']);
+
+  // While the messages are scrolled up from their foot, as the design's LongChat, the "Về tin mới nhất" button shows.
+  const scrolledUp = useAtFoot(scrollRef, conversation.status);
 
   // Back to the newest message: smooth, or at once when the person asked for reduced motion.
   function toLatest() {
@@ -166,12 +165,11 @@ export default function Conversation() {
         <DataState query={conversation} isEmpty={() => false} loadingLabel="Đang tải hội thoại…">
           {(c) => (
             <div className="conv-thread">
-              <div className="conv-thread-head">
-                <h2 className="conv-thread-title">Hội thoại với GradStudio</h2>
+              <ThreadHead>
                 <p className="conv-status-line" ref={statusLine} tabIndex={-1}>
                   Trạng thái: <StatusBadge tone={CONVERSATION_TONE[c.status]}>{c.status}</StatusBadge>
                 </p>
-              </div>
+              </ThreadHead>
               {/* A scrolling area from 1280 px, so it takes the keyboard focus to scroll with the arrow keys. */}
               <section className="chat-block conv-thread-messages" aria-label="Tin nhắn" ref={scrollRef} tabIndex={0}>
                 {c.messages.length ? (
@@ -211,6 +209,18 @@ export default function Conversation() {
                       Mở form đặt lịch
                     </Button>
                   </section>
+                ) : null}
+                {unfinished ? (
+                  <DraftCard request={kept} serviceName={keptService?.name}>
+                    <Button
+                      variant="secondary"
+                      className="book-draft-btn"
+                      to="/tu-van/moi"
+                      state={{ openBooking: true }}
+                    >
+                      Tiếp tục
+                    </Button>
+                  </DraftCard>
                 ) : null}
                 {/* The label above, then the box, the note button and the send button on one row. */}
                 <div className="chat-composer-row">

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import DataState from '../DataState.jsx';
 import EmptyState from '../EmptyState.jsx';
 import Icon from '../Icon.jsx';
+import { LANDSCAPE } from '../chat/screens.js';
 import useMediaQuery from '../useMediaQuery.js';
 import { formatConvListTime } from '../../utils/date.js';
 import { formatMoment } from '../../utils/moment.js';
@@ -38,7 +39,10 @@ export default function AdminConversationList({
   const HeadingTag = isPrimaryHeading ? 'h1' : 'h2';
   const isNarrow = useMediaQuery('(max-width: 479px)');
   const isWideSingleView = useMediaQuery('(min-width: 640px) and (max-width: 1279px)');
-  const visibleCount = isNarrow ? 2 : isWideSingleView ? FILTERS.length : 3;
+  // On a phone on its side the filter shares one row with the title and the search box, so fewer options show at a time.
+  const isLandscape = useMediaQuery(LANDSCAPE);
+  const isSmallLandscape = useMediaQuery(`${LANDSCAPE} and (max-width: 767px)`);
+  const visibleCount = isNarrow || isSmallLandscape ? 2 : isWideSingleView && !isLandscape ? FILTERS.length : 3;
   const maxStart = FILTERS.length - visibleCount;
   const activeIndex = Math.max(
     0,

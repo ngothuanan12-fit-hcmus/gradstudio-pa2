@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
+import { COLUMNS } from '../components/chat/screens.js';
 import useMediaQuery from '../components/useMediaQuery.js';
 import AdminChatWindow from '../components/admin/AdminChatWindow.jsx';
 import AdminConversationList from '../components/admin/AdminConversationList.jsx';
@@ -37,7 +38,8 @@ export default function QuanLy() {
   const chatBookingLinkRef = useRef(null);
   const inspectorBackRef = useRef(null);
 
-  const isSingleView = useMediaQuery('(max-width: 1279px)');
+  // One view at a time below 1280 px, and on a phone on its side.
+  const isSingleView = !useMediaQuery(COLUMNS);
 
   const activeId = routeConvId || (isSingleView ? null : conversationsQuery.data?.[0]?.id) || null;
   const convQuery = useApi(activeId ? `/conversations/${activeId}` : null);

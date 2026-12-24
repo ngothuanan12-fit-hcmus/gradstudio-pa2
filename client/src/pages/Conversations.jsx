@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router';
 import { api } from '../api/client.js';
 import Button from '../components/Button.jsx';
 import CheckField from '../components/CheckField.jsx';
@@ -9,6 +9,18 @@ import ErrorState from '../components/ErrorState.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
+import {
+  DATE,
+  EMPTY_REQUEST,
+  hasRequest,
+  isAttached,
+  requestOf,
+  TIME,
+  validateRequest,
+} from '../components/chat/bookingRequest.js';
+import DraftCard from '../components/chat/DraftCard.jsx';
+import { COLUMNS, LANDSCAPE, SHEET } from '../components/chat/screens.js';
+import ThreadHead from '../components/chat/ThreadHead.jsx';
 import useChatBox from '../components/chat/useChatBox.js';
 import useStudioClock from '../clock/useStudioClock.js';
 import useMediaQuery from '../components/useMediaQuery.js';
@@ -22,32 +34,6 @@ import { buildStartTimeOptions } from '../utils/schedule.js';
 import { CONVERSATION_TONE } from '../utils/status.js';
 import '../styles/chat.css';
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-// The checks of POST /api/conversations (docs/api/03-conversations.md), made before sending. Field names are the
-// API's, so a 400 from the API lands on the same fields. The booking request's own checks run on "Xong" too.
-function validateRequest(v) {
-  const errors = {};
-  if (!v['request.serviceId']) errors['request.serviceId'] = 'Chọn dịch vụ.';
-  if (!DATE.test(v['request.date'])) errors['request.date'] = 'Chọn ngày muốn chụp.';
-  if (!TIME.test(v['request.time'])) errors['request.time'] = 'Chọn giờ muốn chụp.';
-  const people = Number(v['request.people']);
-  if (!Number.isInteger(people) || people < 1 || people > 200) errors['request.people'] = 'Số người từ 1 đến 200.';
-  if (v.costumeId && v.picked[v.costumeId]) {
-    // The costume (docs/api/03-conversations.md): one model; how many of each size, 0 to 200 here (0 = none), at
-    // least one costume, and no more costumes than people (the team's rule; fewer is fine).
-    const counts = Object.values(v.costumeSizes).map((n) => (n === '' ? 0 : Number(n)));
-    const total = counts.reduce((a, b) => a + b, 0);
-    if (!v['request.extras']) errors['request.extras'] = 'Chọn mẫu trang phục.';
-    else if (counts.some((n) => !Number.isInteger(n) || n < 0 || n > 200))
-      errors.costumeSizes = 'Số áo mỗi size từ 0 đến 200.';
-    else if (total < 1) errors.costumeSizes = 'Chọn số áo cho ít nhất một size.';
-    else if (Number.isInteger(people) && total > people) errors.costumeSizes = 'Tổng số áo không quá số người.';
-  }
-  return errors;
-}
-
 // The costume's sizes with a count above 0, in the model's size order, as the API takes them.
 function costumeLines(v, extra) {
   const model = extra?.models.find((m) => m.id === v['request.extras']);
@@ -56,18 +42,21 @@ function costumeLines(v, extra) {
     .filter((x) => Number.isInteger(x.quantity) && x.quantity > 0);
 }
 
+// The checks of POST /api/conversations (docs/api/03-conversations.md), made before sending: the request's own ones
+// (bookingRequest.js) only when it goes with the message.
 function validate(v) {
   const errors = {};
-  if (!v.text.trim() && !v.withRequest) errors.text = 'Nhập tin nhắn hoặc gửi yêu cầu đặt lịch.';
+  const withRequest = isAttached(v);
+  if (!v.text.trim() && !withRequest) errors.text = 'Nhập tin nhắn hoặc gửi yêu cầu đặt lịch.';
   else if (v.text.length > 1000) errors.text = 'Tin nhắn tối đa 1000 ký tự.';
-  return v.withRequest ? { ...errors, ...validateRequest(v) } : errors;
+  return withRequest ? { ...errors, ...validateRequest(v) } : errors;
 }
 
 // The extras picked, from the list the API gave: a costume sends one entry per size, with its model and count.
 function bodyOf(v, extrasList) {
   const body = {};
   if (v.text.trim()) body.text = v.text.trim();
-  if (v.withRequest) {
+  if (isAttached(v)) {
     const extras = Object.keys(v.picked)
       .filter((id) => v.picked[id])
       .flatMap((id) =>
@@ -497,19 +486,6 @@ function HourPicker({ id, label, name, value, day, query, error, onPick }) {
   );
 }
 
-// The booking request's fields, in the API's names (docs/api/03-conversations.md), and the field each error focuses.
-const REQUEST_KEYS = [
-  'request.serviceId',
-  'request.packageId',
-  'request.date',
-  'request.time',
-  'request.people',
-  'picked',
-  'costumeId',
-  'request.extras',
-  'costumeSizes',
-];
-
 // One line for the attached request's chip: service · day/month time · people · how many extras · how many costumes.
 function requestSummary(v, service, extrasList) {
   const [, month, day] = v['request.date'].split('-');
@@ -548,10 +524,6 @@ function estimateOf(service, packageId, people) {
   };
 }
 
-// Where the booking form is a sheet over the page: up to 768 px wide (An's design), and on a screen up to 600 px tall (a
-// phone on its side), where a tray inside the chat panel has no room for a field. chat.css has the same query.
-const SHEET = '(max-width: 768px), (max-height: 600px)';
-
 // Whether a press at this point of the page is outside the box: on the dim backdrop, which belongs to the dialog.
 function outsideOf(box, event) {
   const r = box.getBoundingClientRect();
@@ -573,72 +545,71 @@ function listIsOpen(target) {
 // only the list (the new message is one tap away, on the round button in the list's head), and /tu-van/moi only the
 // panel, with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
 // The booking request is attached to the message, as the Minimal Soft UI design's BookingForm: the note button by the
-// message box opens the form, one <dialog> with two frames (SHEET above): a modal sheet at the foot of the screen, or a
-// tray in the panel, above the message row; "Xong" checks it and folds it into a chip in the composer, with edit and
-// remove; the send button sends the text and the request together.
+// message box opens the form, one <dialog> with three frames (screens.js): a modal sheet at the foot of the screen, a
+// modal drawer at the right of a phone on its side, or a tray in the panel, above the message row; "Xong" checks it and
+// folds it into a chip in the composer, with edit and remove; the send button sends the text and the request together.
+// Closing the form keeps what was typed: until "Xong" it shows as a card, "Đặt lịch đang soạn", and stays out of what is
+// sent. The values live above the chat pages (ChatPages.jsx), so another conversation or a sent message keeps them too.
 export default function Conversations({ view = 'list' }) {
   const location = useLocation();
   const navigate = useNavigate();
   const chosen = location.state || {};
   const isNew = view === 'new' || Boolean(chosen.serviceId);
-  // Below 1280 px the list screen has no panel at all (not a hidden one), so its fields are not in the page.
-  const wide = useMediaQuery('(min-width: 1280px)');
+  // Below 1280 px, and on a phone on its side, the list screen has no panel at all (not a hidden one), so its fields are
+  // not in the page.
+  const wide = useMediaQuery(COLUMNS);
   const hasPanel = isNew || wide;
   const sheet = useMediaQuery(SHEET);
+  const landscape = useMediaQuery(LANDSCAPE);
   const list = useApi('/conversations');
   const services = useApi('/services');
   const extras = useApi('/extras');
   const openingHours = useApi('/opening-hours');
   const clock = useStudioClock();
-  // The booking form: open or not, whether "Xong" was pressed once (its messages show from then), and the values it
-  // had when opened, so "Huỷ" puts them back. A package from the home page opens it at once, and so does the note
-  // button of an open conversation (router state `openBooking`, a flag only, never booking data).
+  // The booking form: open or not, and whether "Xong" was pressed once (its messages show from then). A package from the
+  // home page opens it at once, and so do the note button and the card of an open conversation (router state
+  // `openBooking`, a flag only, never booking data).
   const [bookOpen, setBookOpen] = useState(Boolean(chosen.serviceId || chosen.openBooking));
   const [bookTried, setBookTried] = useState(false);
-  // Leaving the form with something typed in it asks first, in the form's foot.
+  // "Huỷ" with something typed asks first, in the form's foot.
   const [asking, setAsking] = useState(false);
   const pressedOutside = useRef(false);
   const keepButton = useRef(null);
-  const snapshot = useRef(null);
+  // The three buttons that open the form (the note button, the chip's edit, the card's "Tiếp tục"), and the one that did.
   const bookButton = useRef(null);
+  const editButton = useRef(null);
+  const resumeButton = useRef(null);
+  const openedBy = useRef(null);
   const formArea = useRef(null);
 
-  const initial = {
-    text: '',
-    withRequest: false,
-    'request.serviceId': chosen.serviceId || '',
-    'request.packageId': '',
-    'request.date': '',
-    'request.time': '',
-    'request.people': '1',
-    picked: {},
-    costumeId: '',
-    'request.extras': '',
-    costumeSizes: {},
-  };
+  const store = useOutletContext();
   const form = useForm({
-    initial,
+    store,
     validate,
     onSubmit: async (values) => {
       const conversation = await api('/conversations', { method: 'POST', body: bodyOf(values, extras.data) });
+      // What was sent is done with; an unfinished request was not sent, so it stays.
+      form.reset({ ...values, text: '', ...(isAttached(values) ? { ...EMPTY_REQUEST, attached: null } : {}) });
       navigate(`/tu-van/${conversation.id}`);
     },
   });
 
   const v = form.values;
+  const attached = isAttached(v);
+  const unfinished = !attached && hasRequest(v);
   const box = useChatBox(v.text);
   const service = services.data?.find((s) => s.id === v['request.serviceId']);
-  const target = list.status === 'ready' ? destinationOf(list.data, v.withRequest) : null;
+  const target = list.status === 'ready' ? destinationOf(list.data, attached) : null;
   // Something to send: a message, or an attached booking request (which may go without one). Until then the button is
   // the soft amber one, still pressable, so an empty send shows the form's message.
-  const ready = Boolean(v.text.trim()) || v.withRequest;
+  const ready = Boolean(v.text.trim()) || attached;
   const requestErrors = validateRequest(v);
   // A field's props in the booking form: its message shows once "Xong" or the send was pressed, or when the API gave one.
   const rfield = (name) => ({
     ...form.field(name),
     error: form.errors[name] || (bookTried ? requestErrors[name] : undefined),
   });
-  const apiRequestError = v.withRequest ? Object.keys(form.errors).find((k) => k.startsWith('request.')) : null;
+  const apiRequestError = attached ? Object.keys(form.errors).find((k) => k.startsWith('request.')) : null;
 
   // The form's <dialog>: modal as a sheet (the page behind is dimmed and out of reach, the focus stays inside), not modal
   // as a tray. When the width crosses from one to the other the same element is shown again the other way, so its fields
@@ -667,37 +638,57 @@ export default function Conversations({ view = 'list' }) {
     };
   }, [asking]);
 
+  // Gone back to the list, where there is no panel: the form is closed, and what was typed is kept.
+  if (bookOpen && !hasPanel) {
+    setBookOpen(false);
+    setAsking(false);
+  }
+
+  // Once the form has closed, the focus goes back to the button that opened it (the card and the chip are out of the page
+  // while the form is open), or to the note button when that one is gone.
+  useEffect(() => {
+    const from = openedBy.current;
+    if (bookOpen || !from) return undefined;
+    openedBy.current = null;
+    (from.current ?? bookButton.current)?.focus();
+    return undefined;
+  }, [bookOpen]);
+
   // The form is part of the new conversation's screen: opened from the panel of /tu-van (from 1280 px), it moves there,
-  // so a narrower window (a tablet turned) still has the panel and what was typed.
-  function openBooking() {
-    snapshot.current = Object.fromEntries(['withRequest', ...REQUEST_KEYS].map((k) => [k, v[k]]));
+  // so a narrower window (a tablet turned) still has the panel.
+  function openBooking(button) {
+    openedBy.current = button;
     if (!isNew) navigate('/tu-van/moi');
     setBookOpen(true);
   }
 
   // The dialog is closed here, while it is still in the page: a modal one leaves the rest of the page out of reach until
-  // then. The focus goes back to the button that opened it.
+  // then.
   function closeBooking() {
+    openedBy.current ??= resumeButton;
     setAsking(false);
     setBookOpen(false);
     formArea.current?.close();
-    bookButton.current?.focus();
   }
 
-  // The values the form had when it was opened (from the home page, or from a conversation, those it started with).
-  function cancelBooking() {
-    const saved = snapshot.current || initial;
-    ['withRequest', ...REQUEST_KEYS].forEach((k) => form.setValue(k, saved[k]));
+  // ✕, Esc, the backdrop, Back and the note button: the form closes and everything typed stays. An attached request that
+  // was changed is unfinished from here on, until "Xong" attaches it again.
+  function keepBooking() {
+    if (!attached) form.setValue('attached', null);
+    closeBooking();
+  }
+
+  // "Huỷ": back to the attached request, if the form was opened on one, else to an empty form.
+  function dropBooking() {
+    const back = v.attached ?? EMPTY_REQUEST;
+    Object.keys(EMPTY_REQUEST).forEach((k) => form.setValue(k, back[k]));
     setBookTried(false);
     closeBooking();
   }
 
-  // Huỷ, ✕, Esc, the backdrop and the note button: at once when nothing was changed, else after a question.
-  function leaveBooking() {
-    const saved = snapshot.current || initial;
-    const changed = REQUEST_KEYS.some((k) => JSON.stringify(v[k]) !== JSON.stringify(saved[k]));
-    if (!changed) cancelBooking();
-    else if (asking) keepButton.current?.focus();
+  // At once when there is nothing to lose, else after a question.
+  function cancelBooking() {
+    if (attached || !hasRequest(v)) dropBooking();
     else setAsking(true);
   }
 
@@ -706,7 +697,7 @@ export default function Conversations({ view = 'list' }) {
       if (listIsOpen(event.target)) return;
       event.preventDefault();
       if (asking) setAsking(false);
-      else leaveBooking();
+      else keepBooking();
     } else if (event.key === 'Enter' && event.target.matches('input')) {
       // Enter in a box of this form is "Xong", not the sending of the message around it.
       event.preventDefault();
@@ -723,12 +714,13 @@ export default function Conversations({ view = 'list' }) {
       formArea.current?.querySelector(`[name="${first}"]`)?.focus();
       return;
     }
-    form.setValue('withRequest', true);
+    form.setValue('attached', requestOf(v));
     closeBooking();
   }
 
+  // Off the message, not thrown away: it is unfinished again, and its card shows.
   function removeBooking() {
-    form.setValue('withRequest', false);
+    form.setValue('attached', null);
     setBookTried(false);
     bookButton.current?.focus();
   }
@@ -1000,7 +992,7 @@ export default function Conversations({ view = 'list' }) {
         <Icon name="calendar" />
         Yêu cầu đặt lịch
       </h3>
-      <button type="button" className="book-close" aria-label="Đóng, không lưu thay đổi" onClick={leaveBooking}>
+      <button type="button" className="book-close" aria-label="Đóng, giữ lại phần đã nhập" onClick={keepBooking}>
         <Icon name="close" />
       </button>
     </div>
@@ -1011,14 +1003,14 @@ export default function Conversations({ view = 'list' }) {
   const bookingFoot = asking ? (
     <div className="book-form-foot" role="group" aria-labelledby="book-ask">
       <p className="book-ask" id="book-ask">
-        {v.withRequest ? 'Bỏ thay đổi vừa nhập?' : 'Bỏ yêu cầu đang nhập?'}
+        {v.attached ? 'Bỏ thay đổi vừa nhập?' : 'Bỏ yêu cầu đang nhập?'}
       </p>
       <div className="book-actions">
         <Button key="keep" variant="secondary" ref={keepButton} onClick={() => setAsking(false)}>
           Nhập tiếp
         </Button>
-        <Button key="drop" onClick={cancelBooking}>
-          {v.withRequest ? 'Bỏ thay đổi' : 'Bỏ yêu cầu'}
+        <Button key="drop" onClick={dropBooking}>
+          Bỏ
         </Button>
       </div>
     </div>
@@ -1029,15 +1021,28 @@ export default function Conversations({ view = 'list' }) {
         {estimate.amount ? <strong>{estimate.amount}</strong> : null}
       </p>
       <div className="book-actions">
-        <Button key="cancel" variant="secondary" className="book-cancel" onClick={leaveBooking}>
+        <Button key="cancel" variant="secondary" className="book-cancel" onClick={cancelBooking}>
           Huỷ
         </Button>
         <Button key="done" className="book-done" onClick={finishBooking}>
-          {sheet ? 'Xong · đính kèm vào tin nhắn' : 'Xong'}
+          {sheet && !landscape ? 'Xong · đính kèm vào tin nhắn' : 'Xong'}
         </Button>
       </div>
     </div>
   );
+
+  // Where the message will go: under the panel's title, or, on a phone on its side, whose head is one row, in the area
+  // under it, which scrolls.
+  const destination =
+    list.status === 'ready' && Array.isArray(list.data) ? (
+      <p className="conv-destination" id="conv-destination">
+        {destinationNote(target, attached)}
+      </p>
+    ) : null;
+
+  let bookLabel = 'Thêm yêu cầu đặt lịch';
+  if (attached) bookLabel = 'Sửa yêu cầu đặt lịch';
+  else if (unfinished) bookLabel = 'Mở đặt lịch đang soạn';
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
@@ -1055,21 +1060,13 @@ export default function Conversations({ view = 'list' }) {
 
         {hasPanel ? (
           <section className="conv-thread conv-new" aria-labelledby="new-conversation">
-            <div className="conv-thread-head">
-              <h2 className="conv-thread-title" id="new-conversation">
-                Hội thoại với GradStudio
-              </h2>
-              {list.status === 'ready' && Array.isArray(list.data) ? (
-                <p className="conv-destination" id="conv-destination">
-                  {destinationNote(target, v.withRequest)}
-                </p>
-              ) : null}
-            </div>
+            <ThreadHead titleId="new-conversation">{landscape ? null : destination}</ThreadHead>
             <div className="conv-thread-messages conv-greeting">
               <p>
                 Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc bấm nút ghi chú cạnh ô nhập để gửi kèm
                 yêu cầu đặt lịch: dịch vụ, ngày và giờ bạn muốn chụp.
               </p>
+              {landscape ? destination : null}
             </div>
             <form className="chat-form conv-compose" noValidate onSubmit={form.handleSubmit}>
               {form.formError ? (
@@ -1088,16 +1085,12 @@ export default function Conversations({ view = 'list' }) {
                     // A phone's Back gesture asks a modal dialog to close; Esc is handled by bookingKey.
                     if (e.target !== e.currentTarget) return;
                     e.preventDefault();
-                    leaveBooking();
+                    keepBooking();
                   }}
                   onClose={(e) => {
-                    // Closed by the browser alone (a second Back gesture cannot be refused): shown again, so what was
-                    // typed is not lost without the question. After a close made by this page, the dialog is either
-                    // shown in its other frame or gone.
-                    const dialog = e.currentTarget;
-                    if (dialog.open || !dialog.isConnected) return;
-                    dialog.showModal();
-                    leaveBooking();
+                    // Closed by the browser alone (a second Back gesture cannot be refused). After a close made by this
+                    // page, the dialog is either shown in its other frame or gone.
+                    if (!e.currentTarget.open && e.currentTarget.isConnected) keepBooking();
                   }}
                   onPointerDown={(e) => {
                     pressedOutside.current = e.target === e.currentTarget && outsideOf(e.currentTarget, e);
@@ -1105,7 +1098,7 @@ export default function Conversations({ view = 'list' }) {
                   onClick={(e) => {
                     // The backdrop, pressed and released there: a drag that starts in the form does not close it.
                     const away = e.target === e.currentTarget && outsideOf(e.currentTarget, e);
-                    if (away && pressedOutside.current) leaveBooking();
+                    if (away && pressedOutside.current) keepBooking();
                     pressedOutside.current = false;
                   }}
                 >
@@ -1115,7 +1108,19 @@ export default function Conversations({ view = 'list' }) {
                   {bookingFoot}
                 </dialog>
               ) : null}
-              {v.withRequest && !bookOpen ? (
+              {unfinished && !bookOpen ? (
+                <DraftCard request={v} serviceName={service?.name}>
+                  <Button
+                    variant="secondary"
+                    className="book-draft-btn"
+                    ref={resumeButton}
+                    onClick={() => openBooking(resumeButton)}
+                  >
+                    Tiếp tục
+                  </Button>
+                </DraftCard>
+              ) : null}
+              {attached && !bookOpen ? (
                 <div className="book-chip" role="group" aria-label="Yêu cầu đặt lịch đính kèm">
                   <span className="book-chip-icon">
                     <Icon name="calendar" />
@@ -1129,7 +1134,8 @@ export default function Conversations({ view = 'list' }) {
                     type="button"
                     className="book-chip-btn"
                     aria-label="Sửa yêu cầu đặt lịch"
-                    onClick={openBooking}
+                    ref={editButton}
+                    onClick={() => openBooking(editButton)}
                   >
                     <Icon name="edit" />
                   </button>
@@ -1160,11 +1166,11 @@ export default function Conversations({ view = 'list' }) {
                   type="button"
                   className="book-btn"
                   ref={bookButton}
-                  aria-label={v.withRequest ? 'Sửa yêu cầu đặt lịch' : 'Thêm yêu cầu đặt lịch'}
+                  aria-label={bookLabel}
                   aria-haspopup="dialog"
                   aria-expanded={bookOpen}
                   aria-controls={bookOpen ? 'book-form' : undefined}
-                  onClick={bookOpen ? leaveBooking : openBooking}
+                  onClick={bookOpen ? keepBooking : () => openBooking(bookButton)}
                 >
                   <Icon name="note" />
                   <span className="send-tip" aria-hidden="true">

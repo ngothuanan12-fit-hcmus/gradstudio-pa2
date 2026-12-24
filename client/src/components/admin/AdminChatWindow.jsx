@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import useAction from '../../forms/useAction.js';
 import useForm from '../../forms/useForm.js';
+import useAtFoot from '../../hooks/useAtFoot.js';
 import { formatChatSeparator, vnWeekdayAndDate } from '../../utils/date.js';
 import { formatDepositPolicyMessage, formatPriceListMessage, parseQuoteMessage } from '../../utils/pricing.js';
 import { CONV_DOT_META } from '../../utils/status.js';
@@ -224,6 +225,7 @@ export default function AdminChatWindow({
     });
     return () => cancelAnimationFrame(frameId);
   }, [conv?.id, messages.length]);
+  useAtFoot(scrollRef, conv?.id);
 
   function renderPanelToggle() {
     if (singleViewMode && bookingTo) {

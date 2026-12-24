@@ -177,8 +177,8 @@ a {
 
 /* The chat workspace (/tu-van, /tu-van/:id; CustomerLayout variant="workspace"): the page is exactly one screen at
    every width, like a messaging app. The header and the one-line footer keep their height; the main part takes what
-   they leave and its children scroll inside it. dvh shrinks when a phone's on-screen keyboard opens, so the composer
-   stays visible above the keys. */
+   they leave and its children scroll inside it. dvh follows the browser's own bars, not the on-screen keyboard: for that
+   see useKeyboardRoom.js. */
 .customer-shell {
   height: 100vh;
   height: 100dvh;

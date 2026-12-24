@@ -3,6 +3,7 @@ import useAuth from '../auth/useAuth.js';
 import AccountBar, { SignOutItem } from '../components/AccountBar.jsx';
 import Icon from '../components/Icon.jsx';
 import useChatTheme from '../hooks/useChatTheme.js';
+import useKeyboardRoom from '../hooks/useKeyboardRoom.js';
 import usePageMeta from '../hooks/usePageMeta.js';
 import useFoldMenu from './useFoldMenu.js';
 
@@ -28,11 +29,12 @@ export default function CustomerLayout({
   // Below 1280 px the menu folds under a Menu button (useFoldMenu.js), with Đăng xuất as its last item.
   const menu = useFoldMenu();
   const { open, close } = menu;
+  const shell = useKeyboardRoom();
 
   const bottomLine = <p className="site-footer-bottom">GradStudio · Đồ án môn CSC13008, 2026.</p>;
 
   return (
-    <div className={shellClass}>
+    <div className={shellClass} ref={workspace ? shell : undefined}>
       {/* Source order brand, Menu, menu, account: the links follow the button that opens them. The stylesheet shows the
           account part before the button, and from 1280 px puts the menu in the middle with no button. */}
       <header className="page-header customer-header">

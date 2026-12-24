@@ -7833,3 +7833,28 @@ Changed: nothing.
 Rejected: nothing yet. Found on the way: the comment in `base.css` 180–181 says `dvh` shrinks when the on-screen keyboard opens; by the CSS definition it does not follow the keyboard.
 Known limits: the pictures show an "online" mark the API does not give, and list rows that belong to the third prompt, not done yet. No real phone and no on-screen keyboard was tried.
 By hand: An's "duyệt" is awaited.
+
+### 2026-12-25 — an unfinished booking form is kept, and the chat on a phone on its side
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and 7383fb4's client on 4604); Playwright (Chromium 1228), phone emulation, signed in as Minh Anh and as Thảo.
+Asked for: steps 2 to 4 of the fourth prompt (`brief.md`, last section), the studio's chat included.
+Kept:
+- **Closing is not cancelling.** ✕, Esc, the backdrop, Back and the note button close the form at once and keep everything; a card, "Đặt lịch đang soạn", stands over the message box with the service and what is missing, and "Tiếp tục" opens the form as it was, focus inside. "Huỷ" asks when something is typed ("Bỏ yêu cầu đang nhập?", "Bỏ" or "Nhập tiếp"), and closes at once when nothing is. A message sent meanwhile carries only its text, and the card stays.
+- **Where the values are.** `ChatPages.jsx`, a layout route around the three `/tu-van` screens, holds them in memory; `useForm` takes them as an optional `store`. They go on a reload or when the customer leaves the chat. Browser storage still holds only the token.
+- **A phone on its side**, `(orientation: landscape) and (max-height: 500px)` at every width, after the rules by width: a 48 px header, a one-row chat head, only the messages scroll, the message row at the screen's foot, the form a drawer at the right (520 px or 66 %), the list's title and tools on one row; the same for the studio's `/quan-ly`. The scripts' conditions are in one file, `components/chat/screens.js`.
+- **Measured, dark and light, no page scrolls and the message box is whole at every size:** messages 233 px at 844×390, 203 at 800×360 and 640×360, 143 at 844×300, for the customer and the studio alike (in the studio, with the ready-made replies over the box, 181, 151, 151 and 143); body of the form 284, 254, 250 and 194 px. Also 932×430, 667×375, 568×320 and 1300×480.
+- **Behaviour**, 214 checks at 360×800, 768×1024, 844×390 and 1280×800: the draft after each way of closing, a change of light and dark, a visit to another conversation, a sent message; turning 390×844, 844×390, 768×1024 and 1280×800 with the form open keeps it open with its values and focus.
+- **The same as 7383fb4, pixel by pixel, at 360×800, 768×1024 and 1280×800:** 81 views of `/`, `/lich-chup`, the chat pages (form closed, open, filled, with errors, attached; dark and light) and the studio's chat, none different. The same comparison at 844×390 finds 23 of 27 different, so it does see a change. The bodies of `POST /api/conversations` (text, text with a request, a request alone) are identical in both builds.
+- `git diff` empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`; no colour code added, no dependency. Lint, format and build pass on the copy; root tests 33/33.
+Changed, each caught by a check of this step:
+- The studio's filter words were cut at 800×360 (92 px in 88): 14 px text and a filter as wide as its options.
+- The ready-made replies left the studio's messages 91 px at 844×300: on screens up to 340 px tall they stand beside the message box.
+- At 360×640 the draft card pushed the message box 57 px below the screen (the page grew to 697 px); found only when measuring sizes the prompt does not name. The messages now give up the room, and on a short screen the greeting steps aside.
+- At 360 px the card's title took two lines (106 px tall); smaller tile and gaps, 78 px.
+- The folded menu pushed the page out of the screen on its side; it now opens over it.
+- One mistake was in the check, not in the page: 15 failures expected the focus on "Tiếp tục" after closing a form opened with the note button. It goes back to the button that opened it, as the description asks; the script was corrected.
+Differences from the package, for An: the conversation's status instead of "Đang hoạt động", which the API does not give; the box keeps its visible label, beside it; the ☰ menu stays; list rows are as before (the third prompt); "Gỡ" on an attached request turns it into a draft instead of deleting it.
+Rejected: a draft in `localStorage` (rule 4 and the prompt); a second light/dark button in the form (the prompt).
+Known limits: **no real phone and no on-screen keyboard was tried.** The keyboard was only imitated by a made-up `visualViewport`: on its side the message box then ends at 182 of the 190 px left, with the header hidden; upright nothing was changed for it. The margins for a notch (`env(safe-area-inset-*)`) stay 0 until `index.html` asks for `viewport-fit=cover`. At 320 px wide a new conversation's message box still ends below the screen, as before this step (679 px without the card, 677 with it, on 640). With the card the messages have 73 px at 844×300. Only Chromium was used.
+By hand: An approved step 1 and asked for the studio's chat too, then approved the result.
