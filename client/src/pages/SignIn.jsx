@@ -552,7 +552,7 @@ export default function SignIn() {
                 {`Phiên đăng nhập đã hết. Đăng nhập lại để mở ${(from && pageName(from)) || 'trang của bạn'}.`}
               </p>
             ) : (
-              <p className="login-note">
+              <p className={from ? 'login-note' : 'login-note login-tagline'}>
                 {from
                   ? `Đăng nhập để mở ${pageName(from) || 'trang bạn vừa chọn'}.`
                   : 'Lịch chụp, tin nhắn và ảnh của bạn ở cùng một nơi.'}

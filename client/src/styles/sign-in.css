@@ -226,9 +226,9 @@
 }
 
 /* The scene: the lens, centred. Its box keeps its size in `studio` too (the lens is only hidden), so the form does not
-   move when the mode changes. Under 861 px the form comes first: the scene above it takes only what the screen leaves
-   after the form (548 px, the whole card at 360 px), at most 440 px from 600 px and 300 px below, and at least 120 px.
-   A screen too short for both (under 668 px) shows no scene and no lamp, and the card starts at the top. */
+   move when the mode changes. It shows at every size (MO-TA.md section 2). Under 861 px it stands above the form and
+   takes what the screen leaves after it (548 px), at most 440 px from 600 px and 300 px below, and never less than
+   176 px: a shorter screen scrolls. A low landscape screen has its own layout, at the end of the page's rules. */
 .login-scene {
   position: relative;
   z-index: 1;
@@ -236,18 +236,12 @@
 }
 @media (min-width: 600px) and (max-width: 860px) {
   .login-scene {
-    height: clamp(120px, calc(100dvh - 548px), 440px);
+    height: clamp(176px, calc(100dvh - 548px), 440px);
   }
 }
 @media (max-width: 599px) {
   .login-scene {
-    height: clamp(120px, calc(100dvh - 548px), 300px);
-  }
-}
-@media (max-width: 860px) and (max-height: 667px) {
-  .login-scene,
-  .login-lamp {
-    display: none;
+    height: clamp(176px, calc(100dvh - 548px), 300px);
   }
 }
 @media (min-width: 861px) {
@@ -257,8 +251,9 @@
     height: 100dvh;
   }
 }
-/* A circle the smaller of 96vh and 60vw across; 440 px under 861 px, cropped by the scene on purpose (MO-TA.md). Its
-   centre stays on the scene's centre when it is larger than the scene (a grid track would grow to fit it instead). */
+/* A circle the smaller of 96vh and 60vw across (56vw up to 1180 px); 440 px under 861 px, cropped by the scene on
+   purpose (MO-TA.md). Its centre stays on the scene's centre when it is larger than the scene (a grid track would grow
+   to fit it instead). */
 .login-lens {
   position: absolute;
   top: 50%;
@@ -266,6 +261,11 @@
   width: min(96vh, 60vw);
   aspect-ratio: 1;
   translate: -50% -50%;
+}
+@media (max-width: 1180px) {
+  .login-lens {
+    width: min(96vh, 56vw);
+  }
 }
 @media (max-width: 860px) {
   .login-lens {
@@ -321,18 +321,6 @@
 @media (min-width: 1181px) {
   .login-form-wrap {
     padding: var(--space-32) 88px var(--space-32) var(--space-32);
-  }
-}
-/* No scene above it (a short screen, see .login-scene): the card keeps 24 px from the top; under 600 px, where it is as
-   wide as the screen, it starts 8 px under the toggle instead of under its corner. */
-@media (max-width: 860px) and (max-height: 667px) {
-  .login-form-wrap {
-    padding-top: var(--space-24);
-  }
-}
-@media (max-width: 599px) and (max-height: 667px) {
-  .login-form-wrap {
-    padding-top: calc(var(--space-24) + 44px + var(--space-8));
   }
 }
 /* The card and the lamp that hangs on its top edge. The lamp is out of the flow, so it takes no room in `cinema`. */
@@ -457,6 +445,106 @@
 }
 .login-card .btn-primary {
   width: 100%;
+}
+
+/* A low landscape screen (a phone on its side, MO-TA.md section 2): the scene on the left (44), as tall as the screen,
+   and a compact form on the right (56). It wins over the width rules above, so it comes after them. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 640px) {
+  .sign-in-page {
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    align-content: stretch;
+  }
+  .login-scene {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+  /* The whole lens. */
+  .login-lens {
+    width: min(96vh, 42vw);
+  }
+  /* The set stands on the page's bottom edge, 109 % wide and 9 % to the left, so the card does not hide the camera and
+     the girl, who are back; a screen taller than the drawing still gets it full height. */
+  .login-set {
+    position: absolute;
+    bottom: 0;
+    left: -9%;
+    width: 109%;
+    max-width: none;
+    height: auto;
+    min-height: 100%;
+    aspect-ratio: 1440 / 900;
+  }
+  .login-set .login-cast {
+    display: inline;
+  }
+  /* At most 340 px, on the right, clear of the toggle (24 px from the edge, 44 px wide, 12 px apart). */
+  .login-form-wrap {
+    justify-items: end;
+    padding: var(--space-8) calc(var(--space-24) + 44px + var(--space-12)) var(--space-8) 0;
+  }
+  .login-stage {
+    max-width: 340px;
+  }
+  .login-card {
+    gap: var(--space-12);
+    /* 20 px at the sides. */
+    padding: var(--space-16) calc(var(--space-16) + var(--space-4));
+  }
+  .login-card .page-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  /* Only the general line goes: what the sign-in opens, and why the user was signed out, stay. */
+  .login-tagline {
+    display: none;
+  }
+  .login-card .sign-in-form {
+    gap: var(--space-8);
+  }
+  .login-card .field-label,
+  .login-switch {
+    line-height: 20px;
+  }
+  .login-card .input,
+  .login-card .btn-primary {
+    min-height: var(--control-height-sm);
+  }
+  .login-card .btn-primary {
+    margin-top: var(--space-4);
+  }
+  /* Still a 44 px target, on a 20 px line. */
+  .login-switch a {
+    margin-block: -12px;
+  }
+}
+/* The title and the brand share a row, the title on the left, where both fit (the card is 278 px wide at 640 px). */
+@media (orientation: landscape) and (min-width: 620px) and (max-height: 640px) {
+  .login-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .login-card > * {
+    grid-column: 1 / -1;
+  }
+  .login-card > .page-title {
+    grid-area: 1 / 1;
+  }
+  .login-card > .login-brand {
+    grid-area: 1 / 2;
+  }
+}
+/* The team's smallest text is 16 px; the design has 15. */
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 700px) and (max-height: 640px) {
+  .login-brand {
+    font-size: 16px;
+  }
+}
+/* Under 470 px of height the lamp is above the screen: its cord is not reached by Tab, its light stays behind the card. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 469px) {
+  .login-cord {
+    visibility: hidden;
+  }
 }
 
 /* After a sign-in in `studio`: one flash that fades in 0.7 s. */
