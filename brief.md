@@ -1512,3 +1512,7 @@ Shown what was found, An answered four questions. How to keep the navigation, si
 An, after f533498, with three screenshots of a preview on port 4188 (a console error `Cannot read properties of null (reading 'style')` in a `ResizeObserver`, the overflow list of /dang-nhap, and /dang-nhap at 360 px and at 768×500 px):
 
 > sửa aria-haspopup trước, trang login ở 360 và 768 không load được, cả hai không thấy chỗ đăng nhập ngay mà phải lướt xuống làm mất thao tác
+
+An, told that the branch was 20 commits behind `origin/main` and must be merged before 28/12 to be in PA#5's `final` tag:
+
+> đồng ý, merge origin/main vào ui/soft-shapes

@@ -7644,3 +7644,16 @@ Kept:
 Changed: the first version set the card's top padding in the same block that hides the scene, before the `.login-form-wrap` rules, whose `padding` shorthand came later and reset it; the rule was moved after them.
 Rejected: keeping `MO-TA.md`'s 176 px minimum from 600 px: it is what put the button below a 500 px screen.
 By hand: none before the commit.
+
+### 2026-12-24 — `origin/main` (PR #71 and #72) merged into `ui/soft-shapes`
+
+Commit: 8607db4 (the merge) and the commit that adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). `git fetch`, `git merge --no-ff --no-commit origin/main` in the worktree; a `git archive` copy of 8607db4 with its own `npm ci --ignore-scripts`, root and `client/`.
+Asked for: "đồng ý, merge origin/main vào ui/soft-shapes" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on").
+Kept:
+- `origin/main` at 052dea9, 20 commits since the branch's base d123dad: Khánh's PA#5 K1 and K2 (PR #71 and #72), which change only `AI-LOG.md`, `HARNESS.md`, `brief.md` and add `checks/ci-runs.png`.
+- `HARNESS.md` and the picture merged without conflict. `AI-LOG.md` and `brief.md` conflicted where both sides had added at the end. Both are kept word for word: main's block first (the `## PA#5` heading, entries K2.1–K2.8 and K1.0–K1.8; Khánh's two `brief.md` sections), then this branch's entries and sections, as 9b20850 kept both K2 and K1. Checked with `diff`: against `origin/main` each file only gains lines at its end, against the branch's tip it only gains main's block at the conflict, and no line of either side is missing.
+- **Gates on the copy of 8607db4.** `format:check` and `lint` pass, root `npm test` 33/33, the client builds. `git diff eccb96b 8607db4 -- client server mock docs/api test` is empty: the merge changes no code, so the measurements of the entries above still hold. The server tests were not run: neither side changed `server/`.
+Changed: nothing.
+Rejected: ordering the two blocks by date; main's entries are already on `main` in that order, and this branch's entries stay together.
+By hand: An approved the merge. Nothing is pushed.
