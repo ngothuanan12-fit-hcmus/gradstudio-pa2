@@ -22,7 +22,8 @@ const FILTERS = [
   { id: 'done', label: 'Hoàn thành', test: (c) => c.status === 'Hoàn thành' },
 ];
 
-// From this many conversations on, the list has a search box and a filter (An's design); fewer are read at a glance.
+// From this many conversations on, the list has a search box; fewer are read at a glance. The filter is always there (An,
+// 2026-12-25), but for a customer with no conversation at all.
 const MANY = 8;
 
 // The customer's conversations, newest first, with the page's title: /tu-van, and beside the chat where there is room
@@ -40,13 +41,12 @@ export default function CustomerConversations({ currentId = null, isNew = false 
   const items = conversations.data;
   const waiting = !items || (!bookings.data && bookings.status !== 'error' && items.some((c) => c.bookingId));
   const many = Boolean(items) && items.length >= MANY;
-  const shown = many
-    ? items.filter(
-        (c) =>
-          active.test(c) &&
-          matches(words, nameOf(c, bookingOf(c, bookings.data), 'customer'), c.lastMessage.text, c.bookingId),
-      )
-    : items;
+  const canFilter = items ? items.length > 0 : conversations.status !== 'error';
+  const shown = items?.filter(
+    (c) =>
+      active.test(c) &&
+      (!many || matches(words, nameOf(c, bookingOf(c, bookings.data), 'customer'), c.lastMessage.text, c.bookingId)),
+  );
 
   // The button goes away with the empty result, so the focus moves to the title.
   function showAll() {
@@ -113,14 +113,16 @@ export default function CustomerConversations({ currentId = null, isNew = false 
             Hội thoại mới
           </span>
         </Link>
-        {many ? (
+        {canFilter ? (
           <div className="convo-tools">
-            <ConversationSearch
-              id="my-conversations-search"
-              value={words}
-              placeholder="Tên buổi chụp hoặc nội dung"
-              onChange={(next) => setView((v) => ({ ...v, words: next }))}
-            />
+            {many ? (
+              <ConversationSearch
+                id="my-conversations-search"
+                value={words}
+                placeholder="Tên buổi chụp hoặc nội dung"
+                onChange={(next) => setView((v) => ({ ...v, words: next }))}
+              />
+            ) : null}
             <div className="conv-filter" role="group" aria-label="Lọc hội thoại theo trạng thái">
               {FILTERS.map((f) => (
                 <button

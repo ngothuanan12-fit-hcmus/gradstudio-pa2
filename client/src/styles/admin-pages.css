@@ -150,6 +150,7 @@
 @media (min-width: 768px) {
   .detail-row {
     grid-template-columns: 11rem minmax(0, 1fr);
+    align-items: baseline;
     gap: var(--space-16);
   }
 }
@@ -787,6 +788,7 @@ html:has(.staff-lightbox[open]) {
 .detail-form-grid,
 .detail-form-grid-4 {
   display: grid;
+  align-items: start;
   gap: var(--space-16);
   min-width: 0;
 }
@@ -804,7 +806,6 @@ html:has(.staff-lightbox[open]) {
 @media (min-width: 1280px) {
   .booking-detail-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
   }
   .detail-form-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

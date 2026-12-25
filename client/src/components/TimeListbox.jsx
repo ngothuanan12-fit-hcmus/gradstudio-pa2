@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import listRoom from './ui/listRoom.js';
 
 // A time picker after the Minimal Soft UI design's ControlsPopovers dropdown, written for React: a button with a clock,
 // the time and a chevron, opening a listbox of times (always 24-hour, unlike <input type="time">). The label is a real,
@@ -8,10 +9,22 @@ import Icon from './Icon.jsx';
 // Esc closes back to the button, Tab closes; typing digits jumps ("18" → 18:00). It opens with the chosen time in the
 // middle of the list (its scrollTop set, not scrollIntoView, which would scroll the page too), above the button when
 // there is no room below, and closes on a press outside. `name` is on the button, so a form can focus it by name.
-export default function TimeListbox({ id, label, name, value, options, error, onChange, inline = false }) {
+// LIST_MAX is .tl-list's height at most, with the 8 px round it (ui.css).
+const LIST_MAX = 288;
+export default function TimeListbox({
+  id,
+  label,
+  name,
+  value,
+  options,
+  error,
+  onChange,
+  inline = false,
+  disabled = false,
+}) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [above, setAbove] = useState(false);
+  const [{ above, room }, setPlace] = useState({ above: false, room: LIST_MAX });
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
   const listRef = useRef(null);
@@ -21,8 +34,7 @@ export default function TimeListbox({ id, label, name, value, options, error, on
   const errorId = error ? `${id}-error` : undefined;
 
   function show() {
-    const rect = buttonRef.current?.getBoundingClientRect();
-    setAbove(Boolean(rect) && window.innerHeight - rect.bottom < 300 && rect.top > window.innerHeight - rect.bottom);
+    setPlace(listRoom(buttonRef.current, LIST_MAX));
     start.current = Math.max(0, options.indexOf(value));
     setActive(start.current);
     setOpen(true);
@@ -112,6 +124,7 @@ export default function TimeListbox({ id, label, name, value, options, error, on
           aria-labelledby={`${id}-label ${id}`}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={errorId}
+          disabled={disabled}
           onClick={() => (open ? close() : show())}
           onKeyDown={onButtonKey}
         >
@@ -123,6 +136,7 @@ export default function TimeListbox({ id, label, name, value, options, error, on
           <ul
             ref={listRef}
             id={listId}
+            style={{ '--room': `${room}px` }}
             className={above ? 'tl-list is-above' : 'tl-list'}
             role="listbox"
             tabIndex={-1}

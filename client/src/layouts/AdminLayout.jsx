@@ -21,6 +21,7 @@ export default function AdminLayout({
   scheduleOpen = false,
   onOpenSchedule,
   scheduleTriggerRef,
+  menuButtonRef,
   signOutGuard,
   children,
 }) {
@@ -34,7 +35,7 @@ export default function AdminLayout({
   const isBookingRoute = pathname === '/quan-ly/booking' || pathname.startsWith('/quan-ly/booking/');
   const role = auth.user ? ROLE_NAME[auth.user.role] : null;
   const roleLabel = auth.user ? (auth.user.name === role ? role : `${role} · ${auth.user.name}`) : null;
-  const menu = useFoldMenu();
+  const menu = useFoldMenu(menuButtonRef);
   const { open, close } = menu;
   const shell = useKeyboardRoom();
   const toggle = hasMenu ? (

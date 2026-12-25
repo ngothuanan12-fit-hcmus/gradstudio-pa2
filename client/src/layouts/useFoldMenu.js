@@ -3,12 +3,14 @@ import { useLocation } from 'react-router';
 
 // The header's menu below 1280 px, folded under a Menu button (CustomerLayout, AdminLayout). It is open only for the
 // page it was opened on, so moving to another page closes it without an effect; a link click and Escape close it too,
-// and Escape puts the focus back on the Menu button.
-export default function useFoldMenu() {
+// and Escape puts the focus back on the Menu button. `givenRef`: a page's own ref to that button, for a dialog opened from
+// the menu, which gives the focus back to it (ScheduleSheet).
+export default function useFoldMenu(givenRef) {
   const { pathname } = useLocation();
   const [openOn, setOpenOn] = useState(null);
   const open = openOn === pathname;
-  const toggleRef = useRef(null);
+  const ownRef = useRef(null);
+  const toggleRef = givenRef ?? ownRef;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -19,7 +21,7 @@ export default function useFoldMenu() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, toggleRef]);
 
   return {
     open,

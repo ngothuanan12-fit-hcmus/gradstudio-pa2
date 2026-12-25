@@ -7918,3 +7918,40 @@ Differences from the package, for An: a message of 600 characters folds at 320 a
 Rejected: `interactive-widget=resizes-content`, a failed bubble with its own button (both An); a button that enlarges the box (the prompt).
 Known limits: **no real phone and no on-screen keyboard was tried, iPhone or Android: not checked.** The 1,500-character message was seen only with data changed on the way to the page, as the limit is 1,000. After the first message of a new conversation the page changes, so the keyboard closes there. Only Chromium was used.
 By hand: An decided the five points and approved the result.
+
+### 2026-12-25 — an audit of every page in Polypane, and the fixes An approved
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). Polypane (360×800, 768×1024, 1280×800, 844×390) and Playwright (Chromium 1228; those four sizes and 320×640, 360×640, 769×1024, 1024×768, 1440×900) on an own mock (3101) and Vite (5188); the comparison on `vite preview` of this source and of 1008284 (4603, 4604, mock 3601). Signed in as each role.
+Asked for: the audit prompt (`brief.md`, last section): first a report with no file changed, then only what An approved, with An's conditions, which are there word for word.
+Found, and fixed as approved:
+
+| | Page | Fault | Now |
+|---|---|---|---|
+| M1 | `/tu-van/:id` | the error box stretched to the whole chat, "Thử lại" with it | as tall as its words, the button 48 px |
+| M2 | `/quan-ly/booking/:id` | three fields of one row at different heights, one 76 px tall | tops level, all 48 px |
+| M3 | the photo viewer at 844×390 | the photo 76×114 px, smaller than in the grid | 212×318 px; the strip hidden only on a phone on its side |
+| M4 | `/lich-chup/:id/anh` | Tab put photos under the "Đã chọn" bar (WCAG 2.4.11) | the page scrolls them clear of it |
+| M5 | "Lịch thợ và phòng" | closing it from the folded menu lost the focus (2.4.3) | to the Menu button below 1280 px, to its own button above |
+| M6 | the days of `/lich-chup` | the spoken name did not hold the words shown (2.5.3) | "T6 16 tháng 10, …", and `aria-current="date"` on the chosen day |
+| M7 | placeholders | the browser's grey, too faint | `--ink-muted`, `opacity: 1`: at least 6.11:1 light, 7.57:1 dark |
+
+Minor, 1 to 12: the customer's filter always shown, the search box from 8 conversations; the booking's four times as 24-hour lists that keep a time such as 08:15; studio pages light from the first thing React draws; the footer no longer jumps while a list loads; Esc closes "Chép giờ" and gives the focus back; a list near the foot of a low screen fits it and scrolls; no tip over the draft card; "18/10" in place of the date tile below 360 px, as the date is nowhere else on that screen; the clock icon on the line of its words; labels and values on one baseline; no footer on `/cong-viec` on a phone on its side; a taller "Về trang chủ" on the 404 page.
+Kept:
+- **Checks on the fixes:** M1 to M6 1,179, 0 failures; M7 and the minor ones 405, 5 failures, all the one moment named under "Left as it is"; Tab past the pinned pay bar 1,393, 0 failures. No test and no spec ties the filter to eight conversations.
+- **Nothing else moved:** 504 full-page pictures against 1008284 (37 pages and states, nine sizes, both themes for the customer). Every difference lies where a fix is; the ones its place did not explain were looked at as pictures: the page behind the photo viewer, scrolled a little further by M4, the schedule dialog, one line shorter and centred again, and the browser's own noise in scaled photos (the old build against itself differs there too). After it only two things changed, each checked by itself: the Tab stop of a list and the padding of the status in the chat's bar below 360 px.
+- axe on 27 page and theme pairs at four sizes: no fault at A or AA. The Tab walk of every page finds nothing covered and no missing ring. 600 checks with the mock in its `error`, `empty` and `slow` modes, 0 failures. The checks of the third and fifth prompts pass again (314, 737, 220), and the booking draft's 214.
+- `git diff` empty for `tokens.css`, `docs/api`, `mock`, `server`, `test`, `index.html` and the package files; no colour code, no `!important`. The room a list has is given to CSS as a custom property (`--room`), as elsewhere in the client. Lint, format and build pass on the copy; root tests 33/33.
+Changed, each caught by a check of this step:
+- In the pictures the status of the chat's bar at 320 px was 2 px from the bar's edge once the date stood under it; its padding is smaller there, 5 px free now.
+- At 568×320 the selection bar was 126 px tall, more than the 112 px kept free for it: a focused photo was still covered. Found by the Tab walk; the bar is one row of 84 px there now.
+- **The same fault as M4 in the next state:** once the choice is saved, the pinned "Thanh toán" bar covered focused photos, 337 times in the walk. An had approved the selection bar only; the same rule was added for this bar, and An is told.
+- Closing the schedule by a press beside it lost the focus at every width, 1280 px included, since the press itself takes it. Found when M5 was tried with Esc, the button and the backdrop.
+- The fix of Minor 6 made short lists scroll, and a browser makes a list that scrolls a Tab stop: at 844×390 Tab went into the list, not to the next field. Found by repeating the dialog checks of the audit; the list has `tabIndex={-1}`.
+- The first rerun of the slow, error and empty checks proved nothing: the mock was in its normal mode. Seen in the output, which showed ordinary data; run again with a mock in each mode.
+- Polypane reports the contrast of the studio's five filter words; measured, they are 6.11:1, and 10.41:1 for the chosen one on its pill, and axe in Chromium does not report them. Taken as a false alarm, nothing changed.
+- Two older scripts fail on 1008284 as well: they expect what the fifth prompt changed on purpose.
+Differences from An's conditions: no `padding-bottom` under the photos, as the bar is sticky and comes to rest 16 px below the last row, measured at every size. "Không có quyền" on a studio address is light now, for a customer too, as the page before it is.
+Left as it is, for An: `index.html` starts dark, and only a script there would change it. On the build the page is light before its first paint; with a processor four times slower and a 3G line an empty dark page shows for 20 to 60 ms on studio addresses (about 130 ms on the dev server, the 5 failures above). A booking's time can no longer be typed to an odd minute, only half hours and the times already in use. Also seen and not in the approved list: two more low links ("Về trang của bạn", "Hội thoại với studio"), the date picker taller than a low screen, SEO-only notes.
+Known limits: only Chromium was used, so the placeholder's `opacity` for Firefox is by its rule, not seen; no real phone, no screen reader. The saved choice of the pinned bar's check was put into the answer on the way to the page.
+By hand: An set the conditions, item by item, and approved the result.

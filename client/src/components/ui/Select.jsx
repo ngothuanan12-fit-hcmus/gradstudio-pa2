@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
+import listRoom from './listRoom.js';
 
 // Custom accessible listbox select with keyboard navigation and automatic viewport boundary flip.
+// MENU_MAX is .cs-menu's height at most (admin.css). The keys stay on the button, so the list is no Tab stop, which a
+// browser would make of a list that scrolls.
+const MENU_MAX = 240;
 export default function Select({
   id,
   label,
@@ -24,11 +28,12 @@ export default function Select({
 
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [pos, setPos] = useState({ above: false, alignEnd: false });
+  const [pos, setPos] = useState({ above: false, alignEnd: false, room: MENU_MAX });
 
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
+  const pointed = useRef(false);
 
   const selected = options.find((opt) => opt.value === value) || null;
 
@@ -65,13 +70,11 @@ export default function Select({
       const menu = menuRef.current;
       if (!trigger || !menu) return;
       const rect = trigger.getBoundingClientRect();
-      const menuHeight = menu.offsetHeight || 240;
       const menuWidth = menu.offsetWidth || rect.width;
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      const above = spaceBelow < menuHeight + 12 && spaceAbove > spaceBelow;
+      // The height of all its options, not the one it has now, which may already be cut to the room.
+      const { above, room } = listRoom(trigger, Math.min(menu.scrollHeight + 2, MENU_MAX));
       const alignEnd = rect.left + menuWidth > window.innerWidth - 12 && rect.right - menuWidth >= 12;
-      setPos({ above, alignEnd });
+      setPos({ above, alignEnd, room });
     }
 
     updatePosition();
@@ -102,8 +105,20 @@ export default function Select({
     };
   }, [open]);
 
+  // The option the keys are on stays in view: the list's own scrollTop, not scrollIntoView, which would scroll the page
+  // too. Not for the option under the pointer, or the list would slip away from it.
+  useEffect(() => {
+    const menu = menuRef.current;
+    const option = menu?.children[activeIndex];
+    if (!open || !option || pointed.current) return undefined;
+    const least = option.offsetTop + option.offsetHeight - menu.clientHeight;
+    menu.scrollTop = Math.max(least, Math.min(menu.scrollTop, option.offsetTop));
+    return undefined;
+  }, [open, activeIndex, pos.room]);
+
   function handleTriggerKeyDown(event) {
     if (disabled) return;
+    pointed.current = false;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       if (!open)
@@ -157,7 +172,11 @@ export default function Select({
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={describedBy}
           disabled={disabled}
-          onClick={() => (open ? setOpen(false) : openMenu(-1))}
+          onClick={() => {
+            pointed.current = false;
+            if (open) setOpen(false);
+            else openMenu(-1);
+          }}
           onKeyDown={handleTriggerKeyDown}
         >
           <span id={`${fieldId}-value`} className={selected ? 'cs-value' : 'cs-placeholder'}>
@@ -172,8 +191,10 @@ export default function Select({
           <ul
             ref={menuRef}
             id={listboxId}
+            style={{ '--room': `${pos.room}px` }}
             className={`cs-menu${pos.above ? ' is-above' : ''}${pos.alignEnd ? ' is-align-end' : ''}`}
             role="listbox"
+            tabIndex={-1}
             aria-labelledby={labelId}
           >
             {options.map((opt, idx) => {
@@ -188,6 +209,7 @@ export default function Select({
                   aria-disabled={opt.disabled ? 'true' : undefined}
                   className={`cs-option${isSelected ? ' is-selected' : ''}${isActive ? ' is-active' : ''}${opt.disabled ? ' is-disabled' : ''}`}
                   onMouseEnter={() => {
+                    pointed.current = true;
                     if (!opt.disabled) setActiveIndex(idx);
                   }}
                   onClick={() => commit(opt)}

@@ -12,10 +12,13 @@ const FOCUSABLE_SELECTOR = [
 ].join(', ');
 
 // Accessible modal dialog wrapping AdminResourceSchedule with backdrop blur, strict focus trap, and focus restoration.
+// Closed, it gives the focus back to what opened it; if that folded away with the header's menu (below 1280 px), to the
+// Menu button.
 export default function ScheduleSheet({
   open,
   onClose,
   triggerRef,
+  menuButtonRef,
   initialDate,
   draftSlot,
   staffQuery,
@@ -30,6 +33,7 @@ export default function ScheduleSheet({
   useEffect(() => {
     if (!open) return undefined;
     const previousFocus = triggerRef?.current || document.activeElement;
+    const menuButton = menuButtonRef?.current;
     document.body.classList.add('modal-open');
 
     const focusFrame = requestAnimationFrame(() => {
@@ -76,11 +80,10 @@ export default function ScheduleSheet({
       cancelAnimationFrame(focusFrame);
       document.removeEventListener('keydown', handleKeyDown);
       document.body.classList.remove('modal-open');
-      if (previousFocus && typeof previousFocus.focus === 'function') {
-        previousFocus.focus();
-      }
+      const target = previousFocus?.getClientRects().length ? previousFocus : menuButton;
+      target?.focus();
     };
-  }, [open, onClose, triggerRef]);
+  }, [open, onClose, triggerRef, menuButtonRef]);
 
   if (!open) return null;
 
@@ -89,7 +92,10 @@ export default function ScheduleSheet({
       ref={backdropRef}
       className="sheet-backdrop"
       onMouseDown={(event) => {
-        if (event.target === backdropRef.current) onClose();
+        if (event.target !== backdropRef.current) return;
+        // Or the press would take the focus onClose gives back.
+        event.preventDefault();
+        onClose();
       }}
     >
       <div

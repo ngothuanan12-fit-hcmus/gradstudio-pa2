@@ -174,6 +174,11 @@ a {
 .page-shell-short > main {
   min-height: 0;
 }
+/* While the data of a long screen loads (LoadingState, `tall`), the footer waits below the screen, where it will be. */
+.page-shell-short > main:has(.state-loading.is-tall) {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 
 /* The chat workspace (/tu-van, /tu-van/:id; CustomerLayout variant="workspace"): the page is exactly one screen at
    every width, like a messaging app. The header and the one-line footer keep their height; the main part takes what

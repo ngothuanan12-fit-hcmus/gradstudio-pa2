@@ -208,6 +208,43 @@
 .conv-thread-bar > .conv-status-line {
   flex: none;
 }
+/* The narrowest phones: the day as "18/10" under the status instead of the tile, so the name keeps its two lines. */
+.conv-thread-day {
+  display: none;
+}
+@media (max-width: 359px) {
+  .conv-thread-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    row-gap: 0;
+  }
+  .conv-thread-bar > .convo-tile {
+    display: none;
+  }
+  .conv-thread-bar > .conv-head-back,
+  .conv-thread-bar > .conv-thread-title {
+    grid-row: 1 / span 2;
+  }
+  .conv-thread-bar > .conv-status-line {
+    grid-column: 3;
+  }
+  .conv-thread-bar > .conv-status-line:last-child {
+    grid-row: 1 / span 2;
+  }
+  .conv-thread-bar > .conv-status-line:not(:last-child) .status-badge {
+    padding-block: 0;
+  }
+  .conv-thread-day {
+    display: block;
+    grid-area: 2 / 3;
+    justify-self: end;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+  }
+}
 .conv-thread-bar .status-badge {
   padding-inline: var(--space-8);
   font-size: 14px;
@@ -261,6 +298,10 @@
   flex: 1 1 0;
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
+}
+/* While a conversation loads, or cannot, the notice is as tall as its text, not as the column. */
+.conv-workspace.is-detail > .state {
+  align-self: start;
 }
 /* The panel fills its cell and its parts share that height: the head and the composer keep their own size, the
    messages take what is left and scroll. The composer stays at the bottom of the screen at every width. */
@@ -373,7 +414,6 @@
     background: var(--surface);
   }
   .conv-workspace.is-detail > .state {
-    display: block;
     margin-inline: var(--side-left) var(--side-right);
   }
   .conv-workspace.is-detail > .conv-thread > .conv-thread-messages {
@@ -459,12 +499,6 @@
 .conv-thread .input {
   border-radius: var(--conv-radius-field);
 }
-/* The faint words in an empty field: the muted text colour, not the browser's own grey, which is the same in light and
-   dark. */
-.conv-thread .input::placeholder {
-  color: var(--ink-muted);
-  opacity: 1;
-}
 /* Messages apart, as in the design: 24 px between bubbles, each as wide as its text up to 85 % of the panel and 560 px
    (600 px beside the list), so the studio's sit on the left and the customer's on the right, with room between.
    Rows keep their own height: in the panel's middle area (a fixed height from 1280 px) a short thread no longer
@@ -532,7 +566,7 @@
 }
 /* (The <1280 px block that used to let the page grow instead of scroll was here; now the workspace fills one screen
    at every width — see the rules above .conv-workspace.) */
-/* The list's filter (from eight conversations on): a pill track (--surface-raised, a --line edge, 4 px inside), each option as wide as its word;
+/* The list's filter: a pill track (--surface-raised, a --line edge, 4 px inside), each option as wide as its word;
    the chosen one in the accent fill with the glow, as the design's segmented control. Options 44 px tall (the team's
    tap size; the design's are 32 px), words at 16 px. */
 .conv-filter {

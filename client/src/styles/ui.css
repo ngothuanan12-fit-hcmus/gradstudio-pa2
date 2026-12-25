@@ -85,6 +85,12 @@
     border-color var(--motion-fast) var(--ease-out),
     box-shadow var(--motion-fast) var(--ease-out);
 }
+/* The faint words in an empty box: the muted text colour (4.5:1 on every box, light and dark), not the browser's grey.
+   Firefox also fades them, hence the opacity. */
+.input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
 @media (hover: hover) {
   /* Not while focused or invalid: those edges win under the pointer too. */
   .input:hover:not(:disabled, :focus-visible, [aria-invalid='true']) {
@@ -226,9 +232,12 @@
 .state-empty {
   color: var(--ink-muted);
 }
+/* Where a page gives the box more height than it needs, the text and "Thử lại" keep their own and stay at the top. */
 .state-error {
   display: grid;
   gap: var(--space-12);
+  align-content: start;
+  align-items: start;
   justify-items: start;
   border-color: var(--danger);
 }
@@ -286,7 +295,7 @@
   cursor: pointer;
 }
 @media (hover: hover) {
-  .tl-trigger:hover {
+  .tl-trigger:not(:disabled):hover {
     border-color: var(--ink-muted);
   }
 }
@@ -310,6 +319,11 @@
 .tl-trigger[aria-invalid='true'] {
   border: 2px solid var(--danger);
 }
+.tl-trigger:disabled {
+  color: var(--ink-muted);
+  background: var(--busy);
+  cursor: not-allowed;
+}
 .tl-list {
   position: absolute;
   top: calc(100% + var(--space-4));
@@ -319,7 +333,8 @@
   gap: 2px;
   width: 100%;
   min-width: 140px;
-  max-height: 280px;
+  /* Or the room there is on the screen (components/ui/listRoom.js). */
+  max-height: min(280px, var(--room, 280px));
   margin: 0;
   padding: var(--space-4);
   overflow-y: auto;

@@ -10,10 +10,12 @@ import useAuth from './useAuth.js';
 export default function RequireRole({ roles, children }) {
   const auth = useAuth();
   const location = useLocation();
+  // What stands in for a studio page is light as that page is, so nothing dark flashes before it opens.
+  const theme = roles.includes('customer') ? 'cinema' : 'studio';
 
   if (auth.status === 'checking') {
     return (
-      <CustomerLayout title="GradStudio">
+      <CustomerLayout title="GradStudio" theme={theme}>
         <h1 className="page-title">Đang mở trang</h1>
         <LoadingState label="Đang kiểm tra đăng nhập…" />
       </CustomerLayout>
@@ -21,7 +23,7 @@ export default function RequireRole({ roles, children }) {
   }
   if (auth.status === 'error') {
     return (
-      <CustomerLayout title="GradStudio">
+      <CustomerLayout title="GradStudio" theme={theme}>
         <h1 className="page-title">Chưa kiểm tra được đăng nhập</h1>
         <ErrorState error={auth.error} onRetry={auth.retry} />
       </CustomerLayout>
@@ -32,7 +34,7 @@ export default function RequireRole({ roles, children }) {
   }
   if (!roles.includes(auth.user.role)) {
     return (
-      <CustomerLayout title="Không có quyền: GradStudio">
+      <CustomerLayout title="Không có quyền: GradStudio" theme={theme}>
         <h1 className="page-title">Trang này không dành cho tài khoản của bạn</h1>
         <p>Bạn đang đăng nhập với tài khoản {auth.user.name}.</p>
         <p>

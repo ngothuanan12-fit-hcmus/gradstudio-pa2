@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import useStudioClock from '../../clock/useStudioClock.js';
+import { vnShortDate } from '../../utils/date.js';
 import Icon from '../Icon.jsx';
 import { DateTile } from './ConversationRows.jsx';
 
@@ -17,7 +18,8 @@ export default function ThreadHead({ titleId, children }) {
 }
 
 // The same head when the chat has the screen to itself, one row: the way back to the list, the conversation's tile and
-// name as in the list, and `children` (the status) at the end. The name is the page's title there, so it is its h1.
+// name as in the list, and `children` (the status) at the end. The name is the page's title there, so it is its h1. Below
+// 360 px the day stands under the status, "18/10", in the tile's place (chat.css).
 export function ThreadBar({ titleId, name, booking = null, children }) {
   const { today } = useStudioClock();
   return (
@@ -30,6 +32,12 @@ export function ThreadBar({ titleId, name, booking = null, children }) {
         {name}
       </h1>
       {children}
+      {booking ? (
+        <span className="conv-thread-day">
+          <span className="sr-only">Buổi chụp </span>
+          {vnShortDate(booking.date)}
+        </span>
+      ) : null}
     </div>
   );
 }

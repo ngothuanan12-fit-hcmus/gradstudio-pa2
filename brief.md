@@ -1712,3 +1712,42 @@ The audit prompt, which the assistant had adapted to this project from a general
 > 3. Re-check every changed page on all nine panes, in both themes where there is a toggle. Compare with the Phase 1 screenshots: nothing else may have moved.
 > 4. Run npm run format:check, npm run lint, npm test, and the client build. Add an AI-LOG.md entry with what went wrong and which check caught it.
 > 5. Do not commit or push. Give me the final table (what was fixed, what was left and why), before/after screenshots, and the empty git diff of the protected paths, then ask me.
+
+An, after the report of phase 1 (seven major findings, M1 to M7, and twelve minor ones):
+
+> duyệt, commit prompt 5 rồi sửa
+>
+> Major (M1–M7)
+> M1 (Khung lỗi /tu-van/:id): Duyệt. Nhắc thêm align-self: start (hoặc center) để nút "Thử lại" không bị kéo giãn bởi flex/grid cha.
+>
+> M2 (Lệch 3 ô đầu form /quan-ly/booking/GS-1023): Duyệt kèm lưu ý. Căn đỉnh (align-items: start) sẽ hết lỗi ô bị kéo cao 76 px, nhưng nếu nhãn của 1 ô xuống 2 dòng còn 2 ô kia 1 dòng thì 3 ô nhập bên dưới sẽ bị thụt thò không thẳng hàng. Cần đảm bảo nhãn cùng số dòng/chiều cao hoặc dùng align-items: end nếu không có dòng chú thích dưới ô.
+>
+> M3 (Xem lớn ảnh màn ngang 844×390): Duyệt kèm điều kiện. Khóa media query theo chiều cao màn ngang (như (orientation: landscape) and (max-height: 500px)) để không vô tình ẩn dải ảnh nhỏ trên màn hình máy tính.
+>
+> M4 (Focus bị thanh "Đã chọn" che — WCAG 2.4.11): Duyệt. Nên dùng kết hợp scroll-padding-bottom trên khung cuộn và padding-bottom ở cuối lưới ảnh để hàng ảnh cuối cùng cũng cuộn thoát hoàn toàn khỏi thanh "Đã chọn".
+>
+> M5 (Mất focus khi đóng "Lịch thợ và phòng" — WCAG 2.4.3): Duyệt kèm điều kiện. Chỉ trả focus về nút Menu khi nút mở gốc đang bị ẩn/gập (dưới 1280 px); từ 1280 px trở lên nút mở vẫn hiện thì giữ nguyên trả focus về nút mở gốc.
+>
+> M6 (Tên đọc nút ngày /lich-chup — WCAG 2.5.3): Duyệt kèm lưu ý. Bỏ aria-label sẽ qua ngay luật 2.5.3, chỉ cần kiểm tra vẫn giữ aria-pressed hoặc aria-current="date" cho ngày đang chọn. (Nếu vẫn muốn đọc thêm tháng/năm mà không vi phạm 2.5.3, đặt aria-label bắt đầu đúng bằng chữ hiện, ví dụ "T6 16, tháng 10".)
+>
+> M7 (Tương phản chữ gợi ý — admin.css:925, ui.css:74): Duyệt kèm điều kiện. Vì ui.css dùng chung, cần kiểm tra --ink-muted đạt từ 4,5:1 trở lên trên cả nền sáng studio lẫn nền tối /tu-van, và nhớ đặt opacity: 1 cho ::placeholder (Firefox mặc định giảm độ mờ placeholder xuống 0.54 làm tụt tương phản).
+>
+> Minor (1–12)
+> Duyệt thẳng: 3, 4, 6, 9, 10, 11, 12.
+> (Lưu ý rất nhỏ: mục 6 đảm bảo popup vẫn đủ khoảng hiển thị và có cuộn dọc overflow-y: auto; mục 11 ẩn chân trang theo đúng điều kiện màn ngang/chiều cao thấp như /quan-ly.)
+>
+> Duyệt kèm điều kiện ngắn:
+>
+> Minor 1 (Luôn hiện bộ lọc /tu-van dưới 8 hội thoại): Đồng ý, nhưng kiểm tra nhanh xem bộ test hoặc spec hiện tại có ràng buộc ẩn bộ lọc khi dưới 8 hội thoại không để tránh làm gãy test cũ.
+>
+> Minor 2 (Đổi ô giờ booking sang danh sách 24h): Rất hợp lý (tránh trình duyệt tiếng Anh tự hiển thị AM/PM). Cần chắc chắn danh sách giờ bao phủ được mọi phút lẻ nếu dữ liệu cũ/seed có (ví dụ booking lưu 08:15 mà danh sách chỉ nhảy mỗi 30 phút thì cần giữ giá trị cũ làm lựa chọn dự phòng).
+>
+> Minor 5 (Đóng menu "Chép giờ" bằng Esc): Thêm luôn bước trả focus về nút mở "Chép giờ" khi bấm Esc để tránh lặp lại lỗi mất focus giống M5.
+>
+> Minor 7 (Ẩn nhãn nổi của nút ＋ khi có thẻ đặt lịch): Giữ aria-label cho nút ＋ để người dùng bàn phím/trình đọc màn hình vẫn biết chức năng nút.
+>
+> Minor 8 (Bỏ ô ngày trên thanh chat ở 320 px): Duyệt nếu ngày chụp vẫn xem được ở chỗ khác trong phòng chat (như thẻ tóm tắt/chi tiết); nếu đó là nơi duy nhất hiện ngày thì rút gọn thành 16/10 thay vì xóa hẳn.
+
+An, after the report of phase 2:
+
+> đồng ý, commit rồi push lên PR #73

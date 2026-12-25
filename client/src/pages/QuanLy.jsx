@@ -34,6 +34,8 @@ export default function QuanLy() {
   const [schedulePick, setSchedulePick] = useState(null);
 
   const headerSchedTriggerRef = useRef(null);
+  // The header's Menu button, below 1280 px.
+  const menuButtonRef = useRef(null);
   const activeModalTriggerRef = useRef(null);
   const listHeadingRef = useRef(null);
   const chatHeadingRef = useRef(null);
@@ -281,6 +283,7 @@ export default function QuanLy() {
       variant="workspace"
       scheduleOpen={scheduleOpen}
       scheduleTriggerRef={headerSchedTriggerRef}
+      menuButtonRef={menuButtonRef}
       onOpenSchedule={() => openSchedule(null, null, headerSchedTriggerRef)}
     >
       <div
@@ -296,6 +299,7 @@ export default function QuanLy() {
         open={scheduleOpen}
         onClose={() => setScheduleOpen(false)}
         triggerRef={activeModalTriggerRef}
+        menuButtonRef={menuButtonRef}
         initialDate={scheduleContext.date}
         draftSlot={scheduleContext.draftSlot}
         staffQuery={staffQuery}

@@ -53,7 +53,7 @@ export default function QuanLyBookings() {
     <AdminLayout title="Quản lý booking: GradStudio">
       <h1 className="page-title">Quản lý booking</h1>
 
-      <DataState query={bookingsQuery} emptyText="Chưa có booking nào." loadingLabel="Đang tải danh sách booking…">
+      <DataState query={bookingsQuery} emptyText="Chưa có booking nào." loadingLabel="Đang tải danh sách booking…" tall>
         {(list) => {
           const kw = search.trim().toLowerCase();
           const visible = list.filter((b) => {

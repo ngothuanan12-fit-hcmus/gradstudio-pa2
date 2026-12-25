@@ -229,6 +229,11 @@
     opacity: 1;
   }
 }
+/* Not over the card of an unfinished request, which stands right above it and says the same. The button's own name
+   (aria-label) stays. */
+.book-btn.has-draft > .send-tip {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .composer-frame,
   .composer-frame::before {
