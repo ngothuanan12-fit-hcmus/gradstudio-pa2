@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import DataState from '../DataState.jsx';
-import EmptyState from '../EmptyState.jsx';
-import Icon from '../Icon.jsx';
-import useMediaQuery from '../useMediaQuery.js';
-import { formatConvListTime } from '../../utils/date.js';
-import { formatMoment } from '../../utils/moment.js';
+import useStudioClock from '../../clock/useStudioClock.js';
 import { CONV_DOT_META } from '../../utils/status.js';
+import Button from '../Button.jsx';
+import ErrorState from '../ErrorState.jsx';
+import Icon from '../Icon.jsx';
+import { bookingOf, initialsOf, matches, nameOf } from '../chat/conversationRow.js';
+import ConversationRows, { ConversationScroll, RowsEmpty, RowsLoading, RowsNote } from '../chat/ConversationRows.jsx';
+import ConversationSearch from '../chat/ConversationSearch.jsx';
+import { COLUMNS, LANDSCAPE } from '../chat/screens.js';
+import useMediaQuery from '../useMediaQuery.js';
 
 const FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -24,10 +26,28 @@ function startHoldingIndex(index, visibleCount, total, preferredStart = 0) {
   return Math.max(0, Math.min(next, maxStart));
 }
 
+// The studio's round tile: the customer's initials, with the conversation's status as a dot (the brief: the Admin sees
+// every conversation with its status).
+function CustomerTile({ conversation }) {
+  const dot = CONV_DOT_META[conversation.status] || CONV_DOT_META['Chưa trả lời'];
+  return (
+    <span className="convo-tile is-round">
+      <span aria-hidden="true">{initialsOf(conversation.customer.name)}</span>
+      <span className={`conv-status-dot ${dot.cls}`} title={conversation.status}>
+        <Icon name={dot.icon} />
+        <span className="sr-only">{conversation.status} </span>
+      </span>
+    </span>
+  );
+}
+
 // Left column of the Admin workspace: instant search, sliding status filter bar, and router-linked rows.
 export default function AdminConversationList({
   conversationsQuery,
+  bookingsQuery,
   activeId,
+  drafts,
+  keptScroll,
   search,
   onSearchChange,
   statusFilter,
@@ -37,8 +57,15 @@ export default function AdminConversationList({
 }) {
   const HeadingTag = isPrimaryHeading ? 'h1' : 'h2';
   const isNarrow = useMediaQuery('(max-width: 479px)');
-  const isWideSingleView = useMediaQuery('(min-width: 640px) and (max-width: 1279px)');
-  const visibleCount = isNarrow ? 2 : isWideSingleView ? FILTERS.length : 3;
+  // Between a phone and the two columns the list has the screen's width.
+  const isWideSingleView = useMediaQuery('(min-width: 640px) and (max-width: 768px)');
+  const isColumn = useMediaQuery(COLUMNS);
+  // On a phone on its side the filter shares one row with the title and the search box, so fewer options show at a time.
+  const isLandscape = useMediaQuery(LANDSCAPE);
+  const isSmallLandscape = useMediaQuery(`${LANDSCAPE} and (max-width: 767px)`);
+  let visibleCount = 3;
+  if (isNarrow || isSmallLandscape || isColumn) visibleCount = 2;
+  else if (isWideSingleView && !isLandscape) visibleCount = FILTERS.length;
   const maxStart = FILTERS.length - visibleCount;
   const activeIndex = Math.max(
     0,
@@ -86,8 +113,67 @@ export default function AdminConversationList({
     }
   }
 
+  const { today } = useStudioClock();
+  const items = conversationsQuery.data;
+  const waiting = !items || (!bookingsQuery.data && bookingsQuery.status !== 'error');
+  const shown = items?.filter(
+    (c) =>
+      (statusFilter === 'all' || c.status === statusFilter) &&
+      matches(search, nameOf(c, bookingOf(c, bookingsQuery.data), 'studio'), c.lastMessage.text, c.bookingId),
+  );
+
+  // The button goes away with the empty result, so the focus moves to the search box, just emptied.
+  function showAll() {
+    onSearchChange('');
+    onFilterChange('all');
+    document.getElementById('conv-search')?.focus();
+  }
+
+  let body;
+  if (conversationsQuery.status === 'error' && !items) {
+    body = <ErrorState error={conversationsQuery.error} onRetry={conversationsQuery.retry} />;
+  } else if (waiting) {
+    body = <RowsLoading />;
+  } else if (!items.length) {
+    body = (
+      <RowsEmpty
+        title="Chưa có hội thoại nào"
+        text="Khi khách nhắn tin hoặc gửi yêu cầu đặt lịch, hội thoại sẽ hiện ở đây."
+      />
+    );
+  } else if (!shown.length) {
+    body = (
+      <RowsEmpty title="Không có hội thoại nào khớp">
+        <Button variant="secondary" onClick={showAll}>
+          Xem tất cả
+        </Button>
+      </RowsEmpty>
+    );
+  } else {
+    body = (
+      <>
+        {conversationsQuery.status === 'error' ? (
+          <RowsNote text="Chưa cập nhật được danh sách hội thoại." onRetry={conversationsQuery.retry} />
+        ) : null}
+        {bookingsQuery.status === 'error' && !bookingsQuery.data ? (
+          <RowsNote text="Chưa tải được buổi chụp của các hội thoại." onRetry={bookingsQuery.retry} />
+        ) : null}
+        <ConversationRows
+          items={shown}
+          viewer="studio"
+          bookings={bookingsQuery.data}
+          today={today}
+          currentId={activeId}
+          to={(c) => `/quan-ly/hoi-thoai/${c.id}`}
+          tile={(c) => <CustomerTile conversation={c} />}
+          unsent={(id) => (drafts[id]?.chatFailed ? (drafts[id].chatText || '').trim() : '')}
+        />
+      </>
+    );
+  }
+
   return (
-    <section className="admin-card admin-convs" aria-labelledby="admin-convs-title">
+    <section className="convo-pane admin-convs" aria-labelledby="admin-convs-title">
       <div className="convs-head">
         <HeadingTag
           id="admin-convs-title"
@@ -97,25 +183,12 @@ export default function AdminConversationList({
         >
           Hội thoại
         </HeadingTag>
-        <div className="conv-search-group">
-          <label className="field-label" htmlFor="conv-search">
-            Tìm hội thoại
-          </label>
-          <div className="conv-search-wrap">
-            <span className="conv-search-icon" aria-hidden="true">
-              <Icon name="search" />
-            </span>
-            <input
-              id="conv-search"
-              className="conv-search-input"
-              type="search"
-              value={search}
-              placeholder="Tên khách hoặc nội dung tin nhắn"
-              autoComplete="off"
-              onChange={(event) => onSearchChange(event.target.value)}
-            />
-          </div>
-        </div>
+        <ConversationSearch
+          id="conv-search"
+          value={search}
+          placeholder="Tên khách hoặc nội dung tin nhắn"
+          onChange={onSearchChange}
+        />
         <div className="conv-filters" role="group" aria-label="Lọc theo trạng thái">
           {canPrev ? (
             <button
@@ -176,70 +249,7 @@ export default function AdminConversationList({
         </div>
       </div>
 
-      <div className="convs-scroll">
-        <DataState query={conversationsQuery} emptyText="Chưa có hội thoại nào." loadingLabel="Đang tải hội thoại…">
-          {(list) => {
-            const latestDate = list[0]?.updatedAt?.slice(0, 10) || null;
-            const keyword = search.trim().toLowerCase();
-            const visible = list.filter((c) => {
-              const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
-              const matchesSearch =
-                !keyword ||
-                c.customer.name.toLowerCase().includes(keyword) ||
-                (c.lastMessage?.text || '').toLowerCase().includes(keyword);
-              return matchesStatus && matchesSearch;
-            });
-
-            if (!visible.length) {
-              return <EmptyState>Không có hội thoại khớp. Thử từ khóa khác hoặc bỏ bộ lọc.</EmptyState>;
-            }
-
-            return (
-              <ul className="conv-list" aria-label="Danh sách hội thoại">
-                {visible.map((c) => {
-                  const isActive = c.id === activeId;
-                  const dot = CONV_DOT_META[c.status] || CONV_DOT_META['Chưa trả lời'];
-                  const unread = typeof c.unread === 'number' ? c.unread : c.status === 'Chưa trả lời' ? 1 : 0;
-                  return (
-                    <li key={c.id}>
-                      <Link
-                        className={`conv-item${isActive ? ' is-active' : ''}`}
-                        to={`/quan-ly/hoi-thoai/${c.id}`}
-                        aria-current={isActive ? 'page' : undefined}
-                      >
-                        <span className="conv-avatar">
-                          <span aria-hidden="true">{c.customer.name.charAt(0)}</span>
-                          <span className={`conv-status-dot ${dot.cls}`} title={c.status}>
-                            <Icon name={dot.icon} />
-                            <span className="sr-only">{c.status}</span>
-                          </span>
-                        </span>
-                        <span className="conv-body">
-                          <span className="conv-line">
-                            <span className="conv-name">{c.customer.name}</span>
-                            <time className="conv-time" dateTime={c.updatedAt} title={formatMoment(c.updatedAt)}>
-                              {formatConvListTime(c.updatedAt, latestDate)}
-                            </time>
-                          </span>
-                          <span className="conv-line">
-                            <span className="conv-last">{c.lastMessage?.text || ''}</span>
-                            {unread > 0 ? (
-                              <span className="conv-unread">
-                                {unread}
-                                <span className="sr-only"> chưa trả lời</span>
-                              </span>
-                            ) : null}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            );
-          }}
-        </DataState>
-      </div>
+      <ConversationScroll kept={keptScroll}>{body}</ConversationScroll>
     </section>
   );
 }

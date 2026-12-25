@@ -5,8 +5,11 @@ import { useRef, useState } from 'react';
 // - Messages show only after the first try, next to each field (TextField links them with aria-describedby).
 // - An API error with `fields` (a 400) puts its messages on the matching fields; any other error shows at the top.
 // - What the user typed stays after an error, and the submit cannot send twice while a request is out.
-export default function useForm({ initial, validate, onSubmit }) {
-  const [values, setValues] = useState(initial);
+// - `store`: a [values, setValues] pair of a parent, for a form whose values must outlive its screen (ChatPages.jsx); by
+//   default the form holds its own, starting from `initial`.
+export default function useForm({ initial, validate, onSubmit, store }) {
+  const own = useState(initial);
+  const [values, setValues] = store ?? own;
   const [tried, setTried] = useState(false);
   const [apiErrors, setApiErrors] = useState({});
   const [formError, setFormError] = useState(null);

@@ -7,7 +7,7 @@ export default function NotFound() {
     <CustomerLayout title="Không tìm thấy trang: GradStudio">
       <h1 className="page-title">Không tìm thấy trang</h1>
       <p>Địa chỉ này không có trong GradStudio.</p>
-      <p>
+      <p className="back-link">
         <Link to="/">Về trang chủ</Link>
       </p>
     </CustomerLayout>

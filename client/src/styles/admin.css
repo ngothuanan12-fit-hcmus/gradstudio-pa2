@@ -37,6 +37,13 @@ body.modal-open {
   line-height: 20px;
 }
 
+/* A phone on its side has no height for the footer line, as on /quan-ly (below) and the chat pages. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .admin-page-shell > .page-footer {
+    display: none;
+  }
+}
+
 .admin-page-scroll {
   position: relative;
   flex: 1 1 0;
@@ -151,11 +158,15 @@ body.modal-open {
   min-height: 0;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  /* Minimal Soft UI (2026-12-22): the columns are cards; boxes inside them, menus and popovers take the field's
+     16 px; icon buttons are circles and small buttons pills (half their 44 px); the calendar grids keep their
+     small corners. The Admin chat's bubbles and composer are left for round 2. */
+  border-radius: var(--radius-card);
   overflow: clip;
 }
 
-/* Mobile & Tablet < 1280px: Single View Navigation (100dvh, independent scroll per view) */
+/* Below 1280 px (100dvh, independent scroll per view): one view at a time up to 768 px; from there the list stands beside
+   the chat or the booking, which take turns (COLUMNS and PANELS in components/chat/screens.js). */
 @media (max-width: 1279px) {
   .admin-header,
   .page-header.admin-page-header {
@@ -207,6 +218,12 @@ body.modal-open {
   }
   .chat-scroll {
     min-height: 0;
+  }
+}
+@media (min-width: 769px) and (max-width: 1279px) and (min-height: 501px) {
+  .admin-workspace {
+    grid-template-columns: clamp(320px, 40%, 360px) minmax(0, 1fr);
+    gap: var(--space-12);
   }
 }
 
@@ -328,7 +345,7 @@ body.modal-open {
   .admin-workspace {
     flex: 1 1 auto;
     min-height: 0;
-    grid-template-columns: 468px minmax(0, 1fr) 400px;
+    grid-template-columns: 360px minmax(0, 1fr) 400px;
     grid-template-rows: minmax(0, 1fr);
     gap: 0;
     transition: grid-template-columns 260ms var(--ease-out);
@@ -349,7 +366,7 @@ body.modal-open {
       border-width 200ms var(--ease-out);
   }
   .admin-workspace[data-panel-open='false'] {
-    grid-template-columns: 468px minmax(0, 1fr) 0px;
+    grid-template-columns: 360px minmax(0, 1fr) 0px;
   }
   .admin-workspace[data-panel-open='false'] .admin-inspector {
     margin-left: 0;
@@ -359,48 +376,14 @@ body.modal-open {
   }
 }
 
-/* Left Column: Conversation List */
+/* Left Column: Conversation List (its rows and the search box: conversations.css) */
+.admin-convs {
+  padding: var(--space-8) var(--space-8) 0;
+}
 .convs-head {
+  flex: none;
   display: grid;
   gap: var(--space-12);
-  padding: var(--space-16) var(--space-12) var(--space-12);
-  border-bottom: 1px solid var(--line);
-}
-
-.conv-search-group {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.conv-search-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.conv-search-icon {
-  position: absolute;
-  left: var(--space-16);
-  display: inline-flex;
-  color: var(--ink-muted);
-  pointer-events: none;
-}
-
-.conv-search-input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-height-sm);
-  padding: var(--space-8) var(--space-16) var(--space-8) var(--space-48);
-  color: var(--ink);
-  background: var(--ground);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  font: 400 16px/24px var(--font-sans);
-}
-
-.conv-search-input::placeholder {
-  color: var(--ink-muted);
 }
 
 .conv-filters {
@@ -574,42 +557,6 @@ body.modal-open {
   user-select: none;
 }
 
-.convs-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-8);
-}
-
-.conv-list {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.conv-item {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-12);
-  min-height: 68px;
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-md);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background-color var(--motion-fast) var(--ease-out);
-}
-
-.conv-item:hover {
-  background: var(--surface-raised);
-}
-
-.conv-item.is-active {
-  background: var(--accent-soft);
-}
-
 .conv-avatar {
   position: relative;
   display: grid;
@@ -622,10 +569,6 @@ body.modal-open {
   font-weight: 600;
   font-size: 16px;
   flex: none;
-}
-
-.conv-item.is-active .conv-avatar {
-  background: var(--surface);
 }
 
 .conv-status-dot {
@@ -663,63 +606,6 @@ body.modal-open {
   color: var(--ink);
 }
 
-.conv-body {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.conv-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-8);
-  min-width: 0;
-}
-
-.conv-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-weight: 600;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.conv-time {
-  flex: none;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.conv-last {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--ink-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
-.conv-unread {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding-inline: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 14px;
-  line-height: 1;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Center Column: Chat Window */
 .chat-empty-center {
   display: grid;
@@ -754,7 +640,7 @@ body.modal-open {
   width: var(--control-height-sm);
   height: var(--control-height-sm);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
@@ -765,7 +651,7 @@ body.modal-open {
   border-color: var(--line-strong);
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 769px) and (min-height: 501px) {
   .chat-back-link {
     display: none;
   }
@@ -798,7 +684,7 @@ body.modal-open {
   width: var(--control-height-sm);
   height: var(--control-height-sm);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
@@ -1002,7 +888,8 @@ body.modal-open {
   min-height: var(--control-height-sm);
   padding: var(--space-4) var(--space-12);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
+  /* Half its height: a pill on one line, not an oval when a long slot wraps at 360 px. */
+  border-radius: calc(var(--control-height-sm) / 2);
   background: var(--surface);
   color: var(--ink);
   font: 500 16px/24px var(--font-sans);
@@ -1054,6 +941,11 @@ body.modal-open {
   font: 400 16px/24px var(--font-sans);
 }
 
+.chat-composer-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
 .chat-composer-input[aria-invalid='true'] {
   border: 2px solid var(--danger);
 }
@@ -1090,7 +982,7 @@ body.modal-open {
   height: var(--control-height-sm);
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
@@ -1171,7 +1063,7 @@ body.modal-open {
   min-width: var(--control-height-sm);
   min-height: var(--control-height-sm);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--control-height-sm) / 2);
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -1198,7 +1090,7 @@ body.modal-open {
 .admin-inspector .payment-row,
 .admin-inspector .empty-dashed-box {
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
 }
 
 .admin-inspector .invoice-preview {
@@ -1237,7 +1129,7 @@ body.modal-open {
   min-height: var(--control-height);
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-field);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -1335,7 +1227,7 @@ body.modal-open {
   gap: var(--space-8);
   padding: var(--space-12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -1381,7 +1273,7 @@ body.modal-open {
   gap: var(--space-4);
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -1569,15 +1461,20 @@ body.modal-open {
   padding: var(--space-8) var(--space-12);
   border-left: 3px solid var(--line-strong);
   background: var(--surface-raised);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
 }
 
 .avail-banner {
   display: grid;
   gap: var(--space-8);
   padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   border: 1px solid var(--line);
+}
+
+/* A banner that is one paragraph: its icon stands in the line, not on a grid row of its own. */
+p.avail-banner {
+  display: block;
 }
 
 .avail-banner p {
@@ -1649,7 +1546,7 @@ body.modal-open {
 
 .inspector-info-note {
   padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--accent-soft);
   color: var(--ink);
 }
@@ -1661,7 +1558,7 @@ body.modal-open {
   margin: 0;
   padding: var(--space-12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -1704,7 +1601,7 @@ body.modal-open {
   gap: var(--space-4);
   padding: var(--space-12);
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
   color: var(--ink-muted);
 }
@@ -1726,7 +1623,7 @@ body.modal-open {
   gap: 2px;
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -1754,7 +1651,7 @@ body.modal-open {
   gap: var(--space-8);
   padding: var(--space-16);
   border: 1px solid var(--accent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -1801,11 +1698,11 @@ body.modal-open {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
-  padding: var(--space-8) var(--space-12);
+  padding: var(--space-8) var(--space-16);
   color: var(--ink);
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   font: 400 16px/24px var(--font-sans);
   text-align: left;
   cursor: pointer;
@@ -1816,6 +1713,22 @@ body.modal-open {
   background: var(--busy);
   color: var(--ink-muted);
   cursor: not-allowed;
+}
+
+/* As the shared boxes (.input): a darker edge under the pointer, and an accent edge with a 4 px ring when focused or
+   open; not under the pointer while focused, open or invalid, so those edges win. */
+@media (hover: hover) {
+  .cs-trigger:hover:not(:disabled, :focus-visible, [aria-expanded='true'], [aria-invalid='true']),
+  .dp-trigger:hover:not(:disabled, :focus-visible, [aria-expanded='true'], [aria-invalid='true']) {
+    border-color: var(--ink-muted);
+  }
+}
+.cs-trigger:focus-visible,
+.cs-trigger[aria-expanded='true'],
+.dp-trigger:focus-visible,
+.dp-trigger[aria-expanded='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .cs-trigger[aria-invalid='true'],
@@ -1849,14 +1762,15 @@ body.modal-open {
   left: 0;
   z-index: 40;
   min-width: 100%;
-  max-height: 240px;
+  /* Or the room there is on the screen (components/ui/listRoom.js). */
+  max-height: min(240px, var(--room, 240px));
   overflow-y: auto;
   margin: 0;
   padding: var(--space-4);
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   box-shadow: var(--shadow-panel);
 }
 
@@ -1877,7 +1791,8 @@ body.modal-open {
   gap: var(--space-8);
   min-height: var(--control-height-sm);
   padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-sm);
+  /* The menu's corner less its 4 px padding. */
+  border-radius: calc(var(--radius-field) - var(--space-4));
   cursor: pointer;
 }
 
@@ -1928,7 +1843,7 @@ body.modal-open {
   padding: var(--space-8);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   box-shadow: var(--shadow-panel);
   display: grid;
   gap: var(--space-8);
@@ -1961,7 +1876,7 @@ body.modal-open {
   width: var(--control-height-sm);
   height: var(--control-height-sm);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -2051,7 +1966,7 @@ body.modal-open {
   min-height: var(--control-height-sm);
   padding: 0 var(--space-8);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--control-height-sm) / 2);
   background: var(--surface-raised);
   color: var(--ink);
   font: 500 14px/20px var(--font-sans);
@@ -2077,7 +1992,7 @@ body.modal-open {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
   overflow: clip;
 }
@@ -2097,7 +2012,7 @@ body.modal-open {
   min-width: var(--control-height-sm);
   min-height: var(--control-height-sm);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--control-height-sm) / 2);
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -2159,7 +2074,7 @@ body.modal-open {
   min-height: var(--control-height-sm);
   padding: 0 var(--space-12);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--control-height-sm) / 2);
   background: var(--surface);
   color: var(--ink);
   font: 500 16px/24px var(--font-sans);
@@ -2173,7 +2088,8 @@ body.modal-open {
 .sched-view-switcher {
   display: inline-flex;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
+  /* A pill group: its buttons are clipped to it. */
+  border-radius: calc(var(--control-height-sm) / 2);
   overflow: clip;
 }
 
@@ -2284,7 +2200,7 @@ body.modal-open {
   gap: var(--space-8);
   padding: var(--space-12) var(--space-16);
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   box-shadow: var(--shadow-panel);
 }
 
@@ -2312,7 +2228,7 @@ body.modal-open {
   min-width: var(--control-height-sm);
   min-height: var(--control-height-sm);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--control-height-sm) / 2);
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -2541,7 +2457,7 @@ body.modal-open {
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
 }
 
 .sched-week-table {
@@ -2722,10 +2638,199 @@ body.modal-open {
   .conv-filters-track,
   .conv-filters-indicator,
   .conv-filters-tab,
-  .conv-item,
   .panel-tooltip,
   .panel-slide {
     transition: none;
     animation: none;
+  }
+}
+
+/* The studio's chat (/quan-ly) on a phone on its side: LANDSCAPE in components/chat/screens.js, at every width, so after
+   every rule by width. As the customer's (the last block of chat.css): one view at a time, a 48 px header, no frame round
+   it, one row for the list's title, search and filter, and the message box always at the screen's foot. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .admin-shell {
+    --side-left: calc(var(--space-16) + env(safe-area-inset-left, 0px));
+    --side-right: calc(var(--space-16) + env(safe-area-inset-right, 0px));
+    --side-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .admin-shell > .admin-header {
+    min-height: var(--control-height);
+    padding: 0 var(--side-right) 0 var(--side-left);
+  }
+  .admin-shell > .admin-footer {
+    display: none;
+  }
+  .admin-shell > .admin-workspace-main {
+    padding: 0;
+  }
+  .admin-workspace[data-single-view] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-workspace[data-single-view] > .admin-card {
+    margin-left: 0;
+    border: 0;
+    border-radius: 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .admin-convs {
+    padding: 0 var(--side-right) 0 var(--side-left);
+  }
+  .convs-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding-block: var(--space-4);
+  }
+  .convs-head > .heading {
+    flex: none;
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .convs-head > .conv-search-group {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* Wide enough for its three options, or two (below), between both arrows. */
+  .conv-filters {
+    flex: 0 0 376px;
+    width: auto;
+  }
+  .conv-filters-tab {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .chat-window-bar {
+    min-height: var(--control-height);
+    padding: 0 var(--side-right) 0 var(--side-left);
+  }
+  .chat-window-bar .chat-back-link {
+    display: inline-grid;
+    margin-left: calc(-1 * var(--space-8));
+    border-color: transparent;
+  }
+  .chat-window-bar .conv-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .chat-window-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-12);
+  }
+  .chat-window-name {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .admin-chat > .chat-scroll {
+    min-height: 0;
+    padding: var(--space-12) var(--side-right) var(--space-12) var(--side-left);
+  }
+  .admin-chat .chat-msg {
+    max-width: min(84%, 520px);
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .chat-bottom {
+    padding: var(--space-8) var(--side-right) calc(var(--space-8) + var(--side-bottom)) var(--side-left);
+  }
+  .chat-quick-actions {
+    flex-wrap: nowrap;
+    margin: calc(-1 * var(--space-4));
+    padding: var(--space-4);
+    overflow-x: auto;
+  }
+  .quick-chip {
+    flex: none;
+  }
+  .chat-composer {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-12);
+  }
+  .chat-composer > .field-label {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .chat-composer > .chat-composer-error {
+    grid-column: 1 / -1;
+  }
+  .chat-composer-input {
+    min-height: var(--control-height-sm);
+  }
+  .btn.chat-send-btn {
+    width: var(--control-height-sm);
+    min-width: var(--control-height-sm);
+    height: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+  }
+
+  /* The on-screen keyboard is open (useKeyboardRoom.js). */
+  .admin-shell[data-keyboard] {
+    height: var(--visible-h);
+    min-height: 0;
+  }
+  .admin-shell[data-keyboard]:has(.admin-chat) > .admin-header,
+  .admin-shell[data-keyboard] .chat-window-bar,
+  .admin-shell[data-keyboard] .chat-quick-wrap {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 767px) {
+  .conv-filters {
+    flex-basis: 280px;
+  }
+  .convs-head .conv-search-icon {
+    display: none;
+  }
+  .convs-head .conv-search-input {
+    padding-inline: var(--space-12);
+  }
+}
+/* The lowest screens keep the messages 120 px: the ready-made replies stand beside the message box, not above it. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .chat-bottom:has(> .chat-quick-wrap) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .chat-bottom > .chat-quick-wrap {
+    flex: 0 1 38%;
+    min-width: 0;
+    margin: 0;
+  }
+  .chat-bottom > .chat-composer {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+/* No room for all of it on one row: the filter goes under the title and the search. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 639px) {
+  .convs-head {
+    flex-wrap: wrap;
+    row-gap: var(--space-4);
+  }
+  .conv-filters {
+    flex-basis: 100%;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1279px) {
+  .admin-shell > .admin-header > .admin-nav {
+    position: absolute;
+    grid-area: auto;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100vh - var(--control-height));
+    max-height: calc(100dvh - var(--control-height));
+    padding: 0 var(--side-right) 0 var(--side-left);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    overflow-y: auto;
   }
 }

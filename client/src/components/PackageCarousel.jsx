@@ -41,7 +41,10 @@ export default function PackageCarousel({ items, extras }) {
     const stage = stageRef.current;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    // Leaving the page, React removes the turntable and clears its refs first and runs this effect's cleanup later; a
+    // frame drawn in between still calls the observer and the animation frame. They stop once it is out of the page.
     function layout() {
+      if (!stage.isConnected) return;
       const w = s.width;
       // Each photo keeps its own shape (width and height from the API) inside a box of cw by ch, so a portrait photo
       // is a tall card and a landscape one a wide card, and nothing is cropped away.
@@ -76,6 +79,7 @@ export default function PackageCarousel({ items, extras }) {
 
     function tick() {
       s.raf = 0;
+      if (!stage.isConnected) return;
       if (!s.held) {
         if (calm.matches) {
           s.rot = s.target;

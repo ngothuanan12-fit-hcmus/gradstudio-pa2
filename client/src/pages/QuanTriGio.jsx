@@ -11,15 +11,9 @@ import DatePicker from '../components/ui/DatePicker.jsx';
 import useStudioClock from '../clock/useStudioClock.js';
 import useApi from '../hooks/useApi.js';
 import { isValidIsoDate, vnDateLong, vnWeekday } from '../utils/date.js';
+import { timeChoices } from '../utils/time.js';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-// The 48 half-hour times of a day, 00:00 to 23:30, for a <select>: always 24-hour, whatever the system's language
-// (an <input type="time"> shows 08:00 AM on an English system).
-const TIMES = Array.from(
-  { length: 48 },
-  (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`,
-);
 
 // The days of the week as 10-admin.md keys them, Monday first, and the copy targets of a day's hours.
 const DAYS = [
@@ -101,14 +95,13 @@ function nextDate(monthDay, today) {
 // A time picker (TimeListbox, after the design's ControlsPopovers); a time the API holds that is not on the half hour
 // stays in its list. Called with an event-like { target: { value } }, as the other fields are.
 function TimeSelect({ id, label, name, value, error, onChange, inline = false }) {
-  const options = TIMES.includes(value) || !value ? TIMES : [...TIMES, value].sort();
   return (
     <TimeListbox
       id={id}
       label={label}
       name={name}
       value={value}
-      options={options}
+      options={timeChoices(value)}
       error={error}
       inline={inline}
       onChange={(time) => onChange({ target: { value: time } })}
@@ -120,6 +113,12 @@ function TimeSelect({ id, label, name, value, error, onChange, inline = false })
 // called again on every render, and after close() it would open the dialog again.
 function showModalOnMount(dialog) {
   if (dialog && !dialog.open) dialog.showModal();
+}
+
+// Closes a day's "Chép giờ" menu, with the focus back on its button, which the closed menu would otherwise take away.
+function closeCopyMenu(menu) {
+  menu.open = false;
+  menu.querySelector('summary').focus();
 }
 
 const EMPTY_EXCEPTION = { date: '', name: '', closed: true, open: '08:00', close: '12:00' };
@@ -382,7 +381,12 @@ function SettingsForm({ settings, onSaved }) {
                     ) : (
                       <p className="qt-day-closed">Nghỉ</p>
                     )}
-                    <details className="qt-copy">
+                    <details
+                      className="qt-copy"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape' && e.currentTarget.open) closeCopyMenu(e.currentTarget);
+                      }}
+                    >
                       <summary className="qt-iconbtn" aria-label={`Chép giờ ${name}`} data-tooltip="Chép giờ">
                         <Icon name="copy" />
                       </summary>
@@ -395,9 +399,7 @@ function SettingsForm({ settings, onSaved }) {
                             className="qt-copy-item"
                             onClick={(e) => {
                               copyDay(key, c.keys);
-                              const menu = e.currentTarget.closest('details');
-                              menu.open = false;
-                              menu.querySelector('summary').focus();
+                              closeCopyMenu(e.currentTarget.closest('details'));
                             }}
                           >
                             {c.label}
@@ -599,7 +601,7 @@ function SettingsForm({ settings, onSaved }) {
 export default function QuanTriGio() {
   const settings = useApi('/settings');
   return (
-    <DataState query={settings} isEmpty={() => false} loadingLabel="Đang tải cài đặt…">
+    <DataState query={settings} isEmpty={() => false} loadingLabel="Đang tải cài đặt…" tall>
       {(s) => <SettingsForm settings={s} onSaved={(saved) => settings.setData((prev) => ({ ...prev, ...saved }))} />}
     </DataState>
   );

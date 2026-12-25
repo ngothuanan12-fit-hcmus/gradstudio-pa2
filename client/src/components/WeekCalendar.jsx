@@ -83,36 +83,33 @@ export default function WeekCalendar({ booking, allBookings = [], onSelectBookin
               .filter(Boolean)
               .join(' ');
 
+            // The name of a day read out: what it shows ("T6 16"), then this. Never an aria-label in its place, which would
+            // not hold the words on the screen (WCAG 2.5.3).
+            let spoken = '';
+            if (isSelectedDay) spoken = isCancelled ? ' buổi chụp đã hủy' : ' ngày chụp đang chọn';
+            else if (otherBooking) {
+              spoken = ` tháng ${Number(item.date.slice(5, 7))}, ${onSelectBooking ? 'xem lịch chụp' : 'ngày chụp'} ${otherBooking.id}`;
+            }
+
             const inner = (
               <>
                 <span className="week-dow">{item.dow}</span>
                 <span className="week-num">{String(item.dayNum).padStart(2, '0')}</span>
                 {otherBooking ? <span className="week-booking-indicator" aria-hidden="true" /> : null}
-                {hasBooking ? (
-                  <span className="sr-only">
-                    {isSelectedDay
-                      ? isCancelled
-                        ? ' buổi chụp đã hủy'
-                        : ' ngày chụp đang chọn'
-                      : ` ngày chụp ${otherBooking.id}`}
-                  </span>
-                ) : null}
+                {hasBooking ? <span className="sr-only">{spoken}</span> : null}
               </>
             );
 
             return (
               <li className={cellClass} key={item.date}>
                 {otherBooking && onSelectBooking ? (
-                  <button
-                    type="button"
-                    className="week-cell-btn"
-                    onClick={() => onSelectBooking(otherBooking.id)}
-                    aria-label={`Xem lịch chụp ${otherBooking.id} ngày ${vnDateLong(item.date)}`}
-                  >
+                  <button type="button" className="week-cell-btn" onClick={() => onSelectBooking(otherBooking.id)}>
                     <time dateTime={item.date}>{inner}</time>
                   </button>
                 ) : (
-                  <time dateTime={item.date}>{inner}</time>
+                  <time dateTime={item.date} aria-current={isSelectedDay ? 'date' : undefined}>
+                    {inner}
+                  </time>
                 )}
               </li>
             );

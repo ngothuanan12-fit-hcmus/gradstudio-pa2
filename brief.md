@@ -1474,3 +1474,280 @@ Khánh, after PR #71 (K2) was opened, asked to proceed with K1 (`docs/pa5-gates-
 Khánh, for K1.8 (`checks/ci-runs.png`), signed in to GitHub and opened `actions?page=7` in the headed browser window so the screenshot could be captured at `1440x1600`:
 
 > Đã signIN và vào thẳng đúng page
+
+### 2026-12-22 (An) — Minimal Soft UI on the rest of the client
+
+An's question whether the interface may still change, and its answer, are in the section "2026-12-22 (An) — `HARNESS.md` section 1 (A1.1)" on `docs/pa5-an`. Then An asked:
+
+> mình muốn bạn xem bản thiết kế Minimal Soft UI https://claude.ai/artifact/W27DENjvq4UQtv7LgkksDs áp dụng thử xem cái nào có thể thay đổi mà không sai quy định để áp dụng cho web của mình dùng thêm các skill /android-widget-builder /iphone-widget-builder /plugin-authoring artifact-emulator
+
+An's answers to three questions: how to hand over the design, since the link could not be read; what to do with the skills named, which make phone widgets and mods of Claude, not web pages; and which screens to consider:
+
+> mình đã tải zip và để trong thư mục gốc
+
+> gợi ý skill nào khác có thể áp dụng
+
+> Để mình đề xuất
+
+An then approved the plan. Round 1 is the shared tokens, then `.btn`, the fields, the panels and the page files, one commit each, each approved by An before it is made. Round 2 (the Admin chat and the Segmented filters) is An's choice afterwards.
+
+An, after step 1:
+
+> đồng ý, commit bước 1 rồi làm tiếp bước 2, kiểm tra ở các kích thước 360px, 768px và 1280px có tuân thủ đúng các thiết kế chuyên nghiệp và quen thuộc với người dùng chưa
+
+An, shown step 2 and asked whether to commit it and fix the stretched `.page-main` rows in a commit of their own:
+
+> /loop bạn thực hiện tự kiểm tra thực tế ở các kích thước và độ phù hợp theo thực tế đến khi hoàn thành kế hoạch giao diện
+
+### 2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on
+
+The worktree held an uncommitted sign-in page built from An's package `goi-dang-nhap.zip` (its `PROMPT.md` and `MO-TA.md`), and 7019309 had no entry in `AI-LOG.md`. An asked:
+
+> mình muốn thực hiện tiếp ui/soft-shapes, worktree PA2-wt-ui
+
+Shown what was found, An answered four questions. How to keep the navigation, since the package's page has no header or footer and the plan of 2026-12-22 rejected removing the navigation: "Toàn màn hình + link về trang chủ". What to do with /dang-ky, whose card the new stylesheet dropped: "Khôi phục thẻ cũ". Which token for `--login-surface-3`, which the page had mixed from two tokens: "--line". And what had been sent to the session that built the page:
+
+> bạn làm tiếp phần dang dở đó được không
+
+An, after f533498, with three screenshots of a preview on port 4188 (a console error `Cannot read properties of null (reading 'style')` in a `ResizeObserver`, the overflow list of /dang-nhap, and /dang-nhap at 360 px and at 768×500 px):
+
+> sửa aria-haspopup trước, trang login ở 360 và 768 không load được, cả hai không thấy chỗ đăng nhập ngay mà phải lướt xuống làm mất thao tác
+
+An, told that the branch was 20 commits behind `origin/main` and must be merged before 28/12 to be in PA#5's `final` tag:
+
+> đồng ý, merge origin/main vào ui/soft-shapes
+
+An, with a new `goi-dang-nhap.zip` (2026-12-24 12:15) whose `PROMPT-SUA-CANH.md` asks to find why the scene is lost, fix it, and add a landscape layout, and whose `MO-TA.md` section 2 now says the scene shows at every size:
+
+> Đọc tham-khao/goi-dang-nhap/PROMPT-SUA-CANH.md và làm đúng từng bước trong đó trong goi-dang-nhap.zip
+> Trang đăng nhập đang mất hình nền ở màn hình dọc 360px và 768px.
+> Tìm nguyên nhân và báo mình file, số dòng trước khi sửa.
+> Không đổi token, không đổi logic đăng nhập, không đổi giao diện ở 1280×800.
+
+An, told the cause (`sign-in.css` 247–252) and three proposals where `MO-TA.md` and the page disagree: "GradStudio" at 16 px instead of 15 between 560 and 700 px, only the default tagline dropped in landscape so that "Đăng nhập để mở …" and the session-ended notice stay, and `100dvh` kept instead of `100vh`:
+
+> đồng ý, sửa tiếp theo ba đề xuất đó
+
+and, after stopping one step and changing the model:
+
+> tiếp tục
+
+An, shown the step 3 table and the slivers between the lens's blades, and asked whether to commit the scene and to fix the blades although the lens changes at 1280×800:
+
+> đồng ý, commit rồi sửa khe hở lá khẩu luôn
+
+### 2026-12-24 (An) — one frame for sign-in and sign-up
+
+An, after 35d1844:
+
+> Trang đăng nhập và đăng ký đang không đồng nhất. Hãy đưa trang đăng ký về cùng khung với trang đăng nhập.
+>
+> Bước 1, chưa sửa: báo mình mỗi trang đang dùng layout, header và font tiêu đề nào (file, số dòng), và token quy định font tiêu đề là gì. Chờ mình trả lời "duyệt".
+>
+> Bước 2:
+>
+> - Tách khung của trang đăng nhập thành một AuthLayout dùng chung: cảnh nền, nút sáng/tối, logo dẫn về Trang chủ. Hai trang chỉ khác phần form.
+> - Hai trang không hiện menu chính. Các trang công khai khác giữ menu, ở 360px không được rớt hàng.
+> - Cùng font, cỡ tiêu đề, bề rộng form, kiểu ô nhập và nút. Tiêu đề theo đúng token.
+> - Form đăng ký dài hơn: màn hình thấp thì cho cuộn, không ẩn cảnh.
+> - Vẽ lại ống kính theo tham-khao/goi-dang-nhap/hinh/ong-kinh.svg và MO-TA.md mục 4: các lá khẩu khép kín, không lộ nền giữa hai lá. Kiểm tra --login-skin đang nối với token nào.
+> - Không đổi token, logic đăng nhập/đăng ký, API, kiểm tra dữ liệu.
+>
+> Bước 3: chụp hai trang cạnh nhau ở 360×800, 768×1024, 1280×800, cả sáng và tối. Chuyển qua lại giữa hai trang thì cảnh, logo và nút sáng/tối phải đứng yên.
+
+An, after the report of step 1 and its seven proposals (titles by `.page-title`; the brand as on the other pages, 24 px Newsreader; the card's top fixed; a 464 px card; `--login-skin` at `--ink` and `--ground`; the mode kept between the two pages; the lens following the e-mail and the password on /dang-ky, with no flash after a sign-up):
+
+> đồng ý
+
+An, asked whether to push `ui/soft-shapes` and open a pull request into `main` for Khánh, and then while that was being done:
+
+> có
+
+> chạy localhost ở giao diện mới nhất để mình kiểm tra thử luôn
+
+### 2026-12-24 (An) — the booking form as a sheet, its light version, the conversation list
+
+An, after 0c29c1f, with `goi-form-dat-lich.zip` (outside the repository; three prompts, two descriptions, 21 pictures):
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-1-SUA-FORM.md và làm đúng từng bước trong goi-form-dat-lich.zip
+> Form "Yêu cầu đặt lịch" ở 768px trở xuống phải là tấm trượt sát đáy màn hình, cao tối đa 90%, có màn mờ. Trên 768px giữ dạng khay.
+> Báo nguyên nhân kèm file, số dòng rồi chờ mình trả lời "duyệt" mới sửa.
+> Không đổi token, logic form, API.
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-2-BAN-SANG.md và làm đúng từng bước.
+> Chỉ làm màu theo ảnh anh/\*-sang.png và bảng ở MO-TA.md mục 5, giữ nguyên bố cục.
+> Dùng token có sẵn, không viết mã màu trực tiếp, không sửa token. Thiếu token nào thì hỏi mình.
+> Lập bảng nối màu với token, chờ mình trả lời "duyệt" mới sửa.
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-3-DANH-SACH.md và làm đúng từng bước.
+> Làm danh sách hội thoại theo MO-TA-DANH-SACH.md và ảnh anh/ds-\*.png.
+> Báo API đang trả về những trường nào, trường nào thiếu, rồi chờ mình trả lời "duyệt" mới sửa.
+> Không đổi token, API, logic gửi nhận tin.
+
+An, after the three reports of step 1, on the first prompt only (the five differences from the pictures: no "Giờ nào cũng được", no note field of its own, the form's colours and the chosen day after the pictures now, the sentence on the final price at the end of the fields, 14 px as the smallest text):
+
+> duyệt, sửa form đặt lịch theo prompt 1
+
+An, after the first prompt's result, on the two questions of the second one (a light/dark button in the header of the chat pages; `color-scheme` for the dark mode too):
+
+> đồng ý, commit rồi làm tiếp prompt 2, có cả hai
+
+An, after the second prompt's result, with a new `goi-form-dat-lich.zip` (a fourth prompt, two new sections in `MO-TA.md`, more pictures):
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-4-XOAY-NGANG.md và làm đúng từng bước goi-form-dat-lich.zip
+>
+> 1. Đóng form đặt lịch không được làm mất dữ liệu đang nhập, có thẻ "Đặt lịch đang soạn" để mở lại.
+> 2. Màn hình ngang cao tối đa 500px: một cột, ô nhắn tin luôn thấy, form là ngăn bên phải.
+>
+> Báo nguyên nhân kèm file, số dòng rồi chờ mình trả lời "duyệt" mới sửa.
+> Không đổi token, API, logic gửi tin. Giao diện 360, 768, 1280 giữ nguyên.
+
+An, after the report of step 1 of the fourth prompt (its five points: a draft in memory only, shared by the three chat pages; an attached request that is edited and closed becomes a draft; the script's screen conditions in one file; the studio's chat fixed too; the chat shrinks while the on-screen keyboard is open):
+
+> duyệt, commit prompt 2 rồi sửa prompt 4, gồm cả studio
+
+An, after the fourth prompt's result, on committing it and going on with the third one, a conversation without a session being named "Hỏi đặt lịch":
+
+> đồng ý, commit prompt 4 rồi làm tiếp prompt 3
+
+An, after the third prompt's result, on committing it on `ui/soft-shapes` and pushing the six commits to PR #73:
+
+> Đồng ý
+
+### 2026-12-25 (An) — long messages in the chat (fifth prompt), then an audit in Polypane
+
+An, on the list's filter, which shows only from eight conversations on:
+
+> giờ không còn bộ lọc cho conversation list nữa à, kiểm tra cả ở tu-van và bên nhân viên
+
+An, with a picture of `/tu-van/moi` at 360 px, whose empty box is three lines tall:
+
+> lỗi conposer bên giao diện 360 bị cao lên gọi là lỗi gì
+
+An, with the fifth prompt of `goi-form-dat-lich.zip`:
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-5-SOAN-TIN.md và MO-TA-SOAN-TIN.md trong goi-form-dat-lich.zip
+> Chỉ làm Bước 1, báo file và số dòng, rồi dừng lại chờ mình trả lời "duyệt".
+
+An, after the report of step 1:
+
+> duyệt,
+>
+> Giữ giới hạn gửi & nút "Xem thêm" — Đồng ý giữ giới hạn, nên xem lại ngưỡng 30 dòng.
+>
+> Giữ giới hạn ký tự gửi là đúng để không phá validation/API contract hiện có.
+>
+> Tuy nhiên, trên màn 360×640 khung tin chỉ cao ~270px; một tin 30 dòng đã cao gấp đôi cả màn hình chat nên nút "Xem thêm" gần như vô dụng với người dùng thật. Nếu tài liệu không ép cứng con số 30 dòng, nên hạ ngưỡng thu gọn xuống khoảng 8–12 dòng (hoặc giới hạn theo chiều cao tối đa của bong bóng tin).
+>
+> Bỏ nhãn "Tin nhắn cho studio" (NEVER 8) — Đồng ý làm ngoại lệ + ghi AI-LOG.
+>
+> Ô chat ở đáy màn hình có placeholder và nút Gửi đã đủ ngữ cảnh, bỏ nhãn hiện giúp cứu khoảng 20–24px chiều cao rất đáng giá trên 360×640.
+>
+> Điều kiện bắt buộc: Vẫn giữ nhãn ẩn cho trình đọc màn hình (aria-label="Tin nhắn cho studio" hoặc thẻ label dùng class sr-only) để không bị rớt kiểm tra trợ năng.
+>
+> Bỏ interactive-widget=resizes-content, dùng visualViewport — Hoàn toàn đồng ý.
+>
+> Suy luận này chính xác về mặt kỹ thuật: resizes-content ép Android co cả layout viewport (360×340 thành chiều rộng lớn hơn chiều cao) nên kích hoạt nhầm @media (orientation: landscape) và làm lệch các đơn vị vh; thêm nữa iOS Safari cũng không hỗ trợ thuộc tính này nên đằng nào vẫn cần visualViewport.
+>
+> Lưu ý nhỏ: Nhắc triển khai lắng nghe cả resize lẫn scroll trên window.visualViewport (xử lý offsetTop) để trên iPhone thanh tiêu đề và khung nhập không bị đẩy trượt khi bật bàn phím.
+>
+> Tin lỗi giữ chữ trong ô nhập để bấm Gửi lại — Đồng ý giữ nguyên.
+>
+> Làm bóng tin lỗi kèm nút "Gửi lại" sẽ phải đổi state machine gửi tin, trái yêu cầu không sửa logic.
+>
+> Chỉ cần đảm bảo: Khi gửi lỗi thì không xóa mất nội dung trong ô nhập và hiện thông báo lỗi rõ ngay sát ô nhập để khách biết tin chưa đi.
+>
+> Chỉ sửa /tu-van, chưa đụng /quan-ly — Đồng ý khóa phạm vi.
+>
+> Điều kiện kiểm tra: Nếu /tu-van và /quan-ly dùng chung component hoặc file CSS chat, cần tách scope class riêng cho /tu-van (hoặc mở kiểm tra nhanh /quan-ly sau khi sửa) để tránh vỡ giao diện bên trang quản lý.
+>
+> làm thì áp dụng /polypane
+
+The audit prompt, which the assistant had adapted to this project from a general one An gave:
+
+> Audit the UI of GradStudio in Polypane: responsive layout, accessibility, console and network. Work in the worktree e:\S1Y4\Web\pj\PA2-wt-ui, branch ui/soft-shapes. Read CLAUDE.md first; its NEVER list wins over this prompt. Report to me in Vietnamese.
+>
+> Two phases. Phase 1 changes no file and ends with a report; wait until I answer "duyệt". Phase 2 fixes only what I approve.
+>
+> ## 0. Setup
+> - Leave localhost:4188 and :3001 running; I am using them. Start your own mock (PORT=3101 node mock/server.mjs) and Vite dev server (port 5188, VITE_API_TARGET=http://localhost:3101), and open http://localhost:5188 in a new Polypane tab. Stop only what you started.
+> - Do not create panes from the CSS breakpoints: there are 21. Use these panes:
+>   - Main: 360x800, 768x1024, 1280x800, and 844x390 (landscape).
+>   - Edges, for a second pass: 320x640, 360x640, 769x1024, 1024x768, 1440x900.
+> - The sign-in token is in localStorage, which panes in one session share. Test one role at a time, or give each role its own named session.
+>
+> ## 1. Pages (accounts and passwords: mock/data/users.json)
+> - Visitor: /, /dang-nhap, /dang-ky, an unknown URL (404)
+> - Customer, customer2@: /tu-van, /tu-van/moi, /tu-van/c-anh, /tu-van/c-customer2, /lich-chup, and the gallery and payment pages reached from there. linh@ has no conversation: use it for empty states.
+> - Admin, thao@: /quan-ly, /quan-ly/hoi-thoai/c-anh, /quan-ly/booking, /quan-ly/booking/GS-1023
+> - Staff, mai@: /cong-viec
+> - Superadmin, superadmin@: /quan-tri/admin, /quan-tri/gio-nhac-lich
+>
+> ## Phase 1: audit
+> 1. Layout, every page and pane: sideways overflow, overlap, clipped text, uneven spacing, text under 14 px, touch targets under 44 px. On the chat pages the message box must be fully visible without scrolling the page.
+> 2. Themes: the app ignores prefers-color-scheme, so do not emulate it. Themes are data-theme="cinema" (dark) and "studio" (light). Only /dang-nhap, /dang-ky and the /tu-van pages have a toggle; press it and check both. It returns to dark on reload. All other pages have one theme.
+> 3. Interactions, on the main panes:
+>    - header menu, conversation search and filters, browser Back
+>    - booking form: open, submit empty, fill, close, reopen from the "Đặt lịch đang soạn" card
+>    - sign-in and sign-up errors, admin booking and schedule dialogs
+>    - message box: empty, one line, many lines
+>    - keyboard only: Tab order, visible focus, Esc, focus returning after a dialog closes
+> 4. Data states: repeat the list pages with MOCK_MODE=slow, error and empty on your own mock.
+> 5. Polypane report on every page: WCAG AA contrast, headings (one h1), landmarks, names and labels, alt text, console, failed requests. Confirm each finding on the page before listing it. Measure web vitals on a production build, not the dev server. Put SEO-only findings in one line at the end.
+>
+> Already diagnosed; confirm and include:
+> - The empty message box grows to fit its wrapped placeholder: 90 px at 360 px wide, 114 px at 320, instead of 48 (client/src/components/chat/useChatBox.js:26).
+> - On /tu-van the status filter is hidden below 8 conversations (MANY in CustomerConversations.jsx). Proposal: always show the filter, keep the search box from 8.
+>
+> Decided, not findings: studio pages are light only; no unread counts (the API has none); staff have no conversations; a wrong role is refused.
+>
+> Report: a table grouped Critical / Major / Minor with page, pane, theme, element, root cause (file:line) and proposed fix, plus screenshots of Critical and Major items. Then stop and wait for "duyệt".
+> - Critical: a task cannot be completed, or content is unreachable.
+> - Major: broken layout, or a WCAG AA failure.
+> - Minor: polish.
+>
+> ## Phase 2: fix (after "duyệt")
+> 1. Try each CSS fix live in Polypane on all panes first. Then clear the live CSS and edit the source, so it cannot hide a fix that does not work.
+> 2. Limits: no change to tokens.css, docs/api, mock, server or tests; no new dependency, !important, overflow-x: hidden, inline style or hard-coded colour. If a fix needs one of these, stop and ask.
+> 3. Re-check every changed page on all nine panes, in both themes where there is a toggle. Compare with the Phase 1 screenshots: nothing else may have moved.
+> 4. Run npm run format:check, npm run lint, npm test, and the client build. Add an AI-LOG.md entry with what went wrong and which check caught it.
+> 5. Do not commit or push. Give me the final table (what was fixed, what was left and why), before/after screenshots, and the empty git diff of the protected paths, then ask me.
+
+An, after the report of phase 1 (seven major findings, M1 to M7, and twelve minor ones):
+
+> duyệt, commit prompt 5 rồi sửa
+>
+> Major (M1–M7)
+> M1 (Khung lỗi /tu-van/:id): Duyệt. Nhắc thêm align-self: start (hoặc center) để nút "Thử lại" không bị kéo giãn bởi flex/grid cha.
+>
+> M2 (Lệch 3 ô đầu form /quan-ly/booking/GS-1023): Duyệt kèm lưu ý. Căn đỉnh (align-items: start) sẽ hết lỗi ô bị kéo cao 76 px, nhưng nếu nhãn của 1 ô xuống 2 dòng còn 2 ô kia 1 dòng thì 3 ô nhập bên dưới sẽ bị thụt thò không thẳng hàng. Cần đảm bảo nhãn cùng số dòng/chiều cao hoặc dùng align-items: end nếu không có dòng chú thích dưới ô.
+>
+> M3 (Xem lớn ảnh màn ngang 844×390): Duyệt kèm điều kiện. Khóa media query theo chiều cao màn ngang (như (orientation: landscape) and (max-height: 500px)) để không vô tình ẩn dải ảnh nhỏ trên màn hình máy tính.
+>
+> M4 (Focus bị thanh "Đã chọn" che — WCAG 2.4.11): Duyệt. Nên dùng kết hợp scroll-padding-bottom trên khung cuộn và padding-bottom ở cuối lưới ảnh để hàng ảnh cuối cùng cũng cuộn thoát hoàn toàn khỏi thanh "Đã chọn".
+>
+> M5 (Mất focus khi đóng "Lịch thợ và phòng" — WCAG 2.4.3): Duyệt kèm điều kiện. Chỉ trả focus về nút Menu khi nút mở gốc đang bị ẩn/gập (dưới 1280 px); từ 1280 px trở lên nút mở vẫn hiện thì giữ nguyên trả focus về nút mở gốc.
+>
+> M6 (Tên đọc nút ngày /lich-chup — WCAG 2.5.3): Duyệt kèm lưu ý. Bỏ aria-label sẽ qua ngay luật 2.5.3, chỉ cần kiểm tra vẫn giữ aria-pressed hoặc aria-current="date" cho ngày đang chọn. (Nếu vẫn muốn đọc thêm tháng/năm mà không vi phạm 2.5.3, đặt aria-label bắt đầu đúng bằng chữ hiện, ví dụ "T6 16, tháng 10".)
+>
+> M7 (Tương phản chữ gợi ý — admin.css:925, ui.css:74): Duyệt kèm điều kiện. Vì ui.css dùng chung, cần kiểm tra --ink-muted đạt từ 4,5:1 trở lên trên cả nền sáng studio lẫn nền tối /tu-van, và nhớ đặt opacity: 1 cho ::placeholder (Firefox mặc định giảm độ mờ placeholder xuống 0.54 làm tụt tương phản).
+>
+> Minor (1–12)
+> Duyệt thẳng: 3, 4, 6, 9, 10, 11, 12.
+> (Lưu ý rất nhỏ: mục 6 đảm bảo popup vẫn đủ khoảng hiển thị và có cuộn dọc overflow-y: auto; mục 11 ẩn chân trang theo đúng điều kiện màn ngang/chiều cao thấp như /quan-ly.)
+>
+> Duyệt kèm điều kiện ngắn:
+>
+> Minor 1 (Luôn hiện bộ lọc /tu-van dưới 8 hội thoại): Đồng ý, nhưng kiểm tra nhanh xem bộ test hoặc spec hiện tại có ràng buộc ẩn bộ lọc khi dưới 8 hội thoại không để tránh làm gãy test cũ.
+>
+> Minor 2 (Đổi ô giờ booking sang danh sách 24h): Rất hợp lý (tránh trình duyệt tiếng Anh tự hiển thị AM/PM). Cần chắc chắn danh sách giờ bao phủ được mọi phút lẻ nếu dữ liệu cũ/seed có (ví dụ booking lưu 08:15 mà danh sách chỉ nhảy mỗi 30 phút thì cần giữ giá trị cũ làm lựa chọn dự phòng).
+>
+> Minor 5 (Đóng menu "Chép giờ" bằng Esc): Thêm luôn bước trả focus về nút mở "Chép giờ" khi bấm Esc để tránh lặp lại lỗi mất focus giống M5.
+>
+> Minor 7 (Ẩn nhãn nổi của nút ＋ khi có thẻ đặt lịch): Giữ aria-label cho nút ＋ để người dùng bàn phím/trình đọc màn hình vẫn biết chức năng nút.
+>
+> Minor 8 (Bỏ ô ngày trên thanh chat ở 320 px): Duyệt nếu ngày chụp vẫn xem được ở chỗ khác trong phòng chat (như thẻ tóm tắt/chi tiết); nếu đó là nơi duy nhất hiện ngày thì rút gọn thành 16/10 thay vì xóa hẳn.
+
+An, after the report of phase 2:
+
+> đồng ý, commit rồi push lên PR #73

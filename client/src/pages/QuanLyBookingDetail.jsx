@@ -7,6 +7,7 @@ import DataState from '../components/DataState.jsx';
 import Icon from '../components/Icon.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
+import TimeListbox from '../components/TimeListbox.jsx';
 import DatePicker from '../components/ui/DatePicker.jsx';
 import PriceSummary from '../components/ui/PriceSummary.jsx';
 import Select from '../components/ui/Select.jsx';
@@ -17,6 +18,7 @@ import { isValidIsoDate, vnWeekdayAndDate } from '../utils/date.js';
 import { formatMoment, formatTime } from '../utils/moment.js';
 import { formatVND } from '../utils/money.js';
 import { BOOKING_TONE } from '../utils/status.js';
+import { timeChoices } from '../utils/time.js';
 import '../styles/admin.css';
 import '../styles/admin-pages.css';
 
@@ -784,30 +786,30 @@ function BookingDetailBody({
                     setSaveError(null);
                   }}
                 />
-                <TextField
+                <TimeListbox
                   id="bd-makeup-from"
                   name="makeup.from"
-                  type="time"
                   label="Makeup từ"
                   value={makeupFrom}
+                  options={timeChoices(booking.makeup?.from, makeupFrom)}
                   disabled={slotLocked}
                   error={fieldErrors['makeup.from']}
-                  onChange={(e) => {
-                    setMakeupFrom(e.target.value);
+                  onChange={(time) => {
+                    setMakeupFrom(time);
                     setCheckResult(null);
                     setSaveError(null);
                   }}
                 />
-                <TextField
+                <TimeListbox
                   id="bd-makeup-to"
                   name="makeup.to"
-                  type="time"
                   label="Makeup đến"
                   value={makeupTo}
+                  options={timeChoices(booking.makeup?.to, makeupTo)}
                   disabled={slotLocked}
                   error={fieldErrors['makeup.to']}
-                  onChange={(e) => {
-                    setMakeupTo(e.target.value);
+                  onChange={(time) => {
+                    setMakeupTo(time);
                     setCheckResult(null);
                     setSaveError(null);
                   }}
@@ -819,30 +821,30 @@ function BookingDetailBody({
           <fieldset className="inspector-fieldset">
             <legend>Lịch chụp &amp; phòng</legend>
             <div className="detail-form-grid-4">
-              <TextField
+              <TimeListbox
                 id="bd-shoot-from"
                 name="shoot.from"
-                type="time"
                 label="Chụp từ"
                 value={shootFrom}
+                options={timeChoices(booking.shoot.from, shootFrom)}
                 disabled={slotLocked}
                 error={fieldErrors['shoot.from']}
-                onChange={(e) => {
-                  setShootFrom(e.target.value);
+                onChange={(time) => {
+                  setShootFrom(time);
                   setCheckResult(null);
                   setSaveError(null);
                 }}
               />
-              <TextField
+              <TimeListbox
                 id="bd-shoot-to"
                 name="shoot.to"
-                type="time"
                 label="Chụp đến"
                 value={shootTo}
+                options={timeChoices(booking.shoot.to, shootTo)}
                 disabled={slotLocked}
                 error={fieldErrors['shoot.to']}
-                onChange={(e) => {
-                  setShootTo(e.target.value);
+                onChange={(time) => {
+                  setShootTo(time);
                   setCheckResult(null);
                   setSaveError(null);
                 }}
@@ -1200,6 +1202,7 @@ export default function QuanLyBookingDetail() {
         isEmpty={(b) => !b}
         emptyText="Không tìm thấy booking."
         loadingLabel="Đang tải booking…"
+        tall
       >
         {(booking) => (
           <BookingDetailBody

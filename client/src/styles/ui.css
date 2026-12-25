@@ -1,4 +1,6 @@
-/* Shared page primitives: panels, fields, empty states and status badges. */
+/* Shared page primitives: panels, fields, empty states and status badges. Minimal Soft UI (2026-12-22): a panel is the
+   design's card (28 px corners, a 1 px edge and one soft shadow), a message box has the field's 16 px corners, and a
+   status badge is a pill. */
 .panel {
   display: grid;
   gap: var(--space-12);
@@ -6,7 +8,8 @@
   padding: var(--space-16);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-panel);
 }
 
 .panel h2 {
@@ -45,14 +48,14 @@
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
   border-left: 4px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface);
 }
 
 .empty {
   padding: var(--space-16);
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink-muted);
 }
 
@@ -65,19 +68,46 @@
 .field-label {
   font-weight: 500;
 }
+/* A box as the design's Field (Minimal Soft UI, 2026-12-22): 16 px corners and 16 px inside, the edge darker on hover,
+   and on focus an accent edge with a 4 px soft ring, on top of the site's focus outline. Text stays 16 px. An invalid
+   box keeps its 2 px danger edge, focused or not (the rule after the focus one), and its message under it. */
 .input {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
-  padding: var(--space-8) var(--space-12);
+  padding: var(--space-8) var(--space-16);
   color: var(--ink);
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   font: 400 16px/24px var(--font-sans);
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+/* The faint words in an empty box: the muted text colour (4.5:1 on every box, light and dark), not the browser's grey.
+   Firefox also fades them, hence the opacity. */
+.input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+@media (hover: hover) {
+  /* Not while focused or invalid: those edges win under the pointer too. */
+  .input:hover:not(:disabled, :focus-visible, [aria-invalid='true']) {
+    border-color: var(--ink-muted);
+  }
+}
+.input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .input[aria-invalid='true'] {
   border: 2px solid var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+  .input {
+    transition: none;
+  }
 }
 .field-error {
   color: var(--danger);
@@ -117,8 +147,8 @@
   gap: var(--space-4);
   max-width: 100%;
   min-height: 28px;
-  padding: var(--space-4) var(--space-8);
-  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
@@ -195,16 +225,19 @@
   margin: var(--space-16) 0;
   padding: var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink);
 }
 .state-loading,
 .state-empty {
   color: var(--ink-muted);
 }
+/* Where a page gives the box more height than it needs, the text and "Thử lại" keep their own and stay at the top. */
 .state-error {
   display: grid;
   gap: var(--space-12);
+  align-content: start;
+  align-items: start;
   justify-items: start;
   border-color: var(--danger);
 }
@@ -214,7 +247,7 @@
   margin: 0;
   padding: var(--space-12);
   border: 1px solid var(--danger);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink);
   background: var(--danger-soft);
 }
@@ -235,7 +268,7 @@
   padding: var(--space-12);
   border: 1px solid var(--free);
   border-left-width: 4px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--free-soft);
 }
 
@@ -252,14 +285,19 @@
   width: 100%;
   min-width: 120px;
   min-height: var(--control-height);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-16);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   color: var(--ink);
   background: var(--surface-raised);
   font: 400 16px/24px var(--font-sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+@media (hover: hover) {
+  .tl-trigger:not(:disabled):hover {
+    border-color: var(--ink-muted);
+  }
 }
 .tl-trigger .icon {
   width: 18px;
@@ -270,15 +308,21 @@
   flex: 1;
   text-align: left;
 }
+.tl-trigger:focus-visible,
 .tl-trigger[aria-expanded='true'] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .tl-trigger[aria-expanded='true'] .icon:last-child {
   transform: rotate(180deg);
 }
 .tl-trigger[aria-invalid='true'] {
   border: 2px solid var(--danger);
+}
+.tl-trigger:disabled {
+  color: var(--ink-muted);
+  background: var(--busy);
+  cursor: not-allowed;
 }
 .tl-list {
   position: absolute;
@@ -289,7 +333,8 @@
   gap: 2px;
   width: 100%;
   min-width: 140px;
-  max-height: 280px;
+  /* Or the room there is on the screen (components/ui/listRoom.js). */
+  max-height: min(280px, var(--room, 280px));
   margin: 0;
   padding: var(--space-4);
   overflow-y: auto;
@@ -297,7 +342,7 @@
   scrollbar-width: thin;
   list-style: none;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
 }
@@ -315,7 +360,8 @@
   justify-content: space-between;
   min-height: 40px;
   padding: 0 var(--space-12);
-  border-radius: var(--radius-sm);
+  /* The list's corner less its 4 px padding, so the rows follow the list's curve. */
+  border-radius: calc(var(--radius-field) - var(--space-4));
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }

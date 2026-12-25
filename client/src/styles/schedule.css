@@ -21,10 +21,13 @@
   min-width: 0;
 }
 
+/* Minimal Soft UI (2026-12-22): the container and the bill take the card and panel corners, boxes inside them the
+   field's 16 px, small tags are pills and icon buttons circles. The week's day cells and the day's time track keep
+   their small corners, as a calendar's grid. */
 .schedule-container {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-panel);
   overflow: clip;
   min-width: 0;
@@ -112,7 +115,7 @@
   height: var(--control-height-sm);
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line-strong));
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
   cursor: pointer;
@@ -176,7 +179,7 @@
   min-height: var(--control-height-sm);
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
   color: var(--ink);
   font: 500 16px/22px var(--font-sans);
@@ -467,7 +470,7 @@
   align-items: start;
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
   overflow-wrap: anywhere;
 }
@@ -510,7 +513,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px var(--space-8);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink-muted);
@@ -642,7 +645,7 @@
   align-items: center;
   padding: 2px var(--space-8);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--surface-raised);
   color: var(--ink-muted);
   font-size: 14px;
@@ -699,7 +702,7 @@
   gap: var(--space-8);
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -872,7 +875,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px var(--space-8);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--busy);
   color: var(--ink);
   font-size: 14px;
@@ -891,7 +894,7 @@
   gap: 2px;
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 
@@ -966,7 +969,8 @@
   min-height: var(--control-height-sm);
   padding: var(--space-4) var(--space-8);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  /* Half the control's height: a pill like .btn. */
+  border-radius: calc(var(--control-height) / 2);
   background: var(--surface-raised);
   color: var(--ink);
   font: 500 14px/20px var(--font-sans);
@@ -987,7 +991,7 @@
   gap: var(--space-8);
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
   font-size: 14px;
   line-height: 20px;
@@ -1094,7 +1098,7 @@
   gap: var(--space-8);
   padding: var(--space-12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
   color: var(--ink);
 }
@@ -1200,7 +1204,7 @@ body.modal-open {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   box-shadow: var(--shadow-panel);
   overflow: clip;
   animation: bill-slide-up 240ms var(--ease-out);
@@ -1231,7 +1235,7 @@ body.modal-open {
   min-width: var(--control-height-sm);
   min-height: var(--control-height-sm);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -1263,7 +1267,7 @@ body.modal-open {
   .bill-dialog {
     width: min(100%, 540px);
     max-height: calc(100dvh - 48px);
-    border-radius: 12px;
+    border-radius: var(--radius-panel);
   }
 
   .bill-sheet-header {

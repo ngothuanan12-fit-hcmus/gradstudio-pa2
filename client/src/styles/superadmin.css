@@ -85,7 +85,7 @@
   min-width: 0;
   padding: var(--space-24);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
 }
@@ -104,7 +104,7 @@
   margin: 0;
   padding: var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
 }
 .qt-fieldset legend {
   padding-inline: var(--space-4);
@@ -169,7 +169,8 @@
   max-width: calc(100% - 2 * var(--space-16));
   margin: 0;
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-md);
+  /* Half its one-line height: a pill, as the design's toast, and a rounded box if it wraps. */
+  border-radius: calc(var(--control-height) / 2);
   color: var(--surface);
   background: var(--ink);
   box-shadow: var(--shadow-panel);
@@ -186,7 +187,7 @@
   max-height: calc(100% - 2 * var(--space-16));
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-panel);
   color: var(--ink);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
@@ -251,7 +252,7 @@ html:has(.qt-dialog[open]) {
     max-height: 90dvh;
     margin: auto 0 0;
     border: 0;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   }
   .qt-dialog::before {
     content: '';
@@ -278,8 +279,10 @@ html:has(.qt-dialog[open]) {
     border-top: 1px solid var(--line);
     background: var(--surface);
   }
+  /* Sharing the width, each keeps 16 px inside (not 24) so "Tạo tài khoản" fits on one line at 360 px. */
   .qt-dialog-actions .btn {
     flex: 1;
+    padding-inline: var(--space-16);
   }
   /* In the sheet the calendar opens in the flow, under its field, so the sheet grows or scrolls instead of the
      calendar being cut off at the sheet's edge. */
@@ -317,7 +320,8 @@ html:has(.qt-dialog[open]) {
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  /* 2 px inside the input's edge, so 2 px less than its corner. */
+  border-radius: calc(var(--radius-field) - 2px);
   color: var(--ink-muted);
   background: transparent;
   transform: translateY(-50%);
@@ -375,7 +379,7 @@ html:has(.qt-dialog[open]) {
   gap: var(--space-8) var(--space-16);
   margin: 0;
   padding: var(--space-16);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 .qt-cred dt {
@@ -419,7 +423,7 @@ html:has(.qt-dialog[open]) {
 }
 .qt-preview {
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--surface-raised);
 }
 .qt-channels {
@@ -447,7 +451,7 @@ html:has(.qt-dialog[open]) {
   gap: var(--space-12);
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
 }
@@ -489,7 +493,7 @@ html:has(.qt-dialog[open]) {
     height: auto;
     margin: auto;
     border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
   }
   .qt-dialog-small::before {
     display: none;
@@ -635,7 +639,7 @@ html:has(.qt-dialog[open]) {
   min-width: 15rem;
   padding: var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--surface);
   box-shadow: var(--shadow-panel);
 }
@@ -650,7 +654,8 @@ html:has(.qt-dialog[open]) {
   min-height: var(--control-height-sm);
   padding: 0 var(--space-12);
   border: 0;
-  border-radius: var(--radius-sm);
+  /* The menu's corner less its 4 px padding, so the rows follow its curve. */
+  border-radius: calc(var(--radius-field) - var(--space-4));
   color: var(--ink);
   background: transparent;
   font: inherit;
@@ -715,7 +720,7 @@ html:has(.qt-dialog[open]) {
 .qt-warn {
   padding: var(--space-16);
   border: 1px solid var(--accent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
   background: var(--accent-soft);
 }
 .qt-warn-title {

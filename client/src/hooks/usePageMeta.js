@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 // The browser tab's title and the page's colour theme follow the screen (one HTML file serves every route).
-// The cleanup puts back what was there, so the next screen starts from a known state.
+// The cleanup puts back what was there, so the next screen starts from a known state. Before the paint, so no frame shows
+// the page in the other theme.
 export default function usePageMeta(title, theme) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const before = { title: document.title, theme: document.documentElement.dataset.theme };
     document.title = title;
     document.documentElement.dataset.theme = theme;

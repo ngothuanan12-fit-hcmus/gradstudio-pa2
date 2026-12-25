@@ -19,6 +19,7 @@ export default function AdminInspector({
   roomsQuery,
   panelOpen,
   backToChatTo,
+  isPrimaryHeading = true,
   backToChatRef,
   onConversationUpdated,
   onBookingCreated,
@@ -110,6 +111,7 @@ export default function AdminInspector({
   }
 
   const isVisible = backToChatTo ? true : panelOpen;
+  const HeadingTag = isPrimaryHeading ? 'h1' : 'h2';
 
   return (
     <aside
@@ -127,7 +129,7 @@ export default function AdminInspector({
               Quay lại hội thoại
             </span>
           </Link>
-          <h1 className="inspector-topbar-title">{conv?.customer?.name || 'Booking & Tư vấn'}</h1>
+          <HeadingTag className="inspector-topbar-title">{conv?.customer?.name || 'Booking & Tư vấn'}</HeadingTag>
         </div>
       ) : null}
       <div className="admin-inspector-inner">{content}</div>

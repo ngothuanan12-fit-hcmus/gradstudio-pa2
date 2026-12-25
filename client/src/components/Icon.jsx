@@ -62,14 +62,8 @@ const PATHS = {
       <path d="M17.5 3.5l3 3-8 8H9.5v-3l8-8z" />
     </>
   ),
-  // The booking request attached to a message: a note with lines (opens the booking form).
-  note: (
-    <>
-      <path d="M6.5 3.5h8l4 4v11a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" />
-      <path d="M14.5 3.5v4h4" />
-      <path d="M8.5 12h7M8.5 15.5h5" />
-    </>
-  ),
+  // More to add to a message (opens the booking form).
+  plus: <path d="M12 5.5v13M5.5 12h13" />,
   // Edit: a pen.
   edit: <path d="M15.5 4.5l4 4L9 19H5v-4L15.5 4.5z" />,
   'alert-bubble': (
@@ -149,6 +143,13 @@ const PATHS = {
       <path d="M4 4l16 16" />
     </>
   ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </>
+  ),
+  moon: <path d="M20.5 13A8.5 8.5 0 1 1 11 3.5 6.6 6.6 0 0 0 20.5 13z" />,
 };
 
 export default function Icon({ name }) {

@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import RequireRole from './auth/RequireRole.jsx';
+import AuthLayout from './layouts/AuthLayout.jsx';
+import ChatPages from './layouts/ChatPages.jsx';
 import CongViec from './pages/CongViec.jsx';
 import Conversation from './pages/Conversation.jsx';
 import Conversations from './pages/Conversations.jsx';
@@ -25,32 +27,23 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/dang-nhap" element={<SignIn />} />
-      <Route path="/dang-ky" element={<SignUp />} />
+      {/* One frame around both forms, so it stays put when the user goes from one to the other. */}
+      <Route element={<AuthLayout />}>
+        <Route path="/dang-nhap" element={<SignIn />} />
+        <Route path="/dang-ky" element={<SignUp />} />
+      </Route>
+      {/* One frame around the customer's chat pages, so the list and what is typed stay from one to the next. */}
       <Route
-        path="/tu-van"
         element={
           <RequireRole roles={['customer']}>
-            <Conversations />
+            <ChatPages />
           </RequireRole>
         }
-      />
-      <Route
-        path="/tu-van/moi"
-        element={
-          <RequireRole roles={['customer']}>
-            <Conversations view="new" />
-          </RequireRole>
-        }
-      />
-      <Route
-        path="/tu-van/:id"
-        element={
-          <RequireRole roles={['customer']}>
-            <Conversation />
-          </RequireRole>
-        }
-      />
+      >
+        <Route path="/tu-van" element={<Conversations />} />
+        <Route path="/tu-van/moi" element={<Conversations view="new" />} />
+        <Route path="/tu-van/:id" element={<Conversation />} />
+      </Route>
       <Route
         path="/lich-chup"
         element={

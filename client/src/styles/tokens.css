@@ -58,11 +58,31 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-pill: 999px;
+  /* Minimal Soft UI (An's design system), added by hand on 2026-12-22: the soft corners /tu-van has used since
+     2026-12-01, shared so the rest of the client can take them. */
+  --radius-tail: 6px;
+  --radius-field: 16px;
+  --radius-bubble: 20px;
+  --radius-card: 28px;
+  --radius-panel: 28px;
   --control-height: 48px;
   --control-height-sm: 44px;
   --content-max: 1200px;
   --font-display: 'Newsreader', Georgia, serif;
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+@media (min-width: 1280px) {
+  :root {
+    --radius-panel: 32px;
+  }
+}
+/* One warm glow for the main action, and a halo for a focused field. They mix --accent, so they are declared
+   wherever a theme is, and follow it. */
+:root,
+[data-theme] {
+  --glow: 0 6px 20px color-mix(in srgb, var(--accent) 32%, transparent);
+  --glow-strong: 0 8px 28px color-mix(in srgb, var(--accent) 48%, transparent);
+  --halo: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 .display-hero {
   font-family: var(--font-display);

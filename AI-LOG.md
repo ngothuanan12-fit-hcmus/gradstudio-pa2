@@ -7342,3 +7342,616 @@ Kept: saved `checks/ci-runs.png` (`1440x1600`, 333 KB) showing GitHub Actions pa
 Changed: `checks/ci-runs.png`, `brief.md`, `AI-LOG.md`.
 Rejected: the first manual screenshot (`1920x940`) cut off at `#274` before the PA#3 rows; removed it and recaptured at `1440x1600` so both PA#3 and PA#4 appear together.
 By hand: Khánh signed in to GitHub and navigated to `actions?page=7` in the headed browser window, then inspected the captured image before committing.
+
+### 2026-12-22 — Minimal Soft UI read again, and a plan to take it beyond /tu-van
+
+Commit: none in the code; the plan is in the commit of the next entry, on `ui/soft-shapes` (from `main` d123dad).
+Tool: Claude Code (Claude Opus 5.5). The design was read from An's download `Minimal Soft UI.zip` (81 files) with `unzip -l` and `unzip -p`; it was not extracted and nothing from it was copied into the repository.
+Asked for: "mình muốn bạn xem bản thiết kế Minimal Soft UI … áp dụng thử xem cái nào có thể thay đổi mà không sai quy định …" (`brief.md` section "2026-12-22 (An) — Minimal Soft UI on the rest of the client").
+Kept: a plan in two rounds, on its own branch so it does not mix with the PA#5 dossier.
+- Round 1: shared corner and glow tokens in `tokens.css`; `.btn` as a pill with one glow on the main action; fields with a 16 px corner and a focus ring; panels and cards with the soft corner; then the page CSS files, one commit each.
+- Round 2, if An wants it: the Admin chat (G4) and the Segmented status filters.
+- Checks for each step: the gates on a `git archive` copy; no change under `docs/api`, `mock` or `server`; screenshots at 360, 768 and 1280 px; the walk of G1–G11 again after round 1.
+- To merge before 28/12 to be in the `final` tag of PA#5; after that it counts only for the PA#6 demo.
+Changed: the link could not be read. `read_artifact` answered that the artifact belongs to another organisation, and the fetch got only the viewer's frame, so the assistant asked An for the files. It also said that the three skills An named do not make web pages (two make phone widgets, one makes mods of Claude) and that `artifact-emulator` does not exist. At An's request it proposed `run`, `code-review` and `simplify` instead.
+Rejected, from the design, with the reason in the plan:
+- text of 15 and 12 px, and 36 px controls (team rule of 16 px text and 48/44 px controls; rejected in PA#3 too);
+- a 360 px breakpoint and container queries (CLAUDE.md fixes 768 and 1280 px);
+- "delivered", "read", typing and presence states (the contract has none of them);
+- a send button disabled while the field is empty (rejected in PA#3: the message never shows);
+- Google Fonts, and copying `bundle.css`, `controls.js`, `longchat.js` or the previews (NEVER 10 and 12);
+- removing the navigation, and filter state in the URL (NEVER 4);
+- the design's light palette for the `studio` theme, until each colour pair is measured at 4.5:1.
+By hand: An approved the plan.
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 1: shared corner and glow tokens
+
+Commit: the commit that changes `client/src/styles/tokens.css` and `client/src/styles/chat.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy of the working tree (from `git stash create`) had its own `npm ci`, root and `client/`. A second copy, of `main` d123dad, was built to compare with. Both builds ran under `vite preview` on ports 4301 and 4302, against the mock on 3301; Playwright (`playwright-core`, Chromium 1228) compared them, and all three processes were stopped afterwards.
+Asked for: step 1 of the plan in the entry above.
+Kept:
+- **Tokens.** `tokens.css` gains `--radius-tail` 6 px, `--radius-field` 16, `--radius-bubble` 20, `--radius-card` 28 and `--radius-panel` 28 (32 from 1280 px), and `--glow`, `--glow-strong` and `--halo`. The three shadows mix `--accent`, so they follow the `cinema` and `studio` themes. The values are the design's, and the ones `chat.css` has set for /tu-van since 2026-12-01. The file's header still says it was generated from `tokens.json`; no script regenerates it, so the new lines say they were added by hand.
+- **Chat.** The eight `--conv-*` variables of `.conv-workspace` now point at the shared tokens, and its own 1280 px rule is gone. Its comment no longer says that `tokens.css` has no corner above 8 px.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, and the client builds. The warning about a chunk over 500 kB is about JavaScript and was there before.
+- **Same look.** Signed in as customer2 on the mock, at 360, 768 and 1280 px, on /tu-van, /tu-van/moi and /tu-van/c-anh, and on c-anh again after typing (field focused) and with the pointer on the send button: 15 states and 952 elements, of which 61 have a shadow and 65 a corner of 10 px or more. Every border radius and box shadow is the same on both builds. No page scrolls sideways, and neither build logs a console error or a failed API call.
+- **Rules.** `git diff origin/main -- docs/api mock server` is empty, and the added lines have no `!important`, `overflow-x: hidden` or `style=`.
+Changed: the first `git diff main -- docs/api mock server` listed 94 files. The worktree's local `main` was behind `origin/main`, from which the branch was made; `git merge-base` showed d123dad, and against `origin/main` the list is empty.
+Rejected: nothing.
+By hand: An approved this step before the commit.
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 2: the buttons
+
+Commit: the commit that changes `client/src/styles/base.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy of the working tree (from `git stash create`) had its own `npm ci` and was served by `vite preview` on 4302; the build of step 1 (67134f4) ran on 4301 as the "before", and the mock on 3301. Playwright (`playwright-core`, Chromium 1228) opened 18 screens, each as the account that can open it (a visitor, customer2, thao, mai, superadmin), at 360, 768 and 1280 px.
+Asked for: "đồng ý, commit bước 1 rồi làm tiếp bước 2, kiểm tra ở các kích thước 360px, 768px và 1280px có tuân thủ đúng các thiết kế chuyên nghiệp và quen thuộc với người dùng chưa" (`brief.md` section "2026-12-22 (An) — Minimal Soft UI on the rest of the client").
+Kept:
+- **Shape.** The corner of `.btn` is half the control's height (24 px). A 48 or 44 px button is a pill, as in the design, and a button whose label wraps is a rounded box. The header's sign-out icon (`.account-logout-btn`) is a circle, as the design's IconButton.
+- **States.** A primary button has `--glow`, and `--glow-strong` on hover; it no longer lifts. Secondary and ghost buttons keep their hover (a light fill and an `--ink` edge). Pressed, any button moves 1 px down, where it shrank to 98 % before. A busy or disabled button has no glow. Reduced motion still turns off the transition and the movement. Measured on the sign-in button: the glow at rest, the strong glow on hover, 1 px down when pressed; keyboard focus keeps the 2 px `--focus` outline 2 px away, round with the corner.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, and the client builds.
+- **Screens, measured.** 54 screen and width pairs and 116 buttons: no sideways scroll, no button under 44 px, no page error and no `5xx`. On every screen at most one glowing button is in the first view. The home page has two in all (the hero's and one further down). `/cong-viec` has five, one per job card, and one in view at a time at 1280 px; the design allows one per panel.
+- **Screens, looked at.** Screenshots of sign-in, home and Superadmin at 360 px, "Lịch chụp của tôi" and the payment result at 768, and home, the Admin chat and the staff jobs at 1280. Each has one action that stands out. On a phone the actions are full width and stacked, the main one first. Secondary buttons are outlined pills. The header buttons, filters, quick replies and send button now share the round shape.
+- **Rules.** `git diff origin/main -- docs/api mock server` is empty, and the added lines have no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- With a 999 px corner, three buttons became ovals: the two of the payment result (84 px tall at 768 px, 73 at 1280) and a holiday suggestion whose label wraps at 360 px (66 px). The audit's list of buttons taller than 48 px caught them; the corner became half the control's height.
+- The audit counted the 48 px round send button as two lines of text, and took the five upload forms of `/cong-viec` as one region because they share a class. The screenshots showed both were misreadings.
+Rejected: from the design, the 40 px button and 14 px text, a secondary button filled with `bg-300` behind a `line` edge (ours keeps a transparent fill and the `line-strong` edge, 3:1), and a ghost button with an edge.
+Found, not changed in this step: `main.page-main` is a grid as tall as the screen that shares its free space among its rows. On the 404 page the three rows grow by 579 to 813 px at every width; on the payment result they grow by 426 px at 768 px and 303 at 1280, which is what makes its buttons tall. It was so before this branch, and its fix is a layout change of its own, in the next commit.
+By hand: none before the commit. An was shown this step and then asked, with `/loop`, for the assistant to check each step on screen itself and go on to the end of the plan (`brief.md`); so it was committed on the assistant's checks. An reviews the branch before the pull request.
+
+### 2026-12-22 — the rows of `.page-main` keep their own height
+
+Commit: the commit that changes `client/src/styles/base.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). Two `git archive` copies: 94c2c58 as "before" and the working tree as "after", each built and served by `vite preview` (4301, 4302) against the mock on 3301. A Playwright script (`playwright-core`, Chromium 1228) started the three as child processes and stopped them at the end. It opened 21 screens and dialogs, each as the account that can open it, at 360, 768 and 1280 px, and compared the builds.
+Asked for: "/loop bạn thực hiện tự kiểm tra thực tế ở các kích thước và độ phù hợp theo thực tế đến khi hoàn thành kế hoạch giao diện" (`brief.md` section "2026-12-22 (An) — Minimal Soft UI on the rest of the client"); the fault was found in step 2.
+Kept: `.page-main` has `align-content: start`. It still fills the screen, so the footer stays at the bottom, but its rows no longer share the free space. Measured by setting the same rule in the page: before, the 404 page's three rows grew by 579 to 813 px at every width, the payment result's by 426 px at 768 px and 303 at 1280, and "Lịch chụp của tôi" by 11 px at 768. After, no screen's rows grow, the page heights are the same, and the payment result's buttons are 48 px tall again. No corner, shadow, border or fill changes on any screen. Screenshots of the 404 page at 1280 px and the payment result at 768 show the content from the top and the footer at the bottom. The conversation pages, which have rules of their own for `.page-main`, do not change.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`, and no `!important`, `overflow-x: hidden` or `style=`.
+Changed: the audit first listed 54 checkboxes and switches of 24 px as too small. They sit in their label (`.check-field`), which is the real target; the script now measures the label, and 24 px meets WCAG 2.5.8 in any case.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 3: the fields
+
+Commit: the commit that changes `client/src/styles/ui.css` and `client/src/styles/sign-in.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same two `git archive` copies and Playwright script as the entry above, "before" at 15f0bc1. The script also opened the sign-in page at 360 px to read the e-mail box at rest, focused by mouse and by keyboard, after an empty submit, and under the pointer while invalid. It took screenshots of eight states on the "after" build: the sign-in errors and Tab order at 360 px, sign-up at 768, the time list open at 360 and 1280, the invite dialog at 360, a new conversation at 768 and an Admin booking at 1280.
+Asked for: step 3 of the plan, under the `/loop` of step 2.
+Kept:
+- **Boxes** (`.input`): 16 px corners (`--radius-field`) and 16 px inside, as the design's Field; the edge turns `--ink-muted` under the pointer; on focus, an `--accent` edge and a 4 px `--accent-soft` ring, on top of the site's focus outline, as on /tu-van since PA#3. Text stays 16 px and the box 48 px. An invalid box keeps its 2 px `--danger` edge and its message.
+- **Time picker** (`.tl-trigger`, `.tl-list`): the button looks like a box and has the same focus and open state (the ring is 4 px, was 3). The list has 16 px corners and its rows 12 px, its corner less its padding, so they follow its curve.
+- **Password eye**: its corner is 14 px, 2 px inside the box's, so its inner focus ring follows the box.
+- **Measured.** 63 screens and dialogs at three widths: only these change (57 boxes, 84 time buttons, 6 eyes, and the focused boxes of the invite dialog). No sideways scroll, no control under 44 px, no box text under 16 px, no stretched rows, no page error. States: rest `--line-strong`; mouse and keyboard focus the accent edge, ring and outline; invalid a 2 px danger edge, focused or not and under the pointer; the messages "Nhập e-mail." and "Nhập mật khẩu." show and focus goes to the first invalid box, as before.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- The hover rule (`.input:hover:not(:disabled)`) was more specific than the focus and invalid ones, so a box clicked and left under the pointer showed the hover edge, not the accent, and an invalid box lost its red edge under the pointer. The audit's read of the mouse-focused box caught it; hover now skips a focused or invalid box, and the read after the fix shows the accent and the red edges.
+- The first read of the focused box came before the 200 ms transition ended and showed no ring; the script now waits 350 ms.
+Rejected: from the design, 15 px text in the box, and `outline: none` on focus (the site's outline stays).
+Found, for step 5: in the invite dialog at 360 px, "Tạo tài khoản" wraps onto two lines, as its two buttons share the width; it did so before this branch (`superadmin.css`).
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 4: panels, message boxes and status badges
+
+Commit: the commit that changes `client/src/styles/ui.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 465905e; the script now also counts a `.panel` inside another (two shadows on top of each other) and a status badge taller than one line. Screenshots of nine screens on the "after" build: the Admin chat and booking at 1280 px, the booking at 360, the booking list at 768, the staff jobs, "Lịch chụp của tôi" and the payment result at 360, the hours page at 768, sign-in at 1280.
+Asked for: step 4 of the plan, under the `/loop` of step 2.
+Kept:
+- **Panels** (`.panel`): the design's card, 28 px corners (`--radius-card`), the 1 px `--line` edge and one shadow (`--shadow-panel` of each theme). The padding stays 16 px; the screenshots show no text cramped in a corner.
+- **Message boxes** (`.state`, `.form-error`, `.form-done`, `.status-line`, `.empty`): 16 px corners, as the fields.
+- **Status badges**: pills, the design's status chips, with 12 px inside (was 8). Each keeps its own edge style and symbol.
+- **Measured.** 63 screens and dialogs at three widths: the changes are 18 `section.panel`, the job, booking and preview cards, the booking toolbar and top panel, 77 badges and 6 empty states. No panel sits inside another, no badge wraps, no sideways scroll, no control under 44 px, no stretched rows, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: nothing.
+Rejected: the design's 20 px corner for a notice (ours takes the field's 16, so a form's messages match its boxes), and its 32 px dialog corner here (the dialogs live in the page files, step 5).
+Found, for step 5: boxes inside a card keep 8 px corners (the Admin booking's summary), the payment status select of the booking toolbar keeps 4 px next to a 16 px search box, and the payment result's notice (`.schedule-alert`) keeps 4 px.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `superadmin.css`
+
+Commit: the commit that changes `client/src/styles/superadmin.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 4dc8237, with screenshots of the invite dialog at 360 and 768 px, the admins at 1280, the copy menu open and the save bar at 360 and 1280, and the exception dialog at 768.
+Asked for: step 5 of the plan (the page files, one commit each), under the `/loop` of step 2.
+Kept:
+- Cards (`.qt-card`) 28 px; the dialogs 28 px, 32 px from 1280 (`--radius-panel`, the design's large panel), the sheet under 768 px 28 px at the top; the small dialog under 768 px and the floating save bar 28 px (`--radius-card`).
+- Boxes inside them (`.qt-fieldset`, `.qt-cred`, `.qt-preview`, `.qt-warn`) and the copy menu 16 px, as the fields; the menu's rows 12 px, its corner less its padding. The toast's corner is half its one-line height: a pill, as the design's toast, and a rounded box if it wraps. The eye in the password box 14 px, as on sign-in.
+- Under 768 px the two dialog buttons share the width with 16 px inside (was 24), and "Tạo tài khoản" no longer wraps at 360 px.
+- The tooltips keep their 4 px corners, and the cards keep 0 px where they run edge to edge at 360 px.
+- **Measured.** 63 screens and dialogs at three widths: only the Superadmin pages change (18 cards, the dialogs, 42 copy menus and their rows, 6 previews, the eye). No sideways scroll, no control under 44 px, no stretched rows, no page error. The screenshots show one glowing button in each (Lưu, Tạo tài khoản).
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: nothing.
+Rejected: the design's full-width save bar at the top of the page; ours stays the floating bar at the bottom, with the card's corner.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `sign-in.css`
+
+Commit: the commit that changes `client/src/styles/sign-in.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 6d7e407, with screenshots of sign-in at 360 and 1280 px and sign-up at 768.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept: the sign-in and sign-up card (`.sign-in`) has the card's 28 px corners, like the panels; its fields, eye and button were done in steps 2 and 3. Measured on 63 screens and dialogs at three widths: only that card changes (six times); no sideways scroll, no control under 44 px, no page error. Gates on the copy: `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `schedule.css`
+
+Commit: the commit that changes `client/src/styles/schedule.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at be0484e, with screenshots of "Lịch chụp của tôi" at 360, 768 and 1280 px, the bill open as a sheet at 360 and as a dialog at 768, and the payment result at 768.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- The schedule's container 28 px (`--radius-card`); the bill as a sheet 28 px at the top, as a dialog 28 px, 32 from 1280 (`--radius-panel`).
+- The booking switch, the day's items, the bill's inner cards and amount, the collapsed transactions and the notice (`.schedule-alert`, the payment result's "Thanh toán thành công") 16 px, as the fields; the items' coloured left edge follows the curve.
+- The kind and channel tags and the payment status are pills; the transactions toggle is a pill like `.btn`; the bill's open and close buttons are circles, as the design's IconButton.
+- The week's day cells and the day's time track keep their small corners, as a calendar's grid (the plan).
+- **Measured.** 63 screens and dialogs at three widths: only "Lịch chụp của tôi", its bill and the payment result's notice change. No sideways scroll, no control under 44 px, no stretched rows, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` gives 33/33, both builds succeed. No change under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: nothing.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `admin-pages.css`
+
+Commit: the commit that changes `client/src/styles/admin-pages.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 311e9af, with screenshots of the staff upload card at 1280 px with one picture chosen (`client/public/photos/chan-dung-480.webp`), its drop zone at 360, and the cancel confirmation of GS-1019 at 768 (opened, not sent).
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept: the drop zone, the upload queue's rows and the cancel confirmation box take the field's 16 px; the queue's remove button is a circle; the preview pictures, their frames and the lightbox keep their small corners (the plan keeps pictures as they are). Measured on 63 screens and dialogs at three widths: only the drop zone changes on the pages as loaded (the queue and the confirmation appear after an action, and the screenshots show them). No sideways scroll, no control under 44 px, no page error. Gates on the copy: `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`.
+Changed: the first script matched `.cancel-confirm-box {` in a shared selector list (line 161), stopped before writing, and was pointed at the rule with the corner.
+Rejected: nothing.
+Found, for An (not in the plan): "Xác nhận hủy booking" is a primary button, so it now glows in the accent; a destructive confirmation is more often red. It was a primary button before this branch.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `home.css`
+
+Commit: the commit that changes `client/src/styles/home.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 511039a, and a second script (`uisnap.mjs`, the mock and one build) for screenshots of the home page's parts: the packages at 360 and 1280 px, an extra, the reviews at 1280, before and after.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- Cards on the page take 28 px: the packages' stage (`.pkg-show`), the extras, the reviews, the chat section's panel and the plain price list (shown when a package has no photo). The package's details sit inside the stage's 8 px padding, so their corner is 28 less 8 (20 px) and the two curves stay parallel.
+- Boxes inside a card (a package's lines) and the story's captions on a phone take 16 px. The chat preview's bubbles use the bubble and tail corners of /tu-van (20 and 6, were 18 and 4), its frame the card corner.
+- The reviews' arrows are circles, like the packages' arrows were already pills; the printed photos on the turntable keep their small corners.
+- **Measured.** 63 screens and dialogs at three widths: only the home page changes (package details and lines, the stage, 9 review cards, 6 extras, 4 arrows). No sideways scroll, no control under 44 px, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- With 28 px on both, the details' card inside the stage at 360 px showed a wider gap at the corners than along the edges; the screenshot caught it, and the inner corner became 20 px.
+- The first edit script matched an earlier `.pkg-show {` (line 95), stopped before writing, and was pointed at the rule with the corner.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `gallery.css`
+
+Commit: the commit that changes `client/src/styles/gallery.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at 438e8fa; screenshots of the gallery of GS-1019 (waiting for the studio) and GS-1020 (choosing photos, 40 previews in the mock) at 360, 768 and 1280 px.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- The gallery's cards (`.g-card`, the step, waiting and past cards) 28 px; the 70% confirmation dialog the panel corner (28, 32 from 1280); the selection bar 28 px at the top when it sticks to the bottom of a phone, 28 px all round in the side column.
+- The status filter as the design's Segmented: the track 26 px and its parts 22 px (half their 44 px, so a wrapped label would make a rounded box, and the track's corner less its 4 px padding, so the curves stay parallel). On screen at 1280 px it reads as a pill track with the chosen part raised.
+- The photos, their frames, the strip and the viewer keep their small corners.
+- **Measured.** 63 screens and dialogs at three widths: only the gallery cards change on the pages as loaded (the filter and the bar of GS-1020 are in the screenshots). No sideways scroll, no control under 44 px, no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed: the screenshot of the filter on GS-1019 timed out, as its gallery is past the choosing step; GS-1020 was used.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1 step 5: `admin.css`
+
+Commit: the commit that changes `client/src/styles/admin.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). The same copies and Playwright script, "before" at b1ad742, with two additions to the script: the "Lịch thợ và phòng" sheet as a 22nd screen (opened from the menu below 1280 px), and an OVAL check (a painted box over 60 px tall whose corner is half its height or more, i.e. a pill that wrapped). Screenshots of /quan-ly at 360, 768 and 1280 px, the booking list with the status select open (768), the booking GS-1019 (768), the sheet at 360 and 1280 px with its date picker and an event's popover open; a third script read the select's edge and ring at rest, under the pointer, open, focused by mouse and by keyboard.
+Asked for: step 5 of the plan, under the `/loop` of step 2.
+Kept:
+- The three columns of /quan-ly (conversations, chat, inspector) are cards (28 px); the schedule sheet takes the panel corner (28, 32 from 1280 px).
+- Boxes inside them take the field's 16 px: the conversation rows, the package options and preview, the price summary, the booking's details and payment rows, the invoice preview, the notices, the week grid's frame, the select and date picker menus, the event popover. The select's options sit inside its 4 px padding (12 px).
+- The select and date picker triggers behave as the shared boxes of step 3: 16 px, a darker edge under the pointer, the accent edge and a 4 px ring when focused or open, and not under the pointer while focused, open or invalid. Read on /quan-ly/booking: rest grey, hover darker, open, focused and focused-with-pointer all accent with the ring.
+- Icon buttons (the panel toggle, back, the date picker's arrows) are circles; small buttons (close, today, the period arrows, the quick days) and the Ngày/Tuần/Tháng group are pills of half their 44 px.
+- The suggested-slot chip (`.quick-chip`) changes from a 999 px pill to half its height: at 360 px "Giờ trống gợi ý: 14:00–16:00 · Makeup … · Chụp …" wraps to three lines and was an 82 px oval. This shape was there before the branch.
+- The calendar's cells, blocks, swatches and chips keep their small corners; the Admin chat's bubbles and composer are left for round 2; "Lịch thợ và phòng" in the header stays an underlined link-style button like its neighbours, so its corner does not show.
+- **Measured.** 66 screens and dialogs at three widths: the changes are on /quan-ly, its conversation, the bookings and the sheet only. No sideways scroll, no control under 44 px, no stretch, no nested panel, no page error; OVAL finds the chip in "before" and nothing in "after".
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` 33/33, both builds succeed; nothing under `docs/api`, `mock` or `server`; no `!important`, `overflow-x: hidden` or `style=`.
+Changed:
+- The first run's screenshot of a date picker on GS-1019 at 1280 px timed out (its first trigger is not clickable there); the sheet's date picker was used.
+- The popover's screenshot first aimed at `.sched-block-btn` (the week view) and timed out; the day view's blocks are `.tl-block`.
+- The oval chip was found in the 360 px screenshot of the sheet, not by the script; the OVAL check was added after, and run on both copies to see that it fires.
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-22 — Minimal Soft UI, round 1: the walk on the real server
+
+Commit: the commit that adds this entry, on `ui/soft-shapes` (no code change; the walk ran on c1c79d2).
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy of c1c79d2 with its own `npm ci --ignore-scripts` and build, its own PostgreSQL 17 container on 127.0.0.1:5491 (stopped after), the API on 3495 and `vite preview` on 4495; the Playwright walk of the hand-in (`walk.mjs`).
+Asked for: the plan's last check of round 1 ("Chạy lại script đi trọn G1–G11 trên server thật sau đợt 1"), under the `/loop` of step 2.
+Kept:
+- **Measured.** 14 of 14 PASS: G1–G11, the restart with no seed, the preview images by role, and the old token after a new `JWT_SECRET`; the same as on `main` 654f74f before the hand-in. The changes of round 1 are CSS only and no step of the flow is hidden or blocked by them.
+- A check of the shared files after step 5: `base.css`, `ui.css` and `chat.css` keep small corners only on tooltips (kept on purpose) and on rules no screen uses (`ChatPanel.jsx` is imported nowhere, so `.chat`, `.chat-input` and `.summary` in `base.css` and `.request-fields` in `chat.css` are never drawn).
+Changed:
+- The first run stopped at G8: the walk needs `WALK_PHOTOS` (the photos it uploads) and the command left it out. G8 had already moved the jobs, so the database was seeded again and the whole walk run again.
+- The entry for `home.css` says the chat preview's bubbles, frame and the chat section's panel took the new corners. Those rules (`.chat-dock …`, `.chat-panel`) belong to no rendered element: the home page has a `.chat-section` but no chat dock or panel inside it, which is also why their screenshots timed out. The change is harmless but shows nothing; the screen measurements in that entry are right (they list only the packages, the stage, reviews, extras and arrows).
+Rejected: nothing.
+By hand: none before the commit (see the `/loop` in step 2).
+
+### 2026-12-24 — 7019309 and the sign-in page of `goi-dang-nhap`, found without an entry
+
+Commit: 7019309 (already on `ui/soft-shapes`), and the commit that adds this entry, which puts `client/src/pages/SignIn.jsx` and `client/src/styles/sign-in.css` on the branch exactly as they were found in the worktree.
+Tool: an assistant session on 2026-12-22 and 23 did the work. Its scratchpad keeps the log of a Vite dev server on port 5182, run in the worktree itself, which reloaded `chat.css` at 00:15, `sign-in.css` from 01:09 and `SignIn.jsx` until 01:41 on 23/12; 7019309 was committed at 01:08. Its transcript is not on this machine and it wrote no entry. This entry is written on 2026-12-24, after the fact, by the session that found the change (Claude Code, Claude Opus 5.5).
+Asked for: not on record. The design is An's package `goi-dang-nhap.zip` (next to the repository, 23/12 00:45): `MO-TA.md` (layout, states, motion, colour roles), `PROMPT.md` (the request to paste: survey and stop for "duyệt", then build, then check and leave it uncommitted), four SVGs and seven screenshots. Asked what had been sent to that session, An answered "bạn làm tiếp phần dang dở đó được không" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on").
+Kept, as found:
+- 7019309: the customer shell is 100dvh tall at every width, with the composer at the bottom; the booking form is an inline tray at every width (the `<dialog>` sheet below 1280 px is gone), a drop-up under 768 px; the conversation cards are more compact; the composer's hint became the textarea's placeholder, and its label "Tin nhắn cho studio" stays visible.
+- The sign-in page: a page of its own, without `CustomerLayout`, in two modes on the site's `cinema` and `studio` themes (a round toggle at the top right, through `usePageMeta`). A lens of nine blades drawn in the page opens and closes with the field in focus (`useAperture`, `requestAnimationFrame`, a jump under reduced motion). The studio set, the lamp and its cord, and a flash after a sign-in in `studio`. The `--login-*` roles are declared on `.sign-in-page` only. The API call, the checks, the messages and the move after sign-in are those of HEAD. The design's "Quên mật khẩu" link was not built: no endpoint for it in `docs/api` (NEVER 1).
+- Gates on a `git archive` copy (from `git stash create`): `format:check` and `lint` pass, root `npm test` 33/33, the client builds.
+Changed: nothing in this commit. Measured on that copy against HEAD (the mock on 3601, `vite preview` on 4601 and 4602, Playwright with Chromium 1228; /dang-nhap and /dang-ky at 360×740, 768×1024 and 1280×800, both modes), these are the faults the next commit fixes:
+- /dang-ky lost its card (transparent, 0 px corner, 0 padding). The new `sign-in.css` dropped `.sign-in`, `.sign-in-form`, `.sign-in-note` and `.sign-in-switch`, which `SignUp.jsx` still uses, and its eye button and tooltip read `--login-*` variables that exist only on the sign-in page.
+- /dang-nhap has no `<main>`, no header and no link home: the brand, "‹ Trang chủ", "Gói chụp" and the footer line are gone. The plan of 2026-12-22 rejected removing the navigation.
+- 90 px of sideways scroll at 360 px. The cord sits at `calc(50% - 24px + 206px)` of the lamp, 332 px, where `MO-TA.md` says 206 px from the lamp's left edge.
+- The "Đăng nhập" button is below the screen: its bottom at 992 px of 740 at 360 px, and 1106 of 1024 at 768. The lamp takes 204 px of the flow in both modes (only made transparent in `cinema`), and under 600 px the scene's height leaves 440 px for the form where `MO-TA.md` says 548. At 1280×800 the page is 832 px tall.
+- In `cinema` the cord is transparent but still reached by Tab, inside an `aria-hidden="true"` wrapper.
+- In `studio` the set covers only the scene's column, not the whole page as the package's screenshots show.
+- `.login-card .input` and `.login-card .input:focus` come after the shared rules with the same weight: an invalid box loses its 2 px danger edge, and a mouse focus shows the accent edge.
+- `--login-surface-3` is a `color-mix()` of two tokens; `PROMPT.md` asks for one existing token per role, or a question.
+- The line under the title that says what the sign-in opens ("Đăng nhập để mở …") is gone, and the comments on the checks, the page names and the move after sign-in were deleted.
+Found in 7019309, not changed: the note button says `aria-haspopup="true"` (a menu) for an inline form; `aria-expanded` and `aria-controls` already describe it.
+Rejected: nothing; nothing had been asked of this session yet.
+By hand: An asked to carry the work on and answered three questions: the page stays full screen, with "GradStudio" as a link home; /dang-ky gets its card back; `--login-surface-3` becomes `--line`.
+
+### 2026-12-24 — the sign-in page of `goi-dang-nhap`, finished
+
+Commit: the commit that changes `client/src/pages/SignIn.jsx` and `client/src/styles/sign-in.css` and adds this entry, on `ui/soft-shapes`, after cd34d9e.
+Tool: Claude Code (Claude Opus 5.5). Three `git archive` copies, each with its own `npm ci --ignore-scripts` and build: HEAD before the found work (7019309), the found work (from `git stash create`), and the fixed tree. A Playwright script (`playwright-core`, Chromium 1228) started the mock on 3601 and `vite preview` on 4601–4603 as its children, stopped them at the end, opened /dang-nhap in both modes and /dang-ky at 360×740, 768×1024 and 1280×800, and compared them with the package's screenshots (`anh/`, read in the scratchpad, not added to the repository).
+Asked for: "bạn làm tiếp phần dang dở đó được không", with An's three choices in the entry above (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on").
+Kept:
+- **/dang-ky** has its card back: the first part of `sign-in.css` is again HEAD's, word for word, with its comments (`.sign-in`, the form, the notes, the switch, and the password box with project tokens). Measured, its card's fill, corner, padding, page height and button position are the same as HEAD's at the three widths.
+- **Navigation.** The page is a `<main>`; "GradStudio" on the card is a link home, 44 px tall without changing the card's 24 px line. "Đăng ký" stays at the foot of the card.
+- **Layout, as `MO-TA.md` and its screenshots.** The lamp is out of the flow, its bottom on the card's top edge, so it takes no room in `cinema`; the cord is 206 px from the lamp's left edge. The studio set fills the whole page behind the scene and the form, and the camera and the girl are hidden under 861 px. Under 600 px the scene leaves 548 px for the form (was 440); the lens is centred in its scene by position, since a grid row grew to its 440 px and showed only the ring at 360 px. Paddings and the title size follow the screenshots with the spacing tokens (8, 24, 32 px).
+- **Keyboard and screen readers.** In `cinema` the lamp is `visibility: hidden`, so Tab skips the cord; only the drawings are `aria-hidden`. Pulling the cord moves the focus to the toggle at once (the 100 ms timer is gone). The submit button no longer counts as the password field for the eyes.
+- **States.** The overrides of `.input` and `.form-error` in the card are gone; they named the same tokens as the shared rules and hid the invalid edge. `--login-surface-3` is `--line` (An's choice); `--login-accent-line`, `--login-accent-soft` and `--login-danger`, which nothing read any more, are removed.
+- **Behaviour of HEAD put back:** the line under the title says what the sign-in opens ("Đăng nhập để mở Lịch chụp của tôi." after /lich-chup), the session-ended line replaces it as before, and the comments on the checks, the page names and the move after sign-in are back. The new parts have comments of their own. Whether the password is shown is read from the input's `type`, not from the eye's Vietnamese label.
+- **Measured.** At 360, 768 and 1280 px, both modes: no sideways scroll (was 90 px at 360), the "Đăng nhập" button's bottom at 640 of 740, 885 of 1024 and 582 of 800 (was 992 and 1106), the page as tall as the screen at 768 and 1280 and 16 px taller at 360, no page error. Tab order in `cinema`: toggle, GradStudio, e-mail, password, eye, Đăng nhập, Đăng ký. In `studio` the cord takes Enter, the theme becomes `cinema` and the focus is on the toggle. An empty submit gives the e-mail box its 2 px danger edge and the focus. The eyes shut on the password, open with the eye pressed and on the e-mail.
+- **Screens, looked at.** Both modes at the three widths next to the package's screenshots: the lens in `cinema`, and in `studio` the lamp over the card, the backdrop behind it, and at 1280 px the camera and the girl on the left.
+- **Gates on the copy.** `format:check` and `lint` pass, root `npm test` 33/33, the client builds. `git diff` is empty under `docs/api`, `mock` and `server`; the added lines have no `!important`, `overflow-x: hidden`, `style=` or colour value.
+Changed: the first build of the fix showed, at 360 px, only the top of the lens: the scene's grid row grew to the lens's 440 px, so centring did nothing (the found work had the same fault). The screenshot caught it; the lens is now placed at the scene's centre.
+Rejected, from the package: the "Quên mật khẩu" link and the `ban@email.com` placeholder of the screenshots (no such endpoint in `docs/api`, NEVER 1; the field's label says what to type).
+By hand: An chose the navigation, /dang-ky and the token before this step.
+
+### 2026-12-24 — the note button of the composer is a disclosure
+
+Commit: the commit that changes `client/src/pages/Conversations.jsx` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy with this change, built and served by `vite preview` on 4603 against the mock on 3601; a Playwright script (Chromium 1228) signed in as customer2 and read the button on /tu-van/moi at 360 and 1280 px; both servers were its children and were stopped.
+Asked for: "sửa aria-haspopup trước, …" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on"); the fault was noted in the entry for 7019309.
+Kept: the note button (`.book-btn`) loses `aria-haspopup="true"`, which tells a screen reader it opens a menu. Since 7019309 it shows the booking tray, a `<section>` in the page at every width, so it is a disclosure: `aria-expanded` and `aria-controls` already say what it does. A comment says so. Measured: the accessibility tree reads `button "Thêm yêu cầu đặt lịch"`, and `[expanded]` when open, at both widths; opening puts the focus in the tray, Esc closes it and puts the focus back on the button; no page error. No test or script reads the attribute. Gates on the copy: `format:check` and `lint` pass, the client builds.
+Changed: nothing.
+Rejected: `aria-haspopup="dialog"`: the tray is not a dialog (no `role="dialog"`, the page behind it stays usable).
+By hand: none before the commit.
+
+### 2026-12-24 — the home turntable after the home page is left
+
+Commit: the commit that changes `client/src/components/PackageCarousel.jsx` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy built and served by `vite preview` on 4603 against the mock on 3601; Playwright scripts (Chromium 1228), whose servers were their children and were stopped.
+Asked for: "trang login ở 360 và 768 không load được" with An's screenshot of the console of a preview on port 4188: `Uncaught TypeError: Cannot read properties of null (reading 'style')` in a `ResizeObserver` callback, after "Navigated to /dang-nhap" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on").
+Kept:
+- **Cause.** The only `ResizeObserver` is the turntable's on the home page. Leaving home through a link, React removes the turntable and sets its card refs to `null` in the commit, and runs the effect's cleanup (`resize.disconnect()`, `cancelAnimationFrame`) later; a frame drawn in between calls the observer (the element left the page, so its size changed) or the animation frame, and `layout()` reads `slot.style` of `null`. The component predates this branch (it is the same on `main`).
+- **Seen to fail first.** Home → /dang-nhap by the router, 15 times each, with the root's width changed as the link is clicked (as a preview pane that resizes): at 360×568 1 error with the normal CPU and 11 with the CPU slowed 6 times, at 768×500 15 of 15 (slowed), all this `TypeError`.
+- **Fix.** `layout()` and the animation frame return at once when the turntable is out of the page (`stage.isConnected`), with a comment on the race. The same 45 runs: no error.
+- **Still turns.** At 360 and 1280 px: three cards laid out, "Gói sau" brings the second forward, a resize lays them out again (the stage 208 → 232 px and 381 → 462 px tall), no page error.
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds.
+Changed: the first run of the repro script measured `innerHeight` in Node, not in the page, and stopped; the viewport's height is used instead. A plain home → /dang-nhap by link at ten sizes had shown no error: the fault needs a frame between the commit and the cleanup, so the repro slows the CPU and resizes.
+Rejected: setting a flag in the cleanup; it runs after the frame that fails, so it comes too late.
+By hand: none before the commit.
+
+### 2026-12-24 — sign-in on a short screen: the form first
+
+Commit: the commit that changes `client/src/styles/sign-in.css` and adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). A `git archive` copy built and served by `vite preview` on 4603 against the mock on 3601; a Playwright script (Chromium 1228) opened /dang-nhap in both modes at ten sizes (360×568, 360×640, 360×740, 390×844, 412×915, 768×500, 768×700, 768×1024, 1024×600, 1280×800) and took screenshots; its servers were its children and were stopped.
+Asked for: "… cả hai không thấy chỗ đăng nhập ngay mà phải lướt xuống làm mất thao tác", with screenshots of /dang-nhap at 360 px and at 768×500 px (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on"). Those screenshots came from a preview on port 4188 that serves `client/dist`, built before f533498 (its DOM still has `login-subtitle` and the lamp in the flow); the faults it shows that f533498 fixed are not counted again here.
+Kept:
+- **Measured first, on f533498.** The form was still pushed down on short screens by the scene's minimum height (96 px under 600 px, 176 px from 600): at 768×500 the "Đăng nhập" button's bottom at 598 of 500, the e-mail box at 392; at 360×568 the e-mail box at 338 and the button at 544, in view by 24 px.
+- **The rule.** Under 861 px the form comes first. The scene takes what the screen leaves after the form (548 px), at least 120 px (was 96 and 176) and at most 300 and 440 px as before. Under 668 px of height there is no room for both, so the scene and the lamp are not drawn, and the card starts 24 px from the top, or 8 px under the toggle under 600 px, where the card is as wide as the screen and the toggle sat on its corner (seen in the 360×568 screenshot of `studio`). Both modes keep the same layout, so the form does not move when the mode changes.
+- **Measured after.** At every one of the ten sizes and in both modes the button is on the first screen: its bottom at 524 of 568 and 640 at 360 px, 446 of 500, 579 of 700 and 885 of 1024 at 768 px, 552 of 600 at 1024 px, 582 of 800 at 1280 px; the e-mail box at 318 (360×568) and 240 (768×500). At 568 and 500 px only the line "Chưa có tài khoản? Đăng ký" needs a short scroll. No sideways scroll, no page error. From 740 px of height and from 861 px of width nothing changes.
+- **Screens, looked at.** 768×500 in `cinema` (the card alone, from the top), 360×568 in `studio` (the card under the toggle, on the backdrop), 768×700 in `studio` (a 152 px scene, the lamp over the card).
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds; no `!important`, `overflow-x: hidden`, `style=` or colour value added.
+Changed: the first version set the card's top padding in the same block that hides the scene, before the `.login-form-wrap` rules, whose `padding` shorthand came later and reset it; the rule was moved after them.
+Rejected: keeping `MO-TA.md`'s 176 px minimum from 600 px: it is what put the button below a 500 px screen.
+By hand: none before the commit.
+
+### 2026-12-24 — `origin/main` (PR #71 and #72) merged into `ui/soft-shapes`
+
+Commit: 8607db4 (the merge) and the commit that adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.5). `git fetch`, `git merge --no-ff --no-commit origin/main` in the worktree; a `git archive` copy of 8607db4 with its own `npm ci --ignore-scripts`, root and `client/`.
+Asked for: "đồng ý, merge origin/main vào ui/soft-shapes" (`brief.md` section "2026-12-24 (An) — the sign-in page of `goi-dang-nhap`, carried on").
+Kept:
+- `origin/main` at 052dea9, 20 commits since the branch's base d123dad: Khánh's PA#5 K1 and K2 (PR #71 and #72), which change only `AI-LOG.md`, `HARNESS.md`, `brief.md` and add `checks/ci-runs.png`.
+- `HARNESS.md` and the picture merged without conflict. `AI-LOG.md` and `brief.md` conflicted where both sides had added at the end. Both are kept word for word: main's block first (the `## PA#5` heading, entries K2.1–K2.8 and K1.0–K1.8; Khánh's two `brief.md` sections), then this branch's entries and sections, as 9b20850 kept both K2 and K1. Checked with `diff`: against `origin/main` each file only gains lines at its end, against the branch's tip it only gains main's block at the conflict, and no line of either side is missing.
+- **Gates on the copy of 8607db4.** `format:check` and `lint` pass, root `npm test` 33/33, the client builds. `git diff eccb96b 8607db4 -- client server mock docs/api test` is empty: the merge changes no code, so the measurements of the entries above still hold. The server tests were not run: neither side changed `server/`.
+Changed: nothing.
+Rejected: ordering the two blocks by date; main's entries are already on `main` in that order, and this branch's entries stay together.
+By hand: An approved the merge. Nothing is pushed.
+
+### 2026-12-24 — `PROMPT-SUA-CANH.md` step 1: why the sign-in scene is lost
+
+Commit: none yet (the prompt says not to commit); this entry and the `brief.md` lines are in the worktree after 6f66c62.
+Tool: Claude Code (Claude Opus 5.5). The new `goi-dang-nhap.zip` was read with `unzip -p` (`PROMPT-SUA-CANH.md`, `MO-TA.md`, `DOC-TRUOC.md`), not extracted, and `xem-thu/` was not opened. The build of 8607db4 (the same client as 6f66c62) was served by `vite preview` on 4603 against the mock on 3601; a Playwright script (Chromium 1228) read the scene's box at 360×640, 768×500, 360×800 and 768×1024 in both modes, and, through the DevTools protocol, the CSS rules that set its `display` and `height`.
+Asked for: step 1 of the prompt, and to report the file and lines before any fix (`brief.md`, the lines after "đồng ý, merge origin/main vào ui/soft-shapes").
+Kept:
+- **Measured.** 360×640 and 768×500: `.login-scene` is in the DOM with `display: none` and 0 px, in both modes, and so is the lamp; the studio set still covers the page in `studio` (opacity 1, 640 and 562 px). 360×800 and 768×1024: the scene shows, 252 and 440 px, as `MO-TA.md` asks.
+- **Cause.** `client/src/styles/sign-in.css` lines 247–252, `@media (max-width: 860px) and (max-height: 667px) { .login-scene, .login-lamp { display: none } }`, added in eccb96b this morning when An asked for the form on the first screen; it hides the scene on any screen under 668 px tall up to 860 px wide, so 360×640 (portrait) and 768×500 (landscape). With it: lines 326–337 (the card's top padding when there is no scene) and the comment at 228–231. And lines 239 and 244 set the scene's minimum to 120 px where `MO-TA.md` now says 176 px.
+- **The prompt's four checks.** (1) A media query hides it, lines 247–252; no class or JS does (`SignIn.jsx` always renders the scene at line 507). (2) The height is `100dvh − 548px` with a minimum, but 120 px, not 176. (3) The scene holds only an absolutely placed lens, so it would collapse without a height; it has an explicit one under 861 px (lines 239, 244) and `100dvh` from 861 px, so it does not. (4) Nothing covers it: the set is behind it (z-index 0 against 1) and the scene has no fill; its `overflow: clip` crops the 440 px lens on purpose.
+Changed: nothing.
+Rejected: nothing yet.
+By hand: none; the report goes to An before the fix.
+
+### 2026-12-24 — `PROMPT-SUA-CANH.md` steps 2 and 3: the scene at every size, and a landscape layout
+
+Commit: none yet (the prompt says not to commit); `client/src/styles/sign-in.css`, one class in `client/src/pages/SignIn.jsx`, this entry and the `brief.md` lines are in the worktree after 6f66c62.
+Tool: Claude Code (Claude Opus 5.5 until An changed the model, then Claude Opus 5.6). Two copies outside the tree, each built and served by its own `vite preview` with its own mock: 8607db4 ("before") and the changed files ("after"); Playwright (Chromium 1228) at 16 frames, both modes.
+Asked for: "đồng ý, sửa tiếp theo ba đề xuất đó" (`brief.md`, the lines after step 1): fix the lost scene, add the landscape layout of `MO-TA.md` section 2, check at every frame, keep 1280×800 as it is.
+Kept:
+- **The fix.** The block that hid the scene and the lamp under 668 px of height is gone, with the card's top padding that went with it; the scene's minimum is 176 px, not 120.
+- **The landscape layout** (`orientation: landscape`, 560 px wide or more, 640 px tall or less): the scene on the left at 44 %, the form on the right, smaller gaps and 40 px controls in the card.
+- **The frames of the prompt.** Scene height / bottom of "Đăng nhập" / frame height: 360×800 252 / 700 / 800; 360×640 176 / 624 / 640; 768×1024 440 / 885 / 1024; 800×360 360 / 286 / 360; 768×500 500 / 356 / 500; 1024×768 768 / 598 / 768; 1280×800 800 / 582 / 800. The button is on the first screen in all of them, no sideways scroll, no page error, the same in both modes, and typed text stays when the mode changes.
+- **1280×800.** The pictures before and after are identical byte for byte, in `cinema`, in `studio` and with the password focused.
+- **Untouched files.** `git diff HEAD` is empty for `tokens.css`, `base.css`, `ui.css`, `design-system/`, `components/`, `auth/`, `forms/`, `hooks/`, `docs/api`, `mock`, `server` and `test`; no `!important`, `overflow-x`, `style=` or colour value is added.
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds, root `npm test` 33/33. The server tests were not run: `server/` is not touched.
+Changed:
+- The studio set in landscape came out 800 px wide where 109 % is 872: the shared `img, svg { max-width: 100% }` capped it. The measurement of the set's box caught it; `max-width: none` was added and it measures 872×545.
+- Three points of `MO-TA.md` as An agreed: "GradStudio" at 16 px, only the default tagline dropped, `100dvh`. And one more found while measuring: between 560 and 619 px the title and "GradStudio" do not fit on one row, so "GradStudio" stays above the title there.
+Rejected: nothing.
+Known limits:
+- 360×568: the button is at 624 px, so it needs a short scroll; the 176 px scene and the form do not both fit. At 568×320 with a note above the form it is at 368 px.
+- In `studio` the card covers part of the girl at the narrower landscape sizes: her arm at 768×500, about her right side at 640×360, about half of her at 568×320. At 800×360 she is clear.
+- **An older fault, not fixed.** The lens's blades leave thin orange lines between them, where the package's `ong-kinh.svg` has them closed: `computeBlades` (cd34d9e) pushes each blade's outer end out to the circle along the radius instead of taking the point where its side meets the circle. The assistant had called these screens the same as the package's pictures and missed it; looking at the pictures side by side caught it. The fix changes 1280×800, which the prompt forbids, so it waits for An.
+By hand: An approved the three proposals. Nothing is committed or pushed.
+
+### 2026-12-24 — The lens of the sign-in page: the gaps between the blades
+
+Commit: 5775b81 (the fix) and the commit that adds this entry, on `ui/soft-shapes`. The scene and landscape work of the entry above, left uncommitted then, is f009d06 (code) and eeadde0 (log).
+Tool: Claude Code (Claude Opus 5.6). A `git archive` copy with its own `npm ci --ignore-scripts` ("after") beside the build of f009d06's client ("before"), each served by `vite preview` with one mock; Playwright (Chromium 1228).
+Asked for: "đồng ý, commit rồi sửa khe hở lá khẩu luôn" (`brief.md`), after the entry above reported the fault.
+Kept:
+- **Cause.** Two faults in `computeBlades` (`client/src/pages/SignIn.jsx`), both from cd34d9e. The outer end of a blade was pushed out to the circle along the radius, so it was not on the line of the side; and the sides were drawn on backwards, past their first corner, so the blades turned the other way from the package's `ong-kinh.svg`. The entry above had found only the first.
+- **Fix.** Each side is drawn on past its second corner to the circle of radius 300 (`MO-TA.md` section 4); by symmetry the length is the same at all nine corners, so the function is shorter (21 lines for 34).
+- **Against the package.** At r = 182 the nine paths equal those of `ong-kinh.svg` to the 0.1 the file is written in, in the same order, so each blade has the package's shade too.
+- **No gap at any opening.** 119 radii from 0 to 236, a 4-unit grid over the glass: the backdrop showed on up to 15.8 % of the area outside the opening (4.2 % on average) before, 0 after; no two blades overlap and none enters the opening.
+- **What else moved.** At 1280×800 (at rest, e-mail typed, password, password shown, sending) and at rest at 360×800, 768×1024, 800×360 and 768×500, only the lens differs; `studio` is identical at all five sizes. The page's markup is the same apart from the blades' `d`. No page error, no sideways scroll; a wrong password still answers with the same message.
+- **Screens, looked at** beside the package's `1280-toi.png` and `1280-toi-nhap-mat-khau.png`: the lens now matches in both.
+- **Gates on the copy.** `format:check` and `lint` pass, the client builds, root `npm test` 33/33. The server tests were not run: `server/` is not touched.
+Changed: nothing after the first version.
+Rejected: nothing.
+Known limits: at 1280×800 about 200 pixels on the ring of f-numbers, outside the glass, differ by at most 14 of 255; their markup is the same, so this is taken for the browser's edge smoothing, not proved. The girl's face is white (`--on-photo`) where the package's is cream (`viewer-ink`); the project has no such token, and adding one is not in this request.
+By hand: An approved both commits. Nothing is pushed.
+
+### 2026-12-24 — One frame for sign-in and sign-up, step 1: what each page uses
+
+Commit: none yet (An asked to wait for "duyệt" before any change); this entry and the `brief.md` section are in the worktree after 35d1844.
+Tool: Claude Code (Claude Opus 5.6). The code was read; the build of 35d1844's client was served by `vite preview` with its own mock, and a Playwright script (Chromium 1228) measured both pages at 360×800, 768×1024 and 1280×800 and the header of `/` and of the 404 page at 360×800, signed out.
+Asked for: step 1 of `brief.md` section "2026-12-24 (An) — one frame for sign-in and sign-up": the layout, header and title font of each page, with file and line, and the token that sets the title's font.
+Kept:
+- **/dang-nhap.** No layout: its own full-screen `<main>` (`SignIn.jsx` 460), no header or footer. Title Be Vietnam Pro 600, 32/40 and 40/48 from 861 px (`sign-in.css` 420–429, over the shared rule).
+- **/dang-ky.** `CustomerLayout` (`SignUp.jsx` 53) with its short header (`CustomerLayout.jsx` 41–70) and footer line. Title Newsreader 500, 30/38 and 40/48 from 768 px (`base.css` 145–150 and 319–322).
+- **The token.** `--font-display` (`tokens.css` 71), through `.page-title`; the design system's `section-title` gives the same sizes, 40/48 and 30/38 at 360 px. So /dang-ky follows it and /dang-nhap does not: its rule came from the package's `MO-TA.md` in cd34d9e.
+- **Menu at 360 px.** Only /dang-ky wraps (its header is 117 px, two rows). `/` and the 404 page keep one row of 69 px, with the menu folded.
+- **`--login-skin`** points at `--on-photo` (`sign-in.css` 142), #ffffff in both modes; the package has #f3eee4.
+Changed: the entry above says the project has no token for the package's cream. No single token has it in both modes, but `--ink` is #f3eee4 in `cinema` and `--ground` is #f6f2ea in `studio`, so a role set per mode, as `--login-on-accent` already is, needs no new token. Reading `tokens.css` for this step caught it.
+Rejected: nothing yet.
+By hand: none; the report goes to An before any change.
+
+### 2026-12-24 — One frame for sign-in and sign-up, steps 2 and 3
+
+Commit: 0d133df (the face's colour), 73c5d5c (the frame) and the commit that adds this entry, on `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.6). A `git archive` copy with its own `npm ci --ignore-scripts`, its own mock (3601) and `vite preview` (4603); Playwright (Chromium 1228). `client/src` of 73c5d5c is the same as the copy measured last.
+Asked for: "đồng ý" to step 1's report and its seven proposals (`brief.md`), then steps 2 and 3 of the same section.
+Kept:
+- **The frame.** `layouts/AuthLayout.jsx`, a layout route around both forms (`App.jsx`): scene, toggle, card with the way home. A page gives only its title, note, form and the link to the other form, and reports the e-mail's length and the sending through `useAuthFrame.js`. The lens, the studio set and the aperture were moved word for word to `components/auth/` and `useAperture.js`.
+- **The same on both pages** at 9 sizes and both modes: title Newsreader 500, 30/38 and 40/48 from 768 px (`.page-title`, `--font-display`; 24/32 in the low landscape layout), card width, fields, button; no `nav` and no `header`.
+- **Nothing moves.** At 360×800, 768×1024, 1280×800 and six more sizes, both modes, with and without a real scrollbar: the boxes of the scene, lens, set, lamp, cord, brand and toggle are the same on both pages and in every frame of the 700 ms after the click, there and back and with the browser's Back; the elements are the same ones, no fade runs again.
+- **Behaviour.** Ten visits on the old and the new build (right, wrong and empty sign-in, sign-in in `studio`, empty sign-up, e-mail in use, sign-up, a protected page through /dang-ky and back, both forms while signed in, a refused token) give the same requests, messages, focus and landing pages.
+- **The menu.** `/` and the 404 page keep one header row at 360 and 320 px. The sign-in branch of `CustomerLayout` and its styles, now unused, are deleted; the link to "Gói chụp" and the footer line went from /dang-ky with them, as reported in step 1.
+- **Untouched.** `git diff` is empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`, `auth/`, `forms/`, `hooks/`, the shared fields and button. Gates on the copy: `format:check`, `lint`, build, root `npm test` 33/33. The server tests were not run: `server/` is not touched.
+Changed, each caught by a check of this step:
+- The studio backdrop grew with the longer form (the boxes compared before and after the click): it is now sized by the screen.
+- `scrollbar-gutter: stable` kept the frame still but left a 15 px cream strip beside the backdrop (the pictures): both pages now always have the scrollbar instead.
+- The fixed toggle lay over the note of /dang-ky when a 360×640 screen was scrolled (the picture at the page's end): below 1181 px it scrolls with the page. 52 cases, both pages, with and without errors, scrolled in 8 px steps: never over the card.
+Rejected: a flash after a sign-up, which needs a wait inside the submit.
+Known limits: "Tạo tài khoản" needs a scroll at 360×800 (its bottom is at 848 px), 360×640 and 800×360, as An asked for low screens; it is on the first screen at 768×1024 and 1280×800. A full-page capture in `studio` shows a bare strip under the first screen, because the backdrop is fixed to the screen; scrolling does not. Only Chromium was used.
+By hand: An approved the proposals. Nothing is pushed.
+
+### 2026-12-24 — `ui/soft-shapes` pushed, PR #73 opened
+
+Commit: 96ef1b8 pushed, and the commit that adds this entry.
+Tool: Claude Code (Claude Opus 5.6), `git push`, `gh pr create`; the mock on 3001 and `vite preview` on 4188 started from the worktree for An.
+Asked for: the push and the pull request, then a local server with the latest interface (`brief.md`, the last lines of the section above).
+Kept:
+- Before the push: 28 commits ahead of `origin/main`, none behind; no secret, `.env`, archive or build output in the diff; no attribution line in a commit message; `AI-LOG.md` and `brief.md` only gain lines.
+- PR #73, with Khánh asked to review. CI on 96ef1b8: `gates` and `server` pass, on the push and on the pull request.
+- The local build is that of 96ef1b8; signing in as Linh through 4188 answers 200.
+Changed: the pull request's text first listed `--control-height` among the new tokens. The diff of `tokens.css` shows it was there already; the text was corrected.
+Rejected: nothing.
+By hand: An approved the push and the pull request.
+
+### 2026-12-24 — booking form, its light version and the conversation list: step 1 of three prompts, nothing changed
+
+Commit: none; the code is that of 0c29c1f.
+Tool: Claude Code (Claude Opus 5.6). The same copy of the client as the last entries, own mock (3601) and `vite preview` (4603); Playwright (Chromium 1228), signed in as Minh Anh.
+Asked for: step 1 of the three prompts in `brief.md` (last section): causes with file and line, a table from colour roles to tokens, and the fields the API gives; then wait for "duyệt".
+Kept (found, by measuring the open form at 360×640, 360×800, 768×1024 and 1280×800):
+- **The form is low because it hangs from the message box.** `chat.css` 366–382: `position: absolute; bottom: 100%` against `.conv-compose`, at most `70cqh` of the chat panel. At 360×640 it is 259 px tall and shows one field; at 360×800 it starts at the screen's top edge, over the header. At exactly 768 px the tray rule applies instead (403 px).
+- **The blank under the message box** (48 and 208 px at 360 px wide) comes from `chat.css` 359–363: the greeting, the only part that grows, is hidden while the form is open. With the greeting kept, the blank is 1 px.
+- **The cut words in the foot**: `chat.css` 797–807, `max-height: 44px; overflow-y: hidden` on one row with the two buttons; the text needs 290 px at 360 px wide and 82 px at 768.
+- **`container-type: size`** on `.conv-new` (`chat.css` 347–349) does not trap a `position: fixed` child in this Chromium (probe: the whole screen); other browsers were not tried.
+- **All four go back to 7019309** (2026-12-23), made with an assistant, which replaced the modal `<dialog>` used below 1280 px by the inline tray. Since then the focus also leaves the open form by Tab at 360 px.
+- **Conversation list**: `GET /api/conversations` has no unread count, no name for the session, no kind of the last message. The session's date, status and deposit are in `GET /api/bookings`, which `LichChup.jsx` already calls.
+Changed: nothing.
+Rejected: nothing yet. Found on the way: `AdminConversationList.jsx` 202 shows an unread "1" for every *Chưa trả lời* conversation, a number the API does not give; reported to An.
+Known limits: the pictures show things the contract cannot take ("Giờ nào cũng được", a note field of its own, a failed message, "Đã gửi 3 ảnh"); asked, not decided.
+By hand: An's "duyệt" is awaited.
+
+### 2026-12-24 — the booking form as a sheet up to 768 px, a tray above it
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and HEAD's client on 4604); Playwright (Chromium 1228).
+Asked for: steps 2 and 3 of the first prompt (`brief.md`, last section).
+Kept:
+- **One `<dialog>`, two frames.** Up to 768 px `showModal()`: fixed to the screen's foot, as wide as the screen, at most `90dvh` (`90vh` before it), over the header, with `--scrim` behind; what is in it keeps to 560 px. Above, `show()`: the tray over the message row, 560 px, at most 68 % of the panel. The project's own `<dialog>` pattern, no library.
+- **Measured.** 360×640: 576 px, down to "Ngày muốn chụp"; 360×800: 720 px, the four morning hours whole; 768×1024: 921.6 px, fields 560 px wide in the middle; 1280×800: tray 560×394 px. There and at 320×640, 600×900, 769×1024, 1024×768 and 1920×1080, with and without a service: both buttons whole, no text cut, no sideways scroll, the last line of the fields above the foot.
+- **Chat frame.** The blank under the message box is gone; up to 768 px the footer line is hidden on the chat pages and the panel ends at the screen's foot.
+- **Behaviour**, 360×800, 768×1024 and 1280×800: Esc, ✕, Huỷ and the backdrop (the note button for the tray) close an untouched form at once and ask when something was changed; the focus stays in the sheet and goes back to the note button; the page behind is locked; crossing 768 px with the form open keeps the values and the focus; "Xong" with fields missing goes to the first one, its label in view. The body sent to `POST /api/conversations` has the same fields as before.
+- **Other pages.** Against HEAD, pixel by pixel with the form closed: `/`, `/lich-chup` the same at five sizes; the chat pages the same at 769×1024, 1280×800 and 844×390. `git diff` is empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`, the shared components and hooks. Lint, format and build pass on the copy; root tests 33/33.
+Changed, each caught by a check of this step:
+- "Xong · đính kèm vào tin nhắn" took two lines at 360 px (the button measured 66 px, not 48): 14 px text there, since it needs 226 px at 16 px and has 212.
+- The two buttons did not fill the sheet at 768 px (the picture).
+- The tray was 302 px at 1280×800, lower than before: the greeting and the note on where the message goes now step aside while it is open.
+- Enter in "Số người" would have sent the message around the form; it is now "Xong".
+- "Huỷ" kept what was typed when the form had been opened from a conversation or the home page, because no first values were saved; it now goes back to them.
+Differences from the package, for An: the month buttons are kept beside the week's (the pictures have only the week's); a screen up to 600 px tall gets the sheet at any width, since a tray there has no room for a field; the amount has no "Từ" once a package is chosen, because it is the computed total; the sheet's corners are the project's `--radius-panel` (28 px), not 32.
+Rejected: nothing.
+Known limits: at 320 px the long button takes two lines (whole). On a phone on its side (844×390) the message box itself is below the first screen, as before this step. Below 1280 px the cards of `/tu-van` are spread over the height, as before; the third prompt rebuilds that list. Only Chromium was used.
+By hand: An approved step 1, then the result.
+
+### 2026-12-24 — the light version of the chat pages and the booking form
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and 901384e's client on 4604); Playwright (Chromium 1228), signed in as Minh Anh.
+Asked for: steps 2 and 3 of the second prompt (`brief.md`, last section), with a light/dark button in the chat pages' header and `color-scheme` for both modes.
+Kept:
+- **The mode.** A round 44 px button before the name in the header of `/tu-van`, `/tu-van/moi` and `/tu-van/:id`, named as the sign-in page's. `useChatTheme.js` keeps the choice in memory, outside the three screens, so it stays from one to the next; dark again after a reload, as on the sign-in page; nothing in browser storage. The other customer pages stay dark. `data-theme` is still set by `usePageMeta`.
+- **The colours.** The form already took every colour from tokens, so light is the same rules with the token values of `studio`. `color-scheme` follows the mode on the chat pages (checkboxes, scrollbars, select lists).
+- **Contrast in light, on the rendered page**, 360×800, 768×1024 and 1280×800, 45 kinds of text: lowest 4.61:1 (the menu's current item), in the form 5.59:1. Against the form's background: field edges 3.43:1, chosen day 5.59:1, wrong field 6.38:1.
+- **Switching with the form open**, 360×800, 768×1024, 769×1024 and 1280×800: the form stays open, values and scroll position kept, 214 boxes and none moved, no request sent, the question about unsaved changes still there.
+- **Dark against 901384e, pixel by pixel**, 9 views at 3 sizes with the form closed, open, filled and with errors: `/` and `/lich-chup` the same; the chat pages differ only in the new button, the checkboxes (`color-scheme`) and the faint words of the message box. The browser's scrollbars are hidden in these pictures; looked at apart, those of the messages and of the day strip are now dark in the dark mode.
+- No colour code in the files changed; `git diff` empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`. Lint, format and build pass on the copy; root tests 33/33; the first prompt's behaviour checks pass again.
+Changed, caught by a check of this step:
+- The message box's faint words were the browser's own grey (`#757575`), the same in light and dark; the measurement of `::placeholder` showed it. They take `--ink-muted`, the token in the approved table (6.49:1 in light).
+Differences from the package, for An: the week buttons keep `--surface-raised` with an edge, not `--busy`, and the cards of the extras keep `--surface`, because the dark version was to stay as it was; `--scrim` is one value (78 %) in both modes, darker than the picture's 40 %.
+Rejected: a second set of rules for light; changing a token.
+Known limits: up to 768 px the open sheet covers the header, so the mode is changed before opening the form or after closing it. The edge of a day not chosen is `--line` (1.4:1), as in the pictures; its text carries it. Seen on the way and left for the third prompt: `/tu-van` is 32 px too wide at 320 px, the same without the new button. Only Chromium was used.
+By hand: An decided on the button and on `color-scheme` for both modes, then approved the result.
+
+### 2026-12-24 — keeping an unfinished booking form, and phones on their side: step 1, nothing changed
+
+Commit: none; the code is that of the entry above.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601, 3611) and `vite preview` (4603, 4613); Playwright (Chromium 1228), phone emulation, signed in as Minh Anh and as Thảo.
+Asked for: step 1 of the fourth prompt (`brief.md`, last section): where the form's data is and when it is lost, the heights at 844×390, where the breakpoints are written; then wait for "duyệt".
+Kept (found by reading the code and by measuring):
+- **Closing does not lose the data; the only way to close does.** The values are in the page already (`Conversations.jsx` 606–626). ✕, Esc, the backdrop, Back, the note button and "Huỷ" all go to `leaveBooking` (696–702): once something is typed, it asks, and the one answer that closes is "Bỏ yêu cầu", `cancelBooking` (688–693), which writes the first values back. Tried at 360×800 with ✕, Esc, the backdrop and "Huỷ": the form opens again empty.
+- **A second loss.** `/tu-van/:id` is another component (`App.jsx` 51), so opening a conversation drops what was typed. Sending does the same (`Conversations.jsx` 624), so a draft that must outlive a sent message has to be kept above both pages.
+- **844×390, `/tu-van/c-customer2`.** Header 69, padding 16, back link 44, title 48 and two gaps of 16 end at 209; panel head 102, messages 96 (their minimum), message row 111, padding 16, footer line 53. With no message at all that is 492 px. The message box is at 455–503, and at 471–519 on `/tu-van/moi`.
+- **No rule for a phone on its side** in `chat.css`; at 844 px wide the rules from 768 px apply (40 px title, wide bubbles, footer line).
+- **The studio's chat is worse.** At 844×390 its box is at 419–467, the card cuts it (`admin.css` 158) and the page does not scroll, so nothing can be written. `admin.css` 211–213 sets `min-height: 0` for the messages, but the later rule at 847 (240 px) wins.
+- **Turning the phone** with the form open already keeps it open with its values (390×844, 844×390 and back).
+Changed: nothing.
+Rejected: nothing yet. Found on the way: the comment in `base.css` 180–181 says `dvh` shrinks when the on-screen keyboard opens; by the CSS definition it does not follow the keyboard.
+Known limits: the pictures show an "online" mark the API does not give, and list rows that belong to the third prompt, not done yet. No real phone and no on-screen keyboard was tried.
+By hand: An's "duyệt" is awaited.
+
+### 2026-12-25 — an unfinished booking form is kept, and the chat on a phone on its side
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and 7383fb4's client on 4604); Playwright (Chromium 1228), phone emulation, signed in as Minh Anh and as Thảo.
+Asked for: steps 2 to 4 of the fourth prompt (`brief.md`, last section), the studio's chat included.
+Kept:
+- **Closing is not cancelling.** ✕, Esc, the backdrop, Back and the note button close the form at once and keep everything; a card, "Đặt lịch đang soạn", stands over the message box with the service and what is missing, and "Tiếp tục" opens the form as it was, focus inside. "Huỷ" asks when something is typed ("Bỏ yêu cầu đang nhập?", "Bỏ" or "Nhập tiếp"), and closes at once when nothing is. A message sent meanwhile carries only its text, and the card stays.
+- **Where the values are.** `ChatPages.jsx`, a layout route around the three `/tu-van` screens, holds them in memory; `useForm` takes them as an optional `store`. They go on a reload or when the customer leaves the chat. Browser storage still holds only the token.
+- **A phone on its side**, `(orientation: landscape) and (max-height: 500px)` at every width, after the rules by width: a 48 px header, a one-row chat head, only the messages scroll, the message row at the screen's foot, the form a drawer at the right (520 px or 66 %), the list's title and tools on one row; the same for the studio's `/quan-ly`. The scripts' conditions are in one file, `components/chat/screens.js`.
+- **Measured, dark and light, no page scrolls and the message box is whole at every size:** messages 233 px at 844×390, 203 at 800×360 and 640×360, 143 at 844×300, for the customer and the studio alike (in the studio, with the ready-made replies over the box, 181, 151, 151 and 143); body of the form 284, 254, 250 and 194 px. Also 932×430, 667×375, 568×320 and 1300×480.
+- **Behaviour**, 214 checks at 360×800, 768×1024, 844×390 and 1280×800: the draft after each way of closing, a change of light and dark, a visit to another conversation, a sent message; turning 390×844, 844×390, 768×1024 and 1280×800 with the form open keeps it open with its values and focus.
+- **The same as 7383fb4, pixel by pixel, at 360×800, 768×1024 and 1280×800:** 81 views of `/`, `/lich-chup`, the chat pages (form closed, open, filled, with errors, attached; dark and light) and the studio's chat, none different. The same comparison at 844×390 finds 23 of 27 different, so it does see a change. The bodies of `POST /api/conversations` (text, text with a request, a request alone) are identical in both builds.
+- `git diff` empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`; no colour code added, no dependency. Lint, format and build pass on the copy; root tests 33/33.
+Changed, each caught by a check of this step:
+- The studio's filter words were cut at 800×360 (92 px in 88): 14 px text and a filter as wide as its options.
+- The ready-made replies left the studio's messages 91 px at 844×300: on screens up to 340 px tall they stand beside the message box.
+- At 360×640 the draft card pushed the message box 57 px below the screen (the page grew to 697 px); found only when measuring sizes the prompt does not name. The messages now give up the room, and on a short screen the greeting steps aside.
+- At 360 px the card's title took two lines (106 px tall); smaller tile and gaps, 78 px.
+- The folded menu pushed the page out of the screen on its side; it now opens over it.
+- One mistake was in the check, not in the page: 15 failures expected the focus on "Tiếp tục" after closing a form opened with the note button. It goes back to the button that opened it, as the description asks; the script was corrected.
+Differences from the package, for An: the conversation's status instead of "Đang hoạt động", which the API does not give; the box keeps its visible label, beside it; the ☰ menu stays; list rows are as before (the third prompt); "Gỡ" on an attached request turns it into a draft instead of deleting it.
+Rejected: a draft in `localStorage` (rule 4 and the prompt); a second light/dark button in the form (the prompt).
+Known limits: **no real phone and no on-screen keyboard was tried.** The keyboard was only imitated by a made-up `visualViewport`: on its side the message box then ends at 182 of the 190 px left, with the header hidden; upright nothing was changed for it. The margins for a notch (`env(safe-area-inset-*)`) stay 0 until `index.html` asks for `viewport-fit=cover`. At 320 px wide a new conversation's message box still ends below the screen, as before this step (679 px without the card, 677 with it, on 640). With the card the messages have 73 px at 844×300. Only Chromium was used.
+By hand: An approved step 1 and asked for the studio's chat too, then approved the result.
+
+### 2026-12-25 — the conversation list, one row for the customer and the studio
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and 5e906ac's client on 4604); Playwright (Chromium 1228), signed in as Minh Anh, as Linh (no conversation) and as Thảo.
+Asked for: steps 2 and 3 of the third prompt (`brief.md`, last section), with An's answers to step 1: no unread filter and no invented count, the studio's status dot and filter stay, a conversation without a session is called "Hỏi đặt lịch".
+Kept:
+- **One row component**, `ConversationRows.jsx`, for both roles; they differ in the tile (the session's day, or the customer's initials with the status dot) and in where a row leads. What a row says is worked out in `conversationRow.js` from `GET /conversations` and `GET /bookings`; the new `conversations.css` holds the look. `ul`, `li`, a link per row, `aria-current` on the open one.
+- **Measured in the page:** a row 64 px, with a task 84 px, at 320, 360, 768, 769 and 1280 px, with a 60-letter name and 120 unread ("99+", read out as "120 tin chưa đọc"); no page scrolls sideways, `/tu-van` at 320 px included, which was 32 px too wide.
+- **Two columns above 768 px, two screens up to there and on a phone on its side**, for both roles; the studio's booking panel is a third column from 1280 px, as before. Back, and the page's own back link, find the list with its place, filter and words.
+- **States:** the first load as four grey rows of 64 px, no conversation, no match with "Xem tất cả", the API's error with "Thử lại", bookings that do not load (the rows stay, with a note), a message that could not be sent ("Chưa gửi được: …" in the danger colour; the text waits in that conversation's box and the line goes once it is sent).
+- **314 checks** for the two roles, 0 failures: the points above, search without marks ("KHANH o da lat"), every row by Tab, one `h1` per view, typed text kept while the width goes 1280, 1024, 769, 768, 360, 844×390 and back, contrast at least 4.61:1 in both themes.
+- **The approved parts are unchanged:** the chat and the booking form (closed, open, filled, with errors, attached), the home page, `/lich-chup`, the studio's chat and booking panel are identical to 5e906ac pixel by pixel at 320×640, 360×800, 768×1024 and 844×390. At 1280×800, where the columns moved, only the chat's head and the booking panel were compared: identical but for 3 pixels on a dotted border. The fourth prompt's own checks pass again (214, 16, and both landscape scripts), and the bodies of `POST /api/conversations` are the same.
+- `git diff` empty for `tokens.css`, `design-system/`, `docs/api`, `mock`, `server`, `test`; no colour code added, no dependency. Lint, format and build pass on the copy; root tests 33/33.
+Changed:
+- The invented "1" beside every "Chưa trả lời" conversation of the studio is gone: the API counts no unread messages (`docs/api/03-conversations.md`).
+- The assistant's first version replaced the rows by the error card whenever the list could not be read again. Without a network that hid "Chưa gửi được: …", the one line that mattered. Seen when reading the code before testing; the rows now stay under a note, and the check cuts the network.
+- Two `h1` in the studio's booking view beside the list (769 to 1279 px); it is an `h2` there now.
+- The error card reached to 4 px from the screen's edge at 360 px, seen in a picture; it keeps to the column.
+- The scripts were wrong several times, not the page: a line taken for 20 px high (22), a row read before it was drawn again, a hidden link clicked, Tab going round twice. They were corrected and run again from the start.
+Differences from the package, for An: the title "Hội thoại", as in the menu, not "Tin nhắn"; smallest text 14 px, not 11 and 13 (the group's rule); no unread count or filter, since the API gives none (a row shows one if it ever does); no compose button for the studio, which cannot start a conversation; the studio keeps its status dot and five filters; its tasks come from statuses ("Trả lời khách", "Tạo booking", "Chọn giờ khác cho GS-…"); the list is 320 px wide at 769 px and reaches 360 at about 950.
+Rejected: a count kept in browser storage or worked out from the last message (rule 4, rule 11).
+Known limits: the studio has no dark theme, so its dark pictures were made by a script that sets the attribute. The unread rows were seen only with data changed on the way to the page. Only Chromium was used, and no real phone.
+By hand: An answered step 1 and approved the result.
+
+### 2026-12-25 — long messages in the chat, and the chat as the whole screen
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and a117026's client on 4604); Playwright (Chromium 1228), signed in as Minh Anh and as Thảo; Polypane (360×800, 768×1024, 1280×800, 844×390) on an own mock (3101) and Vite (5188).
+Asked for: steps 2 to 5 of the fifth prompt (`brief.md`, last section) with An's five amendments: the 1,000-character limit stays and a long message folds at 8 to 12 lines, not 30; no visible label on the message box; `visualViewport`, not `interactive-widget`; a message that fails stays in the box; only `/tu-van`.
+Kept:
+- **An exception to rule 8, granted by An:** the customer's message box has no visible label. Its name, "Tin nhắn cho studio", is an `sr-only` label the box points to with `aria-labelledby`, and the empty box says "Nhắn cho studio…". The rule stands for every other field.
+- **One message row** for both chat pages, `ChatComposer.jsx` with `composer.css`: +, box, "Gửi", 44 px each. The stylesheet gives the box the height of its text from an unseen copy of it, so the words in the empty box no longer count and no script measures the height at every key. Below 600 px upright, from the second line on, the box takes the whole width with the buttons under it.
+- **30 lines pasted**, `/tu-van/c-customer2`, "Gửi" in view everywhere, the empty box 44 px everywhere:
+
+  | Frame | Box (asked) | Messages (asked) |
+  |---|---|---|
+  | 360×640 | 164 (164) | 274 (270) |
+  | 360×800 | 164 (164) | 434 (430) |
+  | 844×390 | 92 (92) | 185 (170) |
+  | 640×360 | 92 (92) | 155 (140) |
+  | 768×1024 | 164 (164) | 710 (600) |
+  | 1280×800 | 212 (212) | 297 (280) |
+
+- **The chat is the whole screen** up to 768 px and on a phone on its side: the header, one row with ‹, the tile, the conversation's name (the page's `h1`) and its status, the messages, the message row. The three titles above it are gone (`ChatTitle.jsx` deleted).
+- **The height in view is worked out in one place**, `useKeyboardRoom.js`, from `resize` and `scroll` of `visualViewport`, and written to `--visible-h`, which the page and the box both read. Both listeners go when the page is left.
+- **Bubbles** at most 85 % and 560 px (600 beside the list); more than 12 lines on the screen fold, with "Xem thêm" and "Thu gọn" in place.
+- **Checks:** 737 on the sizes above and six more, 220 on the keyboard (imitated), growth while reading, sending, failing, Telex, turning the phone and folding, no failure; the list's 314 and the booking draft's 214 pass again. The bodies of `POST /api/conversations` are as before. **The studio is untouched:** `/quan-ly`, three conversations, the booking panel, the calendar and the booking pages are the same as a117026 pixel by pixel at four sizes.
+- `git diff` empty for `tokens.css`, `docs/api`, `mock`, `server`, `test`, `index.html`; no colour code, no dependency. Lint, format and build pass on the copy; root tests 33/33. Polypane: no sideways overflow, no accessibility error at level AA on `/tu-van/c-customer2`.
+Changed, each caught by a check of this step:
+- After a paste the browser stopped 2 or 3 px short of the end, a sliver of a line showing at the top; the check on whole lines found it.
+- The newest message slipped out of view when the box grew twice in a row: the scroll event of the first growth was read after the second. Seen in the pictures as "Về tin mới nhất", which no number showed.
+- "Xem thêm" threw the reader to the end of the message on a phone on its side: the browser held the line under the button in place (scroll anchoring). Now switched off for the messages.
+- A tablet on its side with the keyboard open pushed "Gửi" 17 px below the view; the header and the footer line now make way there too.
+- "Th10" touched the edges of the 36 px tile; the tile of a date is 42 px wide.
+- Checks of the third and fourth prompts failed at first on the old back link, the old button name and one old rule ("upright nothing changes for the keyboard"), which this prompt changes on purpose; the first two were corrected in the scripts.
+Differences from the package, for An: a message of 600 characters folds at 320 and 360 px, since it takes more than 12 lines there (An's lower limit); statuses keep the API's names; beside the list (769 px and up) the panel's head is as before; the booking request keeps its own card's button.
+Rejected: `interactive-widget=resizes-content`, a failed bubble with its own button (both An); a button that enlarges the box (the prompt).
+Known limits: **no real phone and no on-screen keyboard was tried, iPhone or Android: not checked.** The 1,500-character message was seen only with data changed on the way to the page, as the limit is 1,000. After the first message of a new conversation the page changes, so the keyboard closes there. Only Chromium was used.
+By hand: An decided the five points and approved the result.
+
+### 2026-12-25 — an audit of every page in Polypane, and the fixes An approved
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). Polypane (360×800, 768×1024, 1280×800, 844×390) and Playwright (Chromium 1228; those four sizes and 320×640, 360×640, 769×1024, 1024×768, 1440×900) on an own mock (3101) and Vite (5188); the comparison on `vite preview` of this source and of 1008284 (4603, 4604, mock 3601). Signed in as each role.
+Asked for: the audit prompt (`brief.md`, last section): first a report with no file changed, then only what An approved, with An's conditions, which are there word for word.
+Found, and fixed as approved:
+
+| | Page | Fault | Now |
+|---|---|---|---|
+| M1 | `/tu-van/:id` | the error box stretched to the whole chat, "Thử lại" with it | as tall as its words, the button 48 px |
+| M2 | `/quan-ly/booking/:id` | three fields of one row at different heights, one 76 px tall | tops level, all 48 px |
+| M3 | the photo viewer at 844×390 | the photo 76×114 px, smaller than in the grid | 212×318 px; the strip hidden only on a phone on its side |
+| M4 | `/lich-chup/:id/anh` | Tab put photos under the "Đã chọn" bar (WCAG 2.4.11) | the page scrolls them clear of it |
+| M5 | "Lịch thợ và phòng" | closing it from the folded menu lost the focus (2.4.3) | to the Menu button below 1280 px, to its own button above |
+| M6 | the days of `/lich-chup` | the spoken name did not hold the words shown (2.5.3) | "T6 16 tháng 10, …", and `aria-current="date"` on the chosen day |
+| M7 | placeholders | the browser's grey, too faint | `--ink-muted`, `opacity: 1`: at least 6.11:1 light, 7.57:1 dark |
+
+Minor, 1 to 12: the customer's filter always shown, the search box from 8 conversations; the booking's four times as 24-hour lists that keep a time such as 08:15; studio pages light from the first thing React draws; the footer no longer jumps while a list loads; Esc closes "Chép giờ" and gives the focus back; a list near the foot of a low screen fits it and scrolls; no tip over the draft card; "18/10" in place of the date tile below 360 px, as the date is nowhere else on that screen; the clock icon on the line of its words; labels and values on one baseline; no footer on `/cong-viec` on a phone on its side; a taller "Về trang chủ" on the 404 page.
+Kept:
+- **Checks on the fixes:** M1 to M6 1,179, 0 failures; M7 and the minor ones 405, 5 failures, all the one moment named under "Left as it is"; Tab past the pinned pay bar 1,393, 0 failures. No test and no spec ties the filter to eight conversations.
+- **Nothing else moved:** 504 full-page pictures against 1008284 (37 pages and states, nine sizes, both themes for the customer). Every difference lies where a fix is; the ones its place did not explain were looked at as pictures: the page behind the photo viewer, scrolled a little further by M4, the schedule dialog, one line shorter and centred again, and the browser's own noise in scaled photos (the old build against itself differs there too). After it only two things changed, each checked by itself: the Tab stop of a list and the padding of the status in the chat's bar below 360 px.
+- axe on 27 page and theme pairs at four sizes: no fault at A or AA. The Tab walk of every page finds nothing covered and no missing ring. 600 checks with the mock in its `error`, `empty` and `slow` modes, 0 failures. The checks of the third and fifth prompts pass again (314, 737, 220), and the booking draft's 214.
+- `git diff` empty for `tokens.css`, `docs/api`, `mock`, `server`, `test`, `index.html` and the package files; no colour code, no `!important`. The room a list has is given to CSS as a custom property (`--room`), as elsewhere in the client. Lint, format and build pass on the copy; root tests 33/33.
+Changed, each caught by a check of this step:
+- In the pictures the status of the chat's bar at 320 px was 2 px from the bar's edge once the date stood under it; its padding is smaller there, 5 px free now.
+- At 568×320 the selection bar was 126 px tall, more than the 112 px kept free for it: a focused photo was still covered. Found by the Tab walk; the bar is one row of 84 px there now.
+- **The same fault as M4 in the next state:** once the choice is saved, the pinned "Thanh toán" bar covered focused photos, 337 times in the walk. An had approved the selection bar only; the same rule was added for this bar, and An is told.
+- Closing the schedule by a press beside it lost the focus at every width, 1280 px included, since the press itself takes it. Found when M5 was tried with Esc, the button and the backdrop.
+- The fix of Minor 6 made short lists scroll, and a browser makes a list that scrolls a Tab stop: at 844×390 Tab went into the list, not to the next field. Found by repeating the dialog checks of the audit; the list has `tabIndex={-1}`.
+- The first rerun of the slow, error and empty checks proved nothing: the mock was in its normal mode. Seen in the output, which showed ordinary data; run again with a mock in each mode.
+- Polypane reports the contrast of the studio's five filter words; measured, they are 6.11:1, and 10.41:1 for the chosen one on its pill, and axe in Chromium does not report them. Taken as a false alarm, nothing changed.
+- Two older scripts fail on 1008284 as well: they expect what the fifth prompt changed on purpose.
+Differences from An's conditions: no `padding-bottom` under the photos, as the bar is sticky and comes to rest 16 px below the last row, measured at every size. "Không có quyền" on a studio address is light now, for a customer too, as the page before it is.
+Left as it is, for An: `index.html` starts dark, and only a script there would change it. On the build the page is light before its first paint; with a processor four times slower and a 3G line an empty dark page shows for 20 to 60 ms on studio addresses (about 130 ms on the dev server, the 5 failures above). A booking's time can no longer be typed to an odd minute, only half hours and the times already in use. Also seen and not in the approved list: two more low links ("Về trang của bạn", "Hội thoại với studio"), the date picker taller than a low screen, SEO-only notes.
+Known limits: only Chromium was used, so the placeholder's `opacity` for Firefox is by its rule, not seen; no real phone, no screen reader. The saved choice of the pinned bar's check was put into the answer on the way to the page.
+By hand: An set the conditions, item by item, and approved the result.

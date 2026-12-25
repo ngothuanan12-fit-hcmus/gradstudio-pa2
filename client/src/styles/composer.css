@@ -1,0 +1,265 @@
+/* The message row of the customer's chat (ChatComposer.jsx; An's design, 2026-12-25): a round + button, the box and the
+   round send button, 44 px each. The studio's chat has its own row (admin.css). */
+.composer {
+  display: grid;
+  gap: var(--space-8);
+}
+.composer > .field-error {
+  margin: 0;
+}
+.composer-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-8);
+}
+
+/* The box: 24 px a line and 10 px above and below, the edge included, so one line makes 44 px. The padding is the frame's,
+   not the textarea's: what scrolls inside is always whole lines, and none is cut through at the edge. */
+.composer-frame {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 9px var(--space-4) 9px var(--space-12);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  color: var(--ink);
+  background: var(--surface-raised);
+  cursor: text;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .composer-frame:hover {
+    border-color: var(--ink-muted);
+  }
+}
+.composer-frame:has(> .composer-text > [aria-invalid='true']) {
+  border-color: var(--danger);
+}
+/* The focus shows on the frame. The clear outline is for Windows' high contrast mode, which draws no shadows. */
+.composer-frame:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  outline: 2px solid transparent;
+}
+/* Some of the text is hidden above (useChatBox.js): a shadow at the top edge says the box scrolls. */
+.composer-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: var(--space-16);
+  border-radius: 15px 15px 0 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--line-strong) 72%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+.composer-frame[data-more]::before {
+  opacity: 1;
+}
+
+/* As tall as its text: an unseen copy of it (`data-text`) gives the height, and the textarea lies over the copy. So the
+   words in the empty box do not count, and no script measures the box at every key. Up to `--composer-lines`, and to a
+   third of the height in view rounded down to whole lines (two at least); then the text scrolls inside. */
+.composer-text {
+  --composer-lines: 8;
+  position: relative;
+  display: block;
+  min-height: 24px;
+  max-height: calc(var(--composer-lines) * 24px);
+  overflow: hidden;
+  font: 400 16px/24px var(--font-sans);
+}
+@supports (height: round(down, 1px, 1px)) {
+  .composer-text {
+    max-height: min(var(--composer-lines) * 24px, max(48px, round(down, var(--visible-h) / 3 - 20px, 24px)));
+  }
+}
+.composer-text::after,
+.composer-input {
+  padding: 0 var(--space-8) 0 0;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.composer-text::after {
+  /* The last character is unseen and has no width: it gives a line just begun its height. */
+  content: attr(data-text) '\200b';
+  display: block;
+  visibility: hidden;
+}
+.composer-input {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  outline: none;
+  overflow-y: auto;
+  resize: none;
+}
+.composer-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 15 px at a desk. Under 16 px an iPhone zooms the page in on a tap, so every touch screen keeps 16. */
+@media (min-width: 769px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+  .composer-text {
+    font-size: 15px;
+  }
+}
+
+/* The most lines: 6 on a phone upright, 4 over its keyboard; 3 on its side, 2 over the keyboard; 1 where next to nothing
+   of the page is in view (useKeyboardRoom.js). */
+@media (max-width: 768px) {
+  .composer-text {
+    --composer-lines: 6;
+  }
+  .customer-shell[data-keyboard] .composer-text {
+    --composer-lines: 4;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .composer-text {
+    --composer-lines: 3;
+  }
+  .customer-shell[data-keyboard] .composer-text {
+    --composer-lines: 2;
+  }
+}
+.customer-shell[data-keyboard='tiny'] .composer-text {
+  max-height: 24px;
+}
+
+/* A narrow phone upright: from the second line on, the box has the whole width and the buttons go under it, until it is
+   empty again (`data-tall`, useChatBox.js). */
+@media (max-width: 599px) and (orientation: portrait), (max-width: 599px) and (min-height: 501px) {
+  .composer-row[data-tall] > .composer-frame {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  .composer-row[data-tall] > .book-btn {
+    grid-area: 2 / 1;
+  }
+  .composer-row[data-tall] > .send-btn {
+    grid-area: 2 / 3;
+  }
+}
+
+/* The two buttons, at the foot of the box while it grows. */
+.book-btn,
+.btn.send-btn.send-icon-btn {
+  position: relative;
+  width: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.book-btn {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid transparent;
+  color: var(--ink-muted);
+  background: var(--busy);
+  cursor: pointer;
+}
+.book-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+@media (hover: hover) {
+  .book-btn:not([aria-expanded='true']):hover {
+    color: var(--ink);
+  }
+}
+/* An unfinished booking request, where its card has no room (chat.css): a dot on the button. */
+.book-btn.has-draft::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* Nothing to send yet: grey, still pressable, so an empty send shows the form's message. Once there is something, the
+   accent with the one warm glow of the page; none while it is being sent. */
+.btn.send-btn.send-icon-btn.is-idle {
+  color: var(--ink-muted);
+  background: var(--busy);
+  box-shadow: none;
+}
+/* While the booking form is open, "Xong" is the one main action: the send button loses its glow (the design). */
+.conv-compose:has(> .book-form) .btn.send-btn.send-icon-btn {
+  box-shadow: none;
+}
+
+/* The buttons' names as tooltips from 1280 px (.send-tip in chat.css): the + button's opens to the right, inside the
+   panel. */
+.book-btn > .send-tip {
+  right: auto;
+  left: 0;
+}
+@media (min-width: 1280px) {
+  .book-btn:focus-visible > .send-tip,
+  .send-icon-btn:focus-visible > .send-tip {
+    opacity: 1;
+  }
+}
+@media (min-width: 1280px) and (hover: hover) {
+  .book-btn:hover > .send-tip,
+  .send-icon-btn:hover > .send-tip {
+    opacity: 1;
+  }
+}
+/* Not over the card of an unfinished request, which stands right above it and says the same. The button's own name
+   (aria-label) stays. */
+.book-btn.has-draft > .send-tip {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer-frame,
+  .composer-frame::before {
+    transition: none;
+  }
+}
+
+/* The box's scrollbar, as the messages' (chat.css). */
+.composer-input::-webkit-scrollbar {
+  width: 10px;
+}
+.composer-input::-webkit-scrollbar-track {
+  background: transparent;
+}
+.composer-input::-webkit-scrollbar-thumb {
+  min-height: 24px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink-muted) 55%, transparent) padding-box;
+}
+.composer-input::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .composer-input {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink-muted) 55%, transparent) transparent;
+  }
+}

@@ -1,0 +1,336 @@
+/* The conversation list of the chat pages, the customer's (/tu-van) and the studio's (/quan-ly): one kind of row, An's
+   design of 2026-12-24. The title and the tools stand still, only the rows scroll; the rows lie on the page's own ground,
+   no card round them. */
+.convo-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+  min-height: 0;
+}
+.convo-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+}
+.convo-tools {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-12);
+}
+/* The rows reach 12 px out of the column, so their tiles stand under the title. */
+.convo-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--space-12));
+  padding-bottom: var(--space-16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.convo-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row: 64 px, 84 px with a third line. The tile; the name and the time; the last message and the unread count; what
+   there is to do. Every line is one line, cut with an ellipsis. */
+.convo-row {
+  --convo-bg: var(--ground);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-rows: 22px 22px;
+  grid-auto-rows: 20px;
+  column-gap: var(--space-12);
+  padding: 10px var(--space-12);
+  border-radius: var(--radius-field);
+  color: var(--ink);
+  background: var(--convo-bg);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+.convo-row:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .convo-row:not([aria-current]):hover {
+    --convo-bg: var(--surface-raised);
+  }
+}
+.convo-row[aria-current='page'] {
+  --convo-bg: var(--accent-soft);
+}
+.convo-name,
+.convo-last,
+.convo-todo > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.convo-name {
+  grid-column: 2;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.convo-time,
+.convo-last,
+.convo-todo {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.convo-time {
+  grid-column: 3;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.convo-last {
+  grid-row: 2;
+  grid-column: 2 / -1;
+}
+.convo-last.is-failed {
+  color: var(--danger);
+}
+.convo-count {
+  grid-row: 2;
+  grid-column: 3;
+  justify-self: end;
+  min-width: 20px;
+  padding-inline: 6px;
+  border-radius: var(--radius-pill);
+  color: var(--on-accent);
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.convo-row.is-unread > .convo-name,
+.convo-row.is-unread > .convo-time,
+.convo-row.is-unread > .convo-last {
+  font-weight: 600;
+}
+.convo-row.is-unread > .convo-time,
+.convo-row.is-unread > .convo-last:not(.is-failed) {
+  color: var(--ink);
+}
+.convo-row.is-unread > .convo-last {
+  grid-column: 2;
+}
+.convo-todo {
+  grid-row: 3;
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--accent);
+  font-weight: 500;
+}
+.convo-todo > .icon {
+  flex: none;
+  font-size: 16px;
+}
+
+/* The tile: neutral by default; the day of a session to come in the accent's soft pair, and filled on the open row. */
+.convo-tile {
+  position: relative;
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--ink-muted);
+  background: var(--busy);
+  font-size: 20px;
+}
+.convo-tile.is-round {
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.convo-tile .conv-status-dot {
+  border-color: var(--convo-bg);
+}
+.convo-date {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.convo-date.is-over {
+  color: var(--ink-muted);
+  background: var(--busy);
+}
+.convo-row[aria-current='page'] > .convo-date {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.convo-day {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.convo-month {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+/* The first load: the same rows in grey. */
+.convo-ghost > .convo-name,
+.convo-ghost > .convo-last {
+  align-self: center;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--busy);
+}
+.convo-ghost > .convo-name {
+  width: 45%;
+}
+.convo-ghost > .convo-last {
+  width: 75%;
+}
+
+/* Nothing to list, in the middle of the space. */
+.convo-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-8);
+  min-height: 100%;
+  padding: var(--space-24);
+  text-align: center;
+}
+.convo-empty-title,
+.convo-empty-text,
+.convo-note > p {
+  margin: 0;
+}
+.convo-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+}
+.convo-empty-text {
+  max-width: 32ch;
+  color: var(--ink-muted);
+}
+.convo-empty > .btn {
+  margin-top: var(--space-8);
+}
+/* The API's error keeps to the column, under the title. */
+.convo-scroll > .state-error {
+  margin-inline: var(--space-12);
+}
+/* The rows are there, but not what the bookings say about them. */
+.convo-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-12);
+  margin-bottom: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  color: var(--ink-muted);
+}
+
+/* The search box: a pill with the glass in it. */
+.conv-search-group {
+  display: grid;
+  gap: var(--space-4);
+}
+.conv-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.conv-search-icon {
+  position: absolute;
+  left: var(--space-16);
+  display: inline-flex;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+.conv-search-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height-sm);
+  padding: var(--space-8) var(--space-16) var(--space-8) var(--space-48);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--surface-raised);
+  font: 400 16px/24px var(--font-sans);
+  text-overflow: ellipsis;
+}
+.conv-search-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+/* Beside the chat (COLUMNS in components/chat/screens.js) the rows keep to their column. */
+@media (min-width: 769px) and (min-height: 501px) {
+  .convo-scroll,
+  .convo-scroll > .state-error {
+    margin-inline: 0;
+  }
+}
+
+/* A phone on its side: the title and the tools on one row (the shells set --side-left and its kin, chat.css and
+   admin.css). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .convo-pane {
+    gap: 0;
+  }
+  .customer-shell .convo-pane {
+    padding-inline: var(--side-left) var(--side-right);
+  }
+  .convo-head {
+    display: flex;
+    gap: var(--space-16);
+    padding-block: var(--space-8);
+  }
+  .convo-head > .page-title {
+    flex: none;
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .convo-head > .conv-new-btn:last-child {
+    margin-left: auto;
+  }
+  .convo-tools {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
+  }
+  .conv-search-group {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .conv-search-group > .field-label {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .convo-scroll {
+    padding-bottom: calc(var(--space-16) + var(--side-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .convo-row {
+    transition: none;
+  }
+}
