@@ -7882,3 +7882,39 @@ Differences from the package, for An: the title "Hội thoại", as in the menu,
 Rejected: a count kept in browser storage or worked out from the last message (rule 4, rule 11).
 Known limits: the studio has no dark theme, so its dark pictures were made by a script that sets the attribute. The unread rows were seen only with data changed on the way to the page. Only Chromium was used, and no real phone.
 By hand: An answered step 1 and approved the result.
+
+### 2026-12-25 — long messages in the chat, and the chat as the whole screen
+
+Commit: the one that adds this entry, on `ui/soft-shapes`, after An had seen the result.
+Tool: Claude Code (Claude Opus 5.6). The scratch copy with the worktree's `client/src`, own mock (3601) and `vite preview` (4603, and a117026's client on 4604); Playwright (Chromium 1228), signed in as Minh Anh and as Thảo; Polypane (360×800, 768×1024, 1280×800, 844×390) on an own mock (3101) and Vite (5188).
+Asked for: steps 2 to 5 of the fifth prompt (`brief.md`, last section) with An's five amendments: the 1,000-character limit stays and a long message folds at 8 to 12 lines, not 30; no visible label on the message box; `visualViewport`, not `interactive-widget`; a message that fails stays in the box; only `/tu-van`.
+Kept:
+- **An exception to rule 8, granted by An:** the customer's message box has no visible label. Its name, "Tin nhắn cho studio", is an `sr-only` label the box points to with `aria-labelledby`, and the empty box says "Nhắn cho studio…". The rule stands for every other field.
+- **One message row** for both chat pages, `ChatComposer.jsx` with `composer.css`: +, box, "Gửi", 44 px each. The stylesheet gives the box the height of its text from an unseen copy of it, so the words in the empty box no longer count and no script measures the height at every key. Below 600 px upright, from the second line on, the box takes the whole width with the buttons under it.
+- **30 lines pasted**, `/tu-van/c-customer2`, "Gửi" in view everywhere, the empty box 44 px everywhere:
+
+  | Frame | Box (asked) | Messages (asked) |
+  |---|---|---|
+  | 360×640 | 164 (164) | 274 (270) |
+  | 360×800 | 164 (164) | 434 (430) |
+  | 844×390 | 92 (92) | 185 (170) |
+  | 640×360 | 92 (92) | 155 (140) |
+  | 768×1024 | 164 (164) | 710 (600) |
+  | 1280×800 | 212 (212) | 297 (280) |
+
+- **The chat is the whole screen** up to 768 px and on a phone on its side: the header, one row with ‹, the tile, the conversation's name (the page's `h1`) and its status, the messages, the message row. The three titles above it are gone (`ChatTitle.jsx` deleted).
+- **The height in view is worked out in one place**, `useKeyboardRoom.js`, from `resize` and `scroll` of `visualViewport`, and written to `--visible-h`, which the page and the box both read. Both listeners go when the page is left.
+- **Bubbles** at most 85 % and 560 px (600 beside the list); more than 12 lines on the screen fold, with "Xem thêm" and "Thu gọn" in place.
+- **Checks:** 737 on the sizes above and six more, 220 on the keyboard (imitated), growth while reading, sending, failing, Telex, turning the phone and folding, no failure; the list's 314 and the booking draft's 214 pass again. The bodies of `POST /api/conversations` are as before. **The studio is untouched:** `/quan-ly`, three conversations, the booking panel, the calendar and the booking pages are the same as a117026 pixel by pixel at four sizes.
+- `git diff` empty for `tokens.css`, `docs/api`, `mock`, `server`, `test`, `index.html`; no colour code, no dependency. Lint, format and build pass on the copy; root tests 33/33. Polypane: no sideways overflow, no accessibility error at level AA on `/tu-van/c-customer2`.
+Changed, each caught by a check of this step:
+- After a paste the browser stopped 2 or 3 px short of the end, a sliver of a line showing at the top; the check on whole lines found it.
+- The newest message slipped out of view when the box grew twice in a row: the scroll event of the first growth was read after the second. Seen in the pictures as "Về tin mới nhất", which no number showed.
+- "Xem thêm" threw the reader to the end of the message on a phone on its side: the browser held the line under the button in place (scroll anchoring). Now switched off for the messages.
+- A tablet on its side with the keyboard open pushed "Gửi" 17 px below the view; the header and the footer line now make way there too.
+- "Th10" touched the edges of the 36 px tile; the tile of a date is 42 px wide.
+- Checks of the third and fourth prompts failed at first on the old back link, the old button name and one old rule ("upright nothing changes for the keyboard"), which this prompt changes on purpose; the first two were corrected in the scripts.
+Differences from the package, for An: a message of 600 characters folds at 320 and 360 px, since it takes more than 12 lines there (An's lower limit); statuses keep the API's names; beside the list (769 px and up) the panel's head is as before; the booking request keeps its own card's button.
+Rejected: `interactive-widget=resizes-content`, a failed bubble with its own button (both An); a button that enlarges the box (the prompt).
+Known limits: **no real phone and no on-screen keyboard was tried, iPhone or Android: not checked.** The 1,500-character message was seen only with data changed on the way to the page, as the limit is 1,000. After the first message of a new conversation the page changes, so the keyboard closes there. Only Chromium was used.
+By hand: An decided the five points and approved the result.

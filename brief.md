@@ -1613,3 +1613,102 @@ An, after the fourth prompt's result, on committing it and going on with the thi
 An, after the third prompt's result, on committing it on `ui/soft-shapes` and pushing the six commits to PR #73:
 
 > Đồng ý
+
+### 2026-12-25 (An) — long messages in the chat (fifth prompt), then an audit in Polypane
+
+An, on the list's filter, which shows only from eight conversations on:
+
+> giờ không còn bộ lọc cho conversation list nữa à, kiểm tra cả ở tu-van và bên nhân viên
+
+An, with a picture of `/tu-van/moi` at 360 px, whose empty box is three lines tall:
+
+> lỗi conposer bên giao diện 360 bị cao lên gọi là lỗi gì
+
+An, with the fifth prompt of `goi-form-dat-lich.zip`:
+
+> Đọc tham-khao/goi-form-dat-lich/PROMPT-5-SOAN-TIN.md và MO-TA-SOAN-TIN.md trong goi-form-dat-lich.zip
+> Chỉ làm Bước 1, báo file và số dòng, rồi dừng lại chờ mình trả lời "duyệt".
+
+An, after the report of step 1:
+
+> duyệt,
+>
+> Giữ giới hạn gửi & nút "Xem thêm" — Đồng ý giữ giới hạn, nên xem lại ngưỡng 30 dòng.
+>
+> Giữ giới hạn ký tự gửi là đúng để không phá validation/API contract hiện có.
+>
+> Tuy nhiên, trên màn 360×640 khung tin chỉ cao ~270px; một tin 30 dòng đã cao gấp đôi cả màn hình chat nên nút "Xem thêm" gần như vô dụng với người dùng thật. Nếu tài liệu không ép cứng con số 30 dòng, nên hạ ngưỡng thu gọn xuống khoảng 8–12 dòng (hoặc giới hạn theo chiều cao tối đa của bong bóng tin).
+>
+> Bỏ nhãn "Tin nhắn cho studio" (NEVER 8) — Đồng ý làm ngoại lệ + ghi AI-LOG.
+>
+> Ô chat ở đáy màn hình có placeholder và nút Gửi đã đủ ngữ cảnh, bỏ nhãn hiện giúp cứu khoảng 20–24px chiều cao rất đáng giá trên 360×640.
+>
+> Điều kiện bắt buộc: Vẫn giữ nhãn ẩn cho trình đọc màn hình (aria-label="Tin nhắn cho studio" hoặc thẻ label dùng class sr-only) để không bị rớt kiểm tra trợ năng.
+>
+> Bỏ interactive-widget=resizes-content, dùng visualViewport — Hoàn toàn đồng ý.
+>
+> Suy luận này chính xác về mặt kỹ thuật: resizes-content ép Android co cả layout viewport (360×340 thành chiều rộng lớn hơn chiều cao) nên kích hoạt nhầm @media (orientation: landscape) và làm lệch các đơn vị vh; thêm nữa iOS Safari cũng không hỗ trợ thuộc tính này nên đằng nào vẫn cần visualViewport.
+>
+> Lưu ý nhỏ: Nhắc triển khai lắng nghe cả resize lẫn scroll trên window.visualViewport (xử lý offsetTop) để trên iPhone thanh tiêu đề và khung nhập không bị đẩy trượt khi bật bàn phím.
+>
+> Tin lỗi giữ chữ trong ô nhập để bấm Gửi lại — Đồng ý giữ nguyên.
+>
+> Làm bóng tin lỗi kèm nút "Gửi lại" sẽ phải đổi state machine gửi tin, trái yêu cầu không sửa logic.
+>
+> Chỉ cần đảm bảo: Khi gửi lỗi thì không xóa mất nội dung trong ô nhập và hiện thông báo lỗi rõ ngay sát ô nhập để khách biết tin chưa đi.
+>
+> Chỉ sửa /tu-van, chưa đụng /quan-ly — Đồng ý khóa phạm vi.
+>
+> Điều kiện kiểm tra: Nếu /tu-van và /quan-ly dùng chung component hoặc file CSS chat, cần tách scope class riêng cho /tu-van (hoặc mở kiểm tra nhanh /quan-ly sau khi sửa) để tránh vỡ giao diện bên trang quản lý.
+>
+> làm thì áp dụng /polypane
+
+The audit prompt, which the assistant had adapted to this project from a general one An gave:
+
+> Audit the UI of GradStudio in Polypane: responsive layout, accessibility, console and network. Work in the worktree e:\S1Y4\Web\pj\PA2-wt-ui, branch ui/soft-shapes. Read CLAUDE.md first; its NEVER list wins over this prompt. Report to me in Vietnamese.
+>
+> Two phases. Phase 1 changes no file and ends with a report; wait until I answer "duyệt". Phase 2 fixes only what I approve.
+>
+> ## 0. Setup
+> - Leave localhost:4188 and :3001 running; I am using them. Start your own mock (PORT=3101 node mock/server.mjs) and Vite dev server (port 5188, VITE_API_TARGET=http://localhost:3101), and open http://localhost:5188 in a new Polypane tab. Stop only what you started.
+> - Do not create panes from the CSS breakpoints: there are 21. Use these panes:
+>   - Main: 360x800, 768x1024, 1280x800, and 844x390 (landscape).
+>   - Edges, for a second pass: 320x640, 360x640, 769x1024, 1024x768, 1440x900.
+> - The sign-in token is in localStorage, which panes in one session share. Test one role at a time, or give each role its own named session.
+>
+> ## 1. Pages (accounts and passwords: mock/data/users.json)
+> - Visitor: /, /dang-nhap, /dang-ky, an unknown URL (404)
+> - Customer, customer2@: /tu-van, /tu-van/moi, /tu-van/c-anh, /tu-van/c-customer2, /lich-chup, and the gallery and payment pages reached from there. linh@ has no conversation: use it for empty states.
+> - Admin, thao@: /quan-ly, /quan-ly/hoi-thoai/c-anh, /quan-ly/booking, /quan-ly/booking/GS-1023
+> - Staff, mai@: /cong-viec
+> - Superadmin, superadmin@: /quan-tri/admin, /quan-tri/gio-nhac-lich
+>
+> ## Phase 1: audit
+> 1. Layout, every page and pane: sideways overflow, overlap, clipped text, uneven spacing, text under 14 px, touch targets under 44 px. On the chat pages the message box must be fully visible without scrolling the page.
+> 2. Themes: the app ignores prefers-color-scheme, so do not emulate it. Themes are data-theme="cinema" (dark) and "studio" (light). Only /dang-nhap, /dang-ky and the /tu-van pages have a toggle; press it and check both. It returns to dark on reload. All other pages have one theme.
+> 3. Interactions, on the main panes:
+>    - header menu, conversation search and filters, browser Back
+>    - booking form: open, submit empty, fill, close, reopen from the "Đặt lịch đang soạn" card
+>    - sign-in and sign-up errors, admin booking and schedule dialogs
+>    - message box: empty, one line, many lines
+>    - keyboard only: Tab order, visible focus, Esc, focus returning after a dialog closes
+> 4. Data states: repeat the list pages with MOCK_MODE=slow, error and empty on your own mock.
+> 5. Polypane report on every page: WCAG AA contrast, headings (one h1), landmarks, names and labels, alt text, console, failed requests. Confirm each finding on the page before listing it. Measure web vitals on a production build, not the dev server. Put SEO-only findings in one line at the end.
+>
+> Already diagnosed; confirm and include:
+> - The empty message box grows to fit its wrapped placeholder: 90 px at 360 px wide, 114 px at 320, instead of 48 (client/src/components/chat/useChatBox.js:26).
+> - On /tu-van the status filter is hidden below 8 conversations (MANY in CustomerConversations.jsx). Proposal: always show the filter, keep the search box from 8.
+>
+> Decided, not findings: studio pages are light only; no unread counts (the API has none); staff have no conversations; a wrong role is refused.
+>
+> Report: a table grouped Critical / Major / Minor with page, pane, theme, element, root cause (file:line) and proposed fix, plus screenshots of Critical and Major items. Then stop and wait for "duyệt".
+> - Critical: a task cannot be completed, or content is unreachable.
+> - Major: broken layout, or a WCAG AA failure.
+> - Minor: polish.
+>
+> ## Phase 2: fix (after "duyệt")
+> 1. Try each CSS fix live in Polypane on all panes first. Then clear the live CSS and edit the source, so it cannot hide a fix that does not work.
+> 2. Limits: no change to tokens.css, docs/api, mock, server or tests; no new dependency, !important, overflow-x: hidden, inline style or hard-coded colour. If a fix needs one of these, stop and ask.
+> 3. Re-check every changed page on all nine panes, in both themes where there is a toggle. Compare with the Phase 1 screenshots: nothing else may have moved.
+> 4. Run npm run format:check, npm run lint, npm test, and the client build. Add an AI-LOG.md entry with what went wrong and which check caught it.
+> 5. Do not commit or push. Give me the final table (what was fixed, what was left and why), before/after screenshots, and the empty git diff of the protected paths, then ask me.

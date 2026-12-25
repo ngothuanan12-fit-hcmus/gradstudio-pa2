@@ -1,21 +1,34 @@
 import { Link } from 'react-router';
+import useStudioClock from '../../clock/useStudioClock.js';
 import Icon from '../Icon.jsx';
+import { DateTile } from './ConversationRows.jsx';
 
-// The head of the customer's chat panel: its title, then `children` (the status, or where a new message will go). On a
-// phone on its side (chat.css) it is one row that also holds the way back to the list and the studio's initials, since
-// the link above the panel and the page's title are out of view there.
+// The head of the customer's chat panel. Beside the list (COLUMNS in screens.js): its title, then `children` (the status,
+// or where a new message will go).
 export default function ThreadHead({ titleId, children }) {
   return (
     <div className="conv-thread-head">
-      <Link className="conv-head-back" to="/tu-van" aria-label="Tất cả hội thoại">
-        <Icon name="chevron-left" />
-      </Link>
-      <span className="conv-head-avatar" aria-hidden="true">
-        GS
-      </span>
       <h2 className="conv-thread-title" id={titleId}>
         Hội thoại với GradStudio
       </h2>
+      {children}
+    </div>
+  );
+}
+
+// The same head when the chat has the screen to itself, one row: the way back to the list, the conversation's tile and
+// name as in the list, and `children` (the status) at the end. The name is the page's title there, so it is its h1.
+export function ThreadBar({ titleId, name, booking = null, children }) {
+  const { today } = useStudioClock();
+  return (
+    <div className="conv-thread-head conv-thread-bar">
+      <Link className="conv-head-back" to="/tu-van" aria-label="Tất cả hội thoại">
+        <Icon name="chevron-left" />
+      </Link>
+      <DateTile booking={booking} today={today} />
+      <h1 className="conv-thread-title" id={titleId}>
+        {name}
+      </h1>
       {children}
     </div>
   );

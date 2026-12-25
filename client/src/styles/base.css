@@ -177,12 +177,18 @@ a {
 
 /* The chat workspace (/tu-van, /tu-van/:id; CustomerLayout variant="workspace"): the page is exactly one screen at
    every width, like a messaging app. The header and the one-line footer keep their height; the main part takes what
-   they leave and its children scroll inside it. dvh follows the browser's own bars, not the on-screen keyboard: for that
-   see useKeyboardRoom.js. */
+   they leave and its children scroll inside it. `--visible-h` is the height in view, for the page and for the message box
+   (composer.css): the screen, as dvh follows the browser's own bars, and while the on-screen keyboard is open, which dvh
+   does not follow, what useKeyboardRoom.js writes over it. */
 .customer-shell {
-  height: 100vh;
-  height: 100dvh;
+  --visible-h: 100vh;
+  height: var(--visible-h);
   min-height: 0;
+}
+@supports (height: 100dvh) {
+  .customer-shell {
+    --visible-h: 100dvh;
+  }
 }
 
 /* The chat pages follow the light/dark button of their header (useChatTheme.js). The colours come with the tokens;

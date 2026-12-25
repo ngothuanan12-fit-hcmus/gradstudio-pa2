@@ -15,12 +15,11 @@ import {
   TIME,
   validateRequest,
 } from '../components/chat/bookingRequest.js';
-import ChatTitle from '../components/chat/ChatTitle.jsx';
+import ChatComposer from '../components/chat/ChatComposer.jsx';
 import CustomerConversations from '../components/chat/CustomerConversations.jsx';
 import DraftCard from '../components/chat/DraftCard.jsx';
 import { COLUMNS, LANDSCAPE, SHEET } from '../components/chat/screens.js';
-import ThreadHead from '../components/chat/ThreadHead.jsx';
-import useChatBox from '../components/chat/useChatBox.js';
+import ThreadHead, { ThreadBar } from '../components/chat/ThreadHead.jsx';
 import useStudioClock from '../clock/useStudioClock.js';
 import useMediaQuery from '../components/useMediaQuery.js';
 import useForm from '../forms/useForm.js';
@@ -101,7 +100,7 @@ export function destinationNote(target, withRequest) {
   if (target.bookingId === null) {
     return `Tin nhắn và yêu cầu đặt lịch sẽ được thêm vào hội thoại chưa có booking của bạn (${target.status}, cập nhật ${formatMoment(target.updatedAt)}).`;
   }
-  return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, thêm yêu cầu đặt lịch bằng nút ghi chú cạnh ô nhập: yêu cầu sẽ mở hội thoại mới.`;
+  return `Tin nhắn sẽ được thêm vào hội thoại về booking ${target.bookingId}. Muốn đặt lịch mới, thêm yêu cầu đặt lịch bằng nút + cạnh ô nhập: yêu cầu sẽ mở hội thoại mới.`;
 }
 
 // The mark of a field that must be filled in: a star to the eye, a word to a screen reader.
@@ -460,7 +459,7 @@ function listIsOpen(target) {
 // 768 px both show the list on the left and the panel for a new message on the right. Up to 768 px /tu-van shows only
 // the list (the new message is one tap away, on the round button in the list's head), and /tu-van/moi only the panel,
 // with the link back to the list. A package chosen on the home page opens the panel even on /tu-van.
-// The booking request is attached to the message, as the Minimal Soft UI design's BookingForm: the note button by the
+// The booking request is attached to the message, as the Minimal Soft UI design's BookingForm: the + button by the
 // message box opens the form, one <dialog> with three frames (screens.js): a modal sheet at the foot of the screen, a
 // modal drawer at the right of a phone on its side, or a tray in the panel, above the message row; "Xong" checks it and
 // folds it into a chip in the composer, with edit and remove; the send button sends the text and the request together.
@@ -484,7 +483,7 @@ export default function Conversations({ view = 'list' }) {
   const openingHours = useApi('/opening-hours');
   const clock = useStudioClock();
   // The booking form: open or not, and whether "Xong" was pressed once (its messages show from then). A package from the
-  // home page opens it at once, and so do the note button and the card of an open conversation (router state
+  // home page opens it at once, and so do the + button and the card of an open conversation (router state
   // `openBooking`, a flag only, never booking data).
   const [bookOpen, setBookOpen] = useState(Boolean(chosen.serviceId || chosen.openBooking));
   const [bookTried, setBookTried] = useState(false);
@@ -492,7 +491,7 @@ export default function Conversations({ view = 'list' }) {
   const [asking, setAsking] = useState(false);
   const pressedOutside = useRef(false);
   const keepButton = useRef(null);
-  // The three buttons that open the form (the note button, the chip's edit, the card's "Tiếp tục"), and the one that did.
+  // The three buttons that open the form (the + button, the chip's edit, the card's "Tiếp tục"), and the one that did.
   const bookButton = useRef(null);
   const editButton = useRef(null);
   const resumeButton = useRef(null);
@@ -513,7 +512,6 @@ export default function Conversations({ view = 'list' }) {
   const v = form.values;
   const attached = isAttached(v);
   const unfinished = !attached && hasRequest(v);
-  const box = useChatBox(v.text);
   const service = services.data?.find((s) => s.id === v['request.serviceId']);
   const target = destinationOf(list.data, attached);
   // Something to send: a message, or an attached booking request (which may go without one). Until then the button is
@@ -561,7 +559,7 @@ export default function Conversations({ view = 'list' }) {
   }
 
   // Once the form has closed, the focus goes back to the button that opened it (the card and the chip are out of the page
-  // while the form is open), or to the note button when that one is gone.
+  // while the form is open), or to the + button when that one is gone.
   useEffect(() => {
     const from = openedBy.current;
     if (bookOpen || !from) return undefined;
@@ -587,7 +585,7 @@ export default function Conversations({ view = 'list' }) {
     formArea.current?.close();
   }
 
-  // ✕, Esc, the backdrop, Back and the note button: the form closes and everything typed stays. An attached request that
+  // ✕, Esc, the backdrop, Back and the + button: the form closes and everything typed stays. An attached request that
   // was changed is unfinished from here on, until "Xong" attaches it again.
   function keepBooking() {
     if (!attached) form.setValue('attached', null);
@@ -947,8 +945,8 @@ export default function Conversations({ view = 'list' }) {
     </div>
   );
 
-  // Where the message will go: under the panel's title, or, on a phone on its side, whose head is one row, in the area
-  // under it, which scrolls.
+  // Where the message will go: under the panel's title beside the list, or, where the head is one row, in the area under
+  // it, which scrolls.
   const destination =
     list.status !== 'error' && Array.isArray(list.data) ? (
       <p className="conv-destination" id="conv-destination">
@@ -958,12 +956,10 @@ export default function Conversations({ view = 'list' }) {
 
   let bookLabel = 'Thêm yêu cầu đặt lịch';
   if (attached) bookLabel = 'Sửa yêu cầu đặt lịch';
-  else if (unfinished) bookLabel = 'Mở đặt lịch đang soạn';
+  else if (unfinished) bookLabel = 'Soạn tiếp yêu cầu đặt lịch';
 
   return (
     <CustomerLayout title="Hội thoại với studio: GradStudio" variant="workspace">
-      {isNew && !columns ? <ChatTitle /> : null}
-
       {/* Above 768 px: the conversations on the left, a chat panel on the right. With no conversation open, the panel
           greets the customer; the booking form opens above the message row. */}
       <div className={isNew ? 'conv-workspace is-detail' : 'conv-workspace is-list'}>
@@ -971,20 +967,19 @@ export default function Conversations({ view = 'list' }) {
 
         {hasPanel ? (
           <section className="conv-thread conv-new" aria-labelledby="new-conversation">
-            <ThreadHead titleId="new-conversation">{landscape ? null : destination}</ThreadHead>
+            {columns ? (
+              <ThreadHead titleId="new-conversation">{destination}</ThreadHead>
+            ) : (
+              <ThreadBar titleId="new-conversation" name="Hội thoại mới" />
+            )}
             <div className="conv-thread-messages conv-greeting">
               <p>
-                Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc bấm nút ghi chú cạnh ô nhập để gửi kèm
-                yêu cầu đặt lịch: dịch vụ, ngày và giờ bạn muốn chụp.
+                Chào bạn! Nhắn cho studio điều bạn muốn hỏi về buổi chụp, hoặc bấm nút + cạnh ô nhập để gửi kèm yêu cầu
+                đặt lịch: dịch vụ, ngày và giờ bạn muốn chụp.
               </p>
-              {landscape ? destination : null}
+              {columns ? null : destination}
             </div>
             <form className="chat-form conv-compose" noValidate onSubmit={form.handleSubmit}>
-              {form.formError ? (
-                <p className="form-error" role="alert">
-                  {form.formError}
-                </p>
-              ) : null}
               {bookOpen ? (
                 <dialog
                   className="book-form"
@@ -1060,22 +1055,19 @@ export default function Conversations({ view = 'list' }) {
                   </button>
                 </div>
               ) : null}
-              {/* The label above, then the note button, the box and the send button on one row. */}
-              <div className="chat-composer-row">
-                <TextField
-                  id="new-text"
-                  as="textarea"
-                  rows={1}
-                  label="Tin nhắn cho studio"
-                  placeholder="Kể buổi chụp bạn muốn, ngày nào, đi mấy người."
-                  {...form.field('text')}
-                  ref={box.ref}
-                  onKeyDown={box.onKeyDown}
-                />
+              <ChatComposer
+                id="new-text"
+                field={form.field('text')}
+                formError={form.formError}
+                ready={ready}
+                busy={form.busy}
+                sendLabel="Gửi cho studio"
+                submitProps={form.submitProps}
+              >
                 {/* It opens the form, a <dialog> in both frames; as a tray the button stays in reach and closes it. */}
                 <button
                   type="button"
-                  className="book-btn"
+                  className={unfinished ? 'book-btn has-draft' : 'book-btn'}
                   ref={bookButton}
                   aria-label={bookLabel}
                   aria-haspopup="dialog"
@@ -1083,22 +1075,12 @@ export default function Conversations({ view = 'list' }) {
                   aria-controls={bookOpen ? 'book-form' : undefined}
                   onClick={bookOpen ? keepBooking : () => openBooking(bookButton)}
                 >
-                  <Icon name="note" />
+                  <Icon name="plus" />
                   <span className="send-tip" aria-hidden="true">
                     Yêu cầu đặt lịch
                   </span>
                 </button>
-                <Button
-                  className={ready ? 'send-btn send-icon-btn' : 'send-btn send-icon-btn is-idle'}
-                  aria-label={form.busy ? 'Đang gửi tin nhắn' : 'Gửi cho studio'}
-                  {...form.submitProps}
-                >
-                  <Icon name="send" />
-                  <span className="send-tip" aria-hidden="true">
-                    {form.busy ? 'Đang gửi…' : 'Gửi cho studio'}
-                  </span>
-                </Button>
-              </div>
+              </ChatComposer>
             </form>
           </section>
         ) : null}

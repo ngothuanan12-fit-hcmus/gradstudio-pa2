@@ -1,5 +1,6 @@
 import { formatMoment } from '../../utils/moment.js';
 import Icon from '../Icon.jsx';
+import MessageText from './MessageText.jsx';
 import ProposalCard from './ProposalCard.jsx';
 import RequestCard from './RequestCard.jsx';
 
@@ -29,7 +30,7 @@ export default function MessageList({ messages, viewer, proposalActions, status 
         <li key={m.id} className={mine(m) ? 'msg-row msg-row-mine' : 'msg-row'}>
           <div className={mine(m) ? 'msg msg-mine' : 'msg'}>
             <p className="msg-who">{mine(m) ? 'Bạn' : m.authorName}</p>
-            <p className="msg-text">{m.text}</p>
+            <MessageText id={`text-${m.id}`} text={m.text} />
             {m.request ? <RequestCard request={m.request} status={status} /> : null}
             {m.proposal && m.kind === 'proposal' ? (
               <ProposalCard

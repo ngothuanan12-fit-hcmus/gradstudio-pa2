@@ -116,64 +116,8 @@
 .conv-new form.chat-form {
   gap: var(--space-16);
 }
-/* The send button of /tu-van and /tu-van/:id: full width and 48 px tall on a phone, its own width from 768 px. */
-.send-btn {
-  width: 100%;
-  min-height: 48px;
-}
-@media (min-width: 768px) {
-  .send-btn {
-    justify-self: start;
-    width: auto;
-  }
-}
-/* Nothing to send yet: a soft amber button, still pressable so an empty send shows the form's message. base.css's
-   primary button rules weigh .btn plus one class, so these carry .btn too. */
-.btn.send-btn.is-idle {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  box-shadow: none;
-}
-/* /tu-van and /tu-van/:id: the box and an icon-only send button (48 × 48) on one row; the label above, the message
-   below the box.
-   Scoped to .conv-thread: admin.css gives .chat-composer-row (the Admin's chat) a flex row, and the build puts all
-   stylesheets in one file. */
-.conv-thread .chat-composer-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-4) var(--space-8);
-}
-.conv-thread .chat-composer-row > .field {
-  display: contents;
-}
-.conv-thread .chat-composer-row > .field > * {
-  grid-column: 1;
-}
-.conv-thread .chat-composer-row .input {
-  min-height: 48px;
-}
-/* The message box grows with its text up to a third of the chat (useChatBox.js sets --box-h), then scrolls inside
-   with the chat's scrollbar below; no resize handle, since the box sizes itself. */
-.conv-thread .chat-composer-row textarea.input {
-  height: var(--box-h, auto);
-  overflow-y: auto;
-  resize: none;
-}
-.btn.send-btn.send-icon-btn {
-  position: relative;
-  grid-column: 2;
-  grid-row: 2;
-  /* At the box's foot, so it stays by the last line while the box grows (An, 2026-12-02). */
-  align-self: end;
-  justify-self: auto;
-  width: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0;
-  font-size: 20px;
-}
-/* Its name as a tooltip from 1280 px, on hover or keyboard focus, as the Admin's send button (AdminChatWindow). */
+/* The name of a round button as a tooltip from 1280 px, on hover or keyboard focus, as the Admin's send button
+   (AdminChatWindow). The rules that show it are the buttons' own. */
 .send-tip {
   display: none;
 }
@@ -192,14 +136,6 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 150ms var(--ease-out);
-  }
-  .send-icon-btn:focus-visible .send-tip {
-    opacity: 1;
-  }
-}
-@media (min-width: 1280px) and (hover: hover) {
-  .send-icon-btn:hover .send-tip {
-    opacity: 1;
   }
 }
 /* The chat panel of /tu-van and /tu-van/:id: a head (title and status, or where a new message will go), the messages
@@ -234,10 +170,59 @@
   margin: 0;
   color: var(--ink-muted);
 }
-/* Only in the one-row head of a phone on its side (the last block of this file). */
-.conv-head-back,
-.conv-head-avatar {
-  display: none;
+/* The head as one row, 56 px, where the chat has the screen to itself (ThreadBar): the way back, a 36 px tile, the
+   conversation's name on up to two lines, and its status at the end. */
+.conv-thread-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 56px;
+}
+.conv-thread-bar > .conv-thread-title {
+  display: -webkit-box;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 16px/20px var(--font-sans);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.conv-thread-bar > .convo-tile {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+/* A date's month ("Th10") needs a little more width at 14 px. */
+.conv-thread-bar > .convo-date {
+  width: 42px;
+}
+.conv-thread-bar .convo-day {
+  font-size: 16px;
+  line-height: 18px;
+}
+.conv-thread-bar .convo-month {
+  line-height: 14px;
+}
+.conv-thread-bar > .conv-status-line {
+  flex: none;
+}
+.conv-thread-bar .status-badge {
+  padding-inline: var(--space-8);
+  font-size: 14px;
+  line-height: 20px;
+}
+.conv-head-back {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  margin-inline: calc(-1 * var(--space-12)) calc(-1 * var(--space-8));
+  color: var(--ink);
+  font-size: 20px;
+  text-decoration: none;
 }
 .conv-greeting {
   display: grid;
@@ -289,6 +274,8 @@
   flex: 1 1 0;
   min-height: 96px;
   overflow-y: auto;
+  /* A message opened with "Xem thêm" grows down from where it was cut: the browser must not hold the lines under it. */
+  overflow-anchor: none;
   scrollbar-width: thin;
 }
 .conv-thread > .conv-compose {
@@ -346,19 +333,64 @@
   padding-block: var(--space-16);
   gap: var(--space-16);
 }
-/* Up to 768 px the chat takes the rest of the screen: no footer line on these pages, and the panel ends at the screen's
-   foot, square there, with the message box right above it. */
-@media (max-width: 768px) {
+/* Up to 768 px and on a phone on its side the chat is the whole screen, from edge to edge: the site's header, one row with
+   the conversation's name, the messages, which alone scroll, and the message row. No footer line on these pages. */
+.customer-shell {
+  --side-left: var(--space-16);
+  --side-right: var(--space-16);
+  --side-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (min-width: 768px) {
+  .customer-shell {
+    --side-left: var(--space-24);
+    --side-right: var(--space-24);
+  }
+}
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
   .customer-shell > .site-footer-short {
     display: none;
   }
   .page-main:has(> .conv-workspace.is-detail) {
-    padding-bottom: 0;
+    max-width: none;
+    padding: 0;
+    gap: 0;
   }
   .conv-workspace.is-detail > .conv-thread {
-    border-bottom: 0;
-    border-bottom-right-radius: 0;
-    border-bottom-left-radius: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .conv-workspace.is-detail > .conv-thread > * {
+    padding-inline: var(--side-left) var(--side-right);
+  }
+  /* While a conversation loads, or fails to, there is no panel: its row stands above the notice. */
+  .conv-thread-bar,
+  .conv-workspace.is-detail > .conv-thread > .conv-thread-bar {
+    padding: 0 var(--side-right) 0 var(--side-left);
+  }
+  .page-main > .conv-thread-bar {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .conv-workspace.is-detail > .state {
+    display: block;
+    margin-inline: var(--side-left) var(--side-right);
+  }
+  .conv-workspace.is-detail > .conv-thread > .conv-thread-messages {
+    min-height: 0;
+  }
+  .conv-greeting {
+    align-content: safe center;
+    gap: var(--space-8);
+  }
+  .conv-thread > form.conv-compose {
+    position: relative;
+    gap: var(--space-8);
+    padding-block: var(--space-12) calc(var(--space-12) + var(--side-bottom));
+  }
+  .conv-workspace.is-detail .conv-compose > .book-info {
+    right: var(--side-right);
+    left: var(--side-left);
   }
 }
 @media (min-width: 769px) and (min-height: 501px) {
@@ -408,7 +440,6 @@
   --conv-radius-tail: var(--radius-tail);
   --conv-radius-field: var(--radius-field);
   --conv-glow: var(--glow);
-  --conv-glow-strong: var(--glow-strong);
   --conv-halo: var(--halo);
 }
 .conv-workspace .conv-thread {
@@ -428,41 +459,14 @@
 .conv-thread .input {
   border-radius: var(--conv-radius-field);
 }
-/* The faint words in an empty box: the muted text colour, not the browser's own grey, which is the same in light and
+/* The faint words in an empty field: the muted text colour, not the browser's own grey, which is the same in light and
    dark. */
 .conv-thread .input::placeholder {
   color: var(--ink-muted);
   opacity: 1;
 }
-/* The send button is a circle; it glows once there is something to send (never while idle, as the design's
-   disabled send), more on hover. */
-.conv-thread .btn.send-btn.send-icon-btn {
-  border-radius: 50%;
-  transition:
-    transform var(--motion-fast) var(--ease-out),
-    background-color var(--motion-fast) var(--ease-out),
-    box-shadow var(--motion-fast) var(--ease-out);
-}
-.conv-thread .btn.send-btn.send-icon-btn:not(.is-idle) {
-  box-shadow: var(--conv-glow);
-}
-@media (hover: hover) {
-  .conv-thread .btn.send-btn.send-icon-btn:not(.is-idle):hover {
-    box-shadow: var(--conv-glow-strong);
-  }
-}
-/* While the booking form is open, "Xong" is the one main action: the send button loses its glow (the design). */
-.conv-compose:has(> .book-form) .btn.send-btn.send-icon-btn:not(.is-idle),
-.conv-compose:has(> .book-form) .btn.send-btn.send-icon-btn:not(.is-idle):hover {
-  box-shadow: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .conv-thread .btn.send-btn.send-icon-btn {
-    transition: none;
-  }
-}
-/* Messages apart, as in the design: 24 px between bubbles, each as wide as its text up to 78 % of the panel (85 %
-   below 768 px, 92 % at 360 px), so the studio's sit on the left and the customer's on the right, with room between.
+/* Messages apart, as in the design: 24 px between bubbles, each as wide as its text up to 85 % of the panel and 560 px
+   (600 px beside the list), so the studio's sit on the left and the customer's on the right, with room between.
    Rows keep their own height: in the panel's middle area (a fixed height from 1280 px) a short thread no longer
    stretches its bubbles to fill it. */
 .conv-thread-messages,
@@ -474,17 +478,40 @@
 }
 .conv-thread .msg {
   width: auto;
-  max-width: 85%;
-}
-@media (max-width: 360px) {
-  .conv-thread .msg {
-    max-width: 92%;
-  }
+  max-width: min(85%, 560px);
 }
 @media (min-width: 768px) {
   .conv-thread .msg {
-    max-width: min(78%, 600px);
     padding: var(--space-16) var(--space-24);
+  }
+}
+@media (min-width: 769px) and (min-height: 501px) {
+  .conv-thread .msg {
+    max-width: min(85%, 600px);
+  }
+}
+/* A long message shows its first 12 lines, then "Xem thêm" (MessageText.jsx). */
+.msg-text.is-cut {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 12;
+}
+.msg-more {
+  justify-self: start;
+  min-height: var(--control-height-sm);
+  margin-block-end: calc(-1 * var(--space-12));
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font: 600 16px/24px var(--font-sans);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .msg-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 /* Each message a row: the bubble, then 8 px under it its time (and the "sent" tick), outside the bubble on the
@@ -617,51 +644,7 @@
   font-weight: 600;
 }
 /* The booking request, attached to the message (the Minimal Soft UI design's BookingForm, without its photo and file
-   items: the contract has no attachment endpoint). The composer row of /tu-van and /tu-van/moi: the box, the note
-   button that opens the booking form, and the send button. */
-.chat-composer-row:has(> .book-btn) {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-}
-.chat-composer-row:has(> .book-btn) > .btn.send-btn.send-icon-btn {
-  grid-column: 3;
-}
-.book-btn {
-  position: relative;
-  grid-column: 2;
-  grid-row: 2;
-  align-self: end;
-  display: inline-grid;
-  place-items: center;
-  width: var(--control-height);
-  height: var(--control-height);
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  color: var(--ink);
-  background: var(--surface-raised);
-  font-size: 20px;
-  cursor: pointer;
-}
-.book-btn[aria-expanded='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-@media (hover: hover) {
-  .book-btn:hover {
-    border-color: var(--ink);
-  }
-}
-@media (min-width: 1280px) {
-  .book-btn:focus-visible .send-tip {
-    opacity: 1;
-  }
-}
-@media (min-width: 1280px) and (hover: hover) {
-  .book-btn:hover .send-tip {
-    opacity: 1;
-  }
-}
+   items: the contract has no attachment endpoint). The + button of the message row (composer.css) opens it. */
 /* The form's three parts, in the tray and in the sheet: a head (title and a close button), the fields (they scroll),
    and a foot (the estimate, then Huỷ and Xong). */
 .book-form-head {
@@ -1225,7 +1208,7 @@
       padding-block: 0;
       border-top: 0;
     }
-    .conv-new:has(.book-draft, .book-chip) > .conv-greeting > p {
+    .conv-new:has(.book-draft, .book-chip) > .conv-greeting > p:not(.conv-destination) {
       display: none;
     }
   }
@@ -1386,25 +1369,22 @@
     border-color: var(--accent);
   }
 }
-/* The scrollbars of the long parts (the messages, the message box, the list, the booking form): the browser's own scrollbar, styled
+/* The scrollbars of the long parts (the messages, the list, the booking form): the browser's own scrollbar, styled
    as the design's floating bar where the browser allows it: no track, a 6 px pill (inside a 10 px gutter), the muted
    text colour, lighter on hover, and at least 40 px long so it stays easy to grab in a long conversation. Firefox,
    which has no such styling, gets its thin bar in the same colours. Still the browser's bar: the mouse, the keyboard
    and screen readers use it as before. */
 .conv-thread-messages::-webkit-scrollbar,
-.chat-composer-row textarea.input::-webkit-scrollbar,
 .convo-scroll::-webkit-scrollbar,
 .book-form-body::-webkit-scrollbar {
   width: 10px;
 }
 .conv-thread-messages::-webkit-scrollbar-track,
-.chat-composer-row textarea.input::-webkit-scrollbar-track,
 .convo-scroll::-webkit-scrollbar-track,
 .book-form-body::-webkit-scrollbar-track {
   background: transparent;
 }
 .conv-thread-messages::-webkit-scrollbar-thumb,
-.chat-composer-row textarea.input::-webkit-scrollbar-thumb,
 .convo-scroll::-webkit-scrollbar-thumb,
 .book-form-body::-webkit-scrollbar-thumb {
   min-height: 40px;
@@ -1413,14 +1393,12 @@
   background: color-mix(in srgb, var(--ink-muted) 55%, transparent) padding-box;
 }
 .conv-thread-messages::-webkit-scrollbar-thumb:hover,
-.chat-composer-row textarea.input::-webkit-scrollbar-thumb:hover,
 .convo-scroll::-webkit-scrollbar-thumb:hover,
 .book-form-body::-webkit-scrollbar-thumb:hover {
   background: var(--ink-muted) padding-box;
 }
 @supports not selector(::-webkit-scrollbar) {
   .conv-thread-messages,
-  .chat-composer-row textarea.input,
   .convo-scroll,
   .book-form-body {
     scrollbar-width: thin;
@@ -1461,86 +1439,18 @@
     min-height: var(--control-height);
     padding: 0 var(--side-right) 0 var(--side-left);
   }
-  .customer-shell > .site-footer-short {
-    display: none;
-  }
   .page-main:has(> .conv-workspace) {
     max-width: none;
     padding: 0;
     gap: 0;
   }
 
-  /* The chat: the panel's own head has the way back and the title, so the ones above it step aside (the title is still
-     read out). While a conversation loads, or fails to, there is no panel, and the link stays. */
-  .page-main:has(> .conv-workspace > .conv-thread) > .conv-back {
-    display: none;
-  }
-  .page-main:has(> .conv-workspace.is-detail) > .page-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .conv-back,
-  .conv-workspace.is-detail > .state {
-    display: block;
-    margin-inline: var(--side-left) var(--side-right);
-  }
   .conv-workspace {
     gap: 0;
     grid-template-columns: minmax(0, 1fr);
   }
-  .conv-workspace .conv-thread {
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .conv-thread > * {
-    padding-inline: var(--side-left) var(--side-right);
-  }
-  .conv-thread > .conv-thread-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-12);
+  .conv-thread-bar {
     min-height: var(--control-height);
-    padding-block: 0;
-  }
-  .conv-head-back,
-  .conv-head-avatar {
-    flex: none;
-    display: inline-grid;
-    place-items: center;
-  }
-  .conv-head-back {
-    width: var(--control-height-sm);
-    height: var(--control-height-sm);
-    margin-inline: calc(-1 * var(--space-12)) calc(-1 * var(--space-8));
-    color: var(--ink);
-    font-size: 20px;
-    text-decoration: none;
-  }
-  .conv-head-avatar {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--surface-raised);
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .conv-thread-title {
-    font-size: 16px;
-    line-height: 24px;
-  }
-  .conv-status-line {
-    display: flex;
-    align-items: center;
-    gap: var(--space-8);
-    font-size: 14px;
-    line-height: 20px;
   }
   .conv-thread > .conv-thread-messages {
     min-height: 0;
@@ -1550,60 +1460,17 @@
     gap: var(--space-16);
   }
   .conv-thread .msg {
-    max-width: min(78%, 520px);
     padding: 10px 14px;
     font-size: 14px;
     line-height: 20px;
   }
   .conv-greeting {
-    align-content: safe center;
-    gap: var(--space-8);
     font-size: 14px;
     line-height: 20px;
   }
 
-  /* The message row: the label beside the box, not above it, and everything 44 px tall. */
   .conv-thread > form.conv-compose {
-    position: relative;
-    gap: var(--space-8);
     padding-block: var(--space-8) calc(var(--space-8) + var(--side-bottom));
-  }
-  .conv-thread .chat-composer-row {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    align-items: center;
-  }
-  .conv-thread .chat-composer-row > .field > * {
-    grid-column: 1 / -1;
-  }
-  .conv-thread .chat-composer-row > .field > .field-label {
-    grid-column: 1;
-    grid-row: 1;
-    font-size: 14px;
-    line-height: 20px;
-  }
-  .conv-thread .chat-composer-row > .field > .input {
-    grid-column: 2;
-    grid-row: 1;
-    min-height: var(--control-height-sm);
-  }
-  .conv-thread .chat-composer-row .input::placeholder {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .conv-thread .chat-composer-row > .book-btn,
-  .conv-thread .chat-composer-row > .btn.send-btn.send-icon-btn {
-    grid-row: 1;
-    width: var(--control-height-sm);
-    min-width: var(--control-height-sm);
-    height: var(--control-height-sm);
-    min-height: var(--control-height-sm);
-  }
-  .conv-thread .chat-composer-row > .book-btn {
-    grid-column: 3;
-  }
-  .conv-thread .chat-composer-row > .btn.send-btn.send-icon-btn {
-    grid-column: 4;
   }
   /* The notice of an open conversation lies over the messages, in place of the unfinished request's card, and scrolls if
      it must, so the box stays in view. */
@@ -1676,16 +1543,6 @@
   .book-choices {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
   }
-
-  /* The on-screen keyboard is open (useKeyboardRoom.js): the page takes the height still in view, and the header and the
-     chat's head make way, so the message box sits on the keys with the newest messages above it. */
-  .customer-shell[data-keyboard] {
-    height: var(--visible-h);
-  }
-  .customer-shell[data-keyboard]:has(.conv-thread) > .page-header,
-  .customer-shell[data-keyboard] .conv-thread > .conv-thread-head {
-    display: none;
-  }
 }
 /* The folded menu there opens over the page instead of pushing it out of the screen. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1279px) {
@@ -1707,5 +1564,64 @@
 @keyframes book-drawer-in {
   from {
     transform: translateX(100%);
+  }
+}
+/* The on-screen keyboard is open (useKeyboardRoom.js). The page takes the part of the screen still in view, wherever the
+   browser has moved that part, so the message row sits on the keys. The site's header makes way for the messages; with
+   less than 320 px in view, so does the row with the conversation's name. All of it comes back when the keyboard closes. */
+.customer-shell[data-keyboard] {
+  position: fixed;
+  inset: var(--visible-top) 0 auto;
+}
+.customer-shell[data-keyboard]:has(.conv-thread) > :is(.page-header, .site-footer-short) {
+  display: none;
+}
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+  /* The unfinished booking request folds into one row, 36 px, its button still 44 px to a finger. */
+  .customer-shell[data-keyboard] .book-draft {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    height: 36px;
+    padding: 0 var(--space-12);
+    border-radius: 12px;
+  }
+  .customer-shell[data-keyboard] .book-draft-icon {
+    display: inline-grid;
+    width: auto;
+    height: auto;
+    color: var(--ink-muted);
+    background: transparent;
+  }
+  .customer-shell[data-keyboard] .book-draft-text > span {
+    display: none;
+  }
+  .customer-shell[data-keyboard] .book-draft-text strong {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .customer-shell[data-keyboard] .btn.book-draft-btn {
+    position: relative;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    color: var(--accent);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .customer-shell[data-keyboard] .btn.book-draft-btn::after {
+    content: '';
+    position: absolute;
+    inset: -12px -12px -12px -16px;
+  }
+}
+.customer-shell:is([data-keyboard='short'], [data-keyboard='tiny']) .conv-thread > .conv-thread-head {
+  display: none;
+}
+/* On its side there is no room for that row either: a dot on the + button stands for it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .customer-shell[data-keyboard] .book-draft {
+    display: none;
+  }
+  .customer-shell[data-keyboard] .book-btn.has-draft::after {
+    display: block;
   }
 }
