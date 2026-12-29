@@ -27,11 +27,12 @@ Line endings: `.gitattributes` (`56b88ca`) keeps LF on every checkout, so the fo
 
 ## 3. How to run them
 
-You need Git, Node 22 (`node -v`) and Docker, running. Paste the blocks into **Git Bash** on Windows, or bash or zsh on Linux and macOS; they do not work in PowerShell or cmd. Nothing has to be filled in. Start from a fresh clone, because the third block overwrites `server/.env`:
+You need Git, Node 22 (`node -v`) and Docker, running. Paste the blocks into **Git Bash** on Windows, or bash or zsh on Linux and macOS; they do not work in PowerShell or cmd. Nothing has to be filled in. Start from a fresh clone, because the third block overwrites `server/.env`. Run this first block from the unzipped repository folder (the one that holds `.git`); it needs no access to GitHub:
 
 ```sh
-git clone https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2.git
-cd gradstudio-pa2
+git clone . ../gradstudio-fresh &&
+cd ../gradstudio-fresh &&
+git checkout final
 ```
 
 Format, Lint, Tests and Build, from the repository root:
@@ -63,7 +64,7 @@ Both `exit` lines must say `exit 0`. At `052dea9` the root has 33 tests and the 
 - `MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/repo` into a Windows path, and `pwd -W` gives Docker the real Windows path of the clone; other shells ignore the first and fall back to plain `pwd`. The second `-v` keeps the server's packages inside the container.
 - If a run was cut short and the name `gradstudio-gates-db` is taken, run the last line of the block, then the block again.
 
-Windows: use the container block for the server, not `npm test` directly in `server/`. Run directly (seen with Node 24), it exits 1 although every test passes: Node itself crashes while a test file's process is ending (`Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)`, `src\win\async.c`), and the runner counts that file as failed. Which files crash changes from run to run; our logs have one to four. It comes with `--test-force-exit`: without the flag the same suite exited 0 (AI-LOG 2026-12-15, "the Windows crash of conc-jobs.test.js narrowed down"). Which handle is involved is not known. The flag stays, because without it a test that leaves a connection open hangs the run instead of failing it. The crash has not appeared on Linux, neither in CI nor in the container above.
+Windows: use the container block for the server, not `npm test` directly in `server/`. Run directly (seen with Node 24), it exits 1 although every test passes: Node itself crashes while a test file's process is ending (`Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)`, `src\win\async.c`), and the runner counts that file as failed. Which files crash changes from run to run; we have seen one to six. It comes with `--test-force-exit`: without the flag the same suite exited 0 (AI-LOG 2026-12-15, "the Windows crash of conc-jobs.test.js narrowed down"). Which handle is involved is not known. The flag stays, because without it a test that leaves a connection open hangs the run instead of failing it. The crash has not appeared on Linux, neither in CI nor in the container above.
 
 Actions page: <https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions>
 
