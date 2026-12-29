@@ -123,15 +123,29 @@ Actions page: <https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions>
 
 ## 6. Human gates
 
-Steps not handed to the assistant, and who ran them:
+These steps need a person's decision. Each row says who actually ran the step; where the assistant ran it because An asked, the row says so. "Not recorded" means that we found nothing in the repository or on GitHub. This section was written on 2026-12-30, before the tag `final` was made.
 
-| Step | Who | Recorded in |
+### Steps that cannot be undone with one command
+
+| Step | Who ran it | Recorded in |
 |---|---|---|
-| Merging a pull request (never your own; PR #4 was a recorded exception) | An, Khánh | GitHub pull requests; AI-LOG 2026-11-11 |
-| Making the repository public, tagging `pa2-submitted`, pushing tags | An | AI-LOG 2026-11-11 and 2026-11-18 |
-| Pasting each rendered page into the W3C checker | An | `checks/`; AI-LOG 2026-11-11 |
-| Approving each UI change and every rule change | An | AI-LOG, *Kept* and *Rejected* lines |
-| Handing in the zip | An | Classroom |
+| Resetting the development database (container `gradstudio-pg`). There are no migrations: `npm run seed` drops every table and fills it again | An says he ran it; command, database and date not recorded. The assistant also reset it, by running the server's `npm test` on it, at least on 2026-12-15, 2026-12-16 and 2026-12-20: the tests seed first (`server/test/helpers.js`), which drops every table | The assistant's runs: AI-LOG 2026-12-15 ("02: `main` merged in, then the code of the five catalogue routes"), 2026-12-16 ("the two 70% checks tried with wrong versions") and 2026-12-20 (the two "10-admin" entries on the red tests and the code). Its seeds on throwaway containers, such as AI-LOG 2026-12-21 ("`main` checked after #68"), did not touch this database |
+| Merging a pull request into `main` | Up to #72, 65 merges: 26 from An's account, 39 from Khánh's. Seven were merged by the account that opened them: An's #4, #8, #9, #12, #14 and #17, Khánh's #2. The assistant ran the merge of #4 with `gh`, after An decided to merge without a review. Khánh approved #8, #9, #12 and #14 before the merge and #17 after it; #2 and #4 have no approval | *Merged by* on each pull request, which names the account and not who pressed the button; AI-LOG 2026-11-11 ("pull request #4 merged without a prior review (exception)") and 2026-11-30 ("PR #17 approved after its merge; order of approvals") |
+| Pushing straight to `main` | The assistant, because An asked: `git push origin main`, 13 commits, on 2026-11-30. The last of them, `b237525`, is the last commit that reached `main` without a pull request; earlier direct pushes are not listed here | AI-LOG 2026-11-30 ("`main` pushed; PR #15 at `8d1a850` run on a copy…"). How we work 3 in `CLAUDE.md` asks for a branch and a review, but nothing blocks a push: GitHub offers branch protection for this private repository only on a paid plan, and we have no hook for it |
+| Making the repository public | The assistant, with `gh`, because An asked, on 2026-11-11. The repository is private again on 2026-12-30; who changed it back, and when, is not recorded | AI-LOG 2026-11-11 ("raising the mark: PA#1 differences, Accessibility pane, rescoring; repository public") |
+| Tagging a hand-in | `pa2-submitted`: the assistant made and pushed it, because An asked; its tagger name is An's because the assistant works under An's Git name. `pa3-submitted`: the assistant made it on An's machine; it has no tagger name, and who pushed it is not recorded | AI-LOG 2026-11-18 ("PA#2 tagged; …") and 2026-12-09 ("PA#4 foundation: …") |
+| Making the zip and handing it in | PA#3: the assistant made the zip, An handed it in. PA#2 and PA#4: An handed them in on Classroom, says An; who made the zips is not recorded | AI-LOG 2026-12-02 ("the PA#3 zip: …") |
+| The final build: tag `final`, zip, hand-in | Not done yet when this was written. An will type the tag command, make the zip and hand it in on 2026-12-30 | The tag `final`, once it exists. This file is inside the tagged commit, so it cannot record what happened after it |
+| A payment outside the VNPay sandbox | Nobody, says An; AI-LOG has no record of one. Payments inside the sandbox are not a human gate: An allowed a script of the assistant to pay with VNPay's public test card on 2026-12-21 | NEVER 22 in `CLAUDE.md`, a new rule added on 2026-12-30; before that day no rule barred it. `VNP_URL` in `server/.env.example` is the sandbox. The sandbox payments: AI-LOG 2026-12-21 ("the walk of G1–G11 before any fix") |
+| Sending a reminder to a real e-mail address | No record of one. The runs we found went to a closed port or to a fake SMTP server on the same machine | NEVER 22, also new on 2026-12-30; before that day no rule barred it. AI-LOG 2026-12-14 ("fix unreachable SMTP marking reminders failed on PR #54 (test-first)") and 2026-12-21 ("`BACKEND.md`: each check as requests on a fresh seed, …") |
+
+### Work we chose not to give to the assistant
+
+| Work | Who did it | Why | Recorded in |
+|---|---|---|---|
+| Judging whether changes that removed lines from `test/mock.test.mjs` weakened the tests: 5 of the 9 such changes (`2153dc0`, `50ea087`, `b050d70`, `5ea7ff5`, `bf445f4`) | An read the five diffs and wrote the verdicts: all five valid. The assistant only listed the commits and the removed lines; Claude (chat) suggested what to look for and translated the verdicts. The other four (`a5f6285`, `b34934b`, `bef09ff`, `baff6f0`) were not read | The assistant wrote much of this code and these tests, so it should not approve its own changes to them | `c4a45bc`: AI-LOG 2026-12-29 ("An reads 5 of the 9 changes…"), *Tool: none* for the reading and the verdicts, and its *Rejected* line |
+
+Two more steps stayed with An, and neither is hard to undo: pasting the PA#2 pages into the W3C checker (`checks/`; AI-LOG 2026-11-11, "W3C results saved in `checks/`"), and approving changes to the screens and the rules (AI-LOG, *Kept* and *Rejected* lines).
 
 ## 7. What we would change
 
