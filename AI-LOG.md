@@ -7410,3 +7410,13 @@ Kept: all five are valid.
 Changed: nothing.
 Rejected: handing these verdicts to the assistant. It wrote much of this code and these tests, so it should not approve its own changes to them.
 By hand: An read the five diffs and wrote the verdicts. Not read: a5f6285, b34934b, bef09ff, baff6f0.
+
+### 2026-12-30 — HARNESS sections 2 and 4: three reasons for changed assertions, and the `AGENTS.md` change of 098d942
+
+Commit: 65bca48 (section 2) and 2d2ff14 (section 4), each `HARNESS.md` only, and the commit that adds this entry, on `docs/pa5-dossier`. An's verdicts are in c4a45bc.
+Tool: Claude Code (Claude Opus 5.6); `git show`, `git log` and `git merge-base` (read only), `npm run format:check`.
+Asked for: in "Gate changes", at most three sentences on why 2153dc0, 5ea7ff5 and bf445f4 changed assertions, since their messages do not say, from An's verdicts and the contract commits, with any mismatch reported and no verdict changed; in section 4, a row for 098d942.
+Kept: one sentence per commit. The contract commits ad02bb9, 6f6961f and 4867e02 each come before the mock commit they explain and give the reason stated. The row for 098d942 stands between 3b043d3 and 4e1c2b2 and names its own `git show` command, because `git log -- CLAUDE.md` does not list it.
+Changed: the assistant's first sentence on 5ea7ff5 repeated "new tests check the staff of each job" from An's verdict. Reading the new test's assertions showed that the make-up job is only checked to exist; no assertion reads its `staffId`. The sentence was corrected, the assistant reported the mismatch, and An had the same line of the verdict corrected before c4a45bc. The verdict itself, valid, is An's and did not change.
+Rejected: nothing.
+By hand: An set the limits and approved the three parts before their commits. `format:check` passed, but it leaves Markdown out, so it says nothing about these two files.
