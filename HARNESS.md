@@ -18,7 +18,7 @@ How our assistant works inside a harness: the rules file it reads, the gates tha
 | Tests | `test/mock.test.mjs`: every example in `docs/api/` gets its answer, each file from its own fresh mock (the course's `tools/contract-check.mjs --only`, as the PA#4 marking runs each file on a fresh seed), and every row of the README table has an example; error mode; slow mode; the token after a restart | `node --test` | `npm test` | local, CI | script `c74cbb4`; tests in `a47d1a0` | In CI twice, each time a contract change pushed before its mock: `1b8b199` (43/45 examples, [44930700371](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/44930700371)), fixed by `1be6474` ([44930772438](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/44930772438)); `0a0c98b` (97/132, [45009556484](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/45009556484)), fixed by `1e07c34` ([45009659241](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/45009659241)). Earlier, a probe with one example changed from `200` to `201` (a copy of `docs/api/`, outside the repository) made contract-check exit 1 (AI-LOG 2026-11-20) |
 | Build | The client builds | Vite | `npm run build` | local, CI | root script `c74cbb4` | In CI on probe `855387c` (unmerged branch `probe/build-red`, [51017588787](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/51017588787), `gates` → Build, after Format check, Lint, and Tests passed) |
 | Server tests | Express API routes, business rules R1–R9, security flaws S1–S5, and concurrency tests against an empty PostgreSQL 17 database | `node --test` | `cd server && npm test` | local, CI (`server` job) | `d378fa7` | In CI on test-first commits before implementation: `c3649b4` ([49559636210](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/49559636210)), green at `aee7d46` ([49567548523](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/49567548523)); `e93c93e` ([49570185314](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/49570185314)), green at `19ec3a8` ([49592496420](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/49592496420)) |
-| Seed twice | Database seed is idempotent: running the seed twice on PostgreSQL 17 exits 0 and ends in the same state | Node (`server/src/db/seed.js`) | `cd server && npm run seed && npm run seed` | local, CI (`server` job) | `d378fa7` | In CI on probe `d19cc4d` (unmerged branch `probe/seed-twice-red`, [51017588643](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/51017588643), `server` → Seed twice, after all 4 `gates` steps and `Tests on the empty database` passed) |
+| Seed twice | Database seed is idempotent: running the seed twice on PostgreSQL 17 exits 0 and ends in the same state (the gate checks the exit codes; the state was compared on 2026-12-29: `pg_dump --data-only` after the first and the second run is identical, apart from the random key of its `\restrict` lines) | Node (`server/src/db/seed.js`) | `cd server && npm run seed && npm run seed` | local, CI (`server` job) | `d378fa7` | In CI on probe `d19cc4d` (unmerged branch `probe/seed-twice-red`, [51017588643](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/51017588643), `server` → Seed twice, after all 4 `gates` steps and `Tests on the empty database` passed) |
 | CI | Two jobs (`gates` for Format/Lint/Tests/Build and `server` for Server tests + Seed twice on PostgreSQL 17), on every push and pull request, Node 22 | GitHub Actions, `.github/workflows/ci.yml` | — | GitHub | `5b4f37d` (`gates`); `d378fa7` (`server`) | First run green: [44462292455](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/44462292455). Red on PA#3 Tests (`1b8b199`, `0a0c98b`), PA#4 Server tests (`c3649b4`, `e93c93e`), and the four unmerged red probes (`d16f643`, `447da01`, `855387c`, `d19cc4d`); see each gate's row |
 
 Gate changes: 2026-11-20, the README's endpoint table lists only endpoints that have examples, the rest under *Planned*, so contract-check runs in full and goes red only on a real mismatch (instead of red on every push until the contract is complete). 2026-11-20, the lint gate was extended to the root's Node code (stricter, not weaker), so the mock is checked too. `tools/contract-check.mjs` comes from the course and is left out of lint, never edited. 2026-12-09 (`d378fa7`), added the `server` CI job on an empty PostgreSQL 17 service container (`npm ci --ignore-scripts`, `npm test`, and `npm run seed && npm run seed`). 2026-12-13 (`9fbe858`), added throwaway VNPay environment variables (`VNP_TMN_CODE`, `VNP_HASH_SECRET`) to CI and `server/.env.example` so R8 payment tests run in CI (note: this commit mixed the CI update with payment feature code). 2026-12-15 (`9e96399`), added `--test-timeout=60000 --test-force-exit` to `server/package.json` so a hanging run fails red instead of hanging indefinitely; no assertion or test was removed or weakened. 2026-12-21, contract-check runs once per file of `docs/api/`, each on its own fresh mock, instead of once over every file: the PA#4 marking reseeds before each file, so `05-bookings.md`, `06-payments.md` and `09-gallery.md` now begin with the requests that make the state they need, and those would repeat on one mock. The check that every README row has an example is kept, from the files' reports put together.
@@ -27,33 +27,43 @@ Line endings: `.gitattributes` (`56b88ca`) keeps LF on every checkout, so the fo
 
 ## 3. How to run them
 
-From a fresh copy (root and client):
+You need Git, Node 22 (`node -v`) and Docker, running. Paste the blocks into **Git Bash** on Windows, or bash or zsh on Linux and macOS; they do not work in PowerShell or cmd. Nothing has to be filled in. Start from a fresh clone, because the third block overwrites `server/.env`:
 
 ```sh
-npm ci
-cd client && npm ci && cd ..
-npm run format:check
-npm run lint
-npm test
+git clone https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2.git
+cd gradstudio-pa2
+```
+
+Format, Lint, Tests and Build, from the repository root:
+
+```sh
+npm ci &&
+(cd client && npm ci) &&
+npm run format:check &&
+npm run lint &&
+npm test &&
 npm run build
+echo "root and client gates: exit $?"
 ```
 
-For the PA#4 server, start an empty PostgreSQL 17 database in Docker bound to `127.0.0.1` only, copy `server/.env.example` to `server/.env`, and fill in `DATABASE_URL` and `JWT_SECRET` (`VNP_TMN_CODE` and `VNP_HASH_SECRET` can be throwaway values as in `.github/workflows/ci.yml`; keep `APP_NOW=2026-10-23T14:00:00+07:00` and `UPLOAD_DIR=uploads`):
+Server tests and Seed twice, also from the repository root. The block starts an empty PostgreSQL 17, waits until it accepts connections (`no response` at first is normal), runs the gates in a Node 22 container, and removes the database:
 
 ```sh
-docker run -d --name gradstudio-pg -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_USER=gradstudio \
-  -e POSTGRES_PASSWORD=replace-with-a-strong-password \
-  -e POSTGRES_DB=gradstudio \
-  postgres:17
-cd server
-npm ci --ignore-scripts
-cp .env.example .env
-npm test
-npm run seed && npm run seed
+cp server/.env.example server/.env
+docker run -d --name gradstudio-gates-db -e POSTGRES_USER=USER -e POSTGRES_PASSWORD=PASSWORD -e POSTGRES_DB=gradstudio postgres:17
+for i in $(seq 60); do docker exec gradstudio-gates-db pg_isready -h 127.0.0.1 -U USER -d gradstudio && break; sleep 1; done
+MSYS_NO_PATHCONV=1 docker run --rm --network container:gradstudio-gates-db -v "$(pwd -W 2>/dev/null || pwd)":/repo -v /repo/server/node_modules -w /repo/server node:22-slim sh -c "npm ci --ignore-scripts && npm test && npm run seed && npm run seed"
+echo "server gates: exit $?"
+docker rm -f -v gradstudio-gates-db
 ```
 
-Platform note (Windows): on Windows, four server test files (`admin-order`, `conc-jobs`, `conc-jobs-lock-order`, `clock`) terminate with a libuv `UV_HANDLE_CLOSING` assertion **after every test case in them has passed** (caused by `--test-force-exit` while sockets are closing). On Linux and in CI (`ubuntu-latest`, Node 22), all server tests pass cleanly with exit 0 (PA#4 `SELF_ASSESSMENT_REPORT.md` and AI-LOG 2026-12-21).
+Both `exit` lines must say `exit 0`. At `052dea9` the root has 33 tests and the server 274, all passing, the same as in CI ([51053452431](https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions/runs/51053452431)).
+
+- `USER`, `PASSWORD` and `gradstudio` are the placeholders of `DATABASE_URL` in `server/.env.example`, so the copied file works as it is; its `JWT_SECRET` and `VNP_*` placeholders are enough for the tests and the seed. The database opens no port on your machine: the Node container shares its network.
+- `MSYS_NO_PATHCONV=1` stops Git Bash from rewriting `/repo` into a Windows path, and `pwd -W` gives Docker the real Windows path of the clone; other shells ignore the first and fall back to plain `pwd`. The second `-v` keeps the server's packages inside the container.
+- If a run was cut short and the name `gradstudio-gates-db` is taken, run the last line of the block, then the block again.
+
+Windows: use the container block for the server, not `npm test` directly in `server/`. Run directly (seen with Node 24), it exits 1 although every test passes: Node itself crashes while a test file's process is ending (`Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)`, `src\win\async.c`), and the runner counts that file as failed. Which files crash changes from run to run; our logs have one to four. It comes with `--test-force-exit`: without the flag the same suite exited 0 (AI-LOG 2026-12-15, "the Windows crash of conc-jobs.test.js narrowed down"). Which handle is involved is not known. The flag stays, because without it a test that leaves a connection open hangs the run instead of failing it. The crash has not appeared on Linux, neither in CI nor in the container above.
 
 Actions page: <https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions>
 
