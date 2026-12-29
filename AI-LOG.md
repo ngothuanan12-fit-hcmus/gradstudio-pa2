@@ -7342,3 +7342,15 @@ Kept: saved `checks/ci-runs.png` (`1440x1600`, 333 KB) showing GitHub Actions pa
 Changed: `checks/ci-runs.png`, `brief.md`, `AI-LOG.md`.
 Rejected: the first manual screenshot (`1920x940`) cut off at `#274` before the PA#3 rows; removed it and recaptured at `1440x1600` so both PA#3 and PA#4 appear together.
 By hand: Khánh signed in to GitHub and navigated to `actions?page=7` in the headed browser window, then inspected the captured image before committing.
+
+### 2026-12-29 — HARNESS sections 1, 5 and 7: PA#4 parts, incident 19, what we would change
+
+Commit: b553bbf (section 1), d804c08 (section 5), 5c0b3f6 (section 7), each `HARNESS.md` only, and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `gh pr view`, `gh run list`, `git show`, `node --test test/mock.test.mjs` on `git archive` copies of 2419672 and 5fe10f9, `npm run format:check`.
+Asked for: three edits to `HARNESS.md`, one commit each after An's "ok": each member's PA#4 parts with the pull request numbers An listed (authors to be checked), the incident of `GET /api/clock` missing from the README (both commits to be opened first), and a paragraph An gave in place of the section 7 placeholder.
+Kept: the 19 pull requests all have the author An gave and are merged. Row 19 of section 5: at 2419672 the gate prints "GET /api/clock is not in the endpoint table"; at 5fe10f9 that line is gone and only the `404` of the unwritten mock is left. No new rule, since `docs/api/README.md` and the Tests gate already cover it. Section 7 is the given text word for word; its four faults match the PA#3 feedback in `brief.md` (2026-12-18), and run #270 is green on the commit of `pa3-submitted` (the `main` push; the tag's own run is #272).
+Changed:
+- (1) The first rerun used copies with only some of the folders, so all ten contract files failed at both commits for lack of the demo accounts. The failure of files that have nothing to do with the clock showed it; the rerun on full copies gave the result above.
+- (2) The first draft of row 19 said the original run had also reported the `404`. That came from today's rerun, not from the log of 2026-12-21; reading the diff caught it, and the row now dates the rerun.
+Rejected: nothing.
+By hand: An gave the section 7 paragraph and the lists of pull requests, and approved each change before its commit. `format:check` passed each time, but it leaves Markdown out, so it says nothing about `HARNESS.md`.
