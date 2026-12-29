@@ -6,8 +6,8 @@ How our assistant works inside a harness: the rules file it reads, the gates tha
 
 | Member | Student ID | Parts of GradStudio |
 |---|---|---|
-| Ngô Thuận An | 23120206 | PA#2: rules file, landing page with the 3D story, the rebuilt `quan-ly` and `lich-chup` pages, checks and hand-in. PA#3: rules file and brief, `client/` move, gates and CI, contract README, FRONTEND.md, contract-check in the tests, the mock's seed and skeleton, auth, catalogue, conversations (customer side), gallery, Superadmin |
-| Nguyễn Hữu Khánh | 24120340 | PA#2: first versions of `quan-ly` and `lich-chup` (PR #1–#3). PA#3: conversations (Admin side), clash check, booking creation, *Lịch chụp của tôi* with the test payment and reminders, staff jobs and preview upload, booking management |
+| Ngô Thuận An | 23120206 | PA#2: rules file, landing page with the 3D story, the rebuilt `quan-ly` and `lich-chup` pages, checks and hand-in. PA#3: rules file and brief, `client/` move, gates and CI, contract README, FRONTEND.md, contract-check in the tests, the mock's seed and skeleton, auth, catalogue, conversations (customer side), gallery, Superadmin. PA#4: server foundation, split of the work and the `server` CI job (#45), auth (#48), VNPay payments on the server and the client (#49, #51, lock order #63), conversations (#53, a changed request voids the agreed time #65), catalogue (#56), gallery (#59), Admin accounts and settings (#64), fixes to the client's PA#3 faults (#66), contract files that each run on a fresh seed (#68), the G1–G11 walk with `GET /api/clock` and the hand-in documents (#69) |
+| Nguyễn Hữu Khánh | 24120340 | PA#2: first versions of `quan-ly` and `lich-chup` (PR #1–#3). PA#3: conversations (Admin side), clash check, booking creation, *Lịch chụp của tôi* with the test payment and reminders, staff jobs and preview upload, booking management. PA#4: schedule and clash check (#52), reminders with the SMTP command (#54), bookings: read, create, price and people (#55), reschedule, cancel and file link (#57), staff jobs and preview uploads (#58), makeup and shoot jobs locked while a 70% payment is pending (#61) |
 
 ## 2. The gates
 
