@@ -1474,3 +1474,664 @@ Khánh, after PR #71 (K2) was opened, asked to proceed with K1 (`docs/pa5-gates-
 Khánh, for K1.8 (`checks/ci-runs.png`), signed in to GitHub and opened `actions?page=7` in the headed browser window so the screenshot could be captured at `1440x1600`:
 
 > Đã signIN và vào thẳng đúng page
+
+### 2026-12-29 (An) — PA#5: the dossier, prompts of 29 and 30 December
+
+An wrote the longer prompts together with Claude (chat) and typed the short ones directly.
+
+An, 2026-12-29 19:47, the skills plugin installed:
+
+> cài repo claude plugin install mattpocock-skills@claude-plugins-official
+
+An, 2026-12-29 20:06, 1A: the hand-in files and the gates checked on a clone:
+
+> Bản clone chỉ để kiểm tra. Không sửa file có sẵn, không
+> commit, không push. Không dùng skill hay agent con.
+>
+> 1. Có/thiếu: .env.example, client/dist, .github/workflows,
+>    git hook, cấu hình Playwright, contract-check.mjs,
+>    checks/gates-final.txt, checks/ci-runs.png.
+> 2. Tìm lệnh formatter check, linter, test trong mỗi
+>    package.json. Chạy npm ci rồi chạy từng lệnh MỘT lần.
+> 3. CI có chạy đúng các lệnh đó không? Dẫn file:dòng.
+>
+> Test cần database: chỉ dùng database trống dành riêng cho
+> kiểm tra. Không có thì ghi "chưa chạy", không seed vào
+> database đang phát triển.
+>
+> Mỗi kết luận kèm lệnh đã chạy, exit code và tối đa 5 dòng
+> output thật. Không có output thì ghi "chưa xác minh", không
+> suy đoán. Lệnh lỗi thì ghi lại rồi đi tiếp, không tự sửa.
+> Xong 3 mục thì dừng. Tối đa 35 dòng, mở đầu "KẾT QUẢ 1A".
+
+An, 2026-12-29 20:09, 1B: `HARNESS.md`, secrets and loosened tests checked on a clone:
+
+> Bản clone chỉ để đọc. Không sửa file, không commit, không
+> cài gói. Không dùng skill hay agent con.
+> Đọc mục "What HARNESS.md must contain" trong PDF PA5.
+>
+> 1. File rules, HARNESS.md, AI-LOG.md, cấu hình gate: có/
+>    thiếu, số commit, ngày đầu, ngày cuối (git log --follow).
+> 2. HARNESS.md: 7 mục, mỗi mục đủ/thiếu/trống. Kiểm tra từng
+>    mã commit được nêu bằng git cat-file -t.
+> 3. Tìm secret trong mọi nhánh và commit. Chỉ ghi tên biến,
+>    file, mã commit. KHÔNG in giá trị.
+> 4. Commit nào xóa, skip hoặc nới lỏng test/lint? Dẫn mã
+>    commit và file.
+>
+> Mỗi kết luận kèm lệnh đã chạy hoặc file:dòng. Không có bằng
+> chứng thì ghi "chưa xác minh", không suy đoán.
+> Xong 4 mục thì dừng. Tối đa 35 dòng, mở đầu "KẾT QUẢ 1B".
+
+An, 2026-12-29 20:24, A: the interview skill called, then interrupted and sent again with the goal below:
+
+> /mattpocock-skills:grill-me
+
+An, 2026-12-29 20:24, A: the PA#5 requirements, an interview, the tickets:
+
+> Mục tiêu: hoàn thành PA#5. Phiên này KHÔNG sửa file, commit
+> hay push. Không dùng agent con.
+>
+> BƯỚC 1. Tự tra, đừng hỏi tôi
+> - Xác nhận HEAD trùng origin/main và đã có PR #71, #72.
+>   Không đúng thì DỪNG và báo.
+> - Tìm và đọc rubric PA#5, file rules, HARNESS.md và các tài
+>   liệu luật khác trong repo. Liệt kê file đã đọc.
+> - Từ PA#3, PA#4, PA#6 chỉ lấy yêu cầu ảnh hưởng tới PA#5.
+> - So AI-LOG.md với bản ở mốc nộp PA#2, PA#3, PA#4: entry cũ
+>   có bị sửa hay xóa không?
+> - VNP_TMN_CODE, VNP_HASH_SECRET trong lịch sử .env.example:
+>   so bằng script với server/.env và marking.env, chỉ in
+>   TRÙNG / KHÔNG TRÙNG / PLACEHOLDER. KHÔNG in giá trị.
+> - Mọi commit trong HARNESS.md có thật và đúng mô tả không?
+>
+> BƯỚC 2. Lập bảng yêu cầu PA#5
+> Đi hết: What you hand in, 7 mục HARNESS.md, mức điểm cao
+> nhất của 6 tiêu chí, How to submit. Mỗi dòng: yêu cầu |
+> trang rubric | ĐẠT/THIẾU/CHƯA XÁC MINH | bằng chứng.
+> Hai luật mâu thuẫn thì nêu cả hai, không tự chọn.
+>
+> BƯỚC 3. Phỏng vấn tôi, mỗi lượt MỘT câu, tối đa 8 câu
+> Chỉ hỏi điều repo không trả lời được: phân công PA#4, ai đã
+> chạy bước không đảo ngược được, việc cố ý không giao AI và
+> lý do, gate sẽ dựng đầu tiên ở dự án sau.
+> Với câu hỏi về SỰ KIỆN: đưa bằng chứng tìm được, KHÔNG gợi
+> ý câu trả lời. Tôi nói "không nhớ" thì ghi là không nhớ.
+>
+> BƯỚC 4. Chia ticket
+> Mỗi ticket là một commit, gồm: việc, file, tiêu chí, bằng
+> chứng dùng, cách kiểm tra xong, ticket chặn nó, người làm.
+> Không tạo ticket cho incident hay entry không có bằng chứng.
+>
+> Cuối cùng in "KẾT QUẢ A": các dòng THIẾU và CHƯA XÁC MINH,
+> câu trả lời của tôi, danh sách ticket. Tối đa 70 dòng.
+>
+> /mattpocock-skills:grill-me
+
+An, 2026-12-29 20:27, A: `AI-LOG.md` set aside and the branch `docs/pa5-dossier`:
+
+> Bạn tự chạy từng dòng trong thư mục dự án:
+>
+> bash
+> git diff --stat -- AI-LOG.md
+> git diff --output=../ai-log-backup.patch -- AI-LOG.md
+> git stash push -m "AI-LOG chua commit 29-12" -- AI-LOG.md
+> git switch --no-track -c docs/pa5-dossier origin/main
+> git rev-parse --short HEAD
+> git status --short
+>
+> Kết quả đúng là dòng rev-parse ra 052dea9 và git status không in gì. Khác thế thì dừng và gửi mình, đừng thử lệnh khác.
+
+An, 2026-12-29 20:31, A: continued on the new branch, with unshortened output:
+
+> Tôi đã tự chuyển sang nhánh docs/pa5-dossier bằng terminal
+> riêng. Kiểm tra HEAD trùng origin/main, có PR #71, #72 và
+> working tree sạch. Đúng thì làm tiếp phần còn lại của Bước
+> 1, rồi Bước 2–4 như yêu cầu ban đầu.
+>
+> QUY TẮC VỀ RTK
+> RTK đang rút gọn output. Mọi lệnh git log, diff, show, grep
+> và lệnh test dùng làm bằng chứng phải lấy output gốc: chạy
+> bằng "rtk proxy <lệnh>". Trước khi dùng, thử một lần:
+> "rtk proxy git diff HEAD~1 HEAD" phải có dòng bắt đầu bằng
+> "@@". Không có thì DỪNG và báo tôi.
+> Với lịch sử dài, đếm và lọc bằng script, không in cả log.
+>
+> THÊM VÀO BƯỚC 1
+> a. Quét lại secret và các commit xóa, skip, nới lỏng
+>    test/lint trên mọi nhánh bằng output gốc. Ghi số commit
+>    đã quét, so với "git rev-list --all --count".
+> b. File ../AI-LOG.backup.md là bản có 306 dòng chưa commit.
+>    Chỉ đọc. So nó với AI-LOG.md ở commit 5f017ca để lấy
+>    phần thêm vào, rồi cho biết: gồm những entry nào, đã có
+>    trong AI-LOG.md hiện tại chưa, có commit chứng minh không.
+>    Không stash pop, không chép file này đè lên bản hiện tại.
+>
+> Entry thật mà main chưa có thì tạo ticket thêm thành entry
+> MỚI ở cuối, ghi rõ ngày làm việc và ngày ghi bổ sung.
+> Không sửa entry hay ngày cũ.
+>
+> Bỏ mọi kết luận rút ra từ commit 5f017ca trước đây.
+>
+> /mattpocock-skills:grill-me
+
+An, 2026-12-29 20:57, A: the answers to the interview:
+
+> Câu 1: tôi không nhớ chi tiết. Lấy danh sách PR đã merge làm
+> nguồn cho HARNESS §1, ghi kèm số PR. Dòng của Khánh cần
+> Khánh xác nhận khi review PR.
+>
+> Sửa lại bảng yêu cầu:
+> - Link Actions: ĐẠT nếu link có trong §3. Không đổi repo
+>   sang public.
+> - TC4 "mỗi thành viên có entry": xét cả dự án, không chỉ
+>   PA#5. Kiểm tra lại An có entry cho phần PA#4 của mình.
+> - Hạn nộp: 30/12/2026 22:00, theo rubric PA#5 trang 1.
+> - 7 commit sửa mock.test.mjs: ĐẠT nếu message nêu lý do.
+>   Commit nào thiếu lý do thì chỉ rõ.
+> - .env.example: giữ placeholder, không đổi.
+> - TC1: THIẾU. Tạo ticket rút gọn CLAUDE.md còn khoảng
+>   450–500 từ, giữ mọi NEVER truy về sự cố, thêm dòng
+>   timeline tương ứng.
+> - §4: tạo ticket thêm dòng cho 098d942 của AGENTS.md.
+> - ci-runs.png: tìm một đoạn trang Actions có ít nhất 2 mốc
+>   và một run đỏ được làm xanh ngay sau đó. Ghi số run để
+>   tôi tự chụp.
+>
+> Trước câu 2, in nguyên văn entry "Tool: none" duy nhất trong
+> AI-LOG.md, kèm ngày và commit. Xem nó có dùng được cho "việc
+> cố ý không giao AI" không.
+>
+> Với mỗi câu còn lại, đưa bằng chứng trước rồi mới hỏi. Nếu
+> tôi nói "không nhớ" và repo cũng không có, bỏ ý đó, không
+> viết thay tôi.
+>
+> Trả lời cho các câu còn lại:
+>
+> 1. Bước không đảo ngược được (HARNESS §6)
+> - Seed và reset database: An chạy.
+> - Thử thanh toán VNPay sandbox: cả An và Khánh.
+> - Gửi mail nhắc lịch: tôi không nhớ ai chạy. PR chỉ chứng
+>   minh ai VIẾT code, không chứng minh ai CHẠY. Tìm trong
+>   AI-LOG và comment PR. Không có thì để "chờ Khánh xác
+>   nhận", không tự điền tên.
+> - Với mỗi bước, tìm nơi đã ghi lại (commit, AI-LOG, dòng
+>   NEVER, CI). Không có thì tạo ticket ghi entry MỚI đề ngày
+>   29/12/2026, nói rõ là ghi bổ sung theo lời An.
+>
+> 2. Việc cố ý không giao AI
+> - Nhóm làm chủ yếu bằng AI, có kiểm soát. Đừng viết ngược
+>   lại.
+> - Dùng entry "Tool: none" hiện có nếu nó đúng là việc nhóm
+>   chọn tự làm.
+> - Nếu không hợp, tạo ticket cho CHÍNH TÔI làm tay: đọc 7
+>   commit sửa mock.test.mjs và tự kết luận từng commit. Chỉ
+>   liệt kê mã commit và lệnh git show, KHÔNG kết luận thay.
+>   Entry chỉ được viết sau khi tôi làm xong.
+>
+> 3. HARNESS §7
+> - Chọn: test trình duyệt mở mọi route, kiểm tra nav và
+>   Retry. Lý do: email chấm PA#3 nêu 3 lỗi loại này.
+> - Trước khi viết, kiểm tra ở tag pa3-submitted có gate nào
+>   phủ các lỗi đó không và CI lúc đó xanh hay đỏ. Khác với
+>   lý do trên thì báo tôi.
+> - Viết một đoạn tối đa 90 từ, tôi sẽ sửa lại.
+>
+> Nếu không còn câu nào repo không trả lời được, kết thúc
+> phỏng vấn, sang Bước 4 và in KẾT QUẢ A.
+
+An, 2026-12-29 21:37, the entry on `test/mock.test.mjs`, first form, 7 commits:
+
+> ## 2026-12-29 — An reads the 7 commits that changed test/mock.test.mjs
+> Commit: the commit that adds this entry.
+> Tool: none.
+> Asked for: nothing. The assistant wrote these tests, so it
+> should not be the one to approve its own changes to them.
+> Kept:
+> - 2153dc0: <kết luận của bạn>
+> - 50ea087: ...
+> - b050d70: ...
+> - 5ea7ff5: ...
+> - bf445f4: ...
+> - a5f6285: ...
+> - b34934b: ...
+> Changed: nothing.
+> Rejected: <commit nào bạn thấy có vấn đề, hoặc "nothing">
+> By hand: An read each diff.
+
+An, 2026-12-29 21:39, B2: `HARNESS.md` section 3 tried on a clean clone:
+
+> Chạy thử HARNESS.md §3 như giám khảo, trên bản clone sạch.
+> Không sửa, commit hay push gì trong repo gốc.
+>
+> 1. Clone origin/main vào ../pa5-rehearsal rồi vào đó. Ghi
+>    mã commit, phiên bản Node và Docker.
+> 2. AN TOÀN DATABASE: chạy docker ps trước. Tạo container
+>    PostgreSQL MỚI tên pa5-rehearsal-db, dùng phiên bản ghi ở
+>    §3 và một port chưa ai dùng, không phải 5432. In host,
+>    port và tên database trong DATABASE_URL (che mật khẩu) để
+>    chứng minh không trỏ vào database đang phát triển. Không
+>    chứng minh được thì DỪNG, không seed.
+> 3. Làm ĐÚNG từng lệnh trong §3, theo thứ tự. Chỉ được đổi
+>    port database. Lệnh nào thiếu, sai hoặc phải tự đoán thì
+>    ghi lại, không âm thầm sửa.
+> 4. Chạy từng gate ở §2, gồm cả test server. Dùng
+>    "rtk proxy <lệnh>" để lấy output gốc. Ghi exit code, số
+>    test pass/fail/skip và thời gian.
+> 5. Xong thì xóa đúng container pa5-rehearsal-db. Không đụng
+>    container khác. Giữ thư mục clone.
+>
+> Lỗi thì ghi tối đa 10 dòng output gốc rồi chạy gate tiếp
+> theo, không tự sửa. Tối đa 40 dòng, mở đầu "KẾT QUẢ B2":
+> bảng gate | lệnh | exit | kết quả, rồi danh sách chỗ §3 ghi
+> thiếu hoặc sai.
+
+An, 2026-12-29 21:46, the entry on `test/mock.test.mjs`, second form, 9 commits:
+
+> ## 2026-12-29 — An reads the changes that removed lines from test/mock.test.mjs
+> Commit: the commit that adds this entry.
+> Tool: none for the reading and the verdicts. Claude Code
+> (Opus 5.5) only listed the commits and mapped each removed
+> line to its test. Claude (chat) suggested what to look for.
+> Asked for: the list of commits, no verdict.
+> Kept:
+> - 2153dc0: ...
+> - 50ea087: ...
+> - b050d70: ...
+> - 5ea7ff5: ...
+> - bf445f4: ...
+> - a5f6285: ...
+> - b34934b: ...
+> - bef09ff: ...
+> - baff6f0 (merge): ...
+> Changed: nothing.
+> Rejected: letting the assistant write the verdicts, because
+> it wrote these tests. <thêm commit có vấn đề, nếu có>
+> By hand: An read each diff.
+
+An, 2026-12-29 21:52, `checks/ci-runs.png`: the Actions page to capture:
+
+> Dùng Chrome đang đăng nhập GitHub của tôi. Chỉ xem và chụp,
+> không bấm Re-run, Cancel, Delete hay đổi cài đặt nào.
+>
+> 1. Lấy địa chỉ repo bằng gh repo view. Mở trang Actions, lọc:
+>    actor:JamesHenso event:push
+> 2. Tìm trang có đủ: #365 đỏ, #366 xanh (cùng nhánh
+>    feature/pa4-08-jobs) và run ngày 22/12. Trang 1 thiếu thì
+>    xem trang 2.
+> 3. Chụp TRỌN trang đó, gồm phần phải cuộn, lưu PNG đè vào
+>    checks/ci-runs.png.
+> 4. Mở lại ảnh và xác nhận đọc được số run, nhánh, ngày,
+>    dấu xanh đỏ. Không có token hay thông tin riêng tư.
+>
+> Ảnh phải là ảnh chụp trang GitHub thật. KHÔNG dựng lại trang
+> từ dữ liệu gh, không cắt ghép. Không mở được Chrome hoặc
+> không lưu được ảnh trọn trang thì DỪNG và báo tôi tự chụp.
+> Đủ cả thì in git status --short, đề xuất commit message cho
+> riêng ảnh này. Không commit.
+
+An, 2026-12-29 21:53, `checks/ci-runs.png`: An's first capture to check, image attached:
+
+> chụp xong rồi, kiểm tra ảnh giúp tôi
+
+An, 2026-12-29 21:55, `checks/ci-runs.png`: An's second capture to check, image attached:
+
+> đã lưu ảnh mới vào checks/ci-runs.png, kiểm tra lại giúp tôi
+
+An, 2026-12-29 21:59, B1: `HARNESS.md` sections 1, 5 and 7:
+
+> Nhánh docs/pa5-dossier. Đọc CLAUDE.md và HARNESS.md trước.
+> checks/ci-runs.png đang có thay đổi của tôi: KHÔNG đụng vào,
+> không git add file đó.
+>
+> Làm lần lượt 3 việc, CHỈ sửa HARNESS.md. Sau mỗi việc: chạy
+> format:check, cho tôi xem phần đã đổi và giải thích ngắn
+> bằng tiếng Việt, rồi DỪNG. Khi tôi gõ "ok" thì commit riêng
+> HARNESS.md theo quy tắc commit của dự án, rồi làm việc kế.
+> Không push.
+>
+> VIỆC 1. §1: thêm phần PA#4 của mỗi người, kèm số PR.
+> An: #45 #48 #49 #51 #53 #56 #59 #63 #64 #65 #66 #68 #69.
+> Khánh: #52 #54 #55 #57 #58 #61.
+> Kiểm tra tác giả bằng gh pr view. Lệch thì báo tôi.
+>
+> VIỆC 2. §5: thêm sự cố README thiếu GET /api/clock.
+> Lỗi 2419672, mock test bắt được, sửa ở 5fe10f9,
+> AI-LOG:7078. Mở cả hai commit trước khi viết. Ghi luật được
+> thêm sau đó, hoặc vì sao không cần luật. Không khớp thì
+> DỪNG, không viết.
+>
+> VIỆC 3. §7: thay placeholder bằng đúng đoạn này:
+> "The first gate on our next project would be a browser test
+> in CI that opens every route listed in FRONTEND.md, checks
+> that each page has a nav landmark, and checks that Retry
+> disappears once the server answers again. Our PA#3 feedback
+> named four faults, and this test would have caught three of
+> them: six route rows written as patterns, three screens
+> without nav, and a Retry that stayed on the home page. At
+> pa3-submitted, CI was green (run #270), because no gate
+> opened a browser."
+>
+> Xong cả ba: viết MỘT entry ở cuối AI-LOG.md cho phiên này,
+> đúng định dạng entry gần nhất, nêu 3 commit vừa tạo. Cho tôi
+> xem, DỪNG, tôi gõ "ok" thì commit riêng AI-LOG.md.
+> Cuối cùng in "KẾT QUẢ B1" kèm danh sách commit.
+
+An, 2026-12-29 22:09, B1: `brief.md` left for the end, run #270 kept:
+
+> brief.md: phải chép, vì đó là quy tắc 4 của chính nhóm. Nhưng để cuối, chép tất cả prompt tối nay trong một commit. Bạn chưa cần làm gì.
+> §7, run #270: giữ nguyên. Run đó chạy trên đúng commit của tag pa3-submitted nên câu viết vẫn đúng.
+
+An, 2026-12-29 22:10, `checks/ci-runs.png`: the entry and the commit:
+
+> thêm entry AI-LOG cho ảnh mới rồi commit
+> git add checks/ci-runs.png
+> git commit -m "checks: ci-runs.png shows red run #365 and green run #366 on one branch"
+> git status --short
+
+An, 2026-12-29 22:10, B3: `HARNESS.md` section 3 rewritten so that a stranger can run it:
+
+> Nhánh docs/pa5-dossier. Đọc CLAUDE.md, HARNESS.md §2-§3 và
+> ci.yml trước. Mục tiêu: người lạ chép nguyên văn HARNESS §3
+> là chạy được mọi gate.
+>
+> CHỈ sửa HARNESS.md. Không sửa test, package.json,
+> .env.example, ci.yml, không bỏ --test-force-exit. Không push.
+> Chỉ xóa container do bạn tạo, không đụng gradstudio-pg.
+> Output làm bằng chứng lấy bằng rtk proxy.
+>
+> BƯỚC 1. Thử trong ../pa5-rehearsal, chưa sửa HARNESS:
+> - Tạo container postgres:17 tên gradstudio-gates-db, dùng
+>   user, mật khẩu, tên database TRÙNG placeholder trong
+>   server/.env.example, để cp .env.example .env là dùng được.
+>   Không mở port ra máy.
+> - Chờ pg_isready, rồi chạy server test trong node:22-slim
+>   với --network container:gradstudio-gates-db, mount repo,
+>   npm ci --ignore-scripts, npm test.
+> - Placeholder JWT_SECRET, VNP_* không chạy được thì ghi đúng
+>   biến cần truyền bằng -e, theo ci.yml.
+> - Seed hai lần, so pg_dump --data-only sau lần 1 và lần 2,
+>   bỏ dòng \restrict.
+> - So số test với run CI xanh mới nhất của main.
+> Có lệnh nào exit khác 0 thì DỪNG và báo tôi.
+>
+> BƯỚC 2. Viết lại §3: Node 22, Docker, dùng shell nào, khối
+> lệnh chép là chạy gồm chờ database và dọn dẹp. Ghi chú
+> Windows: chạy trực tiếp thì exit 1 do Node crash lúc thoát
+> (UV_HANDLE_CLOSING), số file bị thay đổi theo lần chạy, nên
+> dùng lệnh container. Chỉ nêu nguyên nhân có bằng chứng.
+> §2 chỉ giữ "ends in the same state" nếu Bước 1 chứng minh.
+>
+> BƯỚC 3. Chép NGUYÊN VĂN §3 mới, chạy từ một clone mới. Phải
+> đoán thêm điều gì thì sửa tiếp §3.
+>
+> Cho tôi xem phần đã đổi, giải thích ngắn bằng tiếng Việt,
+> rồi DỪNG. Tôi gõ "ok" thì commit riêng HARNESS.md. Sau đó
+> viết một entry cuối AI-LOG.md, DỪNG, "ok" thì commit riêng.
+> Cuối cùng in "KẾT QUẢ B3" tối đa 25 dòng.
+
+An, 2026-12-29 22:18, `checks/ci-runs.png`: asked whether to copy that session's prompts into `brief.md`:
+
+> chưa, để cuối gộp một lần
+
+An, 2026-12-29 22:50, B3: two corrections in `HARNESS.md` section 3:
+
+> Sửa đúng 2 chỗ trong HARNESS.md §3, không đổi gì khác.
+> Repo giữ PRIVATE, không chuyển public.
+>
+> 1. Giám khảo có file zip chứa .git, không truy cập được
+>    GitHub. Thay khối git clone https://... bằng:
+>
+>    git clone . ../gradstudio-fresh &&
+>    cd ../gradstudio-fresh &&
+>    git checkout final
+>
+>    Câu dẫn phía trên nói rõ: chạy khối này từ thư mục repo
+>    đã giải nén.
+>
+> 2. Ghi chú Windows: "our logs have one to four" sai. Lần
+>    chạy trên bản clone sạch tối 29/12 có 6 file: admin-order,
+>    clock, conc-jobs-lock-order, conc-jobs, s1-catalogue,
+>    s5-stored-name. Sửa thành "we have seen one to six".
+>
+> Tag final chưa có, nên thử khối 1 bằng cách thay "final"
+> bằng HEAD trong một thư mục tạm, rồi xóa thư mục đó.
+> Chạy format:check, cho tôi xem diff rồi DỪNG. Tôi gõ "ok"
+> thì commit riêng HARNESS.md. Sau đó thêm một entry ngắn cuối
+> AI-LOG.md ghi ai phát hiện: An, nhờ Claude (chat) đọc lại
+> diff. Cho tôi xem, "ok" thì commit riêng. Không push.
+
+An, 2026-12-29 23:51, C1: An's verdicts on 5 of 9 commits, `HARNESS.md` sections 2 and 4:
+
+> Nhánh docs/pa5-dossier. Đọc CLAUDE.md, HARNESS.md §2 và §4,
+> 3 entry cuối AI-LOG.md. CHỈ sửa HARNESS.md và AI-LOG.md.
+> Không push. Bằng chứng git lấy bằng rtk proxy.
+>
+> VIỆC 1. Thêm entry này vào cuối AI-LOG.md, chỉnh cho đúng
+> định dạng entry gần nhất, KHÔNG đổi nghĩa các kết luận:
+>
+> ## 2026-12-29 — An reads 5 of the 9 changes that removed lines from test/mock.test.mjs
+> Commit: the commit that adds this entry.
+> Tool: none for the reading and the verdicts. Claude Code
+> (Opus 5.5) only listed the commits and the removed lines.
+> Claude (chat) suggested what to look for and translated An's
+> verdicts from Vietnamese.
+> Asked for: no verdict from the assistant.
+> Kept: all five are valid.
+> - 2153dc0: the pricing assertions were not lost. They moved
+>   to GS-1023 and go through people, because total and
+>   totalOverride were dropped.
+> - 50ea087: the test was renamed, not deleted. It checks that
+>   a people edit recomputes the price before the deposit and
+>   gets 409 after it.
+> - b050d70: after a cancel, reminders is still checked as
+>   empty. The job is now kept as cancelled, with canUpdate
+>   false and 409 on PATCH.
+> - 5ea7ff5: the staff check moved to shoot.staffId, and new
+>   tests check the staff of each job.
+> - bf445f4: both opening-hours assertions were replaced with
+>   the new days and exceptions shape, and tests were added.
+> Changed: nothing.
+> Rejected: handing these verdicts to the assistant. It wrote
+> much of this code and these tests, so it should not approve
+> its own changes to them.
+> By hand: An read the five diffs and wrote the verdicts. Not
+> read: a5f6285, b34934b, bef09ff, baff6f0.
+>
+> VIỆC 2. HARNESS §2, "Gate changes": thêm lý do cho 2153dc0
+> (22/11), 5ea7ff5 (29/11), bf445f4 (02/12), vì message của
+> chúng không nêu lý do. Dựa vào entry trên và các commit
+> contract đi trước: ad02bb9, 6f6961f, 4867e02. Mở từng commit
+> để đối chiếu. Không khớp thì báo tôi, không tự đổi kết luận.
+> Tối đa 3 câu.
+>
+> VIỆC 3. HARNESS §4: thêm dòng cho 098d942 (2026-11-07,
+> AGENTS.md), đúng vị trí theo ngày.
+>
+> Chạy format:check. Cho tôi xem cả ba phần cùng lúc, giải
+> thích ngắn bằng tiếng Việt, rồi DỪNG. Tôi gõ "ok" thì tạo 3
+> commit riêng: AI-LOG, HARNESS §2, HARNESS §4. Sau đó thêm
+> một entry ngắn cho việc 2 và 3, commit riêng.
+> Cuối cùng in "KẾT QUẢ C1" kèm danh sách commit.
+
+An, 2026-12-30 00:40, C1: approved, with the line on 5ea7ff5 corrected:
+
+> ok, sửa 5ea7ff5
+
+An, 2026-12-30 00:45, C2: `CLAUDE.md` cut to at most 600 words:
+
+> Nhánh docs/pa5-dossier. Đọc CLAUDE.md, HARNESS.md và phần
+> tiêu chí 1 của rubric PA#5. Không push.
+>
+> MỤC TIÊU: CLAUDE.md tối đa 600 từ (wc -w), người lạ đọc
+> trong 2 phút vẫn làm theo được. Rút CÂU CHỮ, không bỏ LUẬT.
+>
+> BẮT BUỘC GIỮ
+> - Đủ mọi dòng NEVER và How we work, ĐÚNG SỐ THỨ TỰ cũ, vì
+>   HARNESS.md và AI-LOG.md dẫn theo số.
+> - Trước khi sửa, dùng grep tìm mọi chỗ trong repo dẫn tới
+>   một dòng của CLAUDE.md. Sau khi sửa, từng chỗ dẫn vẫn phải
+>   đúng nghĩa.
+> - Stack, quy ước, và các lệnh. Lệnh phải trùng HARNESS §2,
+>   §3 và ci.yml. Phần server trỏ tới khối lệnh container ở
+>   HARNESS §3 thay vì chép lại cả khối.
+>
+> ĐƯỢC BỎ: giải thích dài, ví dụ thừa, ý lặp lại, lịch sử.
+> Nếu không thể xuống 600 từ mà không mất luật thì DỪNG ở mức
+> thấp nhất còn đủ luật và báo số từ. Không cố ép.
+> Không đụng AGENTS.md hay file khác ở bước này.
+>
+> Chạy format:check. Rồi cho tôi xem:
+> 1. Số từ trước và sau.
+> 2. Toàn văn CLAUDE.md mới.
+> 3. Bảng các luật có nghĩa HẸP hơn hoặc RỘNG hơn bản cũ.
+>    Không có thì ghi "không có".
+> Rồi DỪNG.
+>
+> Tôi gõ "ok" thì tạo 3 commit riêng, theo thứ tự:
+> a. CLAUDE.md
+> b. HARNESS §4: một dòng cho commit a, lý do là lần tự chấm
+>    PA#5 thấy file dài 844 từ, quá mức đọc 2 phút.
+> c. AI-LOG.md: một entry cho phiên này.
+> Cuối cùng in "KẾT QUẢ C2" kèm danh sách commit.
+
+An, 2026-12-30 00:52, C2: `CLAUDE.md` reviewed with a skill:
+
+> Dùng skill writing-for-agents rà lại bản này, vẫn giữ đủ luật và số thứ tự.
+
+An, 2026-12-30 00:58, C2: approved after two corrections:
+
+> ok, sau khi sửa 2 chỗ:
+> 1. NEVER 21: trả lại "folder whose files another process is
+>    using" để giữ đúng nghĩa cũ.
+> 2. Nếu CLAUDE.md không còn chỗ nào khác nhắc docs/api/README.md
+>    thì trả lại vào Stack, vì đó là mục lục contract.
+>
+> Bỏ "old numbers stay" và các mục Stack còn lại thì được.
+> Dòng HARNESS §4 ghi đúng số từ trước và sau, lỗi con trỏ
+> brief.md, và việc bỏ "old numbers stay". KHÔNG ghi là file
+> đọc được trong 2 phút. Chạy format:check rồi tạo 3 commit.
+> In "KẾT QUẢ C2".
+
+An, 2026-12-30 01:04, C2: push and pull request:
+
+> push nhánh docs/pa5-dossier rồi mở PR
+
+An, 2026-12-30 01:04, C3: `HARNESS.md` section 6, who ran each human gate:
+
+> Nhánh docs/pa5-dossier. Không dùng skill. Không push.
+> Đọc CLAUDE.md, HARNESS.md §6, tiêu chí 5 của rubric PA#5.
+> CHỈ sửa HARNESS.md §6 và AI-LOG.md. Git lấy bằng rtk proxy.
+>
+> Tự tra trước, dẫn AI-LOG:dòng, commit hoặc PR:
+> a. Ai đã chạy seed/reset database? Tìm cả lần TRỢ LÝ chạy.
+> b. Ai bấm merge các PR vào main (gh pr list, mergedBy)? Có
+>    luật hay cài đặt nào chặn push thẳng main không?
+> c. Dòng NEVER nào cấm thanh toán ngoài sandbox, gửi mail
+>    thật, đổi schema ngoài migration?
+>
+> Viết thêm vào §6, mỗi bước ghi: ai chạy, ghi lại ở đâu.
+> - Seed/reset database phát triển: An, theo lời An. Nếu log
+>   có lần trợ lý chạy thì ghi cả hai, phân biệt database phát
+>   triển với container tạm.
+> - Merge vào main: theo (b).
+> - Thanh toán ngoài sandbox: chưa ai làm. Ghi rõ thanh toán
+>   TRONG sandbox không phải human gate, vì trợ lý từng tự làm
+>   ngày 21/12 (AI-LOG khoảng dòng 7043).
+> - Gửi mail nhắc lịch tới địa chỉ thật: không có bản ghi nào.
+>   Repo chỉ thấy port đóng hoặc SMTP giả.
+> - Gắn tag final, nén zip, nộp bài: An làm, ghi lại bằng tên
+>   người tạo tag.
+> - Việc cố ý không giao AI: An tự kết luận 5 thay đổi của
+>   test/mock.test.mjs. Dẫn tới c4a45bc và lý do trong đó.
+>
+> Không có bằng chứng thì viết "not recorded". Không viết thay
+> Khánh. Bằng chứng trái với lời An thì DỪNG và hỏi tôi.
+>
+> Cần thêm một entry AI-LOG ghi bổ sung việc An chạy seed/reset,
+> nói rõ là ghi lại hôm nay theo trí nhớ của An.
+>
+> Chạy format:check, cho tôi xem hết, giải thích ngắn bằng
+> tiếng Việt, rồi DỪNG. "ok" thì commit riêng: entry bổ sung,
+> HARNESS §6, entry của phiên này. In "KẾT QUẢ C3".
+
+An, 2026-12-30 01:09, C3: the answers to three questions, and NEVER 22:
+
+> 1. Đồng ý. Tag/zip cũ ghi theo bằng chứng, chỗ không có thì
+>    "not recorded". Với final: An sẽ tự gõ lệnh gắn tag, nén
+>    zip và nộp ngày 30/12. Ghi rõ file này được viết TRƯỚC khi
+>    gắn tag.
+> 2. Đồng ý sửa các dòng cũ, gồm 7 PR tự merge và lần trợ lý
+>    push main ngày 30/11. Đổi câu mở đầu thành ý: đây là các
+>    bước cần người quyết định, và ai thực sự đã chạy từng
+>    bước. Trợ lý chạy theo yêu cầu thì ghi như vậy.
+> 3. An không nhớ lệnh, database hay ngày. Ghi "An says he ran
+>    it; command, database and date not recorded", và ghi trợ
+>    lý đã reset gradstudio-pg qua npm test. KHÔNG cần entry
+>    ghi bổ sung cho việc này nữa.
+>
+> Làm thêm: CLAUDE.md thêm một dòng NEVER 22, ngắn gọn: không
+> thanh toán ngoài sandbox VNPay, không gửi mail tới địa chỉ
+> thật. Không đổi dòng khác. Đây là luật mới thêm hôm nay, §6
+> phải ghi như vậy, không viết như thể đã có từ trước.
+> HARNESS §4 thêm một dòng cho nó, lý do: lần tự chấm PA#5 thấy
+> chưa có luật nào chặn hai việc này.
+>
+> §6 cần tách rõ hai nhóm:
+> - Bước không đảo ngược được: ai chạy, ghi lại ở đâu.
+> - Việc nhóm cố ý không giao: An tự kết luận 5 thay đổi của
+>   mock.test.mjs (c4a45bc). Ghi là 5 trong 9.
+>
+> Chạy format:check, cho tôi xem hết rồi DỪNG. "ok" thì commit
+> riêng: CLAUDE.md, HARNESS §4, HARNESS §6, entry AI-LOG.
+> In "KẾT QUẢ C3".
+
+An, 2026-12-30 01:14, C3: approved, then push:
+
+> ok, commit 4 phần theo thứ tự đó.
+> PA#2 và PA#4: An nộp trên Classroom, theo lời An. Ai nén zip
+> thì vẫn ghi "not recorded".
+> Commit xong thì push lên nhánh docs/pa5-dossier để cập nhật
+> PR #74. Không merge. In "KẾT QUẢ C3".
+
+An, 2026-12-30 01:18, C4a: these prompts copied into `brief.md`:
+
+> Nhánh docs/pa5-dossier. Không dùng skill. Không merge.
+> Đọc How we work 4 trong CLAUDE.md và phần cuối brief.md để
+> biết cách trình bày. CHỈ sửa brief.md và AI-LOG.md.
+> Working tree không sạch thì DỪNG và báo.
+>
+> Chép vào cuối brief.md các prompt An đã gửi cho Claude Code
+> từ chiều 29/12/2026 đến giờ để làm PA#5.
+>
+> NGUỒN: lịch sử phiên của Claude Code trên máy này, thường ở
+> ~/.claude/projects/, thư mục ứng với PA2, file .jsonl. Dùng
+> script chỉ lọc tin nhắn do người dùng gửi, không in cả file.
+> Không tìm thấy thì DỪNG, KHÔNG viết lại theo trí nhớ.
+>
+> QUY TẮC
+> - Chép nguyên văn, theo thứ tự thời gian, dưới một tiêu đề
+>   PA#5 riêng của An. Mỗi prompt ghi ngày, giờ và tên việc.
+> - Bỏ tin nhắn chỉ có "ok" hay "tiếp", và output dán vào.
+> - Che mật khẩu, key, token nếu có, ghi "[che]".
+> - Ghi một câu đầu mục: các prompt này do An soạn cùng Claude
+>   (chat) rồi gửi cho Claude Code.
+> - Không sửa phần đã có trong brief.md.
+>
+> Cho tôi xem DANH SÁCH prompt (giờ, tên việc, số dòng) và chỗ
+> đã che, rồi DỪNG. "ok" thì commit riêng brief.md, rồi một
+> entry AI-LOG commit riêng, push nhánh. In "KẾT QUẢ C4a".
+
+An, 2026-12-30 01:23, C4a: approved with a corrected first sentence, and a check on the entry of c4a45bc:
+
+> ok, sửa câu đầu như bạn đề xuất.
+>
+> Trước khi viết entry AI-LOG, đọc lại #9, #11 và câu trả lời
+> của phiên đó. Nếu An đã đưa mẫu entry để trợ lý điền kết luận
+> và trợ lý từ chối, thì trong entry MỚI của phiên này thêm một
+> dòng bổ sung cho c4a45bc: nói đúng thứ tự đã xảy ra, và sau
+> đó An tự đọc 5 diff rồi viết kết luận. Nếu không phải vậy thì
+> nói cho tôi biết. Không sửa entry cũ.
+>
+> Sau đó commit riêng brief.md, commit riêng AI-LOG.md, push,
+> không merge. In "KẾT QUẢ C4a".
