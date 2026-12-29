@@ -7366,3 +7366,20 @@ Changed:
 - (2) It replaces the page 7 capture of K1.8 (#267 to #282), which stopped partway down the page. That one showed PA#3 and PA#4 runs; this one shows PA#4 and PA#5 runs and none of PA#3.
 Rejected: An's first capture: it was page 6 (#22 to #88, all green), without #365, #366 or a run of 22/12. Reading the run numbers in the picture caught it.
 By hand: An took both captures. The second was saved in `checks/` under Chrome's own file name while `ci-runs.png` was still the old picture; `git status` and the picture's size showed it, and the assistant renamed the file. The page is in the phone layout, with a browser extension's icon at the right edge that covers none of the runs' data.
+
+### 2026-12-29 — HARNESS section 3: commands that run as pasted, checked from a fresh clone
+
+Commit: a4eb442 (`HARNESS.md` only) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); Docker (`postgres:17`, `node:22-slim`), `pg_dump`, `gh run view --log` (read only), a portable Node 22.24.0 for the root and client gates, since this machine has Node 24.
+Asked for: "người lạ chép nguyên văn HARNESS §3 là chạy được mọi gate", editing `HARNESS.md` only: first a rehearsal in `../pa5-rehearsal` with a database whose user, password and name are the placeholders of `server/.env.example`, then section 3 rewritten, then its text pasted as it is in a fresh clone; the Windows note to give only causes with evidence, and section 2 to keep "ends in the same state" only if the rehearsal shows it.
+Kept:
+- Rehearsal: server `npm test` 274/274, exit 0, no `UV_HANDLE_CLOSING` line; the placeholders are enough, no variable passed with `-e`. The count is the same as in the newest green run of `main` (51053452431, `052dea9`: 274 server, 33 root).
+- `npm run seed` twice, exit 0 both times: `pg_dump --data-only` after the first and the second is identical without the `\restrict` lines, and so are the 49 files in `server/uploads`. "Ends in the same state" stays, with a note that the gate itself checks only the exit codes.
+- Section 3 pasted into Git Bash from a fresh clone of `052dea9`: root 33/33, server 274/274, both `exit` lines 0, no container left, the clone's `git status` clean.
+Changed:
+- (1) The assistant's first section 3 mounted the clone with `$PWD`. In the first fresh clone the server block ended with exit 1, `npm ci` finding no `package-lock.json`: Git Bash called the folder `/tmp/…`, which Docker took for a folder of its own, and mounted an empty one. The rehearsal had missed it, being on drive E:. Step 3 caught it; the block now uses `pwd -W`, and all of section 3 was run again in a second clone.
+- (2) With the whole folder mounted from Windows, `npm test` alone took 625 s. The server's `node_modules` now stay in a volume of the container: 216 s for install, tests and both seeds.
+- (3) The old Windows note (K1.7) said the crash was "caused by `--test-force-exit` while sockets are closing" and named four files as fixed. The entry of 2026-12-15 shows that waiting for the sockets did not stop it, and later entries name other files; the note now says what the log shows and that the handle is not known.
+- (4) The old server block could not work as written: it made the user `gradstudio`, while the copied `.env` says `USER:PASSWORD`. Seen by reading, not by running it.
+Rejected: nothing.
+By hand: An set the steps and the limits (no change to tests, `package.json`, `.env.example` or `ci.yml`, `--test-force-exit` kept, `gradstudio-pg` not touched) and approved the diff before the commit. Not checked: zsh, and a real Linux or macOS machine. The repository is still private, so a stranger's `git clone` gets a 404 until An makes it public.
