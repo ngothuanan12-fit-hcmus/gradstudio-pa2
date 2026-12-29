@@ -7434,3 +7434,17 @@ Changed:
 - (4) Two details left the file: what `server/src/db/` holds, and the spacing range, which is in `tokens.css`.
 Rejected: nothing.
 By hand: An set the limits and approved the new text, at 693 words, before the commits. Not changed, only reported: `design-system/README.md` line 1 (the Newsreader font) and `client/src/utils/money.js` line 1 (money as an integer) cite `CLAUDE.md` for things the file had already stopped saying before this step. `format:check` passed, but it leaves Markdown out. Nobody outside the team has read the new file yet.
+
+### 2026-12-30 — `CLAUDE.md` reviewed as a document for assistants: a wrong pointer to `brief.md`
+
+Commit: 0bad944 (`CLAUDE.md`), 1e1563a (`HARNESS.md` section 4, one row) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6) with the `writing-for-agents` skill (mattpocock-skills); `git show pa3-submitted:brief.md`, `wc -w`, `npm run format:check`.
+Asked for: the 693-word file of ca9ac30 reviewed with that skill, every rule and its number kept.
+Kept: 697 words, How we work 1–6 and NEVER 1–21 under their numbers. New pointers: the PA#3 brief for screens, `brief.md` Part 1 for the server, `BACKEND.md` section 2 for the database and `.env`, `FRONTEND.md` section 5 for the product owners' answers. The server gates now say why the container is used: directly on Windows, passing tests can exit 1.
+Changed:
+- (1) "Screen requirements: `brief.md`" was wrong. Since ff25190 (2026-12-09) `brief.md` is the back-end brief; G1–G11 are in the PA#3 brief, at the tag `pa3-submitted`. The assistant carried the pointer into ca9ac30 and told An that the citations were right; it had checked who cites `CLAUDE.md`, not what `CLAUDE.md` cites. Reading the headings of `brief.md` during this review caught it.
+- (2) In ca9ac30 the assistant had written "Rule 2's diff" in How we work 6, next to "rule R1–R9", where R2 is a booking rule. `server/test` is now in the command of How we work 2.
+- (3) In NEVER 19 the words after the semicolon were a second ban, while in other lines they say what to do, so it could be read as advice to use `jwt.decode`. NEVER 16 and 18 mixed the two as well. The bans now come first.
+- (4) "Old numbers stay" left How we work 4: `brief.md` has no numbered section left, and "Never rewrite old entries" stays. *Stack* no longer lists `mock/data/`, `src/app.js`, `src/server.js`, `src/middleware/`, `src/db/` and the server's own `package.json` and lockfile, which the folders show.
+Rejected: two of the assistant's cuts, by An. NEVER 21 keeps "a folder whose files another process is using", because the shorter wording was wider; `docs/api/README.md` is back in *Stack*, because it is the index of the contract.
+By hand: An asked for the review, gave the two corrections, and approved the rest before the commits. `format:check` passed, but it leaves Markdown out.
