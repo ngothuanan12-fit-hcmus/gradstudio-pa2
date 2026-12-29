@@ -54,3 +54,4 @@ CI runs all gates on every push.
 19. Trust the request body's role, price or amount, or use `jwt.decode` where `jwt.verify` is needed.
 20. Add packages with install scripts (`bcrypt`, `sharp`).
 21. Run `npm ci` or `npm install` in a folder whose files another process (a dev server) is using. `IN 2026-12-02`
+22. Pay outside the VNPay sandbox, or send e-mail to a real address.
