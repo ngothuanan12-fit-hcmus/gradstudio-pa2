@@ -7354,3 +7354,15 @@ Changed:
 - (2) The first draft of row 19 said the original run had also reported the `404`. That came from today's rerun, not from the log of 2026-12-21; reading the diff caught it, and the row now dates the rerun.
 Rejected: nothing.
 By hand: An gave the section 7 paragraph and the lists of pull requests, and approved each change before its commit. `format:check` passed each time, but it leaves Markdown out, so it says nothing about `HARNESS.md`.
+
+### 2026-12-29 — `checks/ci-runs.png` taken again: #365 red and #366 green on one branch
+
+Commit: the commit that replaces `checks/ci-runs.png` and adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `gh api` and `gh run view --log` (read only), Pillow to crop copies of the picture for reading. The picture itself is An's, from Chrome's "Capture full size screenshot".
+Asked for: "Dùng Chrome đang đăng nhập GitHub của tôi. Chỉ xem và chụp": the whole Actions page filtered by `actor:JamesHenso event:push` that holds #365 (red), #366 (green) and a run of 22/12, a real screenshot and not a page rebuilt from `gh` data, or stop and tell An to take it; then "kiểm tra ảnh giúp tôi" and "thêm entry AI-LOG cho ảnh mới rồi commit".
+Kept: page 1 of the filter, #436 to #363 (2026-12-15 to 2026-12-22, `1082x13797`), uncropped. On `feature/pa4-08-jobs`, #365 (`55706c2`) fails 9 of 193 server tests, all on the preview upload and serving routes; #366 (`19ec3a8`) passes 194 of 194. The code between them is `c7d8352`; the picture shows only `19ec3a8`, a documentation commit, because the three commits were pushed together.
+Changed:
+- (1) The assistant had no tool to drive Chrome in this session, so it stopped, looked up which page held the runs, and An took the picture.
+- (2) It replaces the page 7 capture of K1.8 (#267 to #282), which stopped partway down the page. That one showed PA#3 and PA#4 runs; this one shows PA#4 and PA#5 runs and none of PA#3.
+Rejected: An's first capture: it was page 6 (#22 to #88, all green), without #365, #366 or a run of 22/12. Reading the run numbers in the picture caught it.
+By hand: An took both captures. The second was saved in `checks/` under Chrome's own file name while `ci-runs.png` was still the old picture; `git status` and the picture's size showed it, and the assistant renamed the file. The page is in the phone layout, with a browser extension's icon at the right edge that covers none of the runs' data.
