@@ -120,4 +120,4 @@ Steps not handed to the assistant, and who ran them:
 
 ## 7. What we would change
 
-To be written at the end of the project.
+The first gate on our next project would be a browser test in CI that opens every route listed in FRONTEND.md, checks that each page has a nav landmark, and checks that Retry disappears once the server answers again. Our PA#3 feedback named four faults, and this test would have caught three of them: six route rows written as patterns, three screens without nav, and a Retry that stayed on the home page. At pa3-submitted, CI was green (run #270), because no gate opened a browser.
