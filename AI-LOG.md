@@ -7383,3 +7383,15 @@ Changed:
 - (4) The old server block could not work as written: it made the user `gradstudio`, while the copied `.env` says `USER:PASSWORD`. Seen by reading, not by running it.
 Rejected: nothing.
 By hand: An set the steps and the limits (no change to tests, `package.json`, `.env.example` or `ci.yml`, `--test-force-exit` kept, `gradstudio-pg` not touched) and approved the diff before the commit. Not checked: zsh, and a real Linux or macOS machine. The repository is still private, so a stranger's `git clone` gets a 404 until An makes it public.
+
+### 2026-12-29 — HARNESS section 3: two faults An found after the commit
+
+Commit: 637214b (`HARNESS.md` only) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6) for the edits; Claude (chat), used by An to read the diff of a4eb442 again.
+Asked for: exactly two corrections in section 3, nothing else changed, the repository kept private.
+Kept: the first block now clones the unzipped folder (`git clone . ../gradstudio-fresh`) and checks out the tag `final`; the Windows note says "we have seen one to six".
+Changed: both faults are the assistant's, in a4eb442, and An found them, with Claude (chat) reading the diff again.
+- (1) The first block cloned from GitHub. The marker has a zip with `.git` and no access to the private repository, so the block would have stopped at its first line. The assistant had seen the 404 and only reported it; its own run passed because this machine is signed in to GitHub.
+- (2) "Our logs have one to four" was wrong. An's run on the clean clone that evening had six files: `admin-order`, `clock`, `conc-jobs-lock-order`, `conc-jobs`, `s1-catalogue`, `s5-stored-name`.
+Rejected: nothing.
+By hand: An gave both corrections and approved the diff. The first block was run with `HEAD` in place of `final`, in a temporary copy of `.git`: exit 0. The tag does not exist yet, so the block as written has not been run; it is to be run once the tag is made, before the zip.
