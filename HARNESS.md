@@ -82,6 +82,7 @@ Actions page: <https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions>
 | 2026-11-07 | `ab53af3` | Changed: the management page named `quan-ly.html` | Team decision |
 | 2026-11-07 | `0d1384e` | Added: `three` allowed for the landing page only, with a fallback | Team decision on the 3D story |
 | 2026-11-07 | `3b043d3` | Changed: Gambetta replaced by Newsreader; a font must contain all 134 Vietnamese letters, a test string is not enough | Incident: Gambetta lacked Vietnamese letters, hidden by browser fallback fonts |
+| 2026-11-07 | `098d942` | Changed `AGENTS.md`: removed the line that pointed to `docs/YEU-CAU-KHANH.md`, the requirements file deleted in the same commit (`git show 098d942 -- AGENTS.md`) | An's decision to brief Khánh by message instead (AI-LOG 2026-11-07, "board writing and zoom speed, after An's review") |
 | 2026-11-08 | `4e1c2b2` | Rewritten for the updated PA#2 rubric and the GradStudio brief | The updated rubric |
 | 2026-11-08 | `57c3c58` | Added: seven writing rules for the pages | Team decision after reading seven studio sites |
 | 2026-11-08 | `fe5663b` | Added: review before merge; shared files listed in pull requests | Team decision while reviewing PR #2 |
