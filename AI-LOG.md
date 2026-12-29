@@ -7395,3 +7395,18 @@ Changed: both faults are the assistant's, in a4eb442, and An found them, with Cl
 - (2) "Our logs have one to four" was wrong. An's run on the clean clone that evening had six files: `admin-order`, `clock`, `conc-jobs-lock-order`, `conc-jobs`, `s1-catalogue`, `s5-stored-name`.
 Rejected: nothing.
 By hand: An gave both corrections and approved the diff. The first block was run with `HEAD` in place of `final`, in a temporary copy of `.git`: exit 0. The tag does not exist yet, so the block as written has not been run; it is to be run once the tag is made, before the zip.
+
+### 2026-12-29 — An reads 5 of the 9 changes that removed lines from `test/mock.test.mjs`
+
+Commit: the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: none for the reading and the verdicts. Claude Code (Claude Opus 5.5) only listed the commits and the removed lines. Claude (chat) suggested what to look for and translated An's verdicts from Vietnamese.
+Asked for: no verdict from the assistant.
+Kept: all five are valid.
+- 2153dc0: the pricing assertions were not lost. They moved to GS-1023 and go through `people`, because `total` and `totalOverride` were dropped.
+- 50ea087: the test was renamed, not deleted. It checks that a `people` edit recomputes the price before the deposit and gets `409` after it.
+- b050d70: after a cancel, `reminders` is still checked as empty. The job is now kept as cancelled, with `canUpdate` false and `409` on `PATCH`.
+- 5ea7ff5: the staff check moved to `shoot.staffId`, and new tests check which jobs are created and the staff of the shoot and the edit.
+- bf445f4: both opening-hours assertions were replaced with the new `days` and `exceptions` shape, and tests were added.
+Changed: nothing.
+Rejected: handing these verdicts to the assistant. It wrote much of this code and these tests, so it should not approve its own changes to them.
+By hand: An read the five diffs and wrote the verdicts. Not read: a5f6285, b34934b, bef09ff, baff6f0.
