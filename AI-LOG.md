@@ -7420,3 +7420,17 @@ Kept: one sentence per commit. The contract commits ad02bb9, 6f6961f and 4867e02
 Changed: the assistant's first sentence on 5ea7ff5 repeated "new tests check the staff of each job" from An's verdict. Reading the new test's assertions showed that the make-up job is only checked to exist; no assertion reads its `staffId`. The sentence was corrected, the assistant reported the mismatch, and An had the same line of the verdict corrected before c4a45bc. The verdict itself, valid, is An's and did not change.
 Rejected: nothing.
 By hand: An set the limits and approved the three parts before their commits. `format:check` passed, but it leaves Markdown out, so it says nothing about these two files.
+
+### 2026-12-30 — `CLAUDE.md` cut from 844 to 693 words, every rule and number kept
+
+Commit: ca9ac30 (`CLAUDE.md`), a396b70 (`HARNESS.md` section 4, one row) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `git grep` for every place that cites a line of `CLAUDE.md`, `wc -w`, a short script comparing the rule numbers and the code words of the old and new file, `npm run format:check`.
+Asked for: `CLAUDE.md` in at most 600 words, so that a stranger can read it in two minutes, by cutting words and not rules: every line of How we work and NEVER under its old number, the stack, the conventions and the commands kept, the commands the same as in `HARNESS.md` and `ci.yml`, the server part pointing to the container block of `HARNESS.md` section 3. If 600 cannot be reached without losing a rule, stop at the lowest count that keeps them all and report it.
+Kept: 693 words. How we work 1–6 and NEVER 1–21 keep their numbers and their meaning. The `IN` tags keep their dates and lose the commit hashes and incident numbers, which `HARNESS.md` sections 4 and 5 still give.
+Changed:
+- (1) The 600 words were not reached. The opening, How we work and NEVER alone take 490, which would leave 110 for the stack and the commands, now 203. At 240 words a minute, 693 words take almost three minutes, so the row in `HARNESS.md` gives the two counts and does not say that the file is now a two-minute read.
+- (2) The assistant's 684-word draft was cut too far in four places, caught by reading it again before it was shown. For example, "`http` examples" no longer said that the examples are fenced as `http`, and "add cases, never edit them" replaced the wording of How we work 6 that this log quotes. The clearer words were put back.
+- (3) The old file left out the root `npm ci`, the root `npm run build` and the second seed run, which `HARNESS.md` section 3 and `ci.yml` have; found by comparing the three. They are now in *Commands*.
+- (4) Two details left the file: what `server/src/db/` holds, and the spacing range, which is in `tokens.css`.
+Rejected: nothing.
+By hand: An set the limits and approved the new text, at 693 words, before the commits. Not changed, only reported: `design-system/README.md` line 1 (the Newsreader font) and `client/src/utils/money.js` line 1 (money as an integer) cite `CLAUDE.md` for things the file had already stopped saying before this step. `format:check` passed, but it leaves Markdown out. Nobody outside the team has read the new file yet.
