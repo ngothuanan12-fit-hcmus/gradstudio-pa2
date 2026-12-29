@@ -7448,3 +7448,16 @@ Changed:
 - (4) "Old numbers stay" left How we work 4: `brief.md` has no numbered section left, and "Never rewrite old entries" stays. *Stack* no longer lists `mock/data/`, `src/app.js`, `src/server.js`, `src/middleware/`, `src/db/` and the server's own `package.json` and lockfile, which the folders show.
 Rejected: two of the assistant's cuts, by An. NEVER 21 keeps "a folder whose files another process is using", because the shorter wording was wider; `docs/api/README.md` is back in *Stack*, because it is the index of the contract.
 By hand: An asked for the review, gave the two corrections, and approved the rest before the commits. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — `HARNESS.md` section 6 checked against the records; NEVER 22 added
+
+Commit: cbf9bb2 (`CLAUDE.md`), 31cb54b (`HARNESS.md` section 4, one row), 7b8c179 (`HARNESS.md` section 6) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `gh pr list` and `gh pr view` (author, *Merged by*, approvals), `gh api` for branch protection, `git for-each-ref` on the tags, `git log --first-parent origin/main`, a search of this log, `npm run format:check`.
+Asked for: section 6 with who ran each step and where it is recorded, looked up first; stop and ask where a record contradicts An. After the answers: the old rows corrected, two groups (steps that cannot be undone, work kept from the assistant), and one new line in `CLAUDE.md`, NEVER 22.
+Kept: section 6 now has nine rows of steps and one of work not delegated. NEVER 22 bars payments outside the VNPay sandbox and e-mail to a real address. It is new today and does not come from an incident; section 4 and section 6 both say so.
+Changed:
+- (1) An's request said that An tags and zips. The records say otherwise, so the assistant stopped before writing: `pa2-submitted` (entry of 2026-11-18), `pa3-submitted` (2026-12-09) and the PA#3 zip (2026-12-02) were made by the assistant, and the tag `final` does not exist yet. A tagger name proves nothing here, because the assistant works under An's Git name.
+- (2) The old section 6 was wrong in three places. It said "never your own; PR #4 was a recorded exception", but comparing the author and *Merged by* of every pull request gives seven merged by their own author (#2, #4, #8, #9, #12, #14, #17). It gave An the change to a public repository and the tag `pa2-submitted`, which the assistant ran because An asked. It opened with "Steps not handed to the assistant", which those rows contradict.
+- (3) The assistant had reset the development database `gradstudio-pg` through `npm test`, at least on 2026-12-15, 2026-12-16 and 2026-12-20, and those entries do not say that the run wipes it. Reading `server/test/helpers.js` showed it; An's 10-admin prompt in `brief.md` had already warned of it.
+Rejected: a separate entry about An's own resets, by An: An does not remember the command, the database or the date, so section 6 says "not recorded". Also rejected: the tagger name as proof of who tagged.
+By hand: An answered the three questions, decided on NEVER 22, said who handed in PA#2 and PA#4 (An, on Classroom), and approved the text before the commits. An will tag `final`, make the zip and hand it in; none of it was done when this entry was written. `format:check` passed, but it leaves Markdown out.
