@@ -7489,3 +7489,19 @@ Changed:
 - (2) c4a45bc names only Claude Opus 5.5 for the list of commits and removed lines. The session files show two lists: one at 21:37 by Opus 5.5 and one at 21:46 by Opus 5.6. The session that committed c4a45bc had doubted the number and told An, but the entry went in unchanged. The other nine entries of 29 and 30 December name Opus 5.6, and the sessions that committed them ran on it.
 Rejected: editing c4a45bc (How we work 4).
 By hand: An asked for the correction, said where the sentence came from, and approved this entry and the `HARNESS.md` row before the commits.
+
+### 2026-12-30 — `SELF_ASSESSMENT_REPORT.md` for PA#5: 87, with every piece of evidence opened
+
+Commit: 29cfa8e (`HARNESS.md` section 2), 9be7353 (`HARNESS.md` section 5), c1bf68d (`SELF_ASSESSMENT_REPORT.md`) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `git log`, `git show` and `gh` (read only); Prettier on copies of c74cbb4, 1ce8ae8, 99fa53d and 5e569f7; short Python scripts outside the repository (hashes, counts, this log against the PA#2, PA#3 and PA#4 zips, every object searched for secrets); `npm run format:check`.
+Asked for: the PA#4 report rewritten for PA#5: a mark for each of the six criteria, every piece of evidence opened, each mark compared with the top band and the band below, and what we did not manage. After An had read it: one sentence in `HARNESS.md` section 2, four hashes in section 5, and `up to <commit>` with every count of commits and entries.
+Kept: 87 (13, 23, 23, 17, 8, 3). Checked and right: the 14 CI runs and every commit that `HARNESS.md` names, the 21 rows of section 4 and the 19 incidents. Every line of this log as it was in the three zips is still here, unchanged. No secret was found in any object.
+Changed:
+- (1) The assistant first read the older PA#5 rubric in the parent folder (due 23 December). The deadline did not match `brief.md`, which led to the current one; its criteria and bands are the same.
+- (2) Its first mark for criterion 4 was 18. It became 17 when the assistant compared it with PA#3, where this log got 8 of 10, the top of the second band.
+- (3) Its first text said more than the records do in four places, for example 41 commits to `HARNESS.md` without saying that merges are left out (a plain `git log` gives 43). A recount with `git log` and a second reading of c4a45bc showed it before An saw the text.
+- (4) `HARNESS.md` section 2 did not say why the root `npm test` was limited to `test/` (f06f591, 42b5409); only this log did (2026-12-09). Reading the history of `package.json` next to section 2 showed it. At f06f591 the only other test files were in `server/test/`, so no root test was dropped.
+- (5) `HARNESS.md` section 5 named four fixes as "the commit after…". Each commit was opened before its hash went in: 5e569f7 wraps the long line, a42d18f sends the signed-in redirect to `from`, 1be6474 answers `409` once there is a booking, 1e07c34 makes the proposal call `checkSchedule`.
+- Correction: the entry of 2026-11-08, "customer schedule page: Done means checklist and screenshots", names commit 564a653, which does not exist here or on GitHub; the work it describes is in 80fc3ff.
+Rejected: counting the four changes to `test/mock.test.mjs` that An has not read (a5f6285, b34934b, bef09ff, baff6f0) as judged because the assistant read them. The report says that they have no verdict.
+By hand: An agreed to the total and the six marks, asked for the two edits of `HARNESS.md` and for this correction, and approved the changed lines before the commits. Not run in this session: the gate blocks of `HARNESS.md` section 3. `checks/gates-final.txt` does not exist yet, and the mark of criterion 2 depends on it. `format:check` passed, but it leaves Markdown out.
