@@ -7473,3 +7473,19 @@ Changed:
 - (2) The assistant's first scan for secrets compared the prompts with 0 values, because its file search skipped names that start with a dot; the count it printed showed it. The second run compared them with 34 values from the `.env` files on this machine and with patterns for tokens, keys and passwords: no match, so nothing is masked.
 Rejected: a line added here to the entry of c4a45bc, saying that An gave the assistant a form to fill in with verdicts and that it refused. An asked for it only if the sessions show it. They show the form sent twice (21:37 and 21:46) with no request to fill it in, and the assistant leaving the verdicts empty and saying that An must write them. The difference was reported to An, and the old entry was not touched.
 By hand: An approved the list of prompts and the new first sentence before d444254. An did not see this entry before its commit. Prompts sent after 01:23, among them those for `SELF_ASSESSMENT_REPORT.md` in another session, are not in `brief.md` yet. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — correction to the entry of c4a45bc: which AI tools wrote the five changes, and the model
+
+Commit: the commit that adds this entry, then one for `HARNESS.md` section 6 (one row), on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `git show` and searches of this log, `HARNESS.md` and `CLAUDE.md` (read only), and the model names in Claude Code's own session files.
+Asked for: a new entry that corrects c4a45bc without editing it: who made each of the five changes and with which tool, the right model, and where the mistake came from; the same reason corrected in `HARNESS.md` section 6.
+Kept: An's five verdicts, and that An read the five diffs. Who made each change to `test/mock.test.mjs`, from the *Tool* line of its own entry; all five entries say "By hand: none":
+- 2153dc0 (Khánh, 2026-11-22): Antigravity (Gemini 4 Hydrogen).
+- 50ea087 and b050d70 (Khánh, 2026-11-28): Antigravity (Gemini 4 Neon (Medium)).
+- 5ea7ff5 (Khánh, 2026-11-29): Antigravity (Gemini 4 Hydrogen (Medium)).
+- bf445f4 (An, 2026-12-02): Claude Code (Claude Opus 5.5).
+Changed:
+- (1) c4a45bc says of Claude Code: "It wrote much of this code and these tests". That is wrong for four of the five changes. What holds is that AI assistants wrote all five, so a person should judge them. Claude (chat) drafted the sentence without checking this log, and An approved it. Claude Code then copied it into c4a45bc and repeated it in `HARNESS.md` section 6 (7b8c179), also without checking, although its session of 21:46 on 2026-12-29 had told An that six of the nine changes were made with Antigravity. It was found on 2026-12-30, after 4eb79d6 was pushed, when An had those sessions read again: the sentence in c4a45bc was compared with the answer of the 21:46 session, then with the *Tool* lines of the five entries.
+- (2) c4a45bc names only Claude Opus 5.5 for the list of commits and removed lines. The session files show two lists: one at 21:37 by Opus 5.5 and one at 21:46 by Opus 5.6. The session that committed c4a45bc had doubted the number and told An, but the entry went in unchanged. The other nine entries of 29 and 30 December name Opus 5.6, and the sessions that committed them ran on it.
+Rejected: editing c4a45bc (How we work 4).
+By hand: An asked for the correction, said where the sentence came from, and approved this entry and the `HARNESS.md` row before the commits.
