@@ -7342,3 +7342,212 @@ Kept: saved `checks/ci-runs.png` (`1440x1600`, 333 KB) showing GitHub Actions pa
 Changed: `checks/ci-runs.png`, `brief.md`, `AI-LOG.md`.
 Rejected: the first manual screenshot (`1920x940`) cut off at `#274` before the PA#3 rows; removed it and recaptured at `1440x1600` so both PA#3 and PA#4 appear together.
 By hand: Khánh signed in to GitHub and navigated to `actions?page=7` in the headed browser window, then inspected the captured image before committing.
+
+### 2026-12-29 — HARNESS sections 1, 5 and 7: PA#4 parts, incident 19, what we would change
+
+Commit: b553bbf (section 1), d804c08 (section 5), 5c0b3f6 (section 7), each `HARNESS.md` only, and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `gh pr view`, `gh run list`, `git show`, `node --test test/mock.test.mjs` on `git archive` copies of 2419672 and 5fe10f9, `npm run format:check`.
+Asked for: three edits to `HARNESS.md`, one commit each after An's "ok": each member's PA#4 parts with the pull request numbers An listed (authors to be checked), the incident of `GET /api/clock` missing from the README (both commits to be opened first), and a paragraph An gave in place of the section 7 placeholder.
+Kept: the 19 pull requests all have the author An gave and are merged. Row 19 of section 5: at 2419672 the gate prints "GET /api/clock is not in the endpoint table"; at 5fe10f9 that line is gone and only the `404` of the unwritten mock is left. No new rule, since `docs/api/README.md` and the Tests gate already cover it. Section 7 is the given text word for word; its four faults match the PA#3 feedback in `brief.md` (2026-12-18), and run #270 is green on the commit of `pa3-submitted` (the `main` push; the tag's own run is #272).
+Changed:
+- (1) The first rerun used copies with only some of the folders, so all ten contract files failed at both commits for lack of the demo accounts. The failure of files that have nothing to do with the clock showed it; the rerun on full copies gave the result above.
+- (2) The first draft of row 19 said the original run had also reported the `404`. That came from today's rerun, not from the log of 2026-12-21; reading the diff caught it, and the row now dates the rerun.
+Rejected: nothing.
+By hand: An gave the section 7 paragraph and the lists of pull requests, and approved each change before its commit. `format:check` passed each time, but it leaves Markdown out, so it says nothing about `HARNESS.md`.
+
+### 2026-12-29 — `checks/ci-runs.png` taken again: #365 red and #366 green on one branch
+
+Commit: the commit that replaces `checks/ci-runs.png` and adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `gh api` and `gh run view --log` (read only), Pillow to crop copies of the picture for reading. The picture itself is An's, from Chrome's "Capture full size screenshot".
+Asked for: "Dùng Chrome đang đăng nhập GitHub của tôi. Chỉ xem và chụp": the whole Actions page filtered by `actor:JamesHenso event:push` that holds #365 (red), #366 (green) and a run of 22/12, a real screenshot and not a page rebuilt from `gh` data, or stop and tell An to take it; then "kiểm tra ảnh giúp tôi" and "thêm entry AI-LOG cho ảnh mới rồi commit".
+Kept: page 1 of the filter, #436 to #363 (2026-12-15 to 2026-12-22, `1082x13797`), uncropped. On `feature/pa4-08-jobs`, #365 (`55706c2`) fails 9 of 193 server tests, all on the preview upload and serving routes; #366 (`19ec3a8`) passes 194 of 194. The code between them is `c7d8352`; the picture shows only `19ec3a8`, a documentation commit, because the three commits were pushed together.
+Changed:
+- (1) The assistant had no tool to drive Chrome in this session, so it stopped, looked up which page held the runs, and An took the picture.
+- (2) It replaces the page 7 capture of K1.8 (#267 to #282), which stopped partway down the page. That one showed PA#3 and PA#4 runs; this one shows PA#4 and PA#5 runs and none of PA#3.
+Rejected: An's first capture: it was page 6 (#22 to #88, all green), without #365, #366 or a run of 22/12. Reading the run numbers in the picture caught it.
+By hand: An took both captures. The second was saved in `checks/` under Chrome's own file name while `ci-runs.png` was still the old picture; `git status` and the picture's size showed it, and the assistant renamed the file. The page is in the phone layout, with a browser extension's icon at the right edge that covers none of the runs' data.
+
+### 2026-12-29 — HARNESS section 3: commands that run as pasted, checked from a fresh clone
+
+Commit: a4eb442 (`HARNESS.md` only) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); Docker (`postgres:17`, `node:22-slim`), `pg_dump`, `gh run view --log` (read only), a portable Node 22.24.0 for the root and client gates, since this machine has Node 24.
+Asked for: "người lạ chép nguyên văn HARNESS §3 là chạy được mọi gate", editing `HARNESS.md` only: first a rehearsal in `../pa5-rehearsal` with a database whose user, password and name are the placeholders of `server/.env.example`, then section 3 rewritten, then its text pasted as it is in a fresh clone; the Windows note to give only causes with evidence, and section 2 to keep "ends in the same state" only if the rehearsal shows it.
+Kept:
+- Rehearsal: server `npm test` 274/274, exit 0, no `UV_HANDLE_CLOSING` line; the placeholders are enough, no variable passed with `-e`. The count is the same as in the newest green run of `main` (51053452431, `052dea9`: 274 server, 33 root).
+- `npm run seed` twice, exit 0 both times: `pg_dump --data-only` after the first and the second is identical without the `\restrict` lines, and so are the 49 files in `server/uploads`. "Ends in the same state" stays, with a note that the gate itself checks only the exit codes.
+- Section 3 pasted into Git Bash from a fresh clone of `052dea9`: root 33/33, server 274/274, both `exit` lines 0, no container left, the clone's `git status` clean.
+Changed:
+- (1) The assistant's first section 3 mounted the clone with `$PWD`. In the first fresh clone the server block ended with exit 1, `npm ci` finding no `package-lock.json`: Git Bash called the folder `/tmp/…`, which Docker took for a folder of its own, and mounted an empty one. The rehearsal had missed it, being on drive E:. Step 3 caught it; the block now uses `pwd -W`, and all of section 3 was run again in a second clone.
+- (2) With the whole folder mounted from Windows, `npm test` alone took 625 s. The server's `node_modules` now stay in a volume of the container: 216 s for install, tests and both seeds.
+- (3) The old Windows note (K1.7) said the crash was "caused by `--test-force-exit` while sockets are closing" and named four files as fixed. The entry of 2026-12-15 shows that waiting for the sockets did not stop it, and later entries name other files; the note now says what the log shows and that the handle is not known.
+- (4) The old server block could not work as written: it made the user `gradstudio`, while the copied `.env` says `USER:PASSWORD`. Seen by reading, not by running it.
+Rejected: nothing.
+By hand: An set the steps and the limits (no change to tests, `package.json`, `.env.example` or `ci.yml`, `--test-force-exit` kept, `gradstudio-pg` not touched) and approved the diff before the commit. Not checked: zsh, and a real Linux or macOS machine. The repository is still private, so a stranger's `git clone` gets a 404 until An makes it public.
+
+### 2026-12-29 — HARNESS section 3: two faults An found after the commit
+
+Commit: 637214b (`HARNESS.md` only) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6) for the edits; Claude (chat), used by An to read the diff of a4eb442 again.
+Asked for: exactly two corrections in section 3, nothing else changed, the repository kept private.
+Kept: the first block now clones the unzipped folder (`git clone . ../gradstudio-fresh`) and checks out the tag `final`; the Windows note says "we have seen one to six".
+Changed: both faults are the assistant's, in a4eb442, and An found them, with Claude (chat) reading the diff again.
+- (1) The first block cloned from GitHub. The marker has a zip with `.git` and no access to the private repository, so the block would have stopped at its first line. The assistant had seen the 404 and only reported it; its own run passed because this machine is signed in to GitHub.
+- (2) "Our logs have one to four" was wrong. An's run on the clean clone that evening had six files: `admin-order`, `clock`, `conc-jobs-lock-order`, `conc-jobs`, `s1-catalogue`, `s5-stored-name`.
+Rejected: nothing.
+By hand: An gave both corrections and approved the diff. The first block was run with `HEAD` in place of `final`, in a temporary copy of `.git`: exit 0. The tag does not exist yet, so the block as written has not been run; it is to be run once the tag is made, before the zip.
+
+### 2026-12-29 — An reads 5 of the 9 changes that removed lines from `test/mock.test.mjs`
+
+Commit: the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: none for the reading and the verdicts. Claude Code (Claude Opus 5.5) only listed the commits and the removed lines. Claude (chat) suggested what to look for and translated An's verdicts from Vietnamese.
+Asked for: no verdict from the assistant.
+Kept: all five are valid.
+- 2153dc0: the pricing assertions were not lost. They moved to GS-1023 and go through `people`, because `total` and `totalOverride` were dropped.
+- 50ea087: the test was renamed, not deleted. It checks that a `people` edit recomputes the price before the deposit and gets `409` after it.
+- b050d70: after a cancel, `reminders` is still checked as empty. The job is now kept as cancelled, with `canUpdate` false and `409` on `PATCH`.
+- 5ea7ff5: the staff check moved to `shoot.staffId`, and new tests check which jobs are created and the staff of the shoot and the edit.
+- bf445f4: both opening-hours assertions were replaced with the new `days` and `exceptions` shape, and tests were added.
+Changed: nothing.
+Rejected: handing these verdicts to the assistant. It wrote much of this code and these tests, so it should not approve its own changes to them.
+By hand: An read the five diffs and wrote the verdicts. Not read: a5f6285, b34934b, bef09ff, baff6f0.
+
+### 2026-12-30 — HARNESS sections 2 and 4: three reasons for changed assertions, and the `AGENTS.md` change of 098d942
+
+Commit: 65bca48 (section 2) and 2d2ff14 (section 4), each `HARNESS.md` only, and the commit that adds this entry, on `docs/pa5-dossier`. An's verdicts are in c4a45bc.
+Tool: Claude Code (Claude Opus 5.6); `git show`, `git log` and `git merge-base` (read only), `npm run format:check`.
+Asked for: in "Gate changes", at most three sentences on why 2153dc0, 5ea7ff5 and bf445f4 changed assertions, since their messages do not say, from An's verdicts and the contract commits, with any mismatch reported and no verdict changed; in section 4, a row for 098d942.
+Kept: one sentence per commit. The contract commits ad02bb9, 6f6961f and 4867e02 each come before the mock commit they explain and give the reason stated. The row for 098d942 stands between 3b043d3 and 4e1c2b2 and names its own `git show` command, because `git log -- CLAUDE.md` does not list it.
+Changed: the assistant's first sentence on 5ea7ff5 repeated "new tests check the staff of each job" from An's verdict. Reading the new test's assertions showed that the make-up job is only checked to exist; no assertion reads its `staffId`. The sentence was corrected, the assistant reported the mismatch, and An had the same line of the verdict corrected before c4a45bc. The verdict itself, valid, is An's and did not change.
+Rejected: nothing.
+By hand: An set the limits and approved the three parts before their commits. `format:check` passed, but it leaves Markdown out, so it says nothing about these two files.
+
+### 2026-12-30 — `CLAUDE.md` cut from 844 to 693 words, every rule and number kept
+
+Commit: ca9ac30 (`CLAUDE.md`), a396b70 (`HARNESS.md` section 4, one row) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `git grep` for every place that cites a line of `CLAUDE.md`, `wc -w`, a short script comparing the rule numbers and the code words of the old and new file, `npm run format:check`.
+Asked for: `CLAUDE.md` in at most 600 words, so that a stranger can read it in two minutes, by cutting words and not rules: every line of How we work and NEVER under its old number, the stack, the conventions and the commands kept, the commands the same as in `HARNESS.md` and `ci.yml`, the server part pointing to the container block of `HARNESS.md` section 3. If 600 cannot be reached without losing a rule, stop at the lowest count that keeps them all and report it.
+Kept: 693 words. How we work 1–6 and NEVER 1–21 keep their numbers and their meaning. The `IN` tags keep their dates and lose the commit hashes and incident numbers, which `HARNESS.md` sections 4 and 5 still give.
+Changed:
+- (1) The 600 words were not reached. The opening, How we work and NEVER alone take 490, which would leave 110 for the stack and the commands, now 203. At 240 words a minute, 693 words take almost three minutes, so the row in `HARNESS.md` gives the two counts and does not say that the file is now a two-minute read.
+- (2) The assistant's 684-word draft was cut too far in four places, caught by reading it again before it was shown. For example, "`http` examples" no longer said that the examples are fenced as `http`, and "add cases, never edit them" replaced the wording of How we work 6 that this log quotes. The clearer words were put back.
+- (3) The old file left out the root `npm ci`, the root `npm run build` and the second seed run, which `HARNESS.md` section 3 and `ci.yml` have; found by comparing the three. They are now in *Commands*.
+- (4) Two details left the file: what `server/src/db/` holds, and the spacing range, which is in `tokens.css`.
+Rejected: nothing.
+By hand: An set the limits and approved the new text, at 693 words, before the commits. Not changed, only reported: `design-system/README.md` line 1 (the Newsreader font) and `client/src/utils/money.js` line 1 (money as an integer) cite `CLAUDE.md` for things the file had already stopped saying before this step. `format:check` passed, but it leaves Markdown out. Nobody outside the team has read the new file yet.
+
+### 2026-12-30 — `CLAUDE.md` reviewed as a document for assistants: a wrong pointer to `brief.md`
+
+Commit: 0bad944 (`CLAUDE.md`), 1e1563a (`HARNESS.md` section 4, one row) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6) with the `writing-for-agents` skill (mattpocock-skills); `git show pa3-submitted:brief.md`, `wc -w`, `npm run format:check`.
+Asked for: the 693-word file of ca9ac30 reviewed with that skill, every rule and its number kept.
+Kept: 697 words, How we work 1–6 and NEVER 1–21 under their numbers. New pointers: the PA#3 brief for screens, `brief.md` Part 1 for the server, `BACKEND.md` section 2 for the database and `.env`, `FRONTEND.md` section 5 for the product owners' answers. The server gates now say why the container is used: directly on Windows, passing tests can exit 1.
+Changed:
+- (1) "Screen requirements: `brief.md`" was wrong. Since ff25190 (2026-12-09) `brief.md` is the back-end brief; G1–G11 are in the PA#3 brief, at the tag `pa3-submitted`. The assistant carried the pointer into ca9ac30 and told An that the citations were right; it had checked who cites `CLAUDE.md`, not what `CLAUDE.md` cites. Reading the headings of `brief.md` during this review caught it.
+- (2) In ca9ac30 the assistant had written "Rule 2's diff" in How we work 6, next to "rule R1–R9", where R2 is a booking rule. `server/test` is now in the command of How we work 2.
+- (3) In NEVER 19 the words after the semicolon were a second ban, while in other lines they say what to do, so it could be read as advice to use `jwt.decode`. NEVER 16 and 18 mixed the two as well. The bans now come first.
+- (4) "Old numbers stay" left How we work 4: `brief.md` has no numbered section left, and "Never rewrite old entries" stays. *Stack* no longer lists `mock/data/`, `src/app.js`, `src/server.js`, `src/middleware/`, `src/db/` and the server's own `package.json` and lockfile, which the folders show.
+Rejected: two of the assistant's cuts, by An. NEVER 21 keeps "a folder whose files another process is using", because the shorter wording was wider; `docs/api/README.md` is back in *Stack*, because it is the index of the contract.
+By hand: An asked for the review, gave the two corrections, and approved the rest before the commits. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — `HARNESS.md` section 6 checked against the records; NEVER 22 added
+
+Commit: cbf9bb2 (`CLAUDE.md`), 31cb54b (`HARNESS.md` section 4, one row), 7b8c179 (`HARNESS.md` section 6) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `gh pr list` and `gh pr view` (author, *Merged by*, approvals), `gh api` for branch protection, `git for-each-ref` on the tags, `git log --first-parent origin/main`, a search of this log, `npm run format:check`.
+Asked for: section 6 with who ran each step and where it is recorded, looked up first; stop and ask where a record contradicts An. After the answers: the old rows corrected, two groups (steps that cannot be undone, work kept from the assistant), and one new line in `CLAUDE.md`, NEVER 22.
+Kept: section 6 now has nine rows of steps and one of work not delegated. NEVER 22 bars payments outside the VNPay sandbox and e-mail to a real address. It is new today and does not come from an incident; section 4 and section 6 both say so.
+Changed:
+- (1) An's request said that An tags and zips. The records say otherwise, so the assistant stopped before writing: `pa2-submitted` (entry of 2026-11-18), `pa3-submitted` (2026-12-09) and the PA#3 zip (2026-12-02) were made by the assistant, and the tag `final` does not exist yet. A tagger name proves nothing here, because the assistant works under An's Git name.
+- (2) The old section 6 was wrong in three places. It said "never your own; PR #4 was a recorded exception", but comparing the author and *Merged by* of every pull request gives seven merged by their own author (#2, #4, #8, #9, #12, #14, #17). It gave An the change to a public repository and the tag `pa2-submitted`, which the assistant ran because An asked. It opened with "Steps not handed to the assistant", which those rows contradict.
+- (3) The assistant had reset the development database `gradstudio-pg` through `npm test`, at least on 2026-12-15, 2026-12-16 and 2026-12-20, and those entries do not say that the run wipes it. Reading `server/test/helpers.js` showed it; An's 10-admin prompt in `brief.md` had already warned of it.
+Rejected: a separate entry about An's own resets, by An: An does not remember the command, the database or the date, so section 6 says "not recorded". Also rejected: the tagger name as proof of who tagged.
+By hand: An answered the three questions, decided on NEVER 22, said who handed in PA#2 and PA#4 (An, on Classroom), and approved the text before the commits. An will tag `final`, make the zip and hand it in; none of it was done when this entry was written. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — `brief.md`: the PA#5 prompts of 29 and 30 December copied from the session files
+
+Commit: d444254 (`brief.md`) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); three short Python scripts outside the repository, which read Claude Code's own session files, keep only the messages a person sent, write the section and compare it with the source; `npm run format:check`.
+Asked for: every prompt An sent to Claude Code for PA#5 since the afternoon of 2026-12-29, word for word and in order, each with its date, time and task; messages that say only "ok" and pasted output left out, secrets masked, nothing already in `brief.md` changed; stop if the session files are not found, and write nothing from memory.
+Kept: 31 prompts under one heading, from 2026-12-29 19:47 to 2026-12-30 01:23. Read back from `brief.md`, each equals its source; the diff has 661 added lines and none removed. Nine "ok" messages, two commands of the tool itself (`/reload-plugins`, `/model`) and the tags Claude Code puts around pasted text were left out; two attached images are only mentioned. One prompt (21:46) comes from a session opened in the parent folder.
+Changed:
+- (1) The first sentence An asked for said that all the prompts were written with Claude (chat). The session files mark only 21 of the 31 as pasted; the other ten are short and were typed. The assistant reported it, and An chose the sentence that is there now.
+- (2) The assistant's first scan for secrets compared the prompts with 0 values, because its file search skipped names that start with a dot; the count it printed showed it. The second run compared them with 34 values from the `.env` files on this machine and with patterns for tokens, keys and passwords: no match, so nothing is masked.
+Rejected: a line added here to the entry of c4a45bc, saying that An gave the assistant a form to fill in with verdicts and that it refused. An asked for it only if the sessions show it. They show the form sent twice (21:37 and 21:46) with no request to fill it in, and the assistant leaving the verdicts empty and saying that An must write them. The difference was reported to An, and the old entry was not touched.
+By hand: An approved the list of prompts and the new first sentence before d444254. An did not see this entry before its commit. Prompts sent after 01:23, among them those for `SELF_ASSESSMENT_REPORT.md` in another session, are not in `brief.md` yet. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — correction to the entry of c4a45bc: which AI tools wrote the five changes, and the model
+
+Commit: the commit that adds this entry, then one for `HARNESS.md` section 6 (one row), on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `git show` and searches of this log, `HARNESS.md` and `CLAUDE.md` (read only), and the model names in Claude Code's own session files.
+Asked for: a new entry that corrects c4a45bc without editing it: who made each of the five changes and with which tool, the right model, and where the mistake came from; the same reason corrected in `HARNESS.md` section 6.
+Kept: An's five verdicts, and that An read the five diffs. Who made each change to `test/mock.test.mjs`, from the *Tool* line of its own entry; all five entries say "By hand: none":
+- 2153dc0 (Khánh, 2026-11-22): Antigravity (Gemini 4 Hydrogen).
+- 50ea087 and b050d70 (Khánh, 2026-11-28): Antigravity (Gemini 4 Neon (Medium)).
+- 5ea7ff5 (Khánh, 2026-11-29): Antigravity (Gemini 4 Hydrogen (Medium)).
+- bf445f4 (An, 2026-12-02): Claude Code (Claude Opus 5.5).
+Changed:
+- (1) c4a45bc says of Claude Code: "It wrote much of this code and these tests". That is wrong for four of the five changes. What holds is that AI assistants wrote all five, so a person should judge them. Claude (chat) drafted the sentence without checking this log, and An approved it. Claude Code then copied it into c4a45bc and repeated it in `HARNESS.md` section 6 (7b8c179), also without checking, although its session of 21:46 on 2026-12-29 had told An that six of the nine changes were made with Antigravity. It was found on 2026-12-30, after 4eb79d6 was pushed, when An had those sessions read again: the sentence in c4a45bc was compared with the answer of the 21:46 session, then with the *Tool* lines of the five entries.
+- (2) c4a45bc names only Claude Opus 5.5 for the list of commits and removed lines. The session files show two lists: one at 21:37 by Opus 5.5 and one at 21:46 by Opus 5.6. The session that committed c4a45bc had doubted the number and told An, but the entry went in unchanged. The other nine entries of 29 and 30 December name Opus 5.6, and the sessions that committed them ran on it.
+Rejected: editing c4a45bc (How we work 4).
+By hand: An asked for the correction, said where the sentence came from, and approved this entry and the `HARNESS.md` row before the commits.
+
+### 2026-12-30 — `SELF_ASSESSMENT_REPORT.md` for PA#5: 87, with every piece of evidence opened
+
+Commit: 29cfa8e (`HARNESS.md` section 2), 9be7353 (`HARNESS.md` section 5), c1bf68d (`SELF_ASSESSMENT_REPORT.md`) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6); `git log`, `git show` and `gh` (read only); Prettier on copies of c74cbb4, 1ce8ae8, 99fa53d and 5e569f7; short Python scripts outside the repository (hashes, counts, this log against the PA#2, PA#3 and PA#4 zips, every object searched for secrets); `npm run format:check`.
+Asked for: the PA#4 report rewritten for PA#5: a mark for each of the six criteria, every piece of evidence opened, each mark compared with the top band and the band below, and what we did not manage. After An had read it: one sentence in `HARNESS.md` section 2, four hashes in section 5, and `up to <commit>` with every count of commits and entries.
+Kept: 87 (13, 23, 23, 17, 8, 3). Checked and right: the 14 CI runs and every commit that `HARNESS.md` names, the 21 rows of section 4 and the 19 incidents. Every line of this log as it was in the three zips is still here, unchanged. No secret was found in any object.
+Changed:
+- (1) The assistant first read the older PA#5 rubric in the parent folder (due 23 December). The deadline did not match `brief.md`, which led to the current one; its criteria and bands are the same.
+- (2) Its first mark for criterion 4 was 18. It became 17 when the assistant compared it with PA#3, where this log got 8 of 10, the top of the second band.
+- (3) Its first text said more than the records do in four places, for example 41 commits to `HARNESS.md` without saying that merges are left out (a plain `git log` gives 43). A recount with `git log` and a second reading of c4a45bc showed it before An saw the text.
+- (4) `HARNESS.md` section 2 did not say why the root `npm test` was limited to `test/` (f06f591, 42b5409); only this log did (2026-12-09). Reading the history of `package.json` next to section 2 showed it. At f06f591 the only other test files were in `server/test/`, so no root test was dropped.
+- (5) `HARNESS.md` section 5 named four fixes as "the commit after…". Each commit was opened before its hash went in: 5e569f7 wraps the long line, a42d18f sends the signed-in redirect to `from`, 1be6474 answers `409` once there is a booking, 1e07c34 makes the proposal call `checkSchedule`.
+- Correction: the entry of 2026-11-08, "customer schedule page: Done means checklist and screenshots", names commit 564a653, which does not exist here or on GitHub; the work it describes is in 80fc3ff.
+Rejected: counting the four changes to `test/mock.test.mjs` that An has not read (a5f6285, b34934b, bef09ff, baff6f0) as judged because the assistant read them. The report says that they have no verdict.
+By hand: An agreed to the total and the six marks, asked for the two edits of `HARNESS.md` and for this correction, and approved the changed lines before the commits. Not run in this session: the gate blocks of `HARNESS.md` section 3. `checks/gates-final.txt` does not exist yet, and the mark of criterion 2 depends on it. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — written late: 1A, 1B, the interview and B2 of 29 December, and the opening of pull request #74
+
+Commit: none in those sessions; the commit that adds this entry, on `docs/pa5-dossier`. Written on 2026-12-30 after 02:16, from Claude Code's own session files, because a review of the branch found no entry for them. The prompts are in `brief.md` (2026-12-29 20:06, 20:09, 20:24 to 20:57 and 21:39; 2026-12-30 01:04).
+Tool: Claude Code: Claude Opus 5.5 for 1A, 1B, the interview (`grill-me` skill, mattpocock-skills) and B2 (Docker, `postgres:17`); Claude Opus 5.6 for the pull request (`pr` skill, `gh`).
+Asked for: 1A, the hand-in files and the gates on a clone; 1B, `HARNESS.md`, secrets and loosened tests; the interview, a table of the PA#5 requirements, questions only about what the repository cannot answer, then tickets; B2, section 3 of `HARNESS.md` run as a marker would; then the push and the pull request. The first four were to change nothing in the repository.
+Kept:
+- The interview (20:24 to 21:05, on 052dea9): on a fresh clone, format, lint, 33 root tests and the build exit 0; the logs in the PA#2, PA#3 and PA#4 zips are unchanged at the start of this log; no real secret in 1277 commits; the 52 hashes and 13 runs that `HARNESS.md` then named exist; 16 tickets. The server tests were not run there, for want of an empty database.
+- B2 (21:39 to 21:49, a fresh clone of 052dea9, Windows, Node 24.11, a new database container): every gate exits 0 except the server's `npm test`, which exits 1 with 274 tests passed and six test files crashed at their end. It listed eight gaps in section 3, which a4eb442 rewrote later that evening.
+- Pull request #74, opened at 01:05 from b4ad05f with 19 commits: CI green on both jobs, Khánh asked to review.
+Changed:
+- (1) 1A and 1B ran on a clone of 5f017ca, the branch checked out at the time, 194 commits behind `main`: 1A counted 22 root tests, and 1B found no server gate in `HARNESS.md`. The interview's first check, HEAD against `origin/main`, caught it, and An had every conclusion from 5f017ca dropped.
+- (2) The backup of 306 log lines not yet committed came out as 115 bytes: a summary instead of the patch. `wc` caught it before anything was stashed. The 34 entries in those lines were already in `main` (0ef41d0).
+- (3) The entry on 637214b calls B2 "An's run". The assistant ran it, at An's request.
+Rejected: by An, in the interview: making the repository public for the link to the Actions page, and changing the placeholders in `.env.example`.
+By hand: An answered the interview and moved the working tree to `docs/pa5-dossier` in a separate terminal.
+
+### 2026-12-30 — the branch reviewed against `origin/main` (C5), then eight findings corrected (C5b)
+
+Commit: e9fbebd (`HARNESS.md`, incidents 5, 14 and 18 and the Lint row), 3a8391b (`HARNESS.md`, the opening line and the head of section 4), 4dea84d (`SELF_ASSESSMENT_REPORT.md`), acd152b (the late entry above), 47270ea (`brief.md`) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6) with the `code-review` skill (mattpocock-skills) and two subagents, one on `CLAUDE.md` and one on the PA#5 rubric; the `pr` skill; `git` and `gh`; Python scripts outside the repository; `npm run format:check`.
+Asked for: first a read-only review, at most ten findings with their evidence; then findings 1 to 7 and 9 corrected, 8 left out, the total kept at 87, and nothing written without evidence.
+Kept: 87. Checked and right in the review: the 15 CI runs that `HARNESS.md` and the report name, the commands in `CLAUDE.md`, `HARNESS.md` section 3 and `ci.yml`, and no secret in the added lines. `brief.md` has six more prompts, from 01:23 to 02:16; each equals its source, and one "ok" was left out.
+Changed:
+- (1) The report said that one commit had edited a committed server test. `git log --all` on `server/test/` shows two: fc51648 as well, on the branch of #46, never merged. This log had named it on 2026-12-13.
+- (2) Incident 14 said that `CLAUDE.md` requires the lead's approval for such an edit. It does not; How we work 6 forbids the edit. The row now calls 592bffb an exception. Issue #50 has An's approval at 00:06:02 on 2026-12-15, never edited since; the commit is from 00:13:16.
+- (3) Incident 5 said that 99fa53d was never pushed. It is in `main`; the first run after it, #7, is on 51a32ac, which holds its fix too.
+- (4) Incident 18 and the Lint row said that ESLint had failed on the draft. It failed on the line as posted in issue #50; the author's own run had passed. The report now counts three incidents caught by an automated gate, not four.
+- (5) The Spec subagent took the probes for Lint's only sure red runs. This log has real ones, all local (2026-11-21, 2026-11-22, 2026-12-13). Of the 32 red runs in CI, Format, Lint, Build and Seed twice have one each, on their probes; the report now says so.
+- (6) `HARNESS.md` said that it was kept up to date as the project went, and that one `git log` command shows every change of the rules file. Its own history shows bursts, and the command shows 18 of 21.
+- (7) The report's 139 entries with "nothing" twice could not be counted again: the ways tried gave 116 to 181. It now says 116 and how they are counted.
+- (8) Five pieces of work of 29 and 30 December had no entry here, and the prompts after 01:23 were not in `brief.md`.
+Rejected: finding 8, by An: `CLAUDE.md`, How we work 5, gives `FRONTEND.md` section 5 for the product owners' past answers, while three later answers are only in `BACKEND.md` section 9. It stays as it is.
+By hand: An chose the findings to correct, kept the total, and approved the changed lines, the prompts and the new text of #74 before the commits. Not run in this session: the gate blocks of `HARNESS.md` section 3. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — `checks/gates-final.txt`: both gate blocks run by An on a clean clone of ceb20f2
+
+Commit: 9ec80eb (`checks/gates-final.txt`), da8667d (`brief.md`, this prompt) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude (chat) for the block of commands; Claude Code (Claude Opus 5.6) for the copy and its checks (`cmp`, a Python script outside the repository, `npm run format:check`).
+Asked for: An's output file copied into `checks/` byte for byte, its results confirmed, no secret in it, and this entry.
+Kept: An ran the block in Git Bash on the morning of 2026-12-30 (the file says 9:09:59 AM), on a clean clone of ceb20f2. Claude (chat) had put the block together from `HARNESS.md` section 3 and added the part that writes the output to a file. The file has `exit 0` twice: root and client gates, 33 tests passed; server gates, 274 tests passed and the seed run twice; none failed or skipped. After ceb20f2 the branch adds only this file, this entry and this prompt in `brief.md`. The copy equals An's file (76,377 bytes). No value from `server/.env` that is a secret is in it, and no token, key, password or e-mail address was found by pattern.
+Changed:
+- (1) The Node version is missing from the line `node:` of the file, because Git Bash answered "stdout is not a tty" (the line above it). The file stays as it came out. Node for the root and client gates was v24.11.0, according to An; `HARNESS.md` section 3 asks for Node 22, which CI uses. The server gates ran in the `node:22-slim` container.
+- (2) The assistant's first count, with `grep`, gave a carriage return on all 1799 lines. `file` and `cat -A` showed none, and a count of the bytes gave 0, so Git stores the file unchanged.
+Rejected: nothing.
+By hand: An ran the gates, gave the facts about the run and the Node version, and approved this entry before the commits. The assistant did not run the gate blocks again. `format:check` passed, but it leaves out Markdown and `checks/`.
