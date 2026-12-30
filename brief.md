@@ -2287,3 +2287,27 @@ An, 2026-12-30 02:16, C5b: the findings corrected:
 > tự chấm, entry bổ sung, brief.md, entry phiên này. Push, cập
 > nhật mô tả PR #74, không merge.
 > In "KẾT QUẢ C5b" kèm trạng thái CI.
+
+An, 2026-12-30 09:19, C6a: the final gate run put in `checks/`:
+
+> Nhánh docs/pa5-dossier. Không dùng skill. Không merge, không
+> gắn tag. Không sửa HARNESS.md, CLAUDE.md hay bản tự chấm.
+>
+> 1. Chép ../gates-final.txt thành checks/gates-final.txt, giữ
+> nguyên từng byte. Xác nhận có 2 dòng "exit 0", 33 và 274
+> test pass, và file không chứa secret.
+>
+> 2. Thêm một entry cuối AI-LOG.md, đúng sự thật sau:
+> - An tự chạy khối lệnh trong Git Bash sáng 30/12. Khối lệnh
+>   do Claude (chat) ghép từ HARNESS §3, thêm phần ghi ra file.
+> - Chạy trên bản clone sạch của ceb20f2. Sau commit đó chỉ
+>   thêm file này, entry này và prompt này.
+> - Dòng "node:" trong file bị trống vì Git Bash báo "stdout is
+>   not a tty". Bản Node ở gốc là v24.11.0, theo An. Server
+>   chạy trong node:22-slim.
+>
+> 3. Chép nguyên văn prompt này vào cuối phần PA#5 của brief.md.
+>
+> Chạy format:check. Cho tôi xem entry rồi DỪNG. "ok" thì commit
+> riêng: gates-final.txt, brief.md, AI-LOG.md. Push.
+> In "KẾT QUẢ C6a" kèm mã commit cuối và trạng thái CI.
