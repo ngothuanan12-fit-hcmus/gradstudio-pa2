@@ -7521,3 +7521,21 @@ Changed:
 - (3) The entry on 637214b calls B2 "An's run". The assistant ran it, at An's request.
 Rejected: by An, in the interview: making the repository public for the link to the Actions page, and changing the placeholders in `.env.example`.
 By hand: An answered the interview and moved the working tree to `docs/pa5-dossier` in a separate terminal.
+
+### 2026-12-30 — the branch reviewed against `origin/main` (C5), then eight findings corrected (C5b)
+
+Commit: e9fbebd (`HARNESS.md`, incidents 5, 14 and 18 and the Lint row), 3a8391b (`HARNESS.md`, the opening line and the head of section 4), 4dea84d (`SELF_ASSESSMENT_REPORT.md`), acd152b (the late entry above), 47270ea (`brief.md`) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude Code (Claude Opus 5.6) with the `code-review` skill (mattpocock-skills) and two subagents, one on `CLAUDE.md` and one on the PA#5 rubric; the `pr` skill; `git` and `gh`; Python scripts outside the repository; `npm run format:check`.
+Asked for: first a read-only review, at most ten findings with their evidence; then findings 1 to 7 and 9 corrected, 8 left out, the total kept at 87, and nothing written without evidence.
+Kept: 87. Checked and right in the review: the 15 CI runs that `HARNESS.md` and the report name, the commands in `CLAUDE.md`, `HARNESS.md` section 3 and `ci.yml`, and no secret in the added lines. `brief.md` has six more prompts, from 01:23 to 02:16; each equals its source, and one "ok" was left out.
+Changed:
+- (1) The report said that one commit had edited a committed server test. `git log --all` on `server/test/` shows two: fc51648 as well, on the branch of #46, never merged. This log had named it on 2026-12-13.
+- (2) Incident 14 said that `CLAUDE.md` requires the lead's approval for such an edit. It does not; How we work 6 forbids the edit. The row now calls 592bffb an exception. Issue #50 has An's approval at 00:06:02 on 2026-12-15, never edited since; the commit is from 00:13:16.
+- (3) Incident 5 said that 99fa53d was never pushed. It is in `main`; the first run after it, #7, is on 51a32ac, which holds its fix too.
+- (4) Incident 18 and the Lint row said that ESLint had failed on the draft. It failed on the line as posted in issue #50; the author's own run had passed. The report now counts three incidents caught by an automated gate, not four.
+- (5) The Spec subagent took the probes for Lint's only sure red runs. This log has real ones, all local (2026-11-21, 2026-11-22, 2026-12-13). Of the 32 red runs in CI, Format, Lint, Build and Seed twice have one each, on their probes; the report now says so.
+- (6) `HARNESS.md` said that it was kept up to date as the project went, and that one `git log` command shows every change of the rules file. Its own history shows bursts, and the command shows 18 of 21.
+- (7) The report's 139 entries with "nothing" twice could not be counted again: the ways tried gave 116 to 181. It now says 116 and how they are counted.
+- (8) Five pieces of work of 29 and 30 December had no entry here, and the prompts after 01:23 were not in `brief.md`.
+Rejected: finding 8, by An: `CLAUDE.md`, How we work 5, gives `FRONTEND.md` section 5 for the product owners' past answers, while three later answers are only in `BACKEND.md` section 9. It stays as it is.
+By hand: An chose the findings to correct, kept the total, and approved the changed lines, the prompts and the new text of #74 before the commits. Not run in this session: the gate blocks of `HARNESS.md` section 3. `format:check` passed, but it leaves Markdown out.
