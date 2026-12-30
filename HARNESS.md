@@ -1,6 +1,6 @@
 # HARNESS — GradStudio
 
-How our assistant works inside a harness: the rules file it reads, the gates that run without us, and the log. Started on 2026-11-19 and kept up to date as the project goes (PA#5 hands it in with the final build). Every commit and run named here exists; `git show <hash>` shows it.
+How our assistant works inside a harness: the rules file it reads, the gates that run without us, and the log. Started on 2026-11-19 and written in bursts, on 19–22 November, 21–22 December and 29–30 December 2026, with no commit to this file from 23 November to 20 December (PA#5 hands it in with the final build). Every commit and run named here exists; `git show <hash>` shows it.
 
 ## 1. Team
 
@@ -70,7 +70,7 @@ Actions page: <https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2/actions>
 
 ## 4. Rules file timeline
 
-`CLAUDE.md`, from its first commit. `git log --follow -p -- CLAUDE.md` shows each change.
+`CLAUDE.md`, from its first commit, and `AGENTS.md`. `git log --follow -p -- CLAUDE.md` shows 18 of the 21 changes below. The other three are the merge `a52ad57` (`git show a52ad57 -- CLAUDE.md`) and the two commits that changed `AGENTS.md` but not `CLAUDE.md`, `098d942` and `0404bda` (`git log -p -- AGENTS.md`).
 
 | Date | Commit | Change | What made us change it |
 |---|---|---|---|
