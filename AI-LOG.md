@@ -7505,3 +7505,19 @@ Changed:
 - Correction: the entry of 2026-11-08, "customer schedule page: Done means checklist and screenshots", names commit 564a653, which does not exist here or on GitHub; the work it describes is in 80fc3ff.
 Rejected: counting the four changes to `test/mock.test.mjs` that An has not read (a5f6285, b34934b, bef09ff, baff6f0) as judged because the assistant read them. The report says that they have no verdict.
 By hand: An agreed to the total and the six marks, asked for the two edits of `HARNESS.md` and for this correction, and approved the changed lines before the commits. Not run in this session: the gate blocks of `HARNESS.md` section 3. `checks/gates-final.txt` does not exist yet, and the mark of criterion 2 depends on it. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — written late: 1A, 1B, the interview and B2 of 29 December, and the opening of pull request #74
+
+Commit: none in those sessions; the commit that adds this entry, on `docs/pa5-dossier`. Written on 2026-12-30 after 02:16, from Claude Code's own session files, because a review of the branch found no entry for them. The prompts are in `brief.md` (2026-12-29 20:06, 20:09, 20:24 to 20:57 and 21:39; 2026-12-30 01:04).
+Tool: Claude Code: Claude Opus 5.5 for 1A, 1B, the interview (`grill-me` skill, mattpocock-skills) and B2 (Docker, `postgres:17`); Claude Opus 5.6 for the pull request (`pr` skill, `gh`).
+Asked for: 1A, the hand-in files and the gates on a clone; 1B, `HARNESS.md`, secrets and loosened tests; the interview, a table of the PA#5 requirements, questions only about what the repository cannot answer, then tickets; B2, section 3 of `HARNESS.md` run as a marker would; then the push and the pull request. The first four were to change nothing in the repository.
+Kept:
+- The interview (20:24 to 21:05, on 052dea9): on a fresh clone, format, lint, 33 root tests and the build exit 0; the logs in the PA#2, PA#3 and PA#4 zips are unchanged at the start of this log; no real secret in 1277 commits; the 52 hashes and 13 runs that `HARNESS.md` then named exist; 16 tickets. The server tests were not run there, for want of an empty database.
+- B2 (21:39 to 21:49, a fresh clone of 052dea9, Windows, Node 24.11, a new database container): every gate exits 0 except the server's `npm test`, which exits 1 with 274 tests passed and six test files crashed at their end. It listed eight gaps in section 3, which a4eb442 rewrote later that evening.
+- Pull request #74, opened at 01:05 from b4ad05f with 19 commits: CI green on both jobs, Khánh asked to review.
+Changed:
+- (1) 1A and 1B ran on a clone of 5f017ca, the branch checked out at the time, 194 commits behind `main`: 1A counted 22 root tests, and 1B found no server gate in `HARNESS.md`. The interview's first check, HEAD against `origin/main`, caught it, and An had every conclusion from 5f017ca dropped.
+- (2) The backup of 306 log lines not yet committed came out as 115 bytes: a summary instead of the patch. `wc` caught it before anything was stashed. The 34 entries in those lines were already in `main` (0ef41d0).
+- (3) The entry on 637214b calls B2 "An's run". The assistant ran it, at An's request.
+Rejected: by An, in the interview: making the repository public for the link to the Actions page, and changing the placeholders in `.env.example`.
+By hand: An answered the interview and moved the working tree to `docs/pa5-dossier` in a separate terminal.
