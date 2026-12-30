@@ -2135,3 +2135,155 @@ An, 2026-12-30 01:23, C4a: approved with a corrected first sentence, and a check
 >
 > Sau đó commit riêng brief.md, commit riêng AI-LOG.md, push,
 > không merge. In "KẾT QUẢ C4a".
+
+An, 2026-12-30 01:23, C4b: `SELF_ASSESSMENT_REPORT.md` for PA#5:
+
+> Nhánh docs/pa5-dossier. Không dùng skill. Không merge.
+> Đọc trọn rubric PA#5, HARNESS.md, CLAUDE.md và bản
+> SELF_ASSESSMENT_REPORT.md của PA#4 để giữ đúng định dạng.
+> CHỈ sửa SELF_ASSESSMENT_REPORT.md và AI-LOG.md.
+>
+> Viết lại SELF_ASSESSMENT_REPORT.md cho PA#5:
+> 1. Bảng 6 tiêu chí: điểm tự chấm và bằng chứng (file, mục
+>    HARNESS, commit hoặc run CI). Tự mở kiểm tra từng bằng
+>    chứng. Với mỗi tiêu chí, so với cả mức cao nhất và mức kế
+>    dưới, rồi nói với tôi vì sao chọn mức đó.
+> 2. "What we did not manage", nói thẳng, tối thiểu gồm:
+>    - CLAUDE.md 710 từ, dài hơn mức đọc 2 phút;
+>    - nhiều commit harness dồn vào 21-22/12 và 29-30/12;
+>    - An đọc 5 trong 9 thay đổi của mock.test.mjs;
+>    - main không có branch protection;
+>    - vài bước ở §6 "not recorded";
+>    - server npm test chạy thẳng trên Windows bị exit 1;
+>    - PR #73 (giao diện) không nằm trong final.
+> 3. Tổng điểm khớp phép cộng. Đừng chấm cao để đẹp, cũng đừng
+>    hạ quá tay: lệch trong ±10 thì không bị trừ.
+>
+> checks/gates-final.txt CHƯA có, sẽ tạo ngay trước khi gắn
+> tag. Được dẫn tên file, nhưng nói rõ với tôi điểm tiêu chí 2
+> đang dựa vào file này. Không viết như thể đã chạy.
+>
+> Cho tôi xem toàn văn và lý do từng mức, rồi DỪNG. "ok" thì
+> commit riêng file này, rồi entry AI-LOG commit riêng, push.
+> In "KẾT QUẢ C4b".
+
+An, 2026-12-30 01:28, C4a-2: the entry that corrects c4a45bc, and `HARNESS.md` section 6:
+
+> Đồng ý, thêm entry đính chính. Không sửa c4a45bc.
+>
+> 1. Kiểm tra trước khi viết:
+> - Từng commit trong 5 commit: tra AI-LOG xem ai làm, bằng
+>   công cụ nào. Không có thì ghi "not recorded".
+> - So tên model trong các entry của An ngày 29-30/12 với lịch
+>   sử phiên. Sai chỗ nào thì gộp vào entry đính chính này.
+> - grep HARNESS.md và CLAUDE.md: còn câu nào nói trợ lý viết
+>   các test này không? HARNESS §6, cột Why, đang có.
+>
+> 2. Entry AI-LOG mới, đính chính c4a45bc: tác giả và công cụ
+> thật của 5 commit, model đúng. Ghi nguồn lỗi: câu "It wrote
+> much of this code and these tests" do Claude (chat) soạn mà
+> không kiểm tra, An đã duyệt.
+>
+> 3. HARNESS §6, cột Why, sửa thành ý: các thay đổi này do trợ
+> lý AI viết (ghi đúng công cụ theo bước 1), nên một người phải
+> đánh giá, không để trợ lý AI duyệt. Dẫn tới c4a45bc và entry
+> đính chính. Nếu bước 1 cho thấy ý này cũng sai thì DỪNG.
+>
+> SELF_ASSESSMENT_REPORT.md có thể đang được phiên khác sửa:
+> không đụng, không git add file đó.
+> Cho tôi xem cả hai phần rồi DỪNG. "ok" thì commit riêng
+> AI-LOG.md, rồi commit riêng HARNESS.md, push, không merge.
+> In "KẾT QUẢ C4a-2" kèm trạng thái CI.
+
+An, 2026-12-30 01:31, C4a-2: approved, with one sentence added:
+
+> ok, commit và push cả hai phần như bản nháp.
+> Thêm một câu ngắn vào Changed (1): lỗi này được phát hiện ở
+> bước nào, nhờ đối chiếu gì với gì. Không cần cho tôi xem lại.
+> Chỉ git add đúng file của từng commit.
+> In "KẾT QUẢ C4a-2" kèm trạng thái CI.
+
+An, 2026-12-30 01:49, C4b: the marks agreed, corrections before the commits:
+
+> Đồng ý tổng 87 và cả 6 mức điểm. Sửa trước khi commit:
+>
+> 1. HARNESS.md, được phép sửa:
+> a. §2 Gate changes: thêm MỘT câu về việc npm test ở gốc được
+>    giới hạn vào test/ (f06f591, 42b5409), lý do theo AI-LOG
+>    2026-12-09.
+> b. §5: thay "the commit after…" bằng mã thật: sự cố 5 là
+>    5e569f7, 10 là a42d18f, 11 là 1be6474, 12 là 1e07c34. Mở
+>    từng commit, đúng là bản sửa mới thay. Không đúng thì báo.
+>
+> 2. SELF_ASSESSMENT_REPORT.md: cập nhật tiêu chí 2 và 3 theo
+> hai sửa trên, giữ nguyên điểm. Mọi số đếm commit và entry ghi
+> rõ "up to <mã commit>", vì sau bản này còn vài commit nữa.
+>
+> 3. Entry AI-LOG của phiên này: thêm một dòng đính chính, mã
+> 564a653 ở entry 2026-11-08 không tồn tại, việc đó nằm ở
+> 80fc3ff. Không sửa entry cũ.
+>
+> Chạy format:check. Chỉ cho tôi xem các dòng đã đổi, rồi DỪNG.
+> "ok" thì commit riêng: HARNESS §2, HARNESS §5,
+> SELF_ASSESSMENT_REPORT.md, AI-LOG.md. Push, không merge.
+> In "KẾT QUẢ C4b" kèm trạng thái CI.
+
+An, 2026-12-30 02:04, C5: the branch reviewed against `origin/main`:
+
+> Nhánh docs/pa5-dossier. Dùng skill code-review của bộ
+> mattpocock-skills, so nhánh này với origin/main. Chỉ đọc:
+> không sửa, không commit, không push. Tối đa 2 agent con.
+>
+> Trục Standards: CLAUDE.md.
+> Trục Spec: rubric PA#5 hạn 30/12/2026 (KHÔNG dùng bản cũ hạn
+> 23/12 ở thư mục cha): What you hand in, 7 mục của HARNESS.md
+> và 6 tiêu chí.
+>
+> Soi kỹ:
+> 1. Cùng một sự kiện hay con số có nói khác nhau giữa
+>    HARNESS.md, SELF_ASSESSMENT_REPORT.md, CLAUDE.md và
+>    AI-LOG.md không? Ví dụ số gate, số sự cố, số NEVER, số từ,
+>    ai đã chạy bước nào.
+> 2. Lệnh trong CLAUDE.md, HARNESS §3 và ci.yml có khớp không?
+> 3. Câu nào khẳng định mạnh hơn bằng chứng nó dẫn?
+> 4. Commit, run, file, số mục được dẫn có tồn tại và đúng nội
+>    dung không? Chỉ kiểm tra phần mới so với origin/main.
+> 5. Có lộ mật khẩu, key hay thông tin riêng không?
+>
+> Bỏ qua văn phong và các prompt chép trong brief.md. Không báo
+> lại điều đã ghi ở "What we did not manage".
+>
+> Tối đa 10 lỗi, xếp theo điểm có thể mất. Mỗi lỗi ghi: file và
+> dòng, bằng chứng, tiêu chí, cách sửa trong một câu. Tách "đã
+> xác nhận" và "nghi ngờ". Không có lỗi thì nói không có, đừng
+> cố tìm cho đủ. In "KẾT QUẢ C5" rồi DỪNG.
+
+An, 2026-12-30 02:16, C5b: the findings corrected:
+
+> Giờ được phép sửa. Sửa lỗi 1-7 và điểm 9, bỏ lỗi 8. Giữ tổng
+> 87. Chỉ viết điều có bằng chứng. Cách sửa nào bạn đề xuất mà
+> không xác minh được thì DỪNG hỏi tôi.
+>
+> 1. HARNESS.md:
+> - Lỗi 2, 3, 4: sửa như đề xuất. Lỗi 2: mở issue #50 xác nhận
+>   An duyệt TRƯỚC commit 592bffb rồi mới viết.
+> - Lỗi 6, 7: sửa như đề xuất.
+> 2. SELF_ASSESSMENT_REPORT.md:
+> - Lỗi 1: lý do của fc51648 lấy từ AI-LOG hoặc PR #46.
+> - Lỗi 4: soát mọi câu dựa vào sự cố ESLint, gồm số sự cố do
+>   gate tự động bắt và gate nào chỉ đỏ ở commit cố ý phá.
+> - Điểm 9: dùng 116, nêu rõ cách đếm và mốc commit.
+> 3. AI-LOG.md, một entry ghi bổ sung cho các phiên 29-30/12
+>    chưa có entry: 1A, 1B, phỏng vấn, mở PR #74, và B2 nếu
+>    cũng thiếu. Ghi rõ là viết muộn. Không sửa entry cũ.
+> 4. brief.md: chép nốt prompt từ sau 01:23, mọi phiên, gồm cả
+>    prompt này, theo đúng cách của phần PA#5 đã có.
+> 5. AI-LOG.md, một entry cho phiên này. Lỗi 8 ghi ở Rejected.
+> 6. Soạn lại tiêu đề và mô tả PR #74 cho đúng hiện trạng.
+>
+> Chạy format:check. Cho tôi xem các dòng đã đổi, danh sách
+> prompt vừa chép và mô tả PR mới, rồi DỪNG.
+> "ok" thì commit riêng: HARNESS lỗi 2-4, HARNESS lỗi 6-7, bản
+> tự chấm, entry bổ sung, brief.md, entry phiên này. Push, cập
+> nhật mô tả PR #74, không merge.
+> In "KẾT QUẢ C5b" kèm trạng thái CI.
