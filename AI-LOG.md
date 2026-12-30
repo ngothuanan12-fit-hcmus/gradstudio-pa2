@@ -7539,3 +7539,15 @@ Changed:
 - (8) Five pieces of work of 29 and 30 December had no entry here, and the prompts after 01:23 were not in `brief.md`.
 Rejected: finding 8, by An: `CLAUDE.md`, How we work 5, gives `FRONTEND.md` section 5 for the product owners' past answers, while three later answers are only in `BACKEND.md` section 9. It stays as it is.
 By hand: An chose the findings to correct, kept the total, and approved the changed lines, the prompts and the new text of #74 before the commits. Not run in this session: the gate blocks of `HARNESS.md` section 3. `format:check` passed, but it leaves Markdown out.
+
+### 2026-12-30 — `checks/gates-final.txt`: both gate blocks run by An on a clean clone of ceb20f2
+
+Commit: 9ec80eb (`checks/gates-final.txt`), da8667d (`brief.md`, this prompt) and the commit that adds this entry, on `docs/pa5-dossier`.
+Tool: Claude (chat) for the block of commands; Claude Code (Claude Opus 5.6) for the copy and its checks (`cmp`, a Python script outside the repository, `npm run format:check`).
+Asked for: An's output file copied into `checks/` byte for byte, its results confirmed, no secret in it, and this entry.
+Kept: An ran the block in Git Bash on the morning of 2026-12-30 (the file says 9:09:59 AM), on a clean clone of ceb20f2. Claude (chat) had put the block together from `HARNESS.md` section 3 and added the part that writes the output to a file. The file has `exit 0` twice: root and client gates, 33 tests passed; server gates, 274 tests passed and the seed run twice; none failed or skipped. After ceb20f2 the branch adds only this file, this entry and this prompt in `brief.md`. The copy equals An's file (76,377 bytes). No value from `server/.env` that is a secret is in it, and no token, key, password or e-mail address was found by pattern.
+Changed:
+- (1) The Node version is missing from the line `node:` of the file, because Git Bash answered "stdout is not a tty" (the line above it). The file stays as it came out. Node for the root and client gates was v24.11.0, according to An; `HARNESS.md` section 3 asks for Node 22, which CI uses. The server gates ran in the `node:22-slim` container.
+- (2) The assistant's first count, with `grep`, gave a carriage return on all 1799 lines. `file` and `cat -A` showed none, and a count of the bytes gave 0, so Git stores the file unchanged.
+Rejected: nothing.
+By hand: An ran the gates, gave the facts about the run and the Node version, and approved this entry before the commits. The assistant did not run the gate blocks again. `format:check` passed, but it leaves out Markdown and `checks/`.
