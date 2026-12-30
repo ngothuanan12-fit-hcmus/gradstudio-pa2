@@ -2311,3 +2311,92 @@ An, 2026-12-30 09:19, C6a: the final gate run put in `checks/`:
 > Chạy format:check. Cho tôi xem entry rồi DỪNG. "ok" thì commit
 > riêng: gates-final.txt, brief.md, AI-LOG.md. Push.
 > In "KẾT QUẢ C6a" kèm mã commit cuối và trạng thái CI.
+
+An, 2026-12-30 09:28, C6a: the description of pull request #74:
+
+> ok, sửa mô tả PR #74
+
+An, 2026-12-30 09:31, C6a: two more places in that description:
+
+> ok, sửa cả hai chỗ trong mô tả PR #74
+
+An, 2026-12-30 12:00, C6a: pull request #74 merged:
+
+> đã merge
+
+An, 2026-12-30 12:27, C6a: the first tag `final` and its zip checked:
+
+> đã gắn tag và nén xong, kiểm tra file zip
+
+An, 2026-12-30 12:30, C6a: what could still raise the mark:
+
+> khoan đã mình muốn điểm từ 90 mới được, bạn xóa các zip cũ và xem nên điều chỉnh gì giúp mình
+
+An, 2026-12-30 12:40, E1: the repository checked before making it public:
+
+> Chỉ đọc. Không sửa, commit, push hay đổi cài đặt GitHub.
+> Kiểm tra repo trước khi chuyển public. Dùng script, chỉ in
+> vị trí và loại dữ liệu, KHÔNG in giá trị.
+>
+> 1. Tìm key, token, mật khẩu, số điện thoại, địa chỉ nhà, đường
+>    dẫn tới tài liệu riêng trong: mô tả và comment của mọi
+>    issue, PR, review; log của mọi run Actions; artifact; và
+>    commit chỉ có trong refs/pull/*.
+> 2. So với giá trị thật trong server/.env và marking.env.
+> 3. Repo có chứa đề, rubric hay tài liệu của giảng viên không?
+> 4. Rubric và luật môn học có câu nào về repo public không?
+>
+> Phần nào không đọc được thì ghi "chưa kiểm tra", kèm số
+> lượng. Tối đa 30 dòng, mở đầu "KẾT QUẢ E1".
+
+In E1b, `[che]` replaces a comment number and two commit hashes, because they lead to student IDs of people outside the team. Nothing else in these prompts was changed.
+
+An, 2026-12-30 13:03, E1b: the student IDs found by E1:
+
+> Vẫn chỉ đọc. Kiểm tra tiếp các mã sinh viên, KHÔNG in mã hay
+> họ tên, chỉ in kết luận:
+>
+> 1. 3 mã ở comment [che] (issue #47) và 3 mã trong lịch
+> sử brief.md ([che]) có đúng là 3 mã ví dụ trong
+> rubric (tên zip mẫu 24120001-24120042-24120117) không?
+> 2. 3 mã kèm họ tên ở docs/pa1/README.md: chính nhóm đó có
+> đang công khai mã và họ tên này trong repo public của họ
+> không? Ghi link file, không ghi nội dung.
+> 3. Còn mã sinh viên hay họ tên người ngoài nhóm nào khác ở
+> main, issue, PR không?
+>
+> Tối đa 10 dòng, mở đầu "KẾT QUẢ E1b".
+
+An, 2026-12-30 13:10, E2: round 2 of the dossier:
+
+> Tạo nhánh docs/pa5-round2 từ origin/main mới nhất. Skill:
+> writing-for-agents, chỉ dùng cho CLAUDE.md. Không merge,
+> không gắn tag. Chỉ viết điều có bằng chứng.
+>
+> 1. Dùng gh kiểm tra: PR #74 đã merge, repo PUBLIC, main cần PR
+>    và 1 approve, áp dụng cả với admin. Thiếu thì DỪNG.
+> 2. Sau khi mục 1 đạt: trong bản clone tạm, tạo một commit rỗng
+>    và thử push thẳng main. Phải bị từ chối. Lưu output.
+> 3. CLAUDE.md: rút còn tối đa 600 từ, giữ mọi luật, đúng nghĩa,
+>    đúng số thứ tự. Không được thì giữ nguyên 710 từ.
+> 4. HARNESS.md: §4 thêm dòng nếu CLAUDE.md đổi. §6 sửa hai dòng
+>    "public" và "push main": An tự chuyển public và bật bảo vệ
+>    ngày 30/12, trước đó không có gì chặn. Dẫn output mục 2.
+> 5. SELF_ASSESSMENT_REPORT.md: tiêu chí 2 là 24, tiêu chí 5 là 9,
+>    tiêu chí 1 là 14 CHỈ KHI mục 3 đạt. Sửa lý do và "What we did
+>    not manage" cho khớp. Tiêu chí 3, 4, 6 giữ nguyên. Bạn thấy
+>    mức nào không đủ bằng chứng thì nói thẳng.
+> 6. brief.md: chép nốt prompt PA#5 từ sau C6a. AI-LOG.md: một
+>    entry cho phiên này.
+>
+> Chạy format:check, cho tôi xem phần đã đổi rồi DỪNG. "ok" thì
+> commit riêng từng file, push, mở PR và mời Khánh review.
+> In "KẾT QUẢ E2" kèm tổng điểm và trạng thái CI.
+
+An, 2026-12-30 13:16, E2: `main` protected, then the rest:
+
+> xong, kiểm tra lại mục 1 rồi làm tiếp
+
+An, 2026-12-30 14:55, E2: the changes approved, and two more places in `HARNESS.md` section 6:
+
+> ok, sửa cả §6

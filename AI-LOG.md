@@ -7551,3 +7551,20 @@ Changed:
 - (2) The assistant's first count, with `grep`, gave a carriage return on all 1799 lines. `file` and `cat -A` showed none, and a count of the bytes gave 0, so Git stores the file unchanged.
 Rejected: nothing.
 By hand: An ran the gates, gave the facts about the run and the Node version, and approved this entry before the commits. The assistant did not run the gate blocks again. `format:check` passed, but it leaves out Markdown and `checks/`.
+
+### 2026-12-30 — round 2: `main` protected, `CLAUDE.md` at 600 words, the report at 90
+
+Commit: f83fc8e (`CLAUDE.md`), ed31687 (`checks/push-main-rejected.txt`), 06affd7 (`HARNESS.md`, sections 4 and 6), 688e48d (`SELF_ASSESSMENT_REPORT.md`), 0c849ea (`brief.md`) and the commit that adds this entry, on `docs/pa5-round2`.
+Tool: Claude Code (Claude Opus 5.6); the `writing-for-agents` skill (mattpocock-skills), for `CLAUDE.md` only; `gh api` (read only) for the protection, the visibility and the admin rights; a shell script and Python scripts outside the repository; `npm run format:check`.
+Asked for: first the state of GitHub checked, stopping if anything was missing; one direct push to `main` that must be refused; `CLAUDE.md` at 600 words or fewer with every rule and number kept, or left at 710; `HARNESS.md` sections 4 and 6, the report (criterion 2 at 24, 5 at 9, 1 at 14 only if the file reached 600), the prompts after C6a, and this entry.
+Kept:
+- GitHub: #74 merged, the repository public (it opens signed out), `main` asks for a pull request with one approval, from admins too. A direct push of an empty commit from a throwaway clone was refused (`GH006`), and `main` stayed at 2839adf.
+- `CLAUDE.md`: 600 words by `wc -w`. A script compared it with the old file: How we work 1 to 6, NEVER 1 to 22 and the seven dates are all there.
+- The report: 90 (14, 24, 23, 17, 9, 3). The links to the Actions page, three runs, issue #50 and #74 open signed out.
+Changed:
+- (1) At 13:10 the check stopped the work: the request took `main` to be protected, but `gh api` answered "Branch not protected", with no ruleset either. An turned the protection on, and the check passed at 13:16.
+- (2) The assistant's first three drafts of `CLAUDE.md` had 656, 630 and 615 words; `wc -w` showed it. The last cuts were examples and explanations, listed in `HARNESS.md` section 4.
+- (3) The report and `HARNESS.md` section 6 said that the repository was private and that nothing blocked a push to `main`. Both were true that morning and are corrected.
+- (4) Section 6 also still said that the tag `final` was not made, while `git for-each-ref` showed one, made at 12:21 on 2839adf. The request named two rows only, so the assistant left these two places and told An, who asked for them to be corrected too.
+Rejected: calling `CLAUDE.md` a two-minute read. At the speed the report used before, 600 words take about two and a half minutes, and the report says so.
+By hand: An made the repository public, turned on the protection, set the three marks, and approved the changed lines before the commits. Not run in this session: the gate blocks of `HARNESS.md` section 3. `format:check` passed, but it leaves out Markdown and `checks/`.
