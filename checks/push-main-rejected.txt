@@ -1,0 +1,17 @@
+A direct push to main, tried once from a throwaway clone. Expected: refused.
+Date: 2026-12-30 13:17:49 +0700
+Account: ngothuanan12-fit-hcmus (admin of the repository: true)
+Protection of main, read just before with gh api: required approvals: 1, applies to admins: true, force pushes allowed: false
+main before: 2839adf7f06e801e068a0f1b98df4f143040bfce
+Empty commit, only in the clone: 3e4a1b2cae13253e6c17b0cd29354d6174879ed5
+
+$ git push origin main
+remote: error: GH006: Protected branch update failed for refs/heads/main.        
+remote: 
+remote: - Changes must be made through a pull request.        
+To https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2.git
+ ! [remote rejected] main -> main (protected branch hook declined)
+error: failed to push some refs to 'https://github.com/ngothuanan12-fit-hcmus/gradstudio-pa2.git'
+exit 1
+
+main after, read with git ls-remote: 2839adf7f06e801e068a0f1b98df4f143040bfce
