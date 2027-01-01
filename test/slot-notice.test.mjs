@@ -48,3 +48,22 @@ test('a slot refused for the clash already on screen is said once, as refused, w
   assert.equal(shown.notice.refused, true);
   assert.equal(shown.notice.freeTime.shoot.from, '14:00');
 });
+
+// The Sunday example of 03-conversations.md: outside opening hours there is no free time to offer.
+test('a refused clash with no free time takes the place of a check that had said free', () => {
+  const refusal = {
+    slot: MORNING,
+    message: 'Chủ nhật studio mở 08:00–18:00.',
+    details: {
+      conflicts: [{ who: 'Giờ mở cửa studio', kind: 'hours', date: '2026-10-25', from: '08:00', to: '18:00' }],
+      freeTime: null,
+    },
+  };
+
+  const shown = slotNotices({ slot: MORNING, check: FREE, refusal });
+
+  assert.equal(shown.error, null);
+  assert.equal(shown.notice.available, false);
+  assert.equal(shown.notice.refused, true);
+  assert.equal(shown.notice.freeTime, null);
+});
