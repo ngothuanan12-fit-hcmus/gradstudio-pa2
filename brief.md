@@ -1765,3 +1765,7 @@ An:
 An, after the faults and the place to test were proposed:
 
 > chạy tdd cho lỗi thông báo lặp trên nhánh ui/soft-shapes đi
+
+An, after the report, which named two points left and asked about them and the push:
+
+> sửa nốt hai điểm đó rồi push lên PR #73 đi /mattpocock-skills:ask-matt
