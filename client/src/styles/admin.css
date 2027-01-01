@@ -1477,6 +1477,16 @@ p.avail-banner {
   display: block;
 }
 
+/* The place of the answer about a picked slot takes the focus when one of its buttons goes away. The ring runs on the
+   banner's own edge: outside it, the form's edge would cut it. */
+.slot-answer {
+  border-radius: var(--radius-field);
+}
+.slot-answer:focus-visible,
+.avail-banner:focus-visible {
+  outline-offset: -2px;
+}
+
 .avail-banner p {
   margin: 0;
 }

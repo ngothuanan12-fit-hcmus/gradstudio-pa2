@@ -145,6 +145,8 @@ export default function ProposalForm({
   const [submitting, setSubmitting] = useState(false);
   const sendingRef = useRef(false);
   const schedLinkRef = useRef(null);
+  // The answer about the slot. A button in it goes away with the answer it is part of, so the focus stays here.
+  const answerRef = useRef(null);
 
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
   const [checkAttempt, setCheckAttempt] = useState(0);
@@ -328,6 +330,12 @@ export default function ProposalForm({
     }
     patchDraft(patch);
     setRefusal(null);
+    answerRef.current?.focus();
+  }
+
+  function retryCheck() {
+    setCheckAttempt((n) => n + 1);
+    answerRef.current?.focus();
   }
 
   function validateLocal() {
@@ -643,7 +651,14 @@ export default function ProposalForm({
         </div>
 
         {/* The live check's answer, or the API's refusal of this slot */}
-        <div className="schedule-check-box" aria-live="polite">
+        <div
+          ref={answerRef}
+          className="schedule-check-box slot-answer"
+          role="group"
+          aria-label="Kết quả kiểm tra lịch"
+          aria-live="polite"
+          tabIndex={-1}
+        >
           {notice ? (
             <SlotNotice notice={notice} notDone="Chưa gửi đề xuất.">
               {!notice.available && notice.freeTime ? (
@@ -665,7 +680,7 @@ export default function ProposalForm({
                 <Icon name="alert" /> {checkState.error}
               </p>
               <div className="avail-actions">
-                <Button variant="secondary" className="btn-compact" onClick={() => setCheckAttempt((n) => n + 1)}>
+                <Button variant="secondary" className="btn-compact" onClick={retryCheck}>
                   Thử lại
                 </Button>
               </div>

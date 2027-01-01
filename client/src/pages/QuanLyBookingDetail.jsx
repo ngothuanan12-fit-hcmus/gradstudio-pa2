@@ -131,6 +131,7 @@ function BookingDetailBody({
   const [cancelDone, setCancelDone] = useState('');
   const cancelAction = useAction();
 
+  const checkButtonRef = useRef(null);
   const cancelStartButtonRef = useRef(null);
   const cancelConfirmHeadingRef = useRef(null);
   const cancelReasonInputRef = useRef(null);
@@ -307,6 +308,8 @@ function BookingDetailBody({
     }
     setCheckResult(null);
     setSaveError(null);
+    // The pressed button goes away with the answer; the next step is to check the new time, or to save it.
+    checkButtonRef.current?.focus();
   }
 
   function buildExtrasPayload() {
@@ -986,6 +989,7 @@ function BookingDetailBody({
 
           <div className="detail-form-actions">
             <Button
+              ref={checkButtonRef}
               variant="secondary"
               type="button"
               aria-disabled={slotLocked || checkAction.busy ? 'true' : undefined}

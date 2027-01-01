@@ -261,6 +261,8 @@ function DraftBookingForm({
   const [checkAttempt, setCheckAttempt] = useState(0);
   const createAction = useAction();
   const proposeAction = useAction();
+  // The answer about the slot. A button in it goes away with the answer it is part of, so the focus stays here.
+  const answerRef = useRef(null);
   const schedBtnRef = useRef(null);
 
   const [checkState, setCheckState] = useState({ status: 'idle', data: null, error: null });
@@ -415,6 +417,7 @@ function DraftBookingForm({
     }
     patchDraft(patch);
     setRefusal(null);
+    answerRef.current?.focus();
   }
 
   function applyFreeTime(freeTime) {
@@ -431,6 +434,13 @@ function DraftBookingForm({
     }
     patchDraft(patch);
     setRefusal(null);
+    answerRef.current?.focus();
+  }
+
+  function retryCheck() {
+    if (scheduleQuery.status === 'error') scheduleQuery.retry();
+    setCheckAttempt((n) => n + 1);
+    answerRef.current?.focus();
   }
 
   const slotMatchesAgreed = Boolean(
@@ -606,7 +616,14 @@ function DraftBookingForm({
       </div>
 
       {/* Live status & clash banner */}
-      <div aria-live="polite">
+      <div
+        ref={answerRef}
+        className="slot-answer"
+        role="group"
+        aria-label="Kết quả kiểm tra lịch"
+        aria-live="polite"
+        tabIndex={-1}
+      >
         {checkState.status === 'loading' ? (
           <p className="avail-banner is-checking">Đang kiểm tra lịch trống…</p>
         ) : checkState.status === 'error' ? (
@@ -615,14 +632,7 @@ function DraftBookingForm({
               <Icon name="alert" /> {checkState.error}
             </p>
             <div className="avail-actions">
-              <Button
-                variant="secondary"
-                className="btn-compact"
-                onClick={() => {
-                  if (scheduleQuery.status === 'error') scheduleQuery.retry();
-                  setCheckAttempt((n) => n + 1);
-                }}
-              >
+              <Button variant="secondary" className="btn-compact" onClick={retryCheck}>
                 Thử lại
               </Button>
             </div>
