@@ -1751,3 +1751,17 @@ An, after the report of phase 1 (seven major findings, M1 to M7, and twelve mino
 An, after the report of phase 2:
 
 > đồng ý, commit rồi push lên PR #73
+
+### 2027-01-01 (An) — the clash said twice when a proposal is sent
+
+An, with a picture of the proposal form:
+
+> khi bấm đề xuất chốt lịch thì thấy Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: makeup 13:00–14:00, chụp 14:00–16:00. nhưng khi vẫn bấm gửi đề xuất thì xuất hiện thêm một thông báo y hệt nữa thì có cần thiết không kiểm tra lại chính xác mock của phần này, PA và rubric của phần này
+
+An:
+
+> /mattpocock-skills:ask-matt dùng skill để biết vấn đề này cần skill nào để kiểm tra thêm và giải quyết triệt để
+
+An, after the faults and the place to test were proposed:
+
+> chạy tdd cho lỗi thông báo lặp trên nhánh ui/soft-shapes đi
