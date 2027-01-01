@@ -643,7 +643,7 @@ function DraftBookingForm({
               <div className="avail-actions">
                 {!isAgreedSlot ? (
                   <Button variant="secondary" className="btn-compact" onClick={restoreAgreedSlot}>
-                    Chọn giờ trống ({agreedProposal.shoot.from})
+                    Quay lại giờ đã chốt ({agreedProposal.shoot.from})
                   </Button>
                 ) : null}
                 {notice.freeTime &&
