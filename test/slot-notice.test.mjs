@@ -36,3 +36,15 @@ test('a refusal says nothing about the slot picked after it', () => {
   assert.equal(shown.error, null);
   assert.equal(shown.notice.available, true);
 });
+
+test('a slot refused for the clash already on screen is said once, as refused, with its free time', () => {
+  const check = { available: false, message: BUSY_MESSAGE, ...BUSY_DETAILS };
+  const refusal = { slot: MORNING, message: BUSY_MESSAGE, details: BUSY_DETAILS };
+
+  const shown = slotNotices({ slot: MORNING, check, refusal });
+
+  assert.equal(shown.error, null);
+  assert.equal(shown.notice.available, false);
+  assert.equal(shown.notice.refused, true);
+  assert.equal(shown.notice.freeTime.shoot.from, '14:00');
+});
