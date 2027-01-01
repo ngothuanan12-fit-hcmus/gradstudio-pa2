@@ -1,0 +1,38 @@
+// What the two forms that pick a slot say about it (PA#3 G5). The answers are the examples of docs/api/:
+// 04-schedule.md for the check, 03-conversations.md for the refused proposal. The tests look at which answer is shown,
+// never at its wording.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { slotNotices } from '../client/src/utils/slotNotice.js';
+
+const MORNING = {
+  date: '2026-10-24',
+  makeup: { from: '08:00', to: '09:00', staffId: 'u-mai' },
+  shoot: { from: '09:00', to: '11:00', staffId: 'u-tuan', roomId: 'r-b' },
+};
+const AFTERNOON = {
+  date: '2026-10-24',
+  makeup: { from: '13:00', to: '14:00', staffId: 'u-mai' },
+  shoot: { from: '14:00', to: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+};
+
+const FREE = {
+  available: true,
+  message: 'Lịch trống: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.',
+  conflicts: [],
+  freeTime: null,
+};
+const BUSY_MESSAGE = 'Mai (makeup) bận 08:00–12:00 ngày 24/10/2026. Giờ trống: makeup 13:00–14:00, chụp 14:00–16:00.';
+const BUSY_DETAILS = {
+  conflicts: [{ who: 'Mai', kind: 'staff', date: '2026-10-24', from: '08:00', to: '12:00' }],
+  freeTime: { makeup: { from: '13:00', to: '14:00' }, shoot: { from: '14:00', to: '16:00' } },
+};
+
+test('a refusal says nothing about the slot picked after it', () => {
+  const refusal = { slot: MORNING, message: BUSY_MESSAGE, details: BUSY_DETAILS };
+
+  const shown = slotNotices({ slot: AFTERNOON, check: FREE, refusal });
+
+  assert.equal(shown.error, null);
+  assert.equal(shown.notice.available, true);
+});
