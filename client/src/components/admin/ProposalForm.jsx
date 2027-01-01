@@ -18,6 +18,7 @@ import EmptyState from '../EmptyState.jsx';
 import ErrorState from '../ErrorState.jsx';
 import Icon from '../Icon.jsx';
 import LoadingState from '../LoadingState.jsx';
+import SlotNotice from '../SlotNotice.jsx';
 import StatusBadge from '../StatusBadge.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
 import Select from '../ui/Select.jsx';
@@ -483,7 +484,11 @@ export default function ProposalForm({
     shootDurationMin > 0 &&
     shootDurationMin < intendedShootDuration;
 
-  const { notice, error } = slotNotices({ slot, check: checkState.data, refusal });
+  const { notice, error } = slotNotices({
+    slot,
+    check: checkState.status === 'ready' ? checkState.data : null,
+    refusal,
+  });
 
   return (
     <div className="inspector-body">
@@ -637,9 +642,22 @@ export default function ProposalForm({
           />
         </div>
 
-        {/* Live schedule check result */}
+        {/* The live check's answer, or the API's refusal of this slot */}
         <div className="schedule-check-box" aria-live="polite">
-          {checkState.status === 'loading' ? (
+          {notice ? (
+            <SlotNotice notice={notice} notDone="Chưa gửi đề xuất.">
+              {!notice.available && notice.freeTime ? (
+                <>
+                  <Button variant="secondary" className="btn-compact" onClick={() => applyFreeTime(notice.freeTime)}>
+                    Chọn giờ trống ({notice.freeTime.shoot.from}–{notice.freeTime.shoot.to})
+                  </Button>
+                  <p className="field-hint">Có thể bấm giờ gợi ý hoặc tự chọn ngày, giờ, thợ và phòng bất kỳ ở trên.</p>
+                </>
+              ) : !notice.available ? (
+                <p className="field-hint">Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên.</p>
+              ) : null}
+            </SlotNotice>
+          ) : checkState.status === 'loading' ? (
             <p className="avail-banner is-checking">Đang kiểm tra lịch trống…</p>
           ) : checkState.status === 'error' ? (
             <div className="avail-banner is-conflict" role="alert">
@@ -651,22 +669,6 @@ export default function ProposalForm({
                   Thử lại
                 </Button>
               </div>
-            </div>
-          ) : notice ? (
-            <div className={`avail-banner ${notice.available ? 'is-free' : 'is-conflict'}`}>
-              <p>
-                <Icon name={notice.available ? 'check' : 'alert'} /> {notice.message}
-              </p>
-              {!notice.available && notice.freeTime ? (
-                <>
-                  <Button variant="secondary" className="btn-compact" onClick={() => applyFreeTime(notice.freeTime)}>
-                    Chọn giờ trống ({notice.freeTime.shoot.from}–{notice.freeTime.shoot.to})
-                  </Button>
-                  <p className="field-hint">Có thể bấm giờ gợi ý hoặc tự chọn ngày, giờ, thợ và phòng bất kỳ ở trên.</p>
-                </>
-              ) : !notice.available ? (
-                <p className="field-hint">Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên.</p>
-              ) : null}
             </div>
           ) : null}
         </div>
@@ -683,11 +685,6 @@ export default function ProposalForm({
         {error ? (
           <div className="form-error" role="alert">
             <p>{error.message}</p>
-            {error.details?.freeTime ? (
-              <Button variant="secondary" className="btn-compact" onClick={() => applyFreeTime(error.details.freeTime)}>
-                Áp dụng giờ trống ({error.details.freeTime.shoot.from}–{error.details.freeTime.shoot.to})
-              </Button>
-            ) : null}
           </div>
         ) : null}
 
