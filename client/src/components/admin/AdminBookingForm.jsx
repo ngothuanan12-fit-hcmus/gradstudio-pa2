@@ -14,6 +14,7 @@ import {
   includeTimeOption,
   parseOpeningHours,
 } from '../../utils/schedule.js';
+import { slotNotices } from '../../utils/slotNotice.js';
 import { BOOKING_TONE } from '../../utils/status.js';
 import { fmtTime, toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
@@ -23,6 +24,7 @@ import EmptyState from '../EmptyState.jsx';
 import ErrorState from '../ErrorState.jsx';
 import Icon from '../Icon.jsx';
 import LoadingState from '../LoadingState.jsx';
+import SlotNotice from '../SlotNotice.jsx';
 import StatusBadge from '../StatusBadge.jsx';
 import TextField from '../TextField.jsx';
 import DatePicker from '../ui/DatePicker.jsx';
@@ -254,7 +256,8 @@ function DraftBookingForm({
   } = draft;
 
   const [fieldErrors, setFieldErrors] = useState({});
-  const [submitError, setSubmitError] = useState(null);
+  // The API's refusal of what was sent: { slot, notDone, message, details }.
+  const [refusal, setRefusal] = useState(null);
   const [checkAttempt, setCheckAttempt] = useState(0);
   const createAction = useAction();
   const proposeAction = useAction();
@@ -411,7 +414,7 @@ function DraftBookingForm({
       patch.makeupStaffId = '';
     }
     patchDraft(patch);
-    setSubmitError(null);
+    setRefusal(null);
   }
 
   function applyFreeTime(freeTime) {
@@ -427,7 +430,7 @@ function DraftBookingForm({
       patch.shootTo = freeTime.shoot.to;
     }
     patchDraft(patch);
-    setSubmitError(null);
+    setRefusal(null);
   }
 
   const slotMatchesAgreed = Boolean(
@@ -440,30 +443,42 @@ function DraftBookingForm({
     (!makeupStaffId || (makeupFrom === agreedProposal.makeup.from && makeupTo === agreedProposal.makeup.to)),
   );
 
-  const hasConflict = checkState.data ? !checkState.data.available : false;
+  // The agreed time with the agreed staff: when it is busy, going back to it is no way out.
+  const isAgreedSlot =
+    slotMatchesAgreed &&
+    resolvedShootStaffId === agreedProposal.shoot.staffId &&
+    (!makeupStaffId || makeupStaffId === agreedProposal.makeup.staffId);
+
+  const { notice, error } = slotNotices({ slot: checkBody, check: checkState.data, refusal });
+  const hasConflict = notice ? !notice.available : false;
 
   async function handleProposeNewSlot() {
     if (proposeAction.busy) return;
     patchDraft({ proposeDone: '' });
-    setSubmitError(null);
+    setRefusal(null);
     await proposeAction.run(async () => {
-      const updated = await api(`/conversations/${conv.id}/proposals`, {
-        method: 'POST',
-        body: {
-          date,
-          makeup: makeupStaffId ? { from: makeupFrom, to: makeupTo, staffId: makeupStaffId } : null,
-          shoot: { from: shootFrom, to: shootTo, staffId: resolvedShootStaffId, roomId: resolvedRoomId },
-        },
-      });
-      onConversationUpdated(updated);
-      patchDraft({ proposeDone: 'Đã gửi đề xuất giờ mới vào hội thoại để khách xác nhận.' });
+      try {
+        const updated = await api(`/conversations/${conv.id}/proposals`, {
+          method: 'POST',
+          body: {
+            date,
+            makeup: makeupStaffId ? { from: makeupFrom, to: makeupTo, staffId: makeupStaffId } : null,
+            shoot: { from: shootFrom, to: shootTo, staffId: resolvedShootStaffId, roomId: resolvedRoomId },
+          },
+        });
+        onConversationUpdated(updated);
+        patchDraft({ proposeDone: 'Đã gửi đề xuất giờ mới vào hội thoại để khách xác nhận.' });
+      } catch (err) {
+        if (!err.details?.conflicts) throw err;
+        setRefusal({ slot: checkBody, notDone: 'Chưa gửi đề xuất.', message: err.message, details: err.details });
+      }
     });
   }
 
   async function handleCreateBooking(event) {
     event.preventDefault();
     if (!canCreate || createAction.busy) return;
-    setSubmitError(null);
+    setRefusal(null);
     patchDraft({ proposeDone: '' });
     const errs = {};
     if (!selectedService || !selectedPkg) errs.packageId = 'Chọn gói chụp.';
@@ -518,7 +533,12 @@ function DraftBookingForm({
           setFieldErrors(err.fields);
           focusFirstError(err.fields, costumeModelId);
         } else {
-          setSubmitError(err.message);
+          setRefusal({
+            slot: checkBody,
+            notDone: 'Chưa tạo booking.',
+            message: err.message,
+            details: err.details,
+          });
         }
         throw err;
       }
@@ -571,7 +591,7 @@ function DraftBookingForm({
   };
 
   const canCreate = Boolean(selectedPkg && checkState.status === 'ready' && !hasConflict && slotMatchesAgreed);
-  const conflicts = checkState.data?.conflicts || [];
+  const conflicts = notice?.conflicts || [];
   const hasHoursConflict = conflicts.some((c) => c.kind === 'hours');
   const hasOverlapConflict = conflicts.some((c) => c.kind === 'staff' || c.kind === 'room');
 
@@ -608,27 +628,25 @@ function DraftBookingForm({
             </div>
           </div>
         ) : hasConflict ? (
-          <div className="avail-banner is-conflict" role="status">
-            <p>
-              <Icon name="alert" /> {checkState.data.message}
-            </p>
-            <div className="avail-actions">
-              <Button variant="secondary" className="btn-compact" onClick={restoreAgreedSlot}>
-                Chọn giờ trống ({agreedProposal.shoot.from})
-              </Button>
-              {checkState.data.freeTime &&
-              !slotMatchesAgreed &&
-              checkState.data.freeTime.shoot?.from !== agreedProposal.shoot.from ? (
-                <Button
-                  variant="secondary"
-                  className="btn-compact"
-                  onClick={() => applyFreeTime(checkState.data.freeTime)}
-                >
-                  Dùng giờ gợi ý ({checkState.data.freeTime.shoot.from})
-                </Button>
-              ) : null}
-            </div>
-          </div>
+          <SlotNotice notice={notice} notDone={refusal?.notDone} role="status">
+            {!isAgreedSlot || notice.freeTime ? (
+              <div className="avail-actions">
+                {!isAgreedSlot ? (
+                  <Button variant="secondary" className="btn-compact" onClick={restoreAgreedSlot}>
+                    Chọn giờ trống ({agreedProposal.shoot.from})
+                  </Button>
+                ) : null}
+                {notice.freeTime &&
+                (isAgreedSlot || (!slotMatchesAgreed && notice.freeTime.shoot.from !== agreedProposal.shoot.from)) ? (
+                  <Button variant="secondary" className="btn-compact" onClick={() => applyFreeTime(notice.freeTime)}>
+                    Dùng giờ gợi ý ({notice.freeTime.shoot.from}–{notice.freeTime.shoot.to})
+                  </Button>
+                ) : null}
+              </div>
+            ) : (
+              <p className="field-hint">Hãy đổi ngày, giờ, thợ hoặc phòng khác ở dưới.</p>
+            )}
+          </SlotNotice>
         ) : !slotMatchesAgreed ? (
           <div className="avail-banner is-notice" role="status">
             <p>
@@ -899,9 +917,9 @@ function DraftBookingForm({
           <Icon name="calendar" /> Mở lịch thợ và phòng
         </button>
 
-        {submitError ? (
+        {error ? (
           <p className="form-error" role="alert">
-            {submitError}
+            {error.message}
           </p>
         ) : null}
 
