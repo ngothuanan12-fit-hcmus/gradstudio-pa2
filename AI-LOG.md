@@ -7983,3 +7983,32 @@ Left as it is, for An: after "Chọn giờ trống" is pressed the button is gon
 Known limits: the refusals of the in-between case, of the server error, of the already booked conversation and of the booking page were put into the answer on the way to the page; the 409 of the proposal is the mock's own. Not tried on the real server, and only in Chromium.
 Rejected: switching the send button off while the slot clashes, as the API has to be the one that refuses.
 By hand: An found the fault and chose the branch and the way to test.
+
+### 2027-01-01 — the two points left in the slot forms: the lost focus, and "Tạo booking" when the time has just been taken
+
+Commits: 0a6611f red, 94552ff green (a refused clash keeps who is busy); d97df87 (booking form); cd219bf (focus, three forms); ca0b2ba (one label). On `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.6), the `tdd` and `pr` skills of `mattpocock-skills`, on the way its `ask-matt` skill names for a small, understood fault. Playwright for Python (Chromium) at 1280×800, 768×1024 and 360×640, on a `git archive` copy with its own mock (3994) and preview (4194).
+Asked for: fix the two points named under "Left as it is" in the entry above, then push to PR #73.
+Found, each seen in the browser before its fix:
+
+| | Where | Fault | Now |
+|---|---|---|---|
+| 1 | proposal form, booking form, booking page | a button in the answer about the slot ("Chọn giờ trống", "Dùng giờ gợi ý", "Quay lại giờ đã chốt", "Thử lại") goes away when pressed, and the keyboard focus falls to the page | the focus stays on the answer; on the booking page it goes to "Kiểm tra lịch trống", the next step |
+| 2 | "Tạo booking" | the agreed time is taken between the check and the send: "Lịch trống" stays green, the refusal stands far below it | one box, "Chưa tạo booking.", with the focus on it; the button is locked with its reason |
+| 3 | "Tạo booking" | when the agreed time itself is busy, the only button, "Chọn giờ trống (14:00)", went back to that busy time | the free time the API gives, "Dùng giờ gợi ý (17:00–18:00)"; then a new proposal can be sent |
+
+Kept:
+- The booking form uses the same function and the same box as the other two; a new proposal refused from there is said once too, as "Chưa gửi đề xuất.", and goes when another time is picked.
+- The 409 of "Tạo booking" is the mock's own: GS-1023 is moved onto the agreed time between the check and the send.
+- The new script: 18 passed and 30 failed on 64163f6, 72 passed and 0 failed on ca0b2ba (more checks, as the steps after the offered time can now be reached). The script of the entry above: 51 passed, 0 failed.
+- On the copy: format, lint, root tests 39/39 (38 before), build. `git diff bab25a1 -- server docs/api mock` is empty.
+Changed, each with the check that caught it:
+- The report before this step named the lost focus in the proposal form only. The script's first run had it on the booking page as well, and "Thử lại" has it too; fixed in all three.
+- Fault 3 was in neither the request nor the report. It was seen when the form was read for fault 2: the new box would have offered the busy time as free. The script then showed it in the old version, in a form opened when the time was already taken.
+- The ring of the focus was cut at both sides in the proposal form, seen in the pictures after every check had passed; it runs on the banner's own edge now.
+- In the same pictures "Chọn giờ trống (14:00)" stood in a form where 14:00 had just been refused. The form does not know if the agreed time is free, so the button says "Quay lại giờ đã chốt", the words its other box had already.
+- The script stopped at 768 px, waiting for a message that the open booking panel hides there; it waits for the network now.
+- Prettier and ESLint were first called in the worktree, which has no packages of its own, so `npx` took other copies of them. Those runs are not counted; the gates above are from the copy with the packages of the lock file.
+Left as it is, for An: in "Tạo booking" at 1280 px the "Gói chụp" list runs 16 px under "Giờ chụp" (1141 against 1125 px), seen in the pictures; its layout is not part of this step.
+Known limits: there is no unit test of where the focus goes, only the script, which is not in the repository. The server errors, the refused new proposal and the booking page's busy answer were put into the answer on the way to the page. Not tried on the real server, with a screen reader, or outside Chromium.
+By hand: An asked for both fixes and for the push.
