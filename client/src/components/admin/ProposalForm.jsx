@@ -11,6 +11,7 @@ import {
   includeTimeOption,
   parseOpeningHours,
 } from '../../utils/schedule.js';
+import { slotNotices } from '../../utils/slotNotice.js';
 import { fmtTime, toMinutes } from '../../utils/time.js';
 import Button from '../Button.jsx';
 import EmptyState from '../EmptyState.jsx';
@@ -139,9 +140,7 @@ export default function ProposalForm({
   } = draft;
 
   const [fieldErrors, setFieldErrors] = useState({});
-  const [submitError, setSubmitError] = useState(null);
-  const [submitFreeTime, setSubmitFreeTime] = useState(null);
-  const [submitBookingId, setSubmitBookingId] = useState(null);
+  const [refusal, setRefusal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const sendingRef = useRef(false);
   const schedLinkRef = useRef(null);
@@ -262,8 +261,8 @@ export default function ProposalForm({
     return undefined;
   }, [schedulePick, defaultDuration, resolvedMakeupId, makeupArtists, patchDraft]);
 
-  const checkBody = useMemo(() => {
-    if (!hoursKnown) return null;
+  // The slot as the API takes it. Any edit makes a new object, and a refusal belongs to the object that was sent.
+  const slot = useMemo(() => {
     if (!isValidIsoDate(date) || !resolvedShootStaffId || !resolvedRoomId) return null;
     if (!shootFrom || !shootTo || shootTo <= shootFrom) return null;
     if (resolvedMakeupId && (!makeupFrom || !makeupTo || makeupTo <= makeupFrom)) return null;
@@ -272,17 +271,8 @@ export default function ProposalForm({
       makeup: resolvedMakeupId ? { from: makeupFrom, to: makeupTo, staffId: resolvedMakeupId } : null,
       shoot: { from: shootFrom, to: shootTo, staffId: resolvedShootStaffId, roomId: resolvedRoomId },
     };
-  }, [
-    hoursKnown,
-    date,
-    resolvedMakeupId,
-    makeupFrom,
-    makeupTo,
-    shootFrom,
-    shootTo,
-    resolvedShootStaffId,
-    resolvedRoomId,
-  ]);
+  }, [date, resolvedMakeupId, makeupFrom, makeupTo, shootFrom, shootTo, resolvedShootStaffId, resolvedRoomId]);
+  const checkBody = hoursKnown ? slot : null;
 
   // Live clash check via POST /api/schedule/check whenever parameters change.
   useEffect(() => {
@@ -336,8 +326,7 @@ export default function ProposalForm({
       patch.hoursAdjustedNote = '';
     }
     patchDraft(patch);
-    setSubmitError(null);
-    setSubmitFreeTime(null);
+    setRefusal(null);
   }
 
   function validateLocal() {
@@ -358,9 +347,7 @@ export default function ProposalForm({
     event.preventDefault();
     if (sendingRef.current) return;
     const formEl = event.currentTarget;
-    setSubmitError(null);
-    setSubmitFreeTime(null);
-    setSubmitBookingId(null);
+    setRefusal(null);
     patchDraft({ submitSuccess: '' });
 
     const errs = validateLocal();
@@ -374,12 +361,7 @@ export default function ProposalForm({
     sendingRef.current = true;
     setSubmitting(true);
     try {
-      const body = {
-        date,
-        makeup: resolvedMakeupId ? { from: makeupFrom, to: makeupTo, staffId: resolvedMakeupId } : null,
-        shoot: { from: shootFrom, to: shootTo, staffId: resolvedShootStaffId, roomId: resolvedRoomId },
-      };
-      const updated = await api(`/conversations/${conv.id}/proposals`, { method: 'POST', body });
+      const updated = await api(`/conversations/${conv.id}/proposals`, { method: 'POST', body: slot });
       onConversationUpdated(updated);
       patchDraft({ submitSuccess: 'Đã gửi đề xuất giờ vào hội thoại cho khách.' });
     } catch (err) {
@@ -388,9 +370,7 @@ export default function ProposalForm({
         setFieldErrors(err.fields);
         if (FIELD_ID[firstApi]) formEl.querySelector(`#${FIELD_ID[firstApi]}`)?.focus();
       } else {
-        setSubmitError(err.message);
-        if (err.details?.freeTime) setSubmitFreeTime(err.details.freeTime);
-        if (err.details?.bookingId) setSubmitBookingId(err.details.bookingId);
+        setRefusal({ slot, message: err.message, details: err.details });
       }
     } finally {
       sendingRef.current = false;
@@ -467,7 +447,7 @@ export default function ProposalForm({
     },
   };
 
-  const existingBookingId = conv.bookingId || submitBookingId;
+  const existingBookingId = conv.bookingId || refusal?.details?.bookingId;
   if (existingBookingId) {
     return (
       <div className="inspector-body">
@@ -484,7 +464,7 @@ export default function ProposalForm({
         <div className="avail-banner is-free" role="status">
           <p>
             <Icon name="check" />{' '}
-            {submitError || `Hội thoại này đã có booking ${existingBookingId}, không thể gửi đề xuất mới.`}
+            {refusal?.message || `Hội thoại này đã có booking ${existingBookingId}, không thể gửi đề xuất mới.`}
           </p>
         </div>
         <Link className="btn btn-primary" to={`/quan-ly/booking/${existingBookingId}`}>
@@ -502,6 +482,8 @@ export default function ProposalForm({
     toMinutes(shootFrom) + intendedShootDuration > closeMin &&
     shootDurationMin > 0 &&
     shootDurationMin < intendedShootDuration;
+
+  const { notice, error } = slotNotices({ slot, check: checkState.data, refusal });
 
   return (
     <div className="inspector-body">
@@ -670,23 +652,19 @@ export default function ProposalForm({
                 </Button>
               </div>
             </div>
-          ) : checkState.data ? (
-            <div className={`avail-banner ${checkState.data.available ? 'is-free' : 'is-conflict'}`}>
+          ) : notice ? (
+            <div className={`avail-banner ${notice.available ? 'is-free' : 'is-conflict'}`}>
               <p>
-                <Icon name={checkState.data.available ? 'check' : 'alert'} /> {checkState.data.message}
+                <Icon name={notice.available ? 'check' : 'alert'} /> {notice.message}
               </p>
-              {!checkState.data.available && checkState.data.freeTime ? (
+              {!notice.available && notice.freeTime ? (
                 <>
-                  <Button
-                    variant="secondary"
-                    className="btn-compact"
-                    onClick={() => applyFreeTime(checkState.data.freeTime)}
-                  >
-                    Chọn giờ trống ({checkState.data.freeTime.shoot.from}–{checkState.data.freeTime.shoot.to})
+                  <Button variant="secondary" className="btn-compact" onClick={() => applyFreeTime(notice.freeTime)}>
+                    Chọn giờ trống ({notice.freeTime.shoot.from}–{notice.freeTime.shoot.to})
                   </Button>
                   <p className="field-hint">Có thể bấm giờ gợi ý hoặc tự chọn ngày, giờ, thợ và phòng bất kỳ ở trên.</p>
                 </>
-              ) : !checkState.data.available ? (
+              ) : !notice.available ? (
                 <p className="field-hint">Hãy đổi ngày, khung giờ, thợ hoặc phòng khác ở trên.</p>
               ) : null}
             </div>
@@ -702,15 +680,14 @@ export default function ProposalForm({
           <Icon name="calendar" /> Mở lịch thợ và phòng
         </button>
 
-        {submitError ? (
+        {error ? (
           <div className="form-error" role="alert">
-            <p>{submitError}</p>
-            {submitFreeTime ? (
-              <Button variant="secondary" className="btn-compact" onClick={() => applyFreeTime(submitFreeTime)}>
-                Áp dụng giờ trống ({submitFreeTime.shoot.from}–{submitFreeTime.shoot.to})
+            <p>{error.message}</p>
+            {error.details?.freeTime ? (
+              <Button variant="secondary" className="btn-compact" onClick={() => applyFreeTime(error.details.freeTime)}>
+                Áp dụng giờ trống ({error.details.freeTime.shoot.from}–{error.details.freeTime.shoot.to})
               </Button>
             ) : null}
-            {submitBookingId ? <p className="field-hint">Booking hiện có: {submitBookingId}</p> : null}
           </div>
         ) : null}
 
