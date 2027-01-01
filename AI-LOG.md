@@ -7955,3 +7955,31 @@ Differences from An's conditions: no `padding-bottom` under the photos, as the b
 Left as it is, for An: `index.html` starts dark, and only a script there would change it. On the build the page is light before its first paint; with a processor four times slower and a 3G line an empty dark page shows for 20 to 60 ms on studio addresses (about 130 ms on the dev server, the 5 failures above). A booking's time can no longer be typed to an odd minute, only half hours and the times already in use. Also seen and not in the approved list: two more low links ("Về trang của bạn", "Hội thoại với studio"), the date picker taller than a low screen, SEO-only notes.
 Known limits: only Chromium was used, so the placeholder's `opacity` for Firefox is by its rule, not seen; no real phone, no screen reader. The saved choice of the pinned bar's check was put into the answer on the way to the page.
 By hand: An set the conditions, item by item, and approved the result.
+
+### 2027-01-01 — a refused time was said twice in the studio's two slot forms
+
+Commits: fa3ab7e (the decision moved to one function, same behaviour); f691689 red, 2bebbbe green; 3647cac red, 0655628 green; 60b9015 red, 7148aee green; 465a871 (two guard tests); f86e047 (booking page). On `ui/soft-shapes`.
+Tool: Claude Code (Claude Opus 5.6), with the `tdd` skill of `mattpocock-skills`. Playwright for Python (Chromium) at 1280×800, 768×1024 and 360×640, on copies made with `git archive` with their own mocks (3993, 3994) and previews (4193, 4194); Polypane for a last look.
+Asked for: An saw the sentence "Mai (makeup) bận…" come up a second time when a proposal is sent in spite of the clash, and asked if that is needed, against the mock, the assignments and the rubrics; then to fix it test-first. An agreed where to test: one pure function that decides what a form says about the slot, run by `node:test`, no new package.
+Found: the mock is right. `docs/api/03-conversations.md` has the API run the same check again and refuse with the same message, and PA#6 B3 wants the refusal from the API, so the send button stays active. The screen was at fault, in three ways:
+
+| | Where | Fault | Now |
+|---|---|---|---|
+| a | proposal form | the refusal as a second box with a second button for the same free time | one box, headed "Chưa gửi đề xuất.", with the focus on it |
+| b | proposal form | after another time was picked, the old refusal stayed under a green "Lịch trống" | the refusal goes with the slot it was about |
+| c | booking page | the refused save in two boxes | one box, headed "Chưa lưu thay đổi.", with the focus on it |
+
+Kept:
+- `client/src/utils/slotNotice.js` (the decision) and `client/src/components/SlotNotice.jsx` (the box), used by both forms. A refusal that is no clash (a server error, a conversation that has its booking) is shown as before.
+- Each of the three red tests failed on its own assertion before its code was written. The two guard tests passed at once, so the function was broken on purpose, twice: each broken version failed one of them.
+- The browser script (17 checks at each size): 24 passed and 27 failed before, the same after fa3ab7e, 51 passed and 0 failed on f86e047. For (c) this script is the red check; there is no unit test of the page.
+- On the copy: format, lint, root tests 38/38 (33 before), build. `git diff bab25a1 -- server/test docs/api mock` is empty.
+Changed, each with the check that caught it:
+- The first reading had the fault of (b) on the booking page too. Its fields already clear the old answer on every edit, seen when the page was read again; only the double box was fixed there.
+- The browser script expected the message of an already booked conversation inside the form. Reading the form showed that it changes to the panel "Đã có booking …"; the script was corrected before its first run.
+- It then stopped twice: a new conversation has no proposal form until the studio answers, and GS-1022 is locked, as its day is past on the mock's clock. It now sends an answer first and uses GS-1023.
+- A third sign of the same fault came from the script, not from An's report: when the time is taken between the check and the send, "Lịch trống" stayed green beside the refusal. The third test covers it.
+Left as it is, for An: after "Chọn giờ trống" is pressed the button is gone and the keyboard focus with it, before this step as well (tried on both versions). In "Tạo booking" the green box would stay beside a refusal in that same in-between case; read in the code, not tried.
+Known limits: the refusals of the in-between case, of the server error, of the already booked conversation and of the booking page were put into the answer on the way to the page; the 409 of the proposal is the mock's own. Not tried on the real server, and only in Chromium.
+Rejected: switching the send button off while the slot clashes, as the API has to be the one that refuses.
+By hand: An found the fault and chose the branch and the way to test.
