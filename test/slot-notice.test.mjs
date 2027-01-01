@@ -77,6 +77,15 @@ test('a refusal that is no clash stays an error, and the check keeps its answer'
   assert.equal(shown.notice, FREE);
 });
 
+// "Tạo booking" explains its locked button by what the slot clashes with: people and rooms, or the opening hours.
+test('a refused clash keeps who is busy and when, as an answer of the check does', () => {
+  const refusal = { slot: MORNING, message: BUSY_MESSAGE, details: BUSY_DETAILS };
+
+  const shown = slotNotices({ slot: MORNING, check: FREE, refusal });
+
+  assert.deepEqual(shown.notice.conflicts, BUSY_DETAILS.conflicts);
+});
+
 // The booking page clears its own answers on every edit, so it names no slot.
 test('a form that names no slot gets the refused clash all the same', () => {
   const shown = slotNotices({ refusal: { message: BUSY_MESSAGE, details: BUSY_DETAILS } });
