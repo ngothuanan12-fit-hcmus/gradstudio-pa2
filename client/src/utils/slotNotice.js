@@ -4,7 +4,7 @@
 // The API runs the same check again before it writes, so a refused clash takes the place of the check's answer.
 export function slotNotices({ slot, check, refusal }) {
   const standing = refusal && refusal.slot === slot ? refusal : null;
-  if (standing?.details?.freeTime) {
+  if (standing?.details?.conflicts) {
     const { message, details } = standing;
     return { notice: { available: false, refused: true, message, freeTime: details.freeTime }, error: null };
   }
