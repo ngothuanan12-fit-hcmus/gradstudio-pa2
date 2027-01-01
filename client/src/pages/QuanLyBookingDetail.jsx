@@ -5,6 +5,7 @@ import Button from '../components/Button.jsx';
 import CheckField from '../components/CheckField.jsx';
 import DataState from '../components/DataState.jsx';
 import Icon from '../components/Icon.jsx';
+import SlotNotice from '../components/SlotNotice.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import TextField from '../components/TextField.jsx';
 import TimeListbox from '../components/TimeListbox.jsx';
@@ -17,6 +18,7 @@ import AdminLayout from '../layouts/AdminLayout.jsx';
 import { isValidIsoDate, vnWeekdayAndDate } from '../utils/date.js';
 import { formatMoment, formatTime } from '../utils/moment.js';
 import { formatVND } from '../utils/money.js';
+import { slotNotices } from '../utils/slotNotice.js';
 import { BOOKING_TONE } from '../utils/status.js';
 import { timeChoices } from '../utils/time.js';
 import '../styles/admin.css';
@@ -336,6 +338,7 @@ function BookingDetailBody({
     if (isClosed || saveAction.busy) return;
     setSaveDone('');
     setSaveError(null);
+    setCheckResult((prev) => (prev?.refused ? null : prev));
 
     const nextMakeup = hasMakeup ? { from: makeupFrom, to: makeupTo, staffId: makeupStaffId } : null;
     const nextShoot = { from: shootFrom, to: shootTo, staffId: shootStaffId, roomId };
@@ -450,15 +453,9 @@ function BookingDetailBody({
         if (Object.keys(err.fields || {}).length) {
           setFieldErrors(err.fields);
         } else {
-          setSaveError(err.message);
-          if (err.details?.freeTime) {
-            setCheckResult({
-              available: false,
-              message: err.message,
-              conflicts: err.details.conflicts || [],
-              freeTime: err.details.freeTime,
-            });
-          }
+          const { notice, error } = slotNotices({ refusal: { message: err.message, details: err.details } });
+          if (notice) setCheckResult(notice);
+          if (error) setSaveError(error.message);
         }
       }
     });
@@ -962,10 +959,7 @@ function BookingDetailBody({
           ) : null}
 
           {checkResult ? (
-            <div className={`avail-banner ${checkResult.available ? 'is-free' : 'is-conflict'}`} role="status">
-              <p>
-                <Icon name={checkResult.available ? 'check' : 'alert'} /> {checkResult.message}
-              </p>
+            <SlotNotice notice={checkResult} notDone="Chưa lưu thay đổi." role="status">
               {!checkResult.available && checkResult.freeTime ? (
                 <div className="avail-actions">
                   <Button
@@ -978,7 +972,7 @@ function BookingDetailBody({
                   </Button>
                 </div>
               ) : null}
-            </div>
+            </SlotNotice>
           ) : null}
 
           {saveError ? (
