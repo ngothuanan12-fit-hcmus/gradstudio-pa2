@@ -67,3 +67,20 @@ test('a refused clash with no free time takes the place of a check that had said
   assert.equal(shown.notice.refused, true);
   assert.equal(shown.notice.freeTime, null);
 });
+
+test('a refusal that is no clash stays an error, and the check keeps its answer', () => {
+  const refusal = { slot: AFTERNOON, message: 'Máy chủ gặp lỗi. Thử lại sau.', details: undefined };
+
+  const shown = slotNotices({ slot: AFTERNOON, check: FREE, refusal });
+
+  assert.equal(shown.error, refusal);
+  assert.equal(shown.notice, FREE);
+});
+
+// The booking page clears its own answers on every edit, so it names no slot.
+test('a form that names no slot gets the refused clash all the same', () => {
+  const shown = slotNotices({ refusal: { message: BUSY_MESSAGE, details: BUSY_DETAILS } });
+
+  assert.equal(shown.error, null);
+  assert.equal(shown.notice.refused, true);
+});
